@@ -65,11 +65,44 @@
   }
   .overlay[hidden], [hidden] { display: none !important; }
   #ov-title {
-    position: fixed; z-index: 20; border-radius: 0; background: rgba(12, 9, 11, .96);
+    position: fixed; z-index: 20; border-radius: 0;
+    background: radial-gradient(ellipse at 30% 40%, #1d1719 0%, var(--bg) 70%);
     padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
+  /* Title screen: intro, then officiant tiles with the chosen one's description underneath. Landscape puts them side by side. */
   #ov-title .ov { max-width: 560px; }
+  .title-ov .intro, .title-ov .pick { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
+  .title-ov .sdetail { font-size: 13px; line-height: 1.45; color: var(--dim); text-align: left; align-self: stretch; max-width: none; min-height: 3.2em; }
+  .title-ov .sdetail b { color: var(--ink); }
+  .title-ov .start-row { justify-content: center; }
+  @media (orientation: landscape) {
+    #ov-title .ov.title-ov {
+      max-width: 1040px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(16px, 4vw, 48px); align-items: center; text-align: left;
+    }
+    .title-ov .intro { align-items: flex-start; }
+    .title-ov .intro h1 { font-size: clamp(26px, 4.4vw, 50px); }
+    .title-ov .intro p { font-size: clamp(12px, 1.5vw, 16px); }
+    .title-ov .rules { font-size: clamp(11.5px, 1.25vw, 14px); padding-left: 1.2em; }
+    .title-ov .shooters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .title-ov .pick { align-items: stretch; }
+    .title-ov .start-row { justify-content: flex-start; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #ov-title { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .title-ov .intro, .title-ov .pick { gap: 7px; }
+    .title-ov .intro p { line-height: 1.4; }
+    .title-ov .rules { line-height: 1.35; }
+    .title-ov .rules li + li { margin-top: 1px; }
+    .title-ov .shooter { padding: 5px 6px; gap: 1px; }
+    .title-ov .shooter .rigimg { width: 34px; height: 34px; margin: -2px 0 -2px -2px; }
+    .title-ov .shooter .sname { font-size: 12.5px; gap: 5px; }
+    .title-ov .shooter .stype { font-size: 8.5px; letter-spacing: .08em; }
+    .title-ov .sdetail { font-size: 12px; line-height: 1.35; }
+    .title-ov .start-row button { min-height: 40px; padding-block: 8px; }
+    .title-ov .start-row button.primary { font-size: 15px; }
+  }
   .ov { margin: auto; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
   .ov h1 { font-size: clamp(30px, 8vw, 46px); color: var(--accent-hi); text-transform: uppercase; letter-spacing: .08em; }
@@ -143,7 +176,6 @@
   .shooter { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px; font-weight: 400; }
   .shooter .sname { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
   .shooter .rigimg { width: 56px; height: 56px; flex: none; margin: -4px 0 -4px -4px; }
-  .shooter .sdesc { font-size: 12px; line-height: 1.4; color: var(--dim); }
   .shooter .stype { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-hi); }
   .shooter[aria-pressed="true"] { border-color: var(--accent-hi); background: #1b2626; box-shadow: 0 0 0 1px var(--accent-hi) inset; }
   @media (pointer: coarse) {
@@ -157,6 +189,7 @@
       padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
     }
+    #ov-title { background: radial-gradient(ellipse at 30% 40%, #1d1719 0%, var(--bg) 70%); }
   }
   @media (max-width: 460px) {
     .val { font-size: 16px; }
@@ -221,7 +254,8 @@
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your officiant on the dais in the middle"></canvas>
 
     <div class="overlay" id="ov-title">
-      <div class="ov">
+      <div class="ov title-ov">
+        <div class="intro">
         <h1>Obsidian Rite</h1>
         <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Fail the rite and you are offered in its place.</p>
         <ol class="rules">
@@ -230,10 +264,16 @@
           <li>Each break yields <b>Shards × Mult</b>. Meet the rite's quota before raw tribute reaches the altar.</li>
           <li>Overseers preside over rites 3, 6 and 8, each with its own law. Between rites, spend Favour on relics and stones.</li>
         </ol>
+        </div>
+        <div class="pick">
         <div class="lbl section-lbl">Choose your officiant</div>
         <div class="shooters" id="shooters"></div>
-        <button class="primary" id="btn-start">Begin the rite</button>
-        <button id="btn-full" hidden>Play full screen</button>
+        <p class="sdetail" id="shooter-desc" aria-live="polite"></p>
+        <div class="row start-row">
+          <button class="primary" id="btn-start">Begin the rite</button>
+          <button id="btn-full" hidden>Play full screen</button>
+        </div>
+        </div>
       </div>
     </div>
 
@@ -1369,8 +1409,9 @@
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
-        <span class="stype">${s.power ? 'Power: ' + esc(s.power.name) : 'Passive'}</span>
-        <span class="sdesc">${esc(s.text)}</span></button>`).join('');
+        <span class="stype">${s.power ? 'Power: ' + esc(s.power.name) : 'Passive'}</span></button>`).join('');
+    const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
+    $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}`;
   }
   function openBag(mode) {
     bagMode = mode;
