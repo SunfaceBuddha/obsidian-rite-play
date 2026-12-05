@@ -2261,7 +2261,15 @@
   }));
   // The offline worker only exists on the hosted build, which links a manifest; the Claude artifact has neither.
   if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // Updates: each deploy changes sw.js. Coming back to the app checks for one; when a new build takes over,
+    // the page reloads at once on the title screen, or the next time the player returns to it, never mid-rite.
+    let reg = null, updateReady = false;
+    const reloadIfIdle = () => { if (updateReady && state === 'title') location.reload(); };
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; }).catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { updateReady = true; reloadIfIdle(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && reg) reg.update().catch(() => {}); });
+    $('btn-again').addEventListener('click', () => setTimeout(reloadIfIdle, 0));
   }
 
   $('btn-start').addEventListener('click', newRun);
