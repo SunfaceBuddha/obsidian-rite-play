@@ -139,6 +139,8 @@
   .queue .q.cur { outline: 2px solid var(--accent-hi); }
   .queue .lbl { margin-right: 2px; }
   .queue .q { position: relative; }
+  .queue .q.mut { animation: mutglow .5s ease-in-out 4 alternate; }
+  @keyframes mutglow { from { box-shadow: 0 0 0 rgba(143, 227, 107, 0); } to { box-shadow: 0 0 12px rgba(143, 227, 107, .95); } }
   .queue .lv { position: absolute; right: -4px; bottom: -3px; font: 700 10px/13px var(--display); background: var(--accent-hi); color: #04201c; border-radius: 6px; padding: 0 3px; pointer-events: none; }
   .charms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .charm {
@@ -285,7 +287,7 @@
       <div class="ov title-ov">
         <div class="intro">
         <h1>Obsidian Rite</h1>
-        <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Fail the rite and you are offered in its place.</p>
+        <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Fail the rite, or cast five stones in a row into nothing, and you are offered in its place.</p>
         <ol class="rules">
           <li>Aim with the mouse or your finger. Click or release to cast.</li>
           <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo.</li>
@@ -350,7 +352,6 @@
 
   <div class="controls">
     <button id="btn-swap">Swap<kbd>Space</kbd></button>
-    <button id="btn-discard">Discard 3<kbd>D</kbd></button>
     <button id="btn-bag">Stones 12<kbd>B</kbd></button>
     <button id="btn-power" hidden><span class="pfill" id="pfill"></span><span class="ptext" id="ptext">Power</span><kbd>Q</kbd></button>
     <div class="queue" id="queue"></div>
@@ -398,8 +399,12 @@
     bomb:      { name: 'Rupture',   colored: false, cost: 5, desc: 'Blows apart the stone it hits and up to 2 on each side.' },
     frost:     { name: 'Stasis',    colored: false, cost: 4, desc: 'Holds the tribute still for 5 seconds.' },
     rewind:    { name: 'Ebb',       colored: false, cost: 5, desc: 'Drags the whole tribute backwards.' },
+    // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
+    // more of it each cycle, and into your reliquary by mutation.
+    obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Mult on that break. Glass does not regrow: one of yours that shatters leaves your reliquary for good.' },
   };
-  const SHOP_KINDS = Object.keys(KINDS).filter(k => k !== 'plain');
+  const SHOP_KINDS = Object.keys(KINDS).filter(k => k !== 'plain' && k !== 'obsidian');
+  const OBS_SHARDS = 50, OBS_MULT = 3;
 
   // ---------- Offerings (rule M4-01) ----------
   // One-use rites bought at the exchange in sealed bundles: open one, see three, perform one at once.
@@ -413,6 +418,7 @@
     weight: { max: 2, name: () => 'Weighting', desc: () => 'Up to 2 chosen raw stones become Dense.', ok: m => m.kind === 'plain', act: m => { m.kind = 'steel'; } },
     glaze:  { max: 1, name: () => 'Glazing', desc: () => 'A chosen raw stone becomes Brittle.', ok: m => m.kind === 'plain', act: m => { m.kind = 'glass'; } },
     cleave: { max: 2, name: () => 'Cleaving', desc: () => 'Cast up to 2 chosen stones out of your reliquary for good.', ok: () => true, act: m => removeFromBag(m) },
+    seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
               desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Mult when it breaks.`, act: (m, o) => { levels[o.color]++; } },
@@ -424,14 +430,14 @@
   // Overseen rite, and once sworn it lasts the rest of the harvest.
   const COVENANT_COST = 10;
   const COVENANTS = {
-    hand:   { name: 'Open Hand',    desc: '+1 discard every rite.' },
+    hand:   { name: 'Open Hand',    desc: 'The first waste in each rite is forgiven.' },
     plenty: { name: 'Plenty',       desc: '+1 ware at every exchange.' },
     spine:  { name: 'Deep Spine',   desc: '+1 glyph socket you can fill (4 glyphs).' },
     tide:   { name: 'Slow Tide',    desc: 'The tribute moves 10% slower.' },
     thrift: { name: 'Thrift',       desc: `Rerolls and sealed bundles cost ${FAV}1 less.` },
     tithe:  { name: 'Deep Tithe',   desc: `Hoard interest goes up to ${FAV}10.` },
     fervor: { name: 'Fervor',       desc: 'Your officiant’s power charges 25% faster.' },
-    sight:  { name: 'Second Sight', desc: 'See one more stone ahead.' },
+    sight:  { name: 'Second Sight', desc: 'See one more stone ahead. Tap it to load it.' },
   };
 
   // ---------- Relics ----------
@@ -441,9 +447,9 @@
     domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Mult.' },
     molasses:   { cost: 5, name: 'Copal Resin',   desc: 'The tribute moves 25% slower.' },
     piggy:      { cost: 4, name: 'Tithe Jar',     desc: `Earn ${FAV}1 for every group of 5 or more.` },
-    foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See 2 more stones ahead. Click any of them to load it.' },
+    foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See the next 2 stones. Tap one to load it.' },
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
-    steady:     { cost: 3, name: 'Steady Hands',  desc: '+2 discards every rite.' },
+    steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 wastes in each rite are forgiven.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
     cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Mult on every break, but the tribute moves 20% faster.' },
     hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Mult for every ${FAV}5 you hold.` },
@@ -458,6 +464,10 @@
     goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Mult for every Votive stone in a broken group.' },
     collector:  { cost: 6, name: 'Collector',     desc: '+1 Mult for every special (non-raw) stone you hold.' },
     bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Mult.' },
+    // Batch 2: the mutation dial, high and zero.
+    graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
+    chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Mult for every mutation this harvest.' },
+    pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Mult for every 4 stones in your reliquary that never have.' },
   };
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
   const charmDesc = c => typeof CHARMS[c.key].desc === 'function' ? CHARMS[c.key].desc(c.color) : CHARMS[c.key].desc;
@@ -489,9 +499,9 @@
       eyes: [[-17, -4, 9, 4, -.35], [17, -4, 9, 4, .35]], ribs: 7, sweep: .5 },
     forbid:   { name: 'The Abstainer', color: '#e2453a', law: ov => `${COLORS[ov.color].name} is forbidden: breaking it yields nothing.`,
       eyes: [[0, -6, 11, 9, 0]], ribs: 5, sweep: 0 },
-    stern:    { name: 'The Stern',     color: '#e9e1cf', law: 'No swapping and no discards.',
+    stern:    { name: 'The Stern',     color: '#e9e1cf', law: 'No swapping, and every waste costs triple.',
       eyes: [[-16, -4, 9, 2.4, 0], [16, -4, 9, 2.4, 0]], ribs: 9, sweep: 0, flat: true },
-    veil:     { name: 'The Veiled',    color: '#b08cff', law: 'Only your loaded stone is revealed.',
+    veil:     { name: 'The Veiled',    color: '#b08cff', law: 'A veil hides the tribute along the first quarter of the conduit.',
       eyes: [[-18, -2, 6, 5, 0], [0, -10, 7, 6, 0], [18, -2, 6, 5, 0]], ribs: 6, sweep: .2, veil: true },
     fracture: { name: 'The Fractured', color: '#5fd0ff', law: 'All Mult is quartered.', final: true,
       eyes: [[-15, -5, 10, 7, 0], [17, -2, 5, 4, .3]], ribs: 6, sweep: .35, crack: true },
@@ -527,7 +537,13 @@
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
   const nice = v => { const p = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / p) * p; };
-  const targetFor = r => nice(baseFor(cycleOf(r)) * RITE_X[slotOf(r)]);
+  // Losses spread over the run (06.12.2026, Alex's yes): a regular Overseen rite's quota is raised by a factor
+  // that grows each cycle (×1.42 in cycle 1 to ×2.25 from cycle 6), and the final rite's is cut to ×0.8, so the run's
+  // danger rises gently instead of piling up at the end. With batch 2 and the person-like bot (480 runs): 46% of runs
+  // won, 21% of losses at the final rite (was 66%); cycles 1 to 7 end 0, 3, 9, 8, 8, 9 and 15% of the runs that reach
+  // them, the final cycle 20% (was 36%). Without the cap after cycle 6, cycle 7 was as deadly as the final.
+  const OVERSEEN_X = c => 1.25 + Math.min(c, 6) / 6, FINAL_X = .8;
+  const targetFor = r => nice(baseFor(cycleOf(r)) * RITE_X[slotOf(r)] * (r === FINAL ? FINAL_X : slotOf(r) === 2 ? OVERSEEN_X(cycleOf(r)) : 1));
   const riteName = r => RITES[slotOf(r)] + ' rite';
 
   // ---------- Track: Archimedean spiral, arc-length table at 1px ----------
@@ -754,6 +770,7 @@
       rewind: ['#d2bfff', '#8a63e0', '#3a2272'], twin: ['#ffffff', '#c9ced6', '#5d6672'],
       mirror: ['#a49dbd', '#2a2735', '#08070c'], hook: ['#f2ead8', '#c9bc9e', '#5e5440'],
       veiled: ['#4a4450', '#1c1920', '#070608'],
+      obsidian: ['#9a8fb8', '#2a2335', '#050308'], obsidianc: ['#9a8fb8', '#2a2335', '#050308'],
     };
     if (color != null) ({ light: hi, fill: base, dark: lo } = COLORS[color]);
     else if (NEUTRAL[kind]) [hi, base, lo] = NEUTRAL[kind];
@@ -869,6 +886,17 @@
         x.beginPath(); x.moveTo(o + r * .44, o + r * .15); x.lineTo(o + r * .44, o - r * .6); x.stroke();
         x.beginPath(); x.moveTo(o - r * .45, o + r * .1); x.lineTo(o - r * .7, o - r * .2); x.stroke();
         break;
+      case 'obsidian': case 'obsidianc':
+        // a pale glassy rim so it reads on the dark board, a hard sheen, and once cracked a jagged white fracture
+        gemPath(x, o, r - 1.2); x.lineWidth = 1.8; x.strokeStyle = 'rgba(206,190,240,.85)'; x.stroke();
+        x.strokeStyle = 'rgba(230,220,255,.75)'; x.lineWidth = 1.4;
+        x.beginPath(); x.moveTo(o - r * .5, o + r * .3); x.lineTo(o + r * .1, o - r * .45); x.stroke();
+        if (kind === 'obsidianc') {
+          x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 1.3;
+          x.beginPath(); x.moveTo(o - r * .85, o - r * .1); x.lineTo(o - r * .3, o + r * .05); x.lineTo(o - r * .05, o - r * .3); x.lineTo(o + r * .35, o + r * .1); x.lineTo(o + r * .85, o - r * .05); x.stroke();
+          x.beginPath(); x.moveTo(o - r * .05, o - r * .3); x.lineTo(o + r * .05, o - r * .8); x.stroke();
+        }
+        break;
       case 'veiled':
         x.strokeStyle = 'rgba(163,243,230,.8)'; x.lineWidth = 1.3;
         x.beginPath(); x.moveTo(o - r * .55, o); x.quadraticCurveTo(o, o - r * .45, o + r * .55, o); x.quadraticCurveTo(o, o + r * .45, o - r * .55, o); x.stroke();
@@ -902,7 +930,7 @@
   let round = 1, money = 4, score = 0, shownScore = 0, target = 300, endless = false;
   let bag = [], drawPile = [], discardPile = [], queue = [], charms = [];
   let balls = [], shots = [], lastFired = null;
-  let freezeT = 0, stillT = 0, rewindT = 0, roundT = 0, rushDone = false, cascade = 0, discards = 3, drawCount = 0;
+  let freezeT = 0, stillT = 0, rewindT = 0, roundT = 0, rushDone = false, cascade = 0, wastes = 0, drawCount = 0;
   let chainColors = [0, 1, 2, 3], aim = -Math.PI / 2, cool = 0, phaseT = 0, popTimer = 0;
   let charge = 0, grabArmed = false;
   let offers = [], rerollCost = 2, bagMode = 'view';
@@ -923,7 +951,10 @@
   const has = k => charms.some((c, i) => c.key === k && !off(i));
   const law = id => !!curOverseer && curOverseer.id === id;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const qLen = () => (has('foresight') ? 4 : 2) + (cov('sight') ? 1 : 0);
+  // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time. You see only your loaded stone; seeing
+  // ahead is bought (Seer's Eye, Second Sight), and any stone you can see ahead can be loaded in its place.
+  const qLen = () => 1 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
+  const ahead = () => qLen() - 1;
   const touching = (i, j) => balls[j].pos - balls[i].pos <= D + 1.5;
   const headFrac = () => balls.length ? balls[balls.length - 1].pos / L : 0;
   const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toString();
@@ -943,15 +974,55 @@
 
   // ---------- Bag / queue ----------
   function headColor() {
-    for (let i = balls.length - 1; i >= 0; i--) if (balls[i].pos >= 0) return balls[i].color;
+    for (let i = balls.length - 1; i >= 0; i--) if (balls[i].pos >= 0 && balls[i].color != null) return balls[i].color;
     return null;
   }
+  // Batch 2 (06.12.2026), R1 Regrowth: the reliquary is an organ of the officiant. A cast stone's seed
+  // returns and regrows (the pile once called discards) and cannot be drawn until it ripens; when no ripe stone is
+  // left, every regrowing seed ripens at once. R1a The mutation dial: a stone may come back changed as it ripens,
+  // mostly into a special of its own mineral, sometimes into a mineral-free one, and at times into Obsidian, a risk
+  // that grows with the chance: about 1 mutation in 12 at the base, 2 in 5 under Wild Graft. Sealed stones and
+  // Obsidian never mutate; under Pure Line nothing does.
+  const MUT_BASE = .004, MUT_GRAFT = 5;
+  const mutChance = () => has('pure') ? 0 : MUT_BASE * (has('graft') ? MUT_GRAFT : 1);
+  const obsShare = p => Math.min(.5, p * 20);
+  const pct = v => (v * 100 < 1 ? (v * 100).toFixed(2) : (v * 100).toFixed(1)).replace(/\.?0+$/, '') + '%';
+  const COLORED_SPECIALS = SHOP_KINDS.filter(k => KINDS[k].colored), FREE_SPECIALS = SHOP_KINDS.filter(k => !KINDS[k].colored);
+  function mutate(m) {
+    if (m.sealed || m.kind === 'obsidian') return null;
+    const p = mutChance();
+    if (!p || Math.random() >= p) return null;
+    const from = marbleLabel(m.kind, m.color);
+    if (Math.random() < obsShare(p)) { m.kind = 'obsidian'; m.color = null; }
+    else if (m.color != null && Math.random() < .8) m.kind = rand(COLORED_SPECIALS.filter(k => k !== m.kind));
+    else { m.kind = rand(FREE_SPECIALS.filter(k => k !== m.kind)); m.color = KINDS[m.kind].colored ? m.color : null; }
+    m.everMut = true; m.fresh = true;
+    stats.mutations = (stats.mutations || 0) + 1;
+    return { from, to: marbleLabel(m.kind, m.color), obs: m.kind === 'obsidian' };
+  }
+  function ripen(pile) {
+    const out = [];
+    for (const m of pile) { const r = mutate(m); if (r) out.push(r); }
+    return out;
+  }
+  function showMutations(muts) {
+    muts.forEach((r, i) => floats.push({ x: CX, y: CY - 70 - i * 18, text: r.obs ? `${r.from.toUpperCase()} → OBSIDIAN` : `MUTATION: ${r.to.toUpperCase()}`,
+      color: r.obs ? '#b9a7d6' : '#8fe36b', size: 13, t: -i * .25, life: 1.8 }));
+  }
   function drawOne() {
-    if (!drawPile.length) { drawPile = shuffle(discardPile); discardPile = []; }
+    if (!drawPile.length) {
+      const muts = ripen(discardPile);
+      drawPile = shuffle(discardPile); discardPile = [];
+      if (drawPile.length && state === 'play') {
+        floats.push({ x: CX, y: CY - 48, text: 'THE SEEDS RIPEN', color: '#d9a7a0', size: 12, t: 0, life: 1.2 });
+        showMutations(muts);
+      }
+    }
     if (!drawPile.length) return null;
     const m = drawPile.pop();
     drawCount++;
     const it = { m, kind: m.kind, color: m.color };
+    if (m.fresh) { it.note = 'Mutated as it regrew.'; it.mut = true; m.fresh = false; }
     if (has('mill') && drawCount % 6 === 0) { it.kind = 'prism'; it.color = null; it.note = 'Made by Prism Loom.'; }
     else if (has('fork') && it.kind === 'plain' && Math.random() < 1 / 3) {
       const hc = headColor(); if (hc != null && hc !== it.color) { it.color = hc; it.note = 'Attuned by Lodestone.'; }
@@ -976,9 +1047,17 @@
   }
 
   // ---------- Chain ----------
+  // Batch 2, B2 Obsidian: none in cycle 1, then 1 tribute stone in 100 more each cycle (7 in 100 by cycle 8),
+  // never two in a row.
+  const OBS_TRIBUTE = .01;
   function newChainBall(pos) {
     let color;
-    const a = balls[0], b = balls[1];
+    const c0 = Math.min(CYCLES, cycleOf(round)) - 1;
+    if (balls[0] && balls[0].kind !== 'obsidian' && Math.random() < OBS_TRIBUTE * c0) {
+      const [x, y] = pp(pos); return { color: null, kind: 'obsidian', cr: 0, pos, dp: pos, x, y, ref: null };
+    }
+    const tb = balls.filter(q => q.kind !== 'obsidian').slice(0, 2);
+    const a = tb[0], b = tb[1];
     if (a && b && a.color === b.color) {
       const opts = chainColors.filter(c => c !== a.color);
       color = rand(opts);
@@ -988,9 +1067,29 @@
     const [x, y] = pp(pos);
     return { color, kind, pos, dp: pos, x, y, ref: null };
   }
+  // Batch 1 (06.12.2026), B4 Heartbeat: the tribute moves in pulses, surges on the beat and slack between,
+  // at the same average pace as before. The beat follows a real heart rate (Alex, 06.12.2026): 90 beats a minute,
+  // slightly elevated, with the head at the conduit's start, rising evenly to 130, seriously anxious but short of
+  // panic (140 and up), as the head reaches the altar. A resting adult heart beats 60 to 100. Each beat is a lub-dub
+  // (Alex, 06.12.2026): a strong surge, then a weaker one where a heart's second sound falls, about 0.30 s after
+  // the first at 90 beats a minute and 0.25 s at 130 (the heart's squeeze shortens less than its rest).
+  let beatPh = 0, beatFx = 0;
+  const BEAT_SLACK = .6, LUB_W = .22, LUB_A = .24, DUB_W = .18, DUB_A = .16; // surge widths in beats; the areas sum to 1 - BEAT_SLACK
+  const BPM_CALM = 90, BPM_DREAD = 130;
+  const bpm = () => BPM_CALM + (BPM_DREAD - BPM_CALM) * Math.min(1, Math.max(0, headFrac()));
+  const beatPeriod = () => 60 / bpm();
+  const dubAt = () => (.30 - .00125 * (bpm() - 90)) / beatPeriod();
+  const surge = (ph, at, w, a) => { const t = (ph - at) / w; return t >= 0 && t < 1 ? 2 * a / w * (1 - t) : 0; };
+  const beatFactor = () => BEAT_SLACK + surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A);
+  // Batch 1: the Veiled hides the tribute along the first quarter of the conduit.
+  const VEIL = .25;
+  // The tribute's pace in pixels a second, rising each cycle and ramping within a rite. It began at 24 (about one stone
+  // a second), rising 3.5 a cycle. Alex, 06.12.2026: the first cycles were so slow he cleared the whole chain and had
+  // nothing to shoot. Now it starts at 32, a third faster, and rises 2.5 a cycle, so the last rites are as fast as before.
+  const SPEED0 = 32, SPEED_STEP = 2.5;
   function chainSpeed() {
     if (!rushDone) return 260;
-    let v = 24 + 3.5 * (cycleOf(round) - 1 + slotOf(round) / 3);
+    let v = SPEED0 + SPEED_STEP * (cycleOf(round) - 1 + slotOf(round) / 3);
     v *= 1 + Math.min(roundT / 110, 1.2);
     if (has('molasses')) v *= .75;
     if (cov('tide')) v *= .9;
@@ -1005,6 +1104,7 @@
   function runBounds(k) {
     const c = balls[k].color;
     let lo = k, hi = k;
+    if (c == null) return [k, k];
     while (lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].color === c) lo--;
     while (hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].color === c) hi++;
     return [lo, hi];
@@ -1017,7 +1117,19 @@
   }
 
   function pop(lo, hi, opts = {}) {
+    // Obsidian beside the break cracks on that side, and shatters once both sides have cracked.
+    const nb = [];
+    if (lo > 0 && balls[lo - 1].kind === 'obsidian' && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) nb.push([balls[lo - 1], 2]);
+    if (hi < balls.length - 1 && balls[hi + 1].kind === 'obsidian' && touching(hi, hi + 1)) nb.push([balls[hi + 1], 1]);
     const grp = balls.splice(lo, hi - lo + 1);
+    let glass = grp.filter(b => b.kind === 'obsidian').length;
+    for (const [o, side] of nb) {
+      if (o.cr & side) continue;
+      o.cr |= side; o.squash = 1;
+      rings.push({ x: o.x, y: o.y, t: 0, life: .3, color: '#b9a7d6', r0: 6, r1: 22 });
+      if (o.cr === 3) { const i = balls.indexOf(o); if (i >= 0) { balls.splice(i, 1); grp.push(o); glass++; } }
+    }
+    for (const o of grp) if (o.kind === 'obsidian' && o.ref && bag.includes(o.ref)) removeFromBag(o.ref);
     cascade++;
     const n = grp.length;
     let shards = 0, mult = opts.bomb ? 2 : 1 + (n - 3), cash = 0, xmult = 1;
@@ -1026,6 +1138,7 @@
     // per-marble effects; Echo marbles make the whole group trigger again
     for (let rep = 0; rep <= echoes; rep++) {
       for (const b of grp) {
+        if (b.kind === 'obsidian') continue;
         shards += 10;
         if (b.color != null && levels[b.color] > 1 && !law('leveller')) shards += LEVEL_SHARDS * (levels[b.color] - 1);
         if (b.kind === 'steel') shards += 30;
@@ -1039,10 +1152,13 @@
       }
     }
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
+    if (glass) stats.glass = (stats.glass || 0) + glass;
+    if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
     // once-only effects
     let shattered = 0, seeds = 0, zaps = 0, midas = false;
     for (const b of grp) {
-      if (b.kind === 'glass' && b.ref && Math.random() < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
+      // (only if the stone it came from is still Brittle: it may have regrown and mutated since it was cast)
+      if (b.kind === 'glass' && b.ref && b.ref.kind === 'glass' && Math.random() < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
       if (b.kind === 'seed') {
         const k = has('greenhouse') ? 2 : 1; if (k > 1) fired.add('greenhouse');
         for (let i = 0; i < k; i++) { const m = { kind: 'plain', color: b.color }; bag.push(m); discardPile.push(m); seeds++; }
@@ -1087,6 +1203,8 @@
     if (has('haul') && !opts.bomb && n > 3) { mult += 2 * (n - 3); fired.add('haul'); }
     if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); fired.add('hoarder'); }
     if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
+    if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
+    if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 4); if (pure) { mult += pure; fired.add('pure'); } }
     mult *= xmult;
     for (const g of touched) {
       if (g.key === 'kiln') { mult *= 2; g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
@@ -1111,13 +1229,18 @@
     score += gain; money += cash;
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
-    if (shooter.power && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + n * (cov('fervor') ? 1.25 : 1));
+    if (shooter.power && !law('muzzle')) {
+      const was = charge, pw = shooter.power;
+      charge = Math.min(pw.charge, charge + n * (cov('fervor') ? 1.25 : 1));
+      if (was < pw.charge && charge >= pw.charge)
+        banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your officiant' : 'Click your officiant or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
+    }
     stats.zones[Math.max(0, Math.min(9, mid.pos / L * 10 | 0))]++;
 
     // ---- effects ----
     for (const b of grp) {
       popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .18 });
-      burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : '#ccc', 9, true);
+      burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : b.kind === 'obsidian' ? '#6b6080' : '#ccc', b.kind === 'obsidian' ? 16 : 9, true);
     }
     rings.push({ x: mid.x, y: mid.y, t: 0, life: .45, color: 'rgba(255,255,255,.8)', r0: 10, r1: 30 + n * 8 });
     const big = Math.log10(Math.max(10, gain));
@@ -1230,7 +1353,7 @@
     const j = r, after = sideAfter(j, s.x, s.y);
     let size = 0;
     if (it.kind === 'bomb') size = 5;
-    else if (it.kind === 'frost' || it.kind === 'rewind' || it.kind === 'hook') size = 0;
+    else if (it.kind === 'frost' || it.kind === 'rewind' || it.kind === 'hook' || it.kind === 'obsidian') size = 0;
     else if (it.kind === 'painter') size = 3;
     else if (it.kind === 'twin') size = runSizeIfInserted(j, after, balls[j].color) + 1;
     else size = runSizeIfInserted(j, after, it.kind === 'prism' ? balls[j].color : it.color);
@@ -1250,28 +1373,58 @@
     if (!queue.length) return;
     if (law('unbinder')) { awake = wake(); renderCharms(); }
     const it = resolveMirror(queue.shift());
-    if (it.kind !== 'frost' && it.kind !== 'rewind') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
+    if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     shots.push(newProjectile(aim, it, SHOT_SPEED));
     cascade = 0;
     cool = .16;
     rigFireFx();
     fillQueue();
   }
+  // Batch 1 (06.12.2026): no discards. A stone cast into empty space is tribute wasted: it returns to the
+  // reliquary as before, but each waste beyond those forgiven (Steady Hands 2, Open Hand 1) costs 2% of the rite's
+  // quota, triple under the Stern. Score can go below zero. (A cost rising 1% per waste cut the bot's wins from 51% to
+  // 29%, as its aim error wastes about 7 stones a rite; a flat 2% gives 49%.)
+  const forgiven = () => (has('steady') ? 2 : 0) + (cov('hand') ? 1 : 0);
+  // Alex, 06.12.2026: five casts in a row into nothing and the officiant is offered: the run ends, as if the tribute
+  // had reached the altar. Forgiven wastes count toward the five; any hit resets the count; a barb's miss does not count.
+  const MISS_LIMIT = 5;
+  let missRun = 0, loseWhy = 'altar';
+  function waste(s) {
+    wastes++; stats.wastes = (stats.wastes || 0) + 1;
+    missRun++;
+    if (missRun >= MISS_LIMIT) {
+      loseWhy = 'misses'; stats.missOuts = (stats.missOuts || 0) + 1;
+      banners.push({ text: 'FIVE MISSES', sub: 'The gods take you in the tribute’s place', color: '#ff6a4d', t: 0, life: 1.6 });
+      lose(); return;
+    }
+    if (missRun === MISS_LIMIT - 1) banners.push({ text: 'ONE MORE MISS', sub: 'and you are offered', color: '#ff6a4d', t: 0, life: 1.3 });
+    else if (missRun === MISS_LIMIT - 2) floats.push({ x: CX, y: CY - 62, text: `${missRun} MISSES IN A ROW`, color: '#ff6a4d', size: 14, t: 0, life: 1.3 });
+    const n = wastes - forgiven();
+    const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
+    if (n <= 0) { floats.push({ x, y, text: 'FORGIVEN', color: '#a3f3e6', size: 13, t: 0, life: 1.1 }); return; }
+    const cost = Math.round(target * .02 * (law('stern') ? 3 : 1));
+    score -= cost; shownScore -= cost; stats.wasteCost = (stats.wasteCost || 0) + cost;
+    floats.push({ x, y, text: `WASTE −${cost.toLocaleString()}`, color: '#ff6a4d', size: 15, t: 0, life: 1.4 });
+    hud();
+  }
   function swap() {
-    if (state !== 'play' || queue.length < 2 || law('stern')) return;
+    if (state !== 'play' || ahead() < 1 || queue.length < 2 || law('stern')) return;
     [queue[0], queue[1]] = [queue[1], queue[0]];
     renderQueue();
   }
-  function discardCurrent() {
-    if (state !== 'play' || discards <= 0 || !queue.length) return;
-    toDiscard(queue.shift());
-    discards--;
-    fillQueue(); hud();
-  }
   function loadSlot(i) {
-    if (state !== 'play' || !has('foresight') || i <= 0 || i >= queue.length) return;
+    if (state !== 'play' || law('stern') || i <= 0 || i > ahead() || i >= queue.length) return;
     [queue[0], queue[i]] = [queue[i], queue[0]];
     renderQueue();
+  }
+  // A tap on the officiant uses its power; before it is ready, the tap says how far it has charged.
+  function officiantTap() {
+    const pw = shooter.power;
+    if (state !== 'play') return;
+    if (!pw) return setInfo(`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`);
+    if (law('muzzle')) return setInfo(`<b>${esc(pw.name)}</b> is muzzled: ${esc(lawText(curOverseer))}`);
+    if (charge >= pw.charge && !grabArmed) return usePower();
+    if (!grabArmed) setInfo(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
   function usePower() {
     const pw = shooter.power;
@@ -1307,11 +1460,12 @@
   }
   function onHit(s, j) {
     const it = s.it;
-    toDiscard(it);
+    missRun = 0;
+    if (it.kind !== 'obsidian') toDiscard(it);
     const hb = balls[j];
     if (it.kind === 'hook') {
       const b = balls.splice(j, 1)[0];
-      queue.unshift({ m: null, kind: b.kind === 'gilded' || b.kind === 'plain' ? b.kind : b.kind, color: b.color, note: 'Torn out by Extract.' });
+      queue.unshift({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind === 'gilded' || b.kind === 'plain' ? b.kind : b.kind, color: b.color, note: 'Torn out by Extract.' });
       popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
       rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#c9a8ff', r0: 6, r1: 26 });
       renderQueue();
@@ -1341,14 +1495,15 @@
     }
     const after = sideAfter(j, s.x, s.y);
     const takesHit = it.kind === 'prism' || it.kind === 'twin';
-    const color = takesHit ? hb.color : it.color;
+    let color = takesHit ? hb.color : it.color;
+    if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : rand(chainColors); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
-    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x: s.x, y: s.y, ref: it.m || null, ins: { x: s.x, y: s.y, t: 0 }, squash: 1 });
+    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x: s.x, y: s.y, ref: it.m || null, ins: { x: s.x, y: s.y, t: 0 }, squash: 1, cr: 0 });
     let k = insertAt(j, after, mk());
     if (it.kind === 'twin') { const b2 = mk(); b2.ref = null; insertAt(k, true, b2); }
     if (it.kind === 'painter') {
-      if (k > 0 && balls[k - 1].pos >= 0 && touching(k - 1, k)) balls[k - 1].color = color;
-      if (k < balls.length - 1 && touching(k, k + 1)) balls[k + 1].color = color;
+      if (k > 0 && balls[k - 1].pos >= 0 && touching(k - 1, k) && balls[k - 1].kind !== 'obsidian') balls[k - 1].color = color;
+      if (k < balls.length - 1 && touching(k, k + 1) && balls[k + 1].kind !== 'obsidian') balls[k + 1].color = color;
       burst(s.x, s.y, COLORS[color].fill, 14);
     }
     rings.push({ x: s.x, y: s.y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 });
@@ -1363,7 +1518,7 @@
   function saveRun(at) {
     if (!store) return;
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge,
-      bag: bag.map(m => ({ kind: m.kind, color: m.color })), charms, levels, covenants, covOffer, maxGlyphs,
+      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), charms, levels, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
@@ -1382,7 +1537,7 @@
     round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; lastFired = null; runWon = false;
     bag = d.bag; charms = d.charms; levels = d.levels; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
-    placing = null; bundle = null; rite = null;
+    placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
     $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = d.shopReward; $('shop-next').innerHTML = d.shopNext;
@@ -1419,9 +1574,9 @@
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     round = 1; money = 4; charms = []; bag = starterBag(shooter); endless = false; charge = 0; lastFired = null; runWon = false;
     runOverseers = []; ovBag = []; seedOverseers();
-    stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0) };
+    stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, wasteCost: 0, mutations: 0 };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
-    levels = [1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null;
+    levels = [1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = [];
     startRound();
   }
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
@@ -1449,7 +1604,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; stillT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0; grabArmed = false;
-    discards = law('stern') ? 0 : 3 + (has('steady') ? 2 : 0) + (cov('hand') ? 1 : 0);
+    wastes = 0; beatPh = 0; beatFx = 0; missRun = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
       const counts = [0, 0, 0, 0];
@@ -1457,10 +1612,12 @@
       let minC = 0; counts.forEach((c, i) => { if (c < counts[minC]) minC = i; });
       chainColors = chainColors.filter(c => c !== minC);
     }
+    const muts = ripen(discardPile.filter(m => bag.includes(m)));
     drawPile = shuffle([...bag]); discardPile = []; queue = [];
     fillQueue();
     showOverlay(null);
     state = 'play';
+    showMutations(muts);
     banners.push({ text: riteName(round).toUpperCase(), sub: `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}`, color: ACC, t: 0, life: 1.3 });
     if (curOverseer) {
       const o = OVERSEERS[curOverseer.id];
@@ -1471,8 +1628,11 @@
     hud(); renderCharms(); renderPower(); defaultInfo();
     saveRun('rite');
   }
+  // A cast Obsidian of yours that did not shatter comes back to your reliquary to regrow.
+  const reclaimGlass = () => { for (const b of balls) if (b.kind === 'obsidian' && b.ref) { if (bag.includes(b.ref) && !discardPile.includes(b.ref)) discardPile.push(b.ref); b.ref = null; } };
   function startClear() {
     state = 'clear'; phaseT = 0; popTimer = 0;
+    reclaimGlass();
     for (const s of shots) toDiscard(s.it);
     shots = []; grabArmed = false;
     banners.push({ text: 'QUOTA MET', color: ACC, t: 0, life: 1.4 });
@@ -1491,11 +1651,11 @@
     }
     const base = RITE_PAY[slotOf(round)];
     const interest = Math.min(cov('tithe') ? 10 : 5, Math.floor(money / 5));
-    const disc = discards;
+    const disc = Math.max(0, 3 - Math.max(0, wastes - forgiven()));
     money += base + interest + disc;
     $('shop-title').textContent = `${riteName(round)} accepted` + (curOverseer ? `: ${OVERSEERS[curOverseer.id].name} appeased` : '');
     $('shop-reward').innerHTML =
-      `${riteName(round)} ${FAV}${base} · Hoard ${FAV}${interest} · Unused discards ${FAV}${disc} → <b>+${FAV}${base + interest + disc}</b>`;
+      `${riteName(round)} ${FAV}${base} · Hoard ${FAV}${interest} · Clean casting ${FAV}${disc} → <b>+${FAV}${base + interest + disc}</b>`;
     $('shop-next').innerHTML = overseerLine(round + 1);
     if (curOverseer) {
       const pool = Object.keys(COVENANTS).filter(k => !cov(k));
@@ -1510,15 +1670,16 @@
     hud();
   }
   function lose() {
-    state = 'lose'; phaseT = 0; clearSave();
+    state = 'lose'; phaseT = 0; clearSave(); reclaimGlass();
     for (const s of shots) toDiscard(s.it);
     shots = []; grabArmed = false;
   }
   function showGameOver() {
     state = 'over';
     $('over-title').textContent = 'Offered';
-    $('over-text').textContent =
-      `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. ${shooter.name} was offered to the gods in its place. Biggest break: ${stats.biggest.toLocaleString()}.`;
+    $('over-text').textContent = (loseWhy === 'misses'
+      ? `Five casts in a row fell into nothing in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. ${shooter.name} was offered to the gods in ${loseWhy === 'misses' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.`;
     $('btn-endless').hidden = true;
     showOverlay('ov-over');
   }
@@ -1664,7 +1825,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   function marbleLabel(kind, color) {
-    if (kind === 'plain') return COLORS[color].name;
+    if (kind === 'plain') return color != null ? COLORS[color].name : 'Raw';
     if (kind === 'hook') return 'Barb';
     return KINDS[kind].colored && color != null ? `${KINDS[kind].name} ${COLORS[color].name}` : KINDS[kind].name;
   }
@@ -1677,12 +1838,11 @@
     $('round-lbl').textContent = state === 'title' ? 'Cycle' : `Cycle · ${RITES[slotOf(round)]}`;
     const ss = Math.round(shownScore);
     $('score').textContent = `${ss.toLocaleString()} / ${target.toLocaleString()}`;
-    $('fill').style.width = Math.min(100, ss / target * 100) + '%';
+    $('fill').style.width = Math.max(0, Math.min(100, ss / target * 100)) + '%';
     $('bar').classList.toggle('near', ss / target >= .8);
     $('money').textContent = FAV + money;
-    $('btn-discard').firstChild.textContent = `Discard ${discards}`;
-    $('btn-discard').disabled = discards <= 0 || state !== 'play';
     $('btn-swap').disabled = state === 'play' && law('stern');
+    $('btn-swap').hidden = ahead() < 1;
     $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${drawPile.length}/${bag.length}` : `Stones ${bag.length}`;
     $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : `Harvest · ${shooter.name}`;
   }
@@ -1700,10 +1860,10 @@
   let queueSig = '';
   function renderQueue() {
     const q = $('queue');
-    const pick = has('foresight');
+    const pick = !law('stern');
     queueSig = queue.map(it => it.kind + it.color).join(',');
-    q.innerHTML = '<span class="lbl">Next</span>' + queue.map((it, i) =>
-      `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}" data-i="${i}" aria-label="${i > 0 && law('veil') ? 'Veiled stone' : esc(marbleLabel(it.kind, it.color))}${i === 0 ? ' (loaded)' : ''}"><img src="${i > 0 && law('veil') ? spriteURL(null, 'veiled') : spriteURL(it.color, it.kind)}" alt="">${it.color != null && levels[it.color] > 1 && !(i > 0 && law('veil')) ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
+    q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? '<span class="lbl">Ahead</span>' : '') +
+      `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}${it.mut ? ' mut' : ''}" data-i="${i}" aria-label="${esc(marbleLabel(it.kind, it.color))}${it.mut ? ' (mutated)' : ''}${i === 0 ? ' (loaded)' : ''}"><img src="${spriteURL(it.color, it.kind)}" alt="">${it.color != null && levels[it.color] > 1 ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
     ).join('');
     hud();
   }
@@ -1783,7 +1943,7 @@
     }
     const groups = new Map();
     for (const m of bag) {
-      const k = m.kind + '|' + m.color;
+      const k = m.kind + '|' + m.color + (m.sealed ? '|s' : '');
       if (!groups.has(k)) groups.set(k, { m, n: 0, left: 0 });
       groups.get(k).n++;
       if (drawPile.includes(m)) groups.get(k).left++;
@@ -1795,16 +1955,18 @@
       $('bag-sub').textContent = `${offDesc(o)} Chosen ${rite.chosen.length} of ${max}.`;
       $('btn-bag-do').disabled = !rite.chosen.length;
       $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) => {
-        const c = rite.chosen.filter(m => m.kind + '|' + m.color === k).length, ok = def.ok(g.m, o);
+        const c = rite.chosen.filter(m => m.kind + '|' + m.color + (m.sealed ? '|s' : '') === k).length, ok = def.ok(g.m, o);
         return `<button data-k="${esc(k)}" class="${c ? 'chosen' : ''}" ${ok ? '' : 'disabled'} title="${esc(KINDS[g.m.kind].desc)}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}<br><b>${c ? c + ' of ' : '×'}${g.n}</b></span></button>`;
       }).join('');
       showOverlay('ov-bag', true);
       return;
     }
     $('bag-title').textContent = 'Your reliquary';
-    $('bag-sub').innerHTML = (inRound ? 'Counts show stones still to draw this cycle, out of the total you hold. Hover one to read it. ' : `${bag.length} stones. Hover one to read it. `) + levelLine();
+    const p = mutChance();
+    const dial = p ? `When a stone regrows it may mutate: ${pct(p * (1 - obsShare(p)))} into a better stone, ${pct(p * obsShare(p))} into Obsidian. ` : 'Your stones never mutate. ';
+    $('bag-sub').innerHTML = (inRound ? 'Counts show stones ripe to draw, out of the total you hold; the rest are regrowing. ' : `${bag.length} stones. `) + dial + 'Hover one to read it. ' + levelLine();
     $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) =>
-      `<button data-k="${esc(k)}" title="${esc(KINDS[g.m.kind].desc)}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
+      `<button data-k="${esc(k)}" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
     ).join('');
     if (state === 'play') state = 'paused';
     showOverlay('ov-bag', true);
@@ -1824,8 +1986,9 @@
     if (state === 'title') return setInfo('Choose your officiant. Each one changes how a run plays.');
     let t = curOverseer && state !== 'over' ? `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides: ${esc(lawText(curOverseer))} `
       : `<b>${esc(shooter.name)}</b>: ${esc(shooter.text)} `;
-    if (coarse) t += 'Drag to aim, lift to cast. Lift over the officiant to cancel; tap it to swap.' + (has('foresight') ? ' Tap a stone under “Next” to load it.' : '');
-    else t += has('foresight') ? 'Click a stone under “Next” to load it.' : 'Right-click or click the officiant to swap.';
+    const pw = shooter.power, see = ahead() > 0;
+    if (coarse) t += 'Drag to aim, lift to cast. Lift over the officiant to cancel' + (pw ? `; tap it to use ${pw.name}.` : '.') + (see ? ' Tap a stone under “Ahead” to load it.' : '');
+    else t += (pw ? `Click the officiant or press Q to use ${pw.name}.` : '') + (see ? ' Right-click to swap, or click a stone under “Ahead” to load it.' : '');
     setInfo(t);
   };
 
@@ -1863,7 +2026,7 @@
       phaseT += dt; popTimer -= dt;
       while (popTimer <= 0 && balls.length) {
         const b = balls.pop();
-        if (b.pos >= 0) { burst(b.x, b.y, COLORS[b.color].fill, 5, true); popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .15 }); }
+        if (b.pos >= 0) { burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : '#6b6080', 5, true); popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .15 }); }
         popTimer += .028;
       }
       if (!balls.length && phaseT > 1 && !tallies.length) endRound();
@@ -1904,8 +2067,15 @@
       rewindT -= dt;
       for (const b of balls) b.pos -= REWIND_SPEED * dt;
     } else if (freezeT <= 0 && balls.length) {
-      balls[0].pos += chainSpeed() * dt;
+      balls[0].pos += chainSpeed() * (rushDone ? beatFactor() : 1) * dt;
     }
+    if (rushDone && freezeT <= 0 && state === 'play') {
+      const was = beatPh, dub = dubAt();
+      beatPh += dt / beatPeriod();
+      if (was < dub && beatPh >= dub) beatFx = Math.max(beatFx, .65);
+      if (beatPh >= 1) { beatPh -= 1; beatFx = 1; }
+    }
+    beatFx = Math.max(0, beatFx - dt * 2.5);
     for (let i = 1; i < balls.length; i++) {
       const need = balls[i - 1].pos + D;
       if (balls[i].pos < need) balls[i].pos = need;
@@ -1915,7 +2085,7 @@
     // gaps with matching colours on both sides pull back together
     for (let i = 1; i < balls.length; i++) {
       const gap = balls[i].pos - balls[i - 1].pos - D;
-      if (gap > 1.5 && balls[i].color === balls[i - 1].color && balls[i - 1].pos >= 0) {
+      if (gap > 1.5 && balls[i].color != null && balls[i].color === balls[i - 1].color && balls[i - 1].pos >= 0) {
         let e = i;
         while (e + 1 < balls.length && touching(e, e + 1)) e++;
         const mv = Math.min(PULL * dt, gap);
@@ -1942,7 +2112,7 @@
       cyc(s.it);
       s.trail.push([s.x, s.y]); if (s.trail.length > 7) s.trail.shift();
       const res = advance(s, Math.hypot(s.vx, s.vy) * dt, null);
-      if (res === 'out') toDiscard(s.it);
+      if (res === 'out') { toDiscard(s.it); if (s.it.kind !== 'hook') waste(s); }
       else if (res !== null) onHit(s, res);
       else keep.push(s);
     }
@@ -2066,8 +2236,15 @@
 
     const hf = headFrac();
     const [ex, ey] = pp(L);
+    // Heartbeat: the altar throbs on every beat, harder as the head comes near
+    if (state === 'play' && beatFx > 0) {
+      const k = beatFx * (.3 + .7 * Math.min(1, hf)) * (reduceMotion ? .5 : 1), rr = 34 + 26 * (1 - beatFx);
+      const g = ctx.createRadialGradient(ex, ey, 3, ex, ey, rr);
+      g.addColorStop(0, `rgba(255,60,40,${.5 * k})`); g.addColorStop(1, 'rgba(255,60,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr, 0, TAU); ctx.fill();
+    }
     if (hf > .6 && state !== 'title') {
-      const k = Math.min(1, (hf - .6) / .35) * (.65 + .35 * Math.sin(performance.now() / 140));
+      const k = Math.min(1, (hf - .6) / .35) * (.65 + .35 * (state === 'play' ? beatFx : Math.sin(performance.now() / 140)));
       const g = ctx.createRadialGradient(ex, ey, 4, ex, ey, 60);
       g.addColorStop(0, `rgba(255,70,40,${.55 * k})`); g.addColorStop(1, 'rgba(255,70,40,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 60, 0, TAU); ctx.fill();
@@ -2080,13 +2257,24 @@
     }
     drawGlyphBands();
 
+    // the Veiled's veil over the first quarter of the conduit
+    const veilTo = law('veil') && state !== 'title' ? L * VEIL : 0;
+    if (veilTo) {
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(LX[0], LY[0]);
+      for (let i = 4; i <= veilTo; i += 4) ctx.lineTo(LX[i], LY[i]);
+      ctx.lineWidth = R * 2 + 10; ctx.strokeStyle = 'rgba(40,24,64,.55)'; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(176,140,255,.35)'; ctx.setLineDash([2, 8]); ctx.stroke();
+      ctx.restore();
+    }
     // tribute (stones roll: rotation follows distance travelled)
     for (const b of balls) {
       if (b.dp >= L || b.dp < -330) continue;
+      if (b.dp < veilTo) { const [vx, vy] = pp(b.dp); drawMarble(vx, vy, null, 'veiled', 1, b.pos < 0 ? .55 : 1); continue; }
       let [x, y] = pp(b.dp);
       if (b.ins) { const f = b.ins.t / .1; x = b.ins.x + (x - b.ins.x) * f; y = b.ins.y + (y - b.ins.y) * f; }
       const sc = 1 + (b.squash || 0) * .18;
-      drawMarble(x, y, b.color, b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R);
+      drawMarble(x, y, b.color, b.kind === 'obsidian' && b.cr ? 'obsidianc' : b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R);
     }
 
     // pop flashes
@@ -2128,7 +2316,7 @@
     aimHint = null;
     if (state === 'play' && cur) {
       const ev = evalShot(aim, cur);
-      const good = ev && !ev.miss && ev.size >= 3;
+      const good = ev && !ev.miss && ev.size >= 3 && !(law('veil') && balls[ev.j].pos < L * VEIL);
       if (good && ev.onGlyph) aimHint = balls[ev.j].pos;
       ctx.save();
       ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5;
@@ -2186,7 +2374,7 @@
 
     // danger vignette
     if (hf > .75 && (state === 'play' || state === 'lose')) {
-      const k = Math.min(1, (hf - .75) / .2) * (.55 + .45 * Math.sin(performance.now() / 160));
+      const k = Math.min(1, (hf - .75) / .2) * (.55 + .45 * (state === 'play' ? beatFx : Math.sin(performance.now() / 160)));
       const g = ctx.createRadialGradient(CX, CY, 200, CX, CY, 430);
       g.addColorStop(0, 'rgba(200,30,20,0)'); g.addColorStop(1, `rgba(200,30,20,${.45 * k})`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -2489,6 +2677,21 @@
   function drawShooter() {
     const f = shooter.power ? Math.min(1, charge / shooter.power.charge) : 0;
     const t = performance.now() / 1000;
+    // The power's charge rings the officiant on its dais, and the ring pulses when the power is ready.
+    if (shooter.power && state !== 'title') {
+      const muz = law('muzzle'), rd = f >= 1 && !muz;
+      ctx.save(); ctx.translate(CX, CY); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 47, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,6,6,.75)'; ctx.stroke();
+      if (!muz && f > 0) {
+        ctx.beginPath(); ctx.arc(0, 0, 47, -Math.PI / 2, -Math.PI / 2 + f * TAU);
+        ctx.lineWidth = rd ? 3.5 : 2.5; ctx.strokeStyle = rd ? '#7ff5e4' : '#2fa898'; ctx.stroke();
+      }
+      if (rd && !reduceMotion) {
+        const p = .5 + .5 * Math.sin(t * 5);
+        ctx.beginPath(); ctx.arc(0, 0, 50 + p * 3, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(127,245,228,${.2 + .4 * p})`; ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.save(); ctx.translate(CX, CY);
     RIGS[shooter.id](ctx, aim, t, f, { recoil, armed: grabArmed, still: stillT > 0 && state === 'play', clock: clockT });
     ctx.restore();
@@ -2505,9 +2708,13 @@
       const it = resolveMirror(queue[0]);
       drawMarble(tx, ty, it.color, it.kind);
     }
-    if (queue[1]) {
-      if (law('veil')) drawMarble(CX, CY, null, 'veiled', .62);
-      else drawMarble(CX, CY, queue[1].color, queue[1].kind, .62);
+    // With sight bought, the next stone waits in a flesh socket at the officiant's back, opposite its aim.
+    if (ahead() > 0 && queue[1]) {
+      const bx = CX - Math.cos(aim) * 31, by = CY - Math.sin(aim) * 31;
+      ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, TAU); ctx.fillStyle = '#5a1d1a'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#c98a7a'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, 8.2, 0, TAU); ctx.fillStyle = '#120808'; ctx.fill();
+      drawMarble(bx, by, queue[1].color, queue[1].kind, .62);
     }
   }
   // Per-officiant burst when a stone leaves it.
@@ -2667,20 +2874,20 @@
     const [x, y] = toLocal(e);
     const onLauncher = Math.hypot(x - CX, y - CY) < 40;
     if (e.pointerType === 'mouse') {
-      if (onLauncher) swap(); else { setAim(e); fire(); }
+      if (onLauncher) officiantTap(); else { setAim(e); fire(); }
     } else {
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       cv._touch = { onLauncher, id: e.pointerId };
       if (!onLauncher) setAim(e);
     }
   });
-  // Touch: drag to aim, lift to fire. Lifting over the launcher cancels; a tap on the launcher swaps.
+  // Touch: drag to aim, lift to fire. Lifting over the launcher cancels; a tap on the launcher uses the power.
   cv.addEventListener('pointerup', e => {
     const t = cv._touch; cv._touch = null;
     if (state !== 'play' || e.pointerType === 'mouse' || !t || t.id !== e.pointerId) return;
     const [x, y] = toLocal(e);
     const near = Math.hypot(x - CX, y - CY) < 40;
-    if (t.onLauncher) { if (near) swap(); }
+    if (t.onLauncher) { if (near) officiantTap(); }
     else if (!near) { setAim(e); fire(); }
   });
   cv.addEventListener('pointercancel', () => { cv._touch = null; });
@@ -2688,7 +2895,6 @@
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
-    else if (e.key === 'd' || e.key === 'D') discardCurrent();
     else if (e.key === 'q' || e.key === 'Q') usePower();
     else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
@@ -2752,7 +2958,6 @@
     showOverlay('ov-shop'); hud(); saveShop();
   });
   $('btn-swap').addEventListener('click', swap);
-  $('btn-discard').addEventListener('click', discardCurrent);
   $('btn-power').addEventListener('click', usePower);
   $('btn-bag').addEventListener('click', () => { if (state === 'play' || state === 'shop') openBag('view'); });
   $('btn-shop-bag').addEventListener('click', () => openBag('view'));
@@ -2795,7 +3000,6 @@
   $('queue').addEventListener('pointerover', e => {
     const b = e.target.closest('[data-i]'); if (!b) return;
     const it = queue[+b.dataset.i]; if (!it) return;
-    if (+b.dataset.i > 0 && law('veil')) return setInfo('<b>Veiled</b>: the overseer hides what comes next.');
     setInfo(`<b>${esc(marbleLabel(it.kind, it.color))}</b>: ${esc(KINDS[it.kind].desc)}${it.note ? ' ' + esc(it.note) : ''}`);
   });
   $('queue').addEventListener('pointerleave', defaultInfo);
@@ -2822,14 +3026,14 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, discards, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats }; },
+    get s() { return { ahead: ahead(), state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; },
     step(dt) { update(dt); },
     pick(id) { pickedShooter = id; },
     setCharge(v) { charge = v; },
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
-    setAim(a) { aim = a; }, fire, swap, discardCurrent, evalShot, buy, nextRound, newRun, reroll, usePower,
+    setAim(a) { aim = a; }, fire, swap, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; },
     swear, get covOffer() { return covOffer; }, get covenants() { return covenants; },
