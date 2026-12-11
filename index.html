@@ -315,9 +315,10 @@
         <h1>Obsidian Rite</h1>
         <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Your reliquary holds only so many stones for each rite. Let the tribute reach the altar, or run out of stones before the quota is met, and you are offered in its place.</p>
         <ol class="rules">
-          <li>Aim with the mouse or your finger. Click or release to cast.</li>
+          <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
           <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo.</li>
-          <li>Each break yields <b>Shards × Mult</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next.</li>
+          <li>Each break yields <b>Shards × Mult</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
+          <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
           <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, spend Favour on relics and stones.</li>
         </ol>
         </div>
@@ -394,6 +395,7 @@
 
   <div class="controls">
     <button id="btn-swap">Swap<kbd>Space</kbd></button>
+    <button id="btn-aside">Set aside 2<kbd>X</kbd></button>
     <button id="btn-bag">Stones 12<kbd>B</kbd></button>
     <button id="btn-power" hidden><span class="pfill" id="pfill"></span><span class="ptext" id="ptext">Power</span><kbd>Q</kbd></button>
     <div class="queue" id="queue"></div>
@@ -442,6 +444,11 @@
     bomb:      { name: 'Rupture',   colored: false, cost: 5, desc: 'Blows apart the stone it hits and up to 2 on each side.' },
     frost:     { name: 'Stasis',    colored: false, cost: 4, desc: 'Holds the tribute still for 5 seconds.' },
     rewind:    { name: 'Ebb',       colored: false, cost: 5, desc: 'Drags the whole tribute backwards.' },
+    // Rule-breakers (11.12.2026, the special stones paper): stones that bend how groups form and score.
+    keystone:  { name: 'Keystone',  colored: true,  cost: 4, desc: 'A group with a Keystone in it breaks at 2 stones instead of 3.' },
+    lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Mult on its break for each lap it crossed.' },
+    boomerang: { name: 'Boomerang', colored: true,  cost: 6, desc: 'When it breaks, it comes back to your reliquary to cast again this rite.' },
+    hollow:    { name: 'Hollow',    colored: false, cost: 5, desc: 'Matches every mineral: it joins whichever group beside it is bigger. Scores no Shards itself.' },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
     obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Mult on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
@@ -490,7 +497,7 @@
     domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Mult.' },
     molasses:   { cost: 5, name: 'Copal Resin',   desc: 'The tribute moves 25% slower.' },
     piggy:      { cost: 4, name: 'Tithe Jar',     desc: `Earn ${FAV}1 for every group of 5 or more.` },
-    foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See the next 2 stones. Tap one to load it.' },
+    foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See 2 more stones ahead. Tap one to load it.' },
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
     steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 misses in each rite come back to your reliquary.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
@@ -511,6 +518,9 @@
     graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
     chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Mult for every mutation this harvest.' },
     pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Mult for every 8 stones in your reliquary that never have.' },
+    // Rule-breakers (11.12.2026)
+    seam:       { cost: 6, name: 'Fault Seam',    desc: 'A single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
+    avalanche:  { cost: 6, name: 'Avalanche',     desc: 'When a group breaks, the stone on each side of it breaks too and scores.' },
   };
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
   const charmDesc = c => typeof CHARMS[c.key].desc === 'function' ? CHARMS[c.key].desc(c.color) : CHARMS[c.key].desc;
@@ -542,7 +552,7 @@
       eyes: [[-17, -4, 9, 4, -.35], [17, -4, 9, 4, .35]], ribs: 7, sweep: .5 },
     forbid:   { name: 'The Abstainer', color: '#e2453a', law: ov => `${COLORS[ov.color].name} is forbidden: breaking it yields nothing.`,
       eyes: [[0, -6, 11, 9, 0]], ribs: 5, sweep: 0 },
-    stern:    { name: 'The Stern',     color: '#e9e1cf', law: 'No swapping, and every miss burns 2 more stones from your reliquary.',
+    stern:    { name: 'The Stern',     color: '#e9e1cf', law: 'No swapping or setting aside, and every miss burns 2 more stones from your reliquary.',
       eyes: [[-16, -4, 9, 2.4, 0], [16, -4, 9, 2.4, 0]], ribs: 9, sweep: 0, flat: true },
     veil:     { name: 'The Veiled',    color: '#b08cff', law: 'A veil hides the tribute along the first quarter of the conduit.',
       eyes: [[-18, -2, 6, 5, 0], [0, -10, 7, 6, 0], [18, -2, 6, 5, 0]], ribs: 6, sweep: .2, veil: true },
@@ -581,7 +591,10 @@
   // still falling by .2 a cycle, so they run from 120 to 33,000 (was 250,000). The bot wins about half its runs
   // (52% of 288), losing 5 to 17% of those that reach each cycle from 3 on; a bot that buys nothing is dead by
   // cycle 3 or 4 in every run; one that sprays casts from cycle 5 on wins 3 to 15% (it won 61% before A1).
-  const BASE1 = 120, GROWTH0 = 2.75, GROWTH_STEP = .2;
+  // Luck tools (11.12.2026): seeing a stone ahead, setting aside and the reserve are worth about half again the
+  // quota to the bot, so BASE1 went from 120 to 180 (quotas 180 to 49,000): 44% of 240 runs won, each cycle from 3
+  // on ending 10 to 15% of the runs that reach it.
+  const BASE1 = 180, GROWTH0 = 2.75, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -826,7 +839,7 @@
       bomb: ['#8a6a5a', '#3a2420', '#120807'], frost: ['#e8fffb', '#8fe3d6', '#2f7a70'],
       rewind: ['#d2bfff', '#8a63e0', '#3a2272'], twin: ['#ffffff', '#c9ced6', '#5d6672'],
       mirror: ['#a49dbd', '#2a2735', '#08070c'], hook: ['#f2ead8', '#c9bc9e', '#5e5440'],
-      veiled: ['#4a4450', '#1c1920', '#070608'],
+      veiled: ['#4a4450', '#1c1920', '#070608'], hollow: ['#fbf7ee', '#c9c2b2', '#5f584a'],
       obsidian: ['#9a8fb8', '#2a2335', '#050308'], obsidianc: ['#9a8fb8', '#2a2335', '#050308'],
     };
     if (color != null) ({ light: hi, fill: base, dark: lo } = COLORS[color]);
@@ -954,6 +967,25 @@
           x.beginPath(); x.moveTo(o - r * .05, o - r * .3); x.lineTo(o + r * .05, o - r * .8); x.stroke();
         }
         break;
+      case 'keystone': // a wedge-shaped capstone
+        x.fillStyle = 'rgba(255,255,255,.88)'; x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(o - r * .5, o - r * .45); x.lineTo(o + r * .5, o - r * .45); x.lineTo(o + r * .26, o + r * .5); x.lineTo(o - r * .26, o + r * .5); x.closePath(); x.fill(); x.stroke();
+        break;
+      case 'lance': // a spearhead through the stone
+        x.strokeStyle = 'rgba(255,255,255,.92)'; x.lineWidth = 1.8;
+        x.beginPath(); x.moveTo(o - r * .75, o + r * .75); x.lineTo(o + r * .35, o - r * .35); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,.95)';
+        x.beginPath(); x.moveTo(o + r * .78, o - r * .78); x.lineTo(o + r * .12, o - r * .48); x.lineTo(o + r * .48, o - r * .12); x.closePath(); x.fill();
+        break;
+      case 'boomerang': // a curved blade
+        x.strokeStyle = 'rgba(255,214,140,.95)'; x.lineWidth = 3; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .05, o - r * .05, o - r * .1, o + r * .6); x.stroke();
+        x.beginPath(); x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .1, o - r * .55, o + r * .6, o - r * .1); x.stroke();
+        break;
+      case 'hollow': // a clear shell with nothing inside
+        x.fillStyle = 'rgba(12,10,11,.82)'; x.beginPath(); x.arc(o, o, r * .42, 0, TAU); x.fill();
+        ring('rgba(255,255,255,.9)', 1.4, r * .42);
+        break;
       case 'veiled':
         x.strokeStyle = 'rgba(163,243,230,.8)'; x.lineWidth = 1.3;
         x.beginPath(); x.moveTo(o - r * .55, o); x.quadraticCurveTo(o, o - r * .45, o + r * .55, o); x.quadraticCurveTo(o, o + r * .45, o - r * .55, o); x.stroke();
@@ -988,6 +1020,7 @@
   let bag = [], drawPile = [], discardPile = [], queue = [], charms = [];
   let balls = [], shots = [], lastFired = null;
   let freezeT = 0, stillT = 0, rewindT = 0, roundT = 0, rushDone = false, cascade = 0, wastes = 0, drawCount = 0;
+  let DRY = null; // set while the combo preview plays a cast out on a copy of the tribute (see foretell)
   let chainColors = [0, 1, 2, 3], aim = -Math.PI / 2, cool = 0, phaseT = 0, popTimer = 0;
   let charge = 0, grabArmed = false;
   let offers = [], rerollCost = 2, bagMode = 'view';
@@ -1008,14 +1041,22 @@
   const has = k => charms.some((c, i) => c.key === k && !off(i));
   const law = id => !!curOverseer && curOverseer.id === id;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time. You see only your loaded stone; seeing
-  // ahead is bought (Seer's Eye, Second Sight), and any stone you can see ahead can be loaded in its place.
-  const qLen = () => 1 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
+  // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
+  // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the relics see further. Any stone you
+  // can see ahead can be loaded in place of the loaded one.
+  const qLen = () => 2 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
   const ahead = () => qLen() - 1;
   const touching = (i, j) => balls[j].pos - balls[i].pos <= D + 1.5;
   const headFrac = () => balls.length ? balls[balls.length - 1].pos / L : 0;
   const fmt = n => Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toString();
   const toDiscard = it => { if (it && it.m && bag.includes(it.m)) discardPile.push(it.m); };
+  // Luck tools (11.12.2026). Set aside: twice a rite the loaded stone can go to the bottom of the reliquary, as it is
+  // (a stone a power changed stays changed); held keeps it until it is drawn again. Reserve: when a rite is met, copies
+  // of half the stones you did not cast (up to 8, never Obsidian) join the next rite as temporary stones, cast once.
+  const ASIDES = 2, RESERVE_CAP = 8;
+  let asides = 0, held = new Map(), reserve = [], riteSize = 0;
+  const asidesLeft = () => ASIDES - asides;
+  const tempStone = r => ({ kind: r.kind, color: r.color, temp: true });
   const rand = a => a[Math.random() * a.length | 0];
 
   // A1 finite reliquary (10.12.2026): the reliquary is the rite's budget. You start with 8 raw stones of each mineral
@@ -1074,6 +1115,7 @@
   function drawOne() {
     if (!drawPile.length) return null;
     const m = drawPile.pop();
+    const kept = held.get(m); if (kept) { held.delete(m); return kept; }
     drawCount++;
     const it = { m, kind: m.kind, color: m.color };
     if (m.fresh) { it.note = 'Mutated as it regrew.'; it.mut = true; m.fresh = false; }
@@ -1092,7 +1134,7 @@
   const stonesLeft = () => drawPile.length + queue.length;
   // A stone back into the rite (a Geode's, a returned miss, a Wellspring's): it goes into the draw pile at random.
   function returnStone(m) {
-    if (!m || !bag.includes(m)) return;
+    if (!m || !(bag.includes(m) || m.temp)) return;
     const i = discardPile.indexOf(m); if (i >= 0) discardPile.splice(i, 1);
     if (drawPile.includes(m) || queue.some(q => q.m === m)) return;
     drawPile.splice(Math.random() * (drawPile.length + 1) | 0, 0, m);
@@ -1165,19 +1207,57 @@
     return v;
   }
 
-  function runBounds(k) {
-    const c = balls[k].color;
+  // ---------- Matching ----------
+  // Rule-breakers (11.12.2026): a Hollow stone is wild, matching every mineral; a group with a Keystone in it
+  // breaks at 2; under Fault Seam a single stone of another mineral no longer splits a group, and breaks with it.
+  const wild = b => b.kind === 'hollow';
+  // can these two stones meet across a gap and pull together?
+  const joins = (a, b) => wild(a) ? (wild(b) || b.color != null) : wild(b) ? a.color != null : a.color != null && a.color === b.color;
+  function runOf(k, c) {
+    const ok = b => b.pos >= 0 && (wild(b) || b.color === c);
+    const odd = b => b.pos >= 0 && !wild(b) && b.color != null && b.color !== c; // a stone of another mineral
+    const seam = has('seam');
     let lo = k, hi = k;
-    if (c == null) return [k, k];
-    while (lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].color === c) lo--;
-    while (hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].color === c) hi++;
-    return [lo, hi];
+    for (;;) {
+      if (lo > 0 && touching(lo - 1, lo) && ok(balls[lo - 1])) lo--;
+      else if (seam && lo > 1 && touching(lo - 1, lo) && touching(lo - 2, lo - 1) && odd(balls[lo - 1]) && ok(balls[lo - 2])) lo -= 2;
+      else break;
+    }
+    for (;;) {
+      if (hi < balls.length - 1 && touching(hi, hi + 1) && ok(balls[hi + 1])) hi++;
+      else if (seam && hi < balls.length - 2 && touching(hi, hi + 1) && touching(hi + 1, hi + 2) && odd(balls[hi + 1]) && ok(balls[hi + 2])) hi += 2;
+      else break;
+    }
+    let count = 0, key = false;
+    for (let i = lo; i <= hi; i++) if (ok(balls[i])) { count++; if (balls[i].kind === 'keystone') key = true; }
+    return { lo, hi, col: c, count, need: key ? 2 : 3 };
+  }
+  // The group the stone at k belongs to. A Hollow takes whichever mineral beside it makes the bigger group.
+  function runBounds(k) {
+    const b = balls[k], none = { lo: k, hi: k, col: null, count: 1, need: 3 };
+    if (!wild(b)) return b.color == null ? none : runOf(k, b.color);
+    const cs = new Set();
+    let i = k; while (i > 0 && touching(i - 1, i) && balls[i - 1].pos >= 0 && wild(balls[i - 1])) i--;
+    if (i > 0 && touching(i - 1, i) && balls[i - 1].pos >= 0 && balls[i - 1].color != null) cs.add(balls[i - 1].color);
+    i = k; while (i < balls.length - 1 && touching(i, i + 1) && wild(balls[i + 1])) i++;
+    if (i < balls.length - 1 && touching(i, i + 1) && balls[i + 1].color != null) cs.add(balls[i + 1].color);
+    let best = none;
+    for (const c of cs) { const r = runOf(k, c); if (best.col == null || r.count > best.count || (r.count === best.count && r.hi - r.lo > best.hi - best.lo)) best = r; }
+    return best;
   }
   function checkMatch(k) {
     if (k < 0 || k >= balls.length || balls[k].pos < 0) return false;
-    const [lo, hi] = runBounds(k);
-    if (hi - lo + 1 >= 3) { pop(lo, hi); return true; }
-    return false;
+    const g = runBounds(k);
+    if (DRY && DRY.first == null) DRY.first = g.col == null ? 0 : g.count;
+    if (g.col == null || g.count < g.need) return false;
+    let { lo, hi } = g, extra = 0;
+    // Avalanche: the stone on each side of the group breaks with it (Obsidian only cracks, as ever)
+    if (has('avalanche')) {
+      if (lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].kind !== 'obsidian') { lo--; extra++; }
+      if (hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].kind !== 'obsidian') { hi++; extra++; }
+    }
+    pop(lo, hi, { col: g.col, extra });
+    return true;
   }
 
   function pop(lo, hi, opts = {}) {
@@ -1194,22 +1274,23 @@
       rings.push({ x: o.x, y: o.y, t: 0, life: .3, color: '#b9a7d6', r0: 6, r1: 22 });
       if (o.cr === 3) { const i = balls.indexOf(o); if (i >= 0) { balls.splice(i, 1); grp.push(o); glass++; } }
     }
-    for (const o of grp) if (o.kind === 'obsidian' && o.ref && bag.includes(o.ref)) removeFromBag(o.ref);
+    if (!DRY) for (const o of grp) if (o.kind === 'obsidian' && o.ref && bag.includes(o.ref)) removeFromBag(o.ref);
     cascade++;
-    const n = grp.length;
-    let shards = 0, mult = opts.bomb ? 2 : 1 + (n - 3), cash = 0, xmult = 1;
+    // n counts every stone broken; core leaves out the ones an Avalanche dragged along, for the size-based bonuses
+    const n = grp.length, core = n - (opts.extra || 0);
+    let shards = 0, mult = opts.bomb ? 2 : Math.max(1, 1 + (core - 3)), cash = 0, xmult = 1;
     const fired = new Set(), notes = [];
     const echoes = grp.filter(b => b.kind === 'echo').length;
     // per-marble effects; Echo marbles make the whole group trigger again
     for (let rep = 0; rep <= echoes; rep++) {
       for (const b of grp) {
-        if (b.kind === 'obsidian') continue;
+        if (b.kind === 'obsidian' || b.kind === 'hollow') continue;
         shards += 10;
         if (b.color != null && levels[b.color] > 1 && !law('leveller')) shards += LEVEL_SHARDS * (levels[b.color] - 1);
         if (b.kind === 'steel') shards += 30;
         else if (b.kind === 'gilded') { cash += 1; if (has('goldstd')) { mult += 2; fired.add('goldstd'); } }
         else if (b.kind === 'glass') xmult *= 1.5;
-        else if (b.kind === 'lucky') {
+        else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
           const k = has('fourleaf') ? 2 : 1;
           if (Math.random() < k / 3) { mult += 8; notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
           if (Math.random() < k / 6) { cash += 2; notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
@@ -1217,13 +1298,16 @@
       }
     }
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
-    if (glass) stats.glass = (stats.glass || 0) + glass;
+    if (glass && !DRY) stats.glass = (stats.glass || 0) + glass;
     if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
     // once-only effects
-    let shattered = 0, seeds = 0, zaps = 0, midas = false, welled = 0;
+    let shattered = 0, seeds = 0, zaps = 0, midas = false, welled = 0, back = 0;
     for (const b of grp) {
+      if (b.kind === 'lance' && b.laps) xmult *= 1.5 ** b.laps;
+      if (b.kind === 'boomerang' && b.ref && !DRY && (bag.includes(b.ref) || b.ref.temp)) { returnStone(b.ref); back++; }
+      if (DRY) { if (b.kind === 'shock') zaps += has('conductor') ? 4 : 2; if (b.kind === 'midas') midas = true; continue; }
       // (only if the stone it came from is still Brittle: it may have regrown and mutated since it was cast)
       if (b.kind === 'glass' && b.ref && b.ref.kind === 'glass' && Math.random() < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
       if (b.kind === 'seed') {
@@ -1235,7 +1319,7 @@
     }
     for (const g of touched) {
       if (g.key === 'cond' && !opts.bomb) { zaps += 2; g.flare = 1; }
-      else if (g.key === 'well') {
+      else if (g.key === 'well' && !DRY) {
         for (const b of grp) if (b.ref && b.kind !== 'obsidian' && discardPile.includes(b.ref)) { returnStone(b.ref); welled++; }
         if (welled) g.flare = 1;
       }
@@ -1249,8 +1333,10 @@
       notes.push(['ANOINTED', '#ffd56b']);
     }
     if (zaps && !opts.bomb) {
-      const col = grp[0].color;
-      for (let z = 0; z < zaps; z++) {
+      const col = opts.col;
+      // where the lightning lands is chance: a preview counts its Shards but leaves the stones in place
+      if (DRY) { let c = 0; for (const b of balls) if (b.pos >= 0 && b.color === col) c++; shards += 15 * Math.min(zaps, c); }
+      else for (let z = 0; z < zaps; z++) {
         const cands = []; balls.forEach((b, i) => { if (b.pos >= 0 && b.color === col) cands.push(i); });
         if (!cands.length) break;
         const i = rand(cands), b = balls[i];
@@ -1263,16 +1349,16 @@
       notes.push(['ARC', '#fff36b']);
     }
     if (has('pockets')) { shards += bag.length; fired.add('pockets'); }
-    const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && grp[0].color === curOverseer.color) || (law('exact') && n < 4 && cascade < 2));
+    const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && core < 4 && cascade < 2));
     if (!law('effacer')) for (const g of glyphs) if (g.key === 'hunger') {
-      if (!willReject && n >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
+      if (!willReject && core >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
       if (g.n) mult += g.n;
     }
     if (cascade > 1) mult += cascade - 1;
-    const col = opts.bomb ? null : grp[0].color;
+    const col = opts.bomb ? null : opts.col;
     if (col != null && levels[col] > 1 && !law('leveller')) mult += LEVEL_MULT * (levels[col] - 1);
     charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; fired.add('lens' + i); } });
-    if (has('haul') && !opts.bomb && n > 3) { mult += 2 * (n - 3); fired.add('haul'); }
+    if (has('haul') && !opts.bomb && core > 3) { mult += 2 * (core - 3); fired.add('haul'); }
     if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); fired.add('hoarder'); }
     if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
     if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
@@ -1287,17 +1373,25 @@
     if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
     if (opts.bomb && has('bigbang')) { mult *= 2; fired.add('bigbang'); }
     if (stillT > 0) { mult *= 2; notes.push(['STILLNESS ×2', '#f0c8ff']); }
-    if (has('piggy') && n >= 5) { cash += 1; fired.add('piggy'); }
-    if (shooter.id === 'tally' && n >= 4 && !law('muzzle')) cash += 1;
+    if (has('piggy') && core >= 5) { cash += 1; fired.add('piggy'); }
+    if (shooter.id === 'tally' && core >= 4 && !law('muzzle')) cash += 1;
     // overseers' laws
     if (law('fracture')) mult *= .25;
     let rejected = null;
-    if (law('forbid') && !opts.bomb && grp[0].color === curOverseer.color) rejected = 'FORBIDDEN';
-    else if (law('exact') && !opts.bomb && n < 4 && cascade < 2) rejected = 'REJECTED';
+    if (law('forbid') && !opts.bomb && opts.col === curOverseer.color) rejected = 'FORBIDDEN';
+    else if (law('exact') && !opts.bomb && core < 4 && cascade < 2) rejected = 'REJECTED';
     if (rejected) { cash = 0; fired.clear(); notes.length = 0; }
     if (law('miser')) cash = 0;
     mult = Math.round(mult * 10) / 10;
     const gain = rejected ? 0 : Math.round(shards * mult);
+    if (DRY) { // a preview: tally the break and stop before anything is paid, shown or kept
+      DRY.pops++; DRY.gain += gain; DRY.broken += n; DRY.combo = Math.max(DRY.combo, cascade); DRY.cash += cash;
+      for (const b of grp) if (b.src) DRY.marks.push(b.src, cascade);
+      if (gain > DRY.best) { DRY.best = gain; DRY.shards = shards; DRY.mult = mult; }
+      if (DRY.pops === 1) { DRY.s1 = shards; DRY.m1 = mult; DRY.rejected = rejected; }
+      money += cash;
+      return;
+    }
     score += gain; money += cash;
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
@@ -1328,6 +1422,7 @@
     if (shattered) floats.push({ x: mid.x, y: ny, text: 'SHATTERED', color: '#b0d0ff', size: 12, t: 0, life: 1.3 });
     if (seeds) floats.push({ x: mid.x, y: ny + 16, text: `+${seeds} STONE${seeds > 1 ? 'S' : ''}`, color: '#8fe36b', size: 12, t: 0, life: 1.3 });
     if (welled) floats.push({ x: mid.x, y: ny + 32, text: `${welled} STONE${welled > 1 ? 'S' : ''} BACK`, color: GLYPHS.well.color, size: 12, t: 0, life: 1.3 });
+    if (back) floats.push({ x: mid.x, y: ny + 48, text: 'BOOMERANG BACK', color: '#ffc46b', size: 12, t: 0, life: 1.3 });
     for (let i = 0; i < cash; i++) coins.push({ x: mid.x + (Math.random() - .5) * 20, y: mid.y, t: -i * .07, sx: mid.x, sy: mid.y });
     if (fired.size) pulseCharms(fired);
     if (has('undertow')) rewindT = Math.max(rewindT, .18);
@@ -1377,9 +1472,13 @@
 
   // ---------- Shot tracing (shared by real shots, the aim guide and the test bot) ----------
   const LIM = (D - 3) * (D - 3);
+  // A cast moves in steps of exactly 5, carrying the remainder between frames, so a real cast meets the tribute at the
+  // same point the aim guide and the combo preview traced.
   function advance(s, dist, path) {
-    const steps = Math.max(1, Math.ceil(dist / 5)), d = dist / steps;
-    for (let i = 0; i < steps; i++) {
+    const d = 5;
+    s.rem = (s.rem || 0) + dist;
+    while (s.rem >= d) {
+      s.rem -= d;
       const sp = Math.hypot(s.vx, s.vy);
       s.x += s.vx / sp * d; s.y += s.vy / sp * d;
       if (s.bounces > 0 && (s.x < R || s.x > W - R || s.y < R || s.y > H - R)) {
@@ -1389,7 +1488,18 @@
         if (path) path.push([s.x, s.y]);
       } else if (s.x < -30 || s.x > W + 30 || s.y < -30 || s.y > H + 30) return 'out';
       let hit = -1;
-      for (let j = 0; j < balls.length; j++) {
+      const ld = s.lead, k = s.k = (s.k || 0) + 1;
+      if (ld) { // a traced cast: test against where the tribute will be when it gets there
+        const push = ld.push[Math.min(k, ld.push.length - 1)], back = ld.back[Math.min(k, ld.back.length - 1)], reach = 29 + Math.abs(push) + back;
+        for (let j = 0; j < balls.length; j++) {
+          const b = balls[j];
+          if (Math.abs(b.x - s.x) > reach || Math.abs(b.y - s.y) > reach) continue;
+          const at = b.pos + (j < ld.n ? push : 0) - back;
+          if (at < 0) continue;
+          const [x, y] = pp(at), ex = x - s.x, ey = y - s.y;
+          if (ex * ex + ey * ey < LIM) { hit = j; break; }
+        }
+      } else for (let j = 0; j < balls.length; j++) {
         const b = balls[j];
         if (b.pos < 0) continue;
         const ex = b.x - s.x, ey = b.y - s.y;
@@ -1398,6 +1508,12 @@
       // Ghost: 1 = waiting for first contact, 2 = passing through, 0 = solid again
       if (s.ghost === 1) { if (hit >= 0) s.ghost = 2; hit = -1; }
       else if (s.ghost === 2) { if (hit < 0) s.ghost = 0; hit = -1; }
+      // Lance: at each lap it meets, look along its line; if it would meet another lap, it passes through this one
+      if (hit >= 0 && s.lance) {
+        const t = { ...s, lance: false, ghost: 2 };
+        const r = advance(t, 2600, null);
+        if (r !== null && r !== 'out') { s.ghost = 2; s.laps = (s.laps || 0) + 1; hit = -1; }
+      }
       if (hit >= 0) return hit;
     }
     return null;
@@ -1405,39 +1521,86 @@
   function newProjectile(a, it, speed) {
     const dx = Math.cos(a), dy = Math.sin(a);
     return { x: CX + dx * 30, y: CY + dy * 30, vx: dx * speed, vy: dy * speed, it,
-      bounces: shooter.id === 'lattice' && !law('muzzle') ? 2 : 0, ghost: it && it.kind === 'ghost' ? 1 : 0, trail: [] };
+      bounces: shooter.id === 'lattice' && !law('muzzle') ? 2 : 0, ghost: it && it.kind === 'ghost' ? 1 : 0, lance: !!it && it.kind === 'lance', laps: 0, trail: [] };
   }
   function sideAfter(j, x, y) {
     const [ax, ay] = pp(balls[j].pos + D / 2), [bx, by] = pp(balls[j].pos - D / 2);
     return (ax - x) ** 2 + (ay - y) ** 2 < (bx - x) ** 2 + (by - y) ** 2;
   }
-  function runSizeIfInserted(j, after, color) {
-    let n = 1;
-    let i = after ? j : j - 1, ok = after ? true : (j > 0 && touching(j - 1, j));
-    while (ok && i >= 0 && balls[i].pos >= 0 && balls[i].color === color) { n++; ok = i > 0 && touching(i - 1, i); i--; }
-    i = after ? j + 1 : j; ok = after ? (j + 1 < balls.length && touching(j, j + 1)) : true;
-    while (ok && i < balls.length && balls[i].color === color) { n++; ok = i + 1 < balls.length && touching(i, i + 1); i++; }
-    return n;
+  // Combo preview (11.12.2026): play the cast out on a copy of the tribute, its whole cascade included, with gaps
+  // closing at once, and report what it would break and score. Chance is left out: Omen rolls, where lightning
+  // lands, and Brittle shattering. Stones under the Veiled's veil count as unknown and match nothing.
+  function foretell(it, j, x, y, laps, ld, k) {
+    const keep = { balls, cascade, money, parts, popFx, rings, bolts, tallies, coins, banners, floats, gl: glyphs.map(g => [g.n, g.flare]) };
+    const veil = law('veil') ? L * VEIL : -1e9;
+    balls = balls.map(b => b.pos < veil ? { ...b, color: null, kind: 'plain', src: b } : { ...b, src: b });
+    cascade = 0; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = []; floats = [];
+    const d = DRY = { first: null, pops: 0, gain: 0, broken: 0, combo: 0, cash: 0, best: 0, marks: [] };
+    try {
+      // move the copy to where the tribute will be when the cast arrives
+      const push = ld.push[Math.min(k, ld.push.length - 1)], back = ld.back[Math.min(k, ld.back.length - 1)];
+      balls.forEach((b, i) => { b.pos += (i < ld.n ? push : 0) - back; });
+      for (let i = 1; i < balls.length; i++) if (balls[i].pos < balls[i - 1].pos + D) balls[i].pos = balls[i - 1].pos + D;
+      const after = d.after = sideAfter(j, x, y);
+      if (it.kind === 'bomb') blast(j); else land(it, j, after, x, y, laps);
+      // gaps whose two edges match pull together, as in play, and may break again
+      for (let guard = 0; guard < 60; guard++) {
+        let i = 1;
+        for (; i < balls.length; i++) if (balls[i].pos - balls[i - 1].pos - D > 1.5 && balls[i - 1].pos >= 0 && joins(balls[i - 1], balls[i])) break;
+        if (i >= balls.length) break;
+        const gap = balls[i].pos - balls[i - 1].pos - D;
+        let e = i; while (e + 1 < balls.length && touching(e, e + 1)) e++;
+        for (let q = i; q <= e; q++) balls[q].pos -= gap;
+        checkMatch(i);
+      }
+    } finally {
+      DRY = null;
+      ({ balls, cascade, money, parts, popFx, rings, bolts, tallies, coins, banners, floats } = keep);
+      keep.gl.forEach(([n, f], i) => { glyphs[i].n = n; glyphs[i].flare = f; });
+    }
+    return d;
+  }
+  // Lead (11.12.2026): the tribute keeps moving while a cast flies, a stone's width or more in a fast rite, so the
+  // aim guide traced against the stones where they stood and about half the casts it marked as breaking did not. A
+  // trace now meets the tribute where it will be: how far the back of it will have pushed (pulses of the heartbeat,
+  // Stasis and Ebb included) after each step of the cast's flight. A trace is computed once per frame at most.
+  let leadCache = null;
+  function leadNow() {
+    const key = roundT + '|' + balls.length + '|' + (balls[0] && balls[0].pos) + '|' + freezeT + '|' + rewindT;
+    if (leadCache && leadCache.key === key) return leadCache;
+    let n = balls.length ? 1 : 0;
+    while (n < balls.length && touching(n - 1, n)) n++;
+    const STEPS = 560, dt = 5 / SHOT_SPEED, push = new Float32Array(STEPS + 1), back = new Float32Array(STEPS + 1);
+    let ph = beatPh, fz = freezeT, rw = rewindT, v = chainSpeed(), per = beatPeriod(), dub = dubAt(), p = 0, q = 0;
+    const beat = x => BEAT_SLACK + surge(x, 0, LUB_W, LUB_A) + surge(x, dub, DUB_W, DUB_A);
+    for (let i = 1; i <= STEPS; i++) {
+      fz -= dt;
+      if (rw > 0) { rw -= dt; q += REWIND_SPEED * dt; }
+      else if (!(fz > 0)) p += v * (rushDone ? beat(ph) : 1) * dt;
+      if (rushDone && !(fz > 0)) { ph += dt / per; if (ph >= 1) ph -= 1; }
+      push[i] = p; back[i] = q;
+    }
+    return leadCache = { key, n, push, back };
   }
   // What would firing at this angle do? Used for the aim guide (and the test bot).
   function evalShot(a, rawIt) {
     if (!rawIt) return null;
     const it = resolveMirror(rawIt);
     const s = newProjectile(a, it, 1);
+    s.lead = leadNow();
     const path = [[s.x, s.y]];
     const r = advance(s, 2600, path);
     path.push([s.x, s.y]);
-    if (r === null || r === 'out') return { miss: true, path, size: 0 };
-    const j = r, after = sideAfter(j, s.x, s.y);
-    let size = 0;
-    if (it.kind === 'bomb') size = 5;
-    else if (it.kind === 'frost' || it.kind === 'rewind' || it.kind === 'hook' || it.kind === 'obsidian') size = 0;
-    else if (it.kind === 'painter') size = 3;
-    else if (it.kind === 'twin') size = runSizeIfInserted(j, after, balls[j].color) + 1;
-    else size = runSizeIfInserted(j, after, it.kind === 'prism' ? balls[j].color : it.color);
+    if (r === null || r === 'out') return { miss: true, path, size: 0, pops: 0, gain: 0 };
+    const j = r;
+    const out = { j, x: s.x, y: s.y, after: sideAfter(j, s.x, s.y), path, size: 0, pops: 0, gain: 0, broken: 0, combo: 0, laps: s.laps || 0, marks: [] };
+    if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'hook') {
+      const d = foretell(it, j, s.x, s.y, s.laps, s.lead, s.k);
+      Object.assign(out, { after: d.after, size: d.first || 0, pops: d.pops, gain: d.gain, broken: d.broken, combo: d.combo, s1: d.s1, m1: d.m1, rejected: d.rejected, marks: d.marks });
+    }
     const near = balls[j].pos;
-    const onGlyph = size >= 3 && glyphs.some(g => GLYPHS[g.key].scoring && Math.abs(near - sockS(g.socket)) <= STRETCH + D);
-    return { j, x: s.x, y: s.y, after, size, path, onGlyph };
+    out.onGlyph = out.pops > 0 && glyphs.some(g => GLYPHS[g.key].scoring && Math.abs(near - sockS(g.socket)) <= STRETCH + D);
+    return out;
   }
 
   function fire() {
@@ -1465,7 +1628,7 @@
   let loseWhy = 'altar';
   function waste(s) {
     const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
-    const back = returnsLeft() > 0 && s.it.m && bag.includes(s.it.m);
+    const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
     wastes++; stats.wastes = (stats.wastes || 0) + 1;
     if (back) { returnStone(s.it.m); floats.push({ x, y, text: 'RETURNED', color: '#a3f3e6', size: 13, t: 0, life: 1.1 }); }
     else floats.push({ x, y, text: 'MISS', color: '#ff8a6a', size: 13, t: 0, life: 1 });
@@ -1481,6 +1644,15 @@
     if (state !== 'play' || ahead() < 1 || queue.length < 2 || law('stern')) return;
     [queue[0], queue[1]] = [queue[1], queue[0]];
     renderQueue();
+  }
+  function setAside() {
+    if (state !== 'play' || !queue.length || !drawPile.length || asidesLeft() <= 0 || law('stern')) return;
+    const it = queue.shift();
+    const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it);
+    held.set(m, it); drawPile.unshift(m);
+    asides++;
+    floats.push({ x: CX, y: CY + 96, text: 'SET ASIDE', color: '#cfc3a8', size: 12, t: 0, life: .9 });
+    fillQueue();
   }
   function loadSlot(i) {
     if (state !== 'play' || law('stern') || i <= 0 || i > ahead() || i >= queue.length) return;
@@ -1540,17 +1712,7 @@
       renderQueue();
       return;
     }
-    if (it.kind === 'bomb') {
-      const reach = has('bigbang') ? 3 : 2;
-      let lo = j, hi = j;
-      while (lo > j - reach && lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) lo--;
-      while (hi < j + reach && hi < balls.length - 1 && touching(hi, hi + 1)) hi++;
-      burst(hb.x, hb.y, '#ffcf4a', 30, true);
-      rings.push({ x: hb.x, y: hb.y, t: 0, life: .5, color: '#ffcf4a', r0: 10, r1: 90 });
-      flash = Math.max(flash, .3);
-      pop(lo, hi, { bomb: true });
-      return;
-    }
+    if (it.kind === 'bomb') return blast(j);
     if (it.kind === 'frost') {
       freezeT = 5; burst(hb.x, hb.y, '#bfe9ff', 24);
       rings.push({ x: hb.x, y: hb.y, t: 0, life: .6, color: '#bfe9ff', r0: 10, r1: 140 });
@@ -1562,20 +1724,37 @@
       floats.push({ x: hb.x, y: hb.y - 20, text: 'EBB', color: '#d2bfff', size: 16, t: 0, life: 1.2 });
       return;
     }
-    const after = sideAfter(j, s.x, s.y);
+    land(it, j, sideAfter(j, s.x, s.y), s.x, s.y, s.laps);
+  }
+  // A Rupture blows apart the stone it hits and up to 2 on each side (3 with Fault Line).
+  function blast(j) {
+    const hb = balls[j], reach = has('bigbang') ? 3 : 2;
+    let lo = j, hi = j;
+    while (lo > j - reach && lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) lo--;
+    while (hi < j + reach && hi < balls.length - 1 && touching(hi, hi + 1)) hi++;
+    if (DRY) DRY.first = hi - lo + 1;
+    burst(hb.x, hb.y, '#ffcf4a', 30, true);
+    rings.push({ x: hb.x, y: hb.y, t: 0, life: .5, color: '#ffcf4a', r0: 10, r1: 90 });
+    if (!DRY) flash = Math.max(flash, .3);
+    pop(lo, hi, { bomb: true });
+  }
+  // A cast stone joins the tribute beside the stone it hit (shared by real casts and the combo preview).
+  function land(it, j, after, x, y, laps) {
+    const hb = balls[j];
     const takesHit = it.kind === 'prism' || it.kind === 'twin';
     let color = takesHit ? hb.color : it.color;
-    if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : rand(chainColors); }
+    if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
-    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x: s.x, y: s.y, ref: it.m || null, ins: { x: s.x, y: s.y, t: 0 }, squash: 1, cr: 0 });
+    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}) });
     let k = insertAt(j, after, mk());
     if (it.kind === 'twin') { const b2 = mk(); b2.ref = null; insertAt(k, true, b2); }
     if (it.kind === 'painter') {
-      if (k > 0 && balls[k - 1].pos >= 0 && touching(k - 1, k) && balls[k - 1].kind !== 'obsidian') balls[k - 1].color = color;
-      if (k < balls.length - 1 && touching(k, k + 1) && balls[k + 1].kind !== 'obsidian') balls[k + 1].color = color;
-      burst(s.x, s.y, COLORS[color].fill, 14);
+      const stain = b => b.kind !== 'obsidian' && b.kind !== 'hollow';
+      if (k > 0 && balls[k - 1].pos >= 0 && touching(k - 1, k) && stain(balls[k - 1])) balls[k - 1].color = color;
+      if (k < balls.length - 1 && touching(k, k + 1) && stain(balls[k + 1])) balls[k + 1].color = color;
+      burst(x, y, COLORS[color].fill, 14);
     }
-    rings.push({ x: s.x, y: s.y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 });
+    rings.push({ x, y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 });
     checkMatch(k);
   }
 
@@ -1588,7 +1767,7 @@
   function saveRun(at) {
     if (!store) return;
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge,
-      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), charms, levels, covenants, covOffer, maxGlyphs,
+      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
@@ -1605,7 +1784,7 @@
     const d = readSave(); if (!d) { renderSaveRow(); return; }
     pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
     round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; lastFired = null; runWon = false;
-    bag = d.bag; charms = d.charms; levels = d.levels; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
+    bag = d.bag; reserve = d.reserve || []; charms = d.charms; levels = d.levels; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
@@ -1646,7 +1825,7 @@
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0 };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
-    levels = [1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = [];
+    levels = [1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
     startRound();
   }
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
@@ -1683,7 +1862,8 @@
       chainColors = chainColors.filter(c => c !== minC);
     }
     const muts = ripen(discardPile.filter(m => bag.includes(m)));
-    drawPile = shuffle([...bag]); discardPile = []; queue = [];
+    drawPile = shuffle([...bag, ...reserve.map(tempStone)]); discardPile = []; queue = [];
+    asides = 0; held = new Map(); riteSize = drawPile.length;
     fillQueue();
     showOverlay(null);
     state = 'play';
@@ -1722,11 +1902,16 @@
     const base = RITE_PAY[slotOf(round)];
     const interest = Math.min(cov('tithe') ? 10 : 5, Math.floor(money / 5));
     // A1: Favour for unspent stones replaces the batch 1 reward for clean casting: 1 for every 4 left, up to 3.
+    // Luck tools (11.12.2026): and copies of half of them, up to 8, join the next rite as a reserve.
     const disc = Math.min(3, Math.floor(stonesLeft() / 4));
+    const unspent = [...drawPile.map(m => ({ kind: m.kind, color: m.color })), ...queue.map(it => it.m ? { kind: it.m.kind, color: it.m.color } : { kind: it.kind, color: it.color })]
+      .filter(r => r.kind !== 'obsidian');
+    reserve = shuffle(unspent).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
     money += base + interest + disc;
     $('shop-title').textContent = `${riteName(round)} accepted` + (curOverseer ? `: ${OVERSEERS[curOverseer.id].name} appeased` : '');
     $('shop-reward').innerHTML =
-      `${riteName(round)} ${FAV}${base} · Hoard ${FAV}${interest} · Unspent stones ${FAV}${disc} → <b>+${FAV}${base + interest + disc}</b>`;
+      `${riteName(round)} ${FAV}${base} · Hoard ${FAV}${interest} · Unspent stones ${FAV}${disc} → <b>+${FAV}${base + interest + disc}</b>` +
+      (reserve.length ? `<br>${reserve.length} unspent stone${reserve.length > 1 ? 's' : ''} kept in reserve for the next rite.` : '<br>No stones left over for a reserve.');
     $('shop-next').innerHTML = overseerLine(round + 1);
     if (curOverseer) {
       const pool = Object.keys(COVENANTS).filter(k => !cov(k));
@@ -1916,8 +2101,10 @@
     $('bar').classList.toggle('near', ss / target >= .8);
     $('money').textContent = FAV + money;
     $('btn-swap').disabled = state === 'play' && law('stern');
-    $('btn-swap').hidden = ahead() < 1;
-    $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${bag.length}` : `Stones ${bag.length}`;
+    const ab = $('btn-aside');
+    ab.firstChild.textContent = `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`;
+    ab.disabled = state === 'play' && (law('stern') || asidesLeft() <= 0 || !drawPile.length);
+    $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : '');
     $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : `Harvest · ${shooter.name}`;
   }
   function renderPower() {
@@ -2039,7 +2226,9 @@
     $('bag-title').textContent = 'Your reliquary';
     const p = mutChance();
     const dial = p ? `When a stone regrows it may mutate: ${pct(p * (1 - obsShare(p)))} into a better stone, ${pct(p * obsShare(p))} into Obsidian. ` : 'Your stones never mutate. ';
-    $('bag-sub').innerHTML = (inRound ? `${stonesLeft()} of your ${bag.length} stones are left to cast in this rite. Spent stones regrow for the next rite. ` : `${bag.length} stones, each cast once a rite. `) + dial + (coarse ? 'Tap one to read it. ' : 'Hover or click one to read it. ') + levelLine();
+    const temps = drawPile.filter(m => m.temp).length + queue.filter(it => it.m && it.m.temp).length;
+    $('bag-sub').innerHTML = (inRound ? `${stonesLeft()} of the rite's ${riteSize} stones are left to cast` + (riteSize > bag.length ? ` (${temps} of them from your reserve)` : '') + '. Spent stones regrow for the next rite. '
+      : `${bag.length} stones, each cast once a rite` + (reserve.length ? `, and ${reserve.length} in reserve for the next rite only` : '') + '. ') + dial + (coarse ? 'Tap one to read it. ' : 'Hover or click one to read it. ') + levelLine();
     $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) =>
       `<button data-k="${esc(k)}" data-view="1" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
     ).join('');
@@ -2116,9 +2305,9 @@
     if (state === 'title') return setInfo('Choose your officiant. Each one changes how a run plays.');
     let t = curOverseer && state !== 'over' ? `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides: ${esc(lawText(curOverseer))} `
       : `<b>${esc(shooter.name)}</b>: ${esc(shooter.text)} `;
-    const pw = shooter.power, see = ahead() > 0;
-    if (coarse) t += 'Drag to aim, lift to cast. Lift over the officiant to cancel' + (pw ? `; tap it to use ${pw.name}.` : '.') + (see ? ' Tap a stone under “Ahead” to load it.' : '');
-    else t += (pw ? `Click the officiant or press Q to use ${pw.name}.` : '') + (see ? ' Right-click to swap, or click a stone under “Ahead” to load it.' : '');
+    const pw = shooter.power;
+    if (coarse) t += 'Drag to aim, lift to cast. Lift over the officiant to cancel' + (pw ? `; tap it to use ${pw.name}.` : '.') + ' Tap a stone under “Ahead” to load it; Set aside sends the loaded one to the bottom.';
+    else t += (pw ? `Click the officiant or press Q to use ${pw.name}. ` : '') + 'Right-click to swap, or click a stone under “Ahead” to load it; X sets the loaded one aside.';
     setInfo(t);
   };
 
@@ -2217,13 +2406,15 @@
     let closing = false;
     for (let i = 1; i < balls.length; i++) {
       const gap = balls[i].pos - balls[i - 1].pos - D;
-      if (gap > 1.5 && balls[i].color != null && balls[i].color === balls[i - 1].color && balls[i - 1].pos >= 0) {
+      if (gap > 1.5 && balls[i - 1].pos >= 0 && joins(balls[i - 1], balls[i])) {
         closing = true;
         let e = i;
         while (e + 1 < balls.length && touching(e, e + 1)) e++;
-        const mv = Math.min(PULL * dt, gap);
+        // (11.12.2026 fix: the last step closes the gap fully. A pull that stopped within 1.5 of contact left the
+        // stones touching with no match, which dropped about one combo in five.)
+        const mv = gap - PULL * dt <= 1.5 ? gap : PULL * dt;
         for (let q = i; q <= e; q++) balls[q].pos -= mv;
-        if (mv >= gap - .01) { balls[i].squash = 1; balls[i - 1].squash = 1; checkMatch(i); break; }
+        if (mv === gap) { balls[i].squash = 1; balls[i - 1].squash = 1; checkMatch(i); break; }
         i = e;
       }
     }
@@ -2496,7 +2687,8 @@
     if (state === 'play' && cur) {
       const ev = evalShot(aim, cur);
       aimEv = ev && !ev.miss ? Object.assign(ev, { it: cur }) : null;
-      const good = ev && !ev.miss && ev.size >= 3 && !(law('veil') && balls[ev.j].pos < L * VEIL);
+      const good = ev && !ev.miss && ev.pops > 0 && !(law('veil') && balls[ev.j].pos < L * VEIL);
+      if (aimEv) aimEv.good = good;
       if (good && ev.onGlyph) aimHint = balls[ev.j].pos;
       ctx.save();
       ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5;
@@ -2509,6 +2701,13 @@
         const b = balls[ev.j];
         const pulse = 1 + .12 * Math.sin(performance.now() / 90);
         ctx.beginPath(); ctx.arc(b.x, b.y, (R + 4) * pulse, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.85)'; ctx.stroke();
+        // combo preview: every stone the cast would break, the first break in its colour and the cascade in gold
+        for (let i = 0; i < ev.marks.length; i += 2) {
+          const m = ev.marks[i], step = ev.marks[i + 1];
+          ctx.beginPath(); ctx.arc(m.x, m.y, R - 1, 0, TAU); ctx.lineWidth = step > 1 ? 2.5 : 2;
+          ctx.strokeStyle = step > 1 ? 'rgba(255,213,107,.9)' : 'rgba(163,243,230,.85)'; ctx.stroke();
+        }
+        if (!aimTouch()) previewLabel(b.x, b.y - R - 22, ev);
       }
     }
 
@@ -2586,8 +2785,9 @@
   function drawLoupe() {
     const t = cv._touch;
     if (!t || t.onLauncher || t.x == null || state !== 'play' || !aimEv) return;
-    const ev = aimEv, m = LENS_R + 6;
-    const cs = [[W - m, m], [m, H - m], [W - m, H - m]];
+    // (11.12.2026 fix: the top right spot sits below the pause button, which it used to cover on a phone)
+    const ev = aimEv, m = LENS_R + 6, pb = 44 * W / (cv.clientWidth || W);
+    const cs = [[W - m, m + pb], [m, H - m], [W - m, H - m]];
     const val = c => Math.hypot(c[0] - t.x, c[1] - t.y) + .6 * Math.hypot(c[0] - ev.x, c[1] - ev.y);
     let bi = t.lens != null ? t.lens : 0;
     cs.forEach((c, i) => { if (val(c) > val(cs[bi]) + 60) bi = i; });
@@ -2596,7 +2796,7 @@
     if (lensC.width !== px) lensC.width = lensC.height = px;
     lensX.clearRect(0, 0, px, px);
     lensX.drawImage(cv, (ev.x + shX - LENS_SRC) * K, (ev.y + shY - LENS_SRC) * K, LENS_SRC * 2 * K, LENS_SRC * 2 * K, 0, 0, px, px);
-    const z = LENS_R / LENS_SRC, good = ev.size >= 3;
+    const z = LENS_R / LENS_SRC, good = ev.good;
     ctx.save();
     ctx.beginPath(); ctx.arc(lx, ly, LENS_R, 0, TAU); ctx.fillStyle = '#0c0a0b'; ctx.fill();
     ctx.save(); ctx.clip();
@@ -2608,6 +2808,20 @@
     ctx.strokeStyle = good ? 'rgba(163,243,230,.95)' : 'rgba(236,227,210,.55)'; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (good) outlinedText(`${ev.size}`, lx + LENS_R * .72, ly - LENS_R * .72, 14, '#a3f3e6', 4);
+    if (good) previewLabel(lx, ly + LENS_R * (ly > H / 2 ? -1.28 : 1.28), ev);
+    ctx.restore();
+  }
+  // What the aimed cast would score: the whole cascade's total, and how many breaks it takes. A law that would
+  // refuse the first break says so instead.
+  function aimTouch() { const t = cv._touch; return !!(t && !t.onLauncher && t.x != null); }
+  function previewLabel(x, y, ev) {
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    x = Math.max(56 * uiK, Math.min(W - 56 * uiK, x)); y = Math.max(16 * uiK, Math.min(H - 30 * uiK, y));
+    if (ev.rejected && ev.pops === 1) outlinedText(ev.rejected, x, y, 13, '#ff8a6a', 4);
+    else {
+      outlinedText('+' + ev.gain.toLocaleString(), x, y, 15, '#a3f3e6', 4);
+      if (ev.pops > 1) outlinedText(`${ev.pops} BREAKS`, x, y + 16 * uiK, 11, '#ffd56b', 3);
+    }
     ctx.restore();
   }
 
@@ -3119,6 +3333,7 @@
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
+    else if (e.key === 'x' || e.key === 'X') setAside();
     else if (e.key === 'q' || e.key === 'Q') usePower();
     else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
@@ -3184,6 +3399,7 @@
     showOverlay('ov-shop'); hud(); saveShop();
   });
   $('btn-swap').addEventListener('click', swap);
+  $('btn-aside').addEventListener('click', setAside);
   $('btn-pause').addEventListener('click', openPause);
   $('btn-resume').addEventListener('click', resumePause);
   $('btn-pause-bag').addEventListener('click', () => openBag('view'));
@@ -3275,14 +3491,14 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { ahead: ahead(), head: headFrac(), left: stonesLeft(), state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
+    get s() { return { ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; },
     step(dt) { update(dt); },
     pick(id) { pickedShooter = id; },
-    setCharge(v) { charge = v; },
+    setCharge(v) { charge = v; }, freeze(t) { freezeT = t; },
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
-    setAim(a) { aim = a; }, fire, swap, evalShot, buy, nextRound, newRun, reroll, usePower,
+    setAim(a) { aim = a; }, fire, swap, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; },
     swear, get covOffer() { return covOffer; }, get covenants() { return covenants; },
