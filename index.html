@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700&family=Sora:wght@400;600;700&display=swap">
 <style>
-  /* Layout: a basalt altar floor. HUD strip, square board with overlays, controls, relic rack. One deliberate dark look. */
+  /* Layout: a basalt altar floor. HUD strip, square board with overlays, controls, instrument rack. One deliberate dark look. */
   :root {
     --bg: #0c0a0b;
     --panel: #19161a;
@@ -136,12 +136,6 @@
   button.primary:hover { background: var(--accent-hi); }
   kbd { font-family: var(--body); font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #btn-power { position: relative; overflow: hidden; }
-  #btn-power .pfill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(60, 201, 181, .28); transition: width .2s; }
-  #btn-power .ptext { position: relative; }
-  #btn-power.ready { border-color: var(--accent-hi); color: #04201c; background: var(--accent); animation: glow 1s ease-in-out infinite alternate; }
-  #btn-power.ready kbd { color: #0a3a33; border-color: #0a3a33; }
-  #btn-power.ready .pfill { display: none; }
   @keyframes glow { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 14px rgba(163, 243, 230, .7); } }
   .queue { display: flex; gap: 6px; align-items: center; margin-left: auto; }
   .queue img { width: 26px; height: 26px; border-radius: 50%; display: block; }
@@ -259,7 +253,7 @@
       grid-template-columns: min(calc(100dvh - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
     }
   }
-  /* Short landscape screens (a phone on its side): the exchange spreads wide so its cards fit in two rows. */
+  /* Short landscape screens (a phone on its side): the Antechamber spreads wide so its cards fit in two rows. */
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
     #ov-shop .ov, #ov-bag .ov { max-width: 900px; gap: 8px; }
     #ov-shop h2 { font-size: 18px; }
@@ -283,7 +277,7 @@
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   @media (prefers-reduced-motion: reduce) {
     #rotate svg { animation: none; transform: rotate(-90deg); }
-    .bump, .card.justbought, #btn-power.ready { animation: none; }
+    .bump, .card.justbought { animation: none; }
     .card:hover { transform: none; }
   }
 </style>
@@ -300,7 +294,7 @@
       <div class="nums"><span class="lbl" id="shooter-lbl">Harvest</span><span class="val" id="score">0 / 300</span></div>
       <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
     </div>
-    <div class="stat money"><div class="lbl">Favour</div><div class="val" id="money">◈4</div></div>
+    <div class="stat money"><div class="lbl">Lots</div><div class="val" id="money">◈4</div></div>
   </div>
 
   <div class="stage">
@@ -317,9 +311,10 @@
         <ol class="rules">
           <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
           <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo.</li>
-          <li>Each break yields <b>Shards × Mult</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
+          <li>Each break yields <b>Shards × Favour</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
-          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, spend Favour on relics and stones.</li>
+          <li>Your officiant has a power. Breaking stones charges it; when it is ready the officiant glows and its name hangs above it. Tap or click the officiant to use it.</li>
+          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones.</li>
         </ol>
         </div>
         <div class="pick">
@@ -341,13 +336,13 @@
         <h2 id="shop-title">Rite accepted</h2>
         <div class="reward" id="shop-reward"></div>
         <div class="reward" id="shop-next"></div>
-        <div class="lbl section-lbl">The exchange</div>
+        <div class="lbl section-lbl">The Antechamber</div>
         <div class="offers" id="offers"></div>
         <div class="row">
           <button id="btn-reroll">Reroll ◈2</button>
           <button id="btn-shop-bag">View stones</button>
         </div>
-        <div class="lbl section-lbl" id="owned-lbl">Your relics and glyphs</div>
+        <div class="lbl section-lbl" id="owned-lbl">Your instruments and glyphs</div>
         <div class="owned" id="owned"></div>
         <button class="primary" id="btn-next">Begin the next rite</button>
       </div>
@@ -397,7 +392,6 @@
     <button id="btn-swap">Swap<kbd>Space</kbd></button>
     <button id="btn-aside">Set aside 2<kbd>X</kbd></button>
     <button id="btn-bag">Stones 12<kbd>B</kbd></button>
-    <button id="btn-power" hidden><span class="pfill" id="pfill"></span><span class="ptext" id="ptext">Power</span><kbd>Q</kbd></button>
     <div class="queue" id="queue"></div>
   </div>
 
@@ -421,16 +415,16 @@
     { name: 'Pyrite',   fill: '#dcae38', light: '#fff0b0', dark: '#6e4c08', glyph: 'square' },
   ];
   const ACC = '#a3f3e6';          // alien light: the gods' colour
-  const FAV = '◈';                // Favour, the run's currency
+  const FAV = '◈';                // Lots, the run's currency (12.12.2026; Favour now names what was Mult)
 
   // ---------- Stone kinds ----------
   const KINDS = {
     plain:     { name: 'Raw',       colored: true,  desc: 'A raw tribute stone.' },
     gilded:    { name: 'Votive',    colored: true,  cost: 3, desc: `Earn ${FAV}1 when it breaks.` },
     steel:     { name: 'Dense',     colored: true,  cost: 3, desc: '+30 Shards when it breaks.' },
-    glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Mult when it breaks. 1 in 4 chance it shatters for good.' },
+    glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Favour when it breaks. 1 in 4 chance it shatters for good.' },
     painter:   { name: 'Bleeding',  colored: true,  cost: 5, desc: 'Stains the stones on both sides its own mineral.' },
-    lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Mult, 1 in 6 chance of +${FAV}2.` },
+    lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favour, 1 in 6 chance of +${FAV}2.` },
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
     seed:      { name: 'Geode',     colored: true,  cost: 4, desc: 'When it breaks, a raw stone of its mineral joins your reliquary, ready to cast in this rite.' },
@@ -446,19 +440,19 @@
     rewind:    { name: 'Ebb',       colored: false, cost: 5, desc: 'Drags the whole tribute backwards.' },
     // Rule-breakers (11.12.2026, the special stones paper): stones that bend how groups form and score.
     keystone:  { name: 'Keystone',  colored: true,  cost: 4, desc: 'A group with a Keystone in it breaks at 2 stones instead of 3.' },
-    lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Mult on its break for each lap it crossed.' },
+    lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Favour on its break for each lap it crossed.' },
     boomerang: { name: 'Boomerang', colored: true,  cost: 6, desc: 'When it breaks, it comes back to your reliquary to cast again this rite.' },
     hollow:    { name: 'Hollow',    colored: false, cost: 5, desc: 'Matches every mineral: it joins whichever group beside it is bigger. Scores no Shards itself.' },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
-    obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Mult on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
+    obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favour on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
   };
   const SHOP_KINDS = Object.keys(KINDS).filter(k => k !== 'plain' && k !== 'obsidian');
   const OBS_SHARDS = 50, OBS_MULT = 3;
 
   // ---------- Offerings (rule M4-01) ----------
-  // One-use rites bought at the exchange in sealed bundles: open one, see three, perform one at once.
-  // Mineral levels (P-M3-01): each level above 1 adds +5 Shards per stone of that mineral and +1 Mult to its breaks.
+  // One-use rites bought at the Antechamber in sealed bundles: open one, see three, perform one at once.
+  // Mineral levels (P-M3-01): each level above 1 adds +5 Shards per stone of that mineral and +1 Favour to its breaks.
   const BUNDLE_COST = 4, BUNDLE_SIZE = 3, LEVEL_SHARDS = 5, LEVEL_MULT = 1;
   const mname = c => COLORS[c].name;
   const OFFERINGS = {
@@ -471,7 +465,7 @@
     seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
-              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Mult when it breaks.`, act: (m, o) => { levels[o.color]++; } },
+              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favour when it breaks.`, act: (m, o) => { levels[o.color]++; } },
   };
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
@@ -481,7 +475,7 @@
   const COVENANT_COST = 10;
   const COVENANTS = {
     hand:   { name: 'Open Hand',    desc: 'The first miss in each rite comes back to your reliquary.' },
-    plenty: { name: 'Plenty',       desc: '+1 ware at every exchange.' },
+    plenty: { name: 'Plenty',       desc: '+1 ware in every Antechamber.' },
     spine:  { name: 'Deep Spine',   desc: '+1 glyph socket you can fill (4 glyphs).' },
     tide:   { name: 'Slow Tide',    desc: 'The tribute moves 10% slower.' },
     thrift: { name: 'Thrift',       desc: `Rerolls and sealed bundles cost ${FAV}1 less.` },
@@ -490,34 +484,34 @@
     sight:  { name: 'Second Sight', desc: 'See one more stone ahead. Tap it to load it.' },
   };
 
-  // ---------- Relics ----------
+  // ---------- Instruments ----------
   const CHARMS = {
-    lens:       { cost: 4, name: c => COLORS[c].name + ' Idol', desc: c => `+4 Mult when you break ${COLORS[c].name}.` },
-    haul:       { cost: 5, name: 'Great Tithe',   desc: '+2 Mult for each stone past 3 in a group.' },
-    domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Mult.' },
+    lens:       { cost: 4, name: c => COLORS[c].name + ' Idol', desc: c => `+4 Favour when you break ${COLORS[c].name}.` },
+    haul:       { cost: 5, name: 'Great Tithe',   desc: '+2 Favour for each stone past 3 in a group.' },
+    domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Favour.' },
     molasses:   { cost: 5, name: 'Copal Resin',   desc: 'The tribute moves 25% slower.' },
     piggy:      { cost: 4, name: 'Tithe Jar',     desc: `Earn ${FAV}1 for every group of 5 or more.` },
     foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See 2 more stones ahead. Tap one to load it.' },
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
     steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 misses in each rite come back to your reliquary.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
-    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Mult on every break, but the tribute moves 20% faster.' },
-    hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Mult for every ${FAV}5 you hold.` },
+    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Favour on every break, but the tribute moves 20% faster.' },
+    hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Favour for every ${FAV}5 you hold.` },
     kaleido:    { cost: 8, name: 'Narrow Vein',   desc: 'The conduit carries only 3 minerals. It drops the one you own fewest of.' },
     gildtide:   { cost: 5, name: 'Votive Tide',   desc: `1 in 8 tribute stones is Votive. Breaking one earns ${FAV}1.` },
-    laststand:  { cost: 5, name: 'Brink',         desc: '×3 Mult while the tribute is in the last fifth of the conduit.' },
+    laststand:  { cost: 5, name: 'Brink',         desc: '×3 Favour while the tribute is in the last fifth of the conduit.' },
     fork:       { cost: 6, name: 'Lodestone',     desc: 'Raw stones you draw have a 1 in 3 chance to attune to the mineral nearest the altar.' },
     pockets:    { cost: 4, name: 'Full Reliquary', desc: '+1 Shard per stone you hold, on every break.' },
     fourleaf:   { cost: 5, name: 'Augury',        desc: 'Omen stones hit twice as often.' },
     greenhouse: { cost: 4, name: 'Fertile Seam',  desc: 'Geodes add 2 raw stones instead of 1.' },
     conductor:  { cost: 5, name: 'Storm Rod',     desc: 'Charged lightning arcs to 4 stones instead of 2.' },
-    goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Mult for every Votive stone in a broken group.' },
-    collector:  { cost: 6, name: 'Collector',     desc: '+1 Mult for every special (non-raw) stone you hold.' },
-    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Mult.' },
+    goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favour for every Votive stone in a broken group.' },
+    collector:  { cost: 6, name: 'Collector',     desc: '+1 Favour for every special (non-raw) stone you hold.' },
+    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Favour.' },
     // Batch 2: the mutation dial, high and zero.
     graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
-    chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Mult for every mutation this harvest.' },
-    pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Mult for every 8 stones in your reliquary that never have.' },
+    chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favour for every mutation this harvest.' },
+    pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Favour for every 8 stones in your reliquary that never have.' },
     // Rule-breakers (11.12.2026)
     seam:       { cost: 6, name: 'Fault Seam',    desc: 'A single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
     avalanche:  { cost: 6, name: 'Avalanche',     desc: 'When a group breaks, the stone on each side of it breaks too and scores.' },
@@ -532,14 +526,21 @@
       text: 'A carved head that offers stones on its tongue. Power: turn your loaded stone into a Rupture.' },
     { id: 'lattice', name: 'Lattice', body: ['#bffcf3', '#46d6c2', '#0d3a35'],
       text: 'A frame of the gods’ light. Passive: casts bounce off the board edges up to twice. The aim line shows the bounces.' },
+    // Officiant wave 1 (12.12.2026, the officiant roster sketch): the Calendar keeps the heartbeat, the Siphon
+    // becomes the Regurgitator (Alex's idea, 08.12.2026; its id stays 'siphon' so saves and tools still find it),
+    // the Tallykeeper gains Audit, and the Thrall is new.
     { id: 'calendar', name: 'Calendar', body: ['#efe2c4', '#b3a58a', '#4a4134'],
-      power: { name: 'Stillness', charge: 20, desc: 'Holds the tribute still for 4 seconds. Breaks while it lasts get ×2 Mult.' },
-      text: 'Counter-turning wheels of stone. Power: hold the tribute still for 4 seconds. Breaks during it get ×2 Mult.' },
-    { id: 'siphon', name: 'Siphon', body: ['#e3d4ff', '#8a63e0', '#2a1650'],
-      power: { name: 'Extract', charge: 12, desc: 'Your next cast is a barb: it tears the stone it hits out of the conduit and loads it.' },
-      text: 'Bone and vortex. Power: cast a barb that tears a stone out of the conduit and loads it. Ripping one out can set off combos.' },
+      power: { name: 'Stillness', charge: 20, desc: 'Holds the tribute still for 4 seconds. Breaks while it lasts get ×2 Favour.' },
+      text: 'Counter-turning wheels of stone that keep the heartbeat. Passive: breaks between beats, while the tribute rests, score +20 Shards per stone, but every beat surges harder. Power: hold the tribute still for 4 seconds; breaks during it get ×2 Favour.' },
+    { id: 'siphon', name: 'Regurgitator', body: ['#f3cfc4', '#b5574c', '#3d1210'],
+      power: { name: 'Regurgitate', charge: 18, desc: 'Your next cast swallows the stone it hits and the one on each side. Then you cast all three back, one after another.' },
+      text: 'A ribbed gullet. Power: swallow three stones out of the tribute (the gap can set off a combo), then spit them back where they complete groups. Breaks with a stone it spat back get ×1.25 Favour.' },
     { id: 'tally', name: 'Tallykeeper', body: ['#bdf5d9', '#2f9c6c', '#0d3b28'],
-      text: `A jade ledger strung with gold. Passive: groups of 4 or more earn ${FAV}1, and the exchange always offers an extra stone.` },
+      power: { name: 'Audit', lots: 5, desc: `Spend ${FAV}5: every break your next cast sets off gets ×2 Favour.` },
+      text: `A jade ledger strung with gold. Passive: groups of 4 or more earn ${FAV}1, and the Antechamber always offers an extra stone. Power: spend ${FAV}5 so that every break your next cast sets off gets ×2 Favour.` },
+    { id: 'thrall', name: 'Thrall', body: ['#f1e6dc', '#9a7e6c', '#2c211b'],
+      power: { name: 'Flourish', charge: 16, desc: 'For 6 seconds your streak cannot break.' },
+      text: 'Bred for display, harnessed, with a ring of light at its throat. Passive: each break within 3 seconds of the last adds +1 Favour to a streak (up to +3) that pays on every break; a miss, a cast that breaks nothing or a 3-second lull ends it. Group size adds only half the usual Favour. Power: for 6 seconds the streak cannot break.' },
     { id: 'vessel', name: 'Vessel', body: ['#c8fff0', '#3a9a72', '#123f2d'],
       power: { name: 'Transmute', charge: 16, desc: 'Turns your loaded stone into a Prism.' },
       text: 'A jade bowl of the gods’ ichor. Starts with 24 raw stones plus 3 random specials (the others start with 32 raw). Power: turn your loaded stone into a Prism.' },
@@ -556,7 +557,7 @@
       eyes: [[-16, -4, 9, 2.4, 0], [16, -4, 9, 2.4, 0]], ribs: 9, sweep: 0, flat: true },
     veil:     { name: 'The Veiled',    color: '#b08cff', law: 'A veil hides the tribute along the first quarter of the conduit.',
       eyes: [[-18, -2, 6, 5, 0], [0, -10, 7, 6, 0], [18, -2, 6, 5, 0]], ribs: 6, sweep: .2, veil: true },
-    fracture: { name: 'The Fractured', color: '#5fd0ff', law: 'All Mult is quartered.', final: true,
+    fracture: { name: 'The Fractured', color: '#5fd0ff', law: 'All Favour is quartered.', final: true,
       eyes: [[-15, -5, 10, 7, 0], [17, -2, 5, 4, .3]], ribs: 6, sweep: .35, crack: true },
     exact:    { name: 'The Exacting',  color: '#f3d36b', law: 'A lone group of 3 is rejected. Only combos and groups of 4 or more count.', final: true,
       eyes: [[-24, -3, 4.5, 3.5, 0], [-8, -6, 4.5, 3.5, 0], [8, -6, 4.5, 3.5, 0], [24, -3, 4.5, 3.5, 0]], ribs: 8, sweep: .1 },
@@ -567,9 +568,9 @@
       eyes: [[0, -4, 15, 3.5, 0]], ribs: 8, sweep: .25 },
     muzzle:   { name: 'The Muzzler',   color: '#d8b48a', law: 'Your officiant is muzzled: its power does not charge or fire, and its passive is gone.',
       eyes: [[-20, -6, 6, 6, 0], [20, -6, 6, 6, 0]], ribs: 10, sweep: 0 },
-    miser:    { name: 'The Miser',     color: '#e8c26a', law: 'Breaks earn no Favour in this rite.',
+    miser:    { name: 'The Miser',     color: '#e8c26a', law: 'Breaks earn no Lots in this rite.',
       eyes: [[-10, -3, 5, 7, -.2], [10, -3, 5, 7, .2]], ribs: 5, sweep: .4 },
-    unbinder: { name: 'The Unbinder',  color: '#ff6fa8', law: 'Only two of your relics work at a time, drawn again at random with each cast.', final: true,
+    unbinder: { name: 'The Unbinder',  color: '#ff6fa8', law: 'Only two of your instruments work at a time, drawn again at random with each cast.', final: true,
       eyes: [[-18, -2, 5, 7, -.3], [0, -9, 6, 6, 0], [18, -2, 5, 7, .3]], ribs: 7, sweep: .6 },
   };
   // A run's overseers are drawn when it begins (Alex, 05.12.2026): cycles 1 to 7 from the regular pool with no repeats,
@@ -641,10 +642,10 @@
   const SOCKETS = [.12, .27, .42, .57, .72, .87];   // fractions of the conduit's length
   const STRETCH = D * 2.5, MAX_GLYPHS = 3, GLYPH_CHANCE = .35;
   const GLYPHS = {
-    kiln:   { name: 'Kiln', cost: 6, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Mult.' },
+    kiln:   { name: 'Kiln', cost: 6, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Favour.' },
     tithe:  { name: 'Tithe Mark', cost: 5, color: '#a3f3e6', scoring: true, desc: `Breaks that touch its stretch earn ${FAV}1.` },
     hunger: { name: 'Hunger', cost: 6, color: '#e2453a', scoring: true,
-      desc: g => `Grows +1 Mult each time a group of 5 or more breaks touching its stretch, and adds its Mult to every break anywhere. Now +${(g && g.n) || 0}.` },
+      desc: g => `Grows +1 Favour each time a group of 5 or more breaks touching its stretch, and adds its Favour to every break anywhere. Now +${(g && g.n) || 0}.` },
     trans:  { name: 'Transmutation', cost: 5, color: '#d8c8ff',
       desc: g => g ? `Tribute stones of ${COLORS[g.pair[0]].name} that cross it turn ${COLORS[g.pair[1]].name}.` : 'Tribute stones of one mineral that cross it turn another.' },
     ward:   { name: 'Ward', cost: 4, color: '#bfe9ff', desc: 'The first time in each rite that the head of the tribute reaches it, the tribute is driven back.' },
@@ -1023,6 +1024,18 @@
   let DRY = null; // set while the combo preview plays a cast out on a copy of the tribute (see foretell)
   let chainColors = [0, 1, 2, 3], aim = -Math.PI / 2, cool = 0, phaseT = 0, popTimer = 0;
   let charge = 0, grabArmed = false;
+  // Tallykeeper's Audit: armed by the power, live for the breaks of the next cast. Thrall: the streak's Favour, the
+  // seconds since the last break, and Flourish's seconds left.
+  let auditArmed = false, auditLive = false, streak = 0, streakT = 99, flourishT = 0, wasReady = false, idleCast = false;
+  // The Thrall's numbers: Favour added per step, the streak's ceiling, the seconds allowed between breaks, and whether
+  // a cast that breaks nothing ends the streak as a miss does.
+  const THRALL_STEP = 1, THRALL_CAP = 3, THRALL_WINDOW = 3, THRALL_IDLE = true; // 12.12.2026 bot, 96 runs each: no streak 35%, cap +2 46%, +3 50%, +4 54%, +2 a step uncapped 65%
+  // idleCast: the last cast has broken nothing (yet). It is judged when the next cast is made, so a break that pays
+  // reads the streak as live whatever idleCast says; only the aim preview, made before that cast, counts the loss.
+  const streakLost = () => THRALL_IDLE && idleCast && flourishT <= 0 && !shots.length;
+  const streakOn = () => streakT <= THRALL_WINDOW || flourishT > 0;
+  const streakLive = () => !streakLost() && streakOn();
+  const isOf = id => shooter.id === id && !law('muzzle');
   let offers = [], rerollCost = 2, bagMode = 'view';
   let levels = [1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
   let covenants = [], covOffer = null;
@@ -1034,7 +1047,7 @@
   let shake = 0, flash = 0, hitStop = 0, recoil = 0, clockT = 0;
   let curOverseer = null, runOverseers = [], ovBag = [], overseerFlare = 0, runWon = false;
 
-  // The Unbinder's law: only two relics work at a time, drawn again with each cast. awake lists their indices (null: all work).
+  // The Unbinder's law: only two instruments work at a time, drawn again with each cast. awake lists their indices (null: all work).
   let awake = null;
   const off = i => !!awake && !awake.includes(i);
   const wake = () => law('unbinder') && charms.length > 2 ? shuffle([...charms.keys()]).slice(0, 2) : null;
@@ -1042,7 +1055,7 @@
   const law = id => !!curOverseer && curOverseer.id === id;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
-  // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the relics see further. Any stone you
+  // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the instruments see further. Any stone you
   // can see ahead can be loaded in place of the loaded one.
   const qLen = () => 2 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
   const ahead = () => qLen() - 1;
@@ -1186,7 +1199,14 @@
   const beatPeriod = () => 60 / bpm();
   const dubAt = () => (.30 - .00125 * (bpm() - 90)) / beatPeriod();
   const surge = (ph, at, w, a) => { const t = (ph - at) / w; return t >= 0 && t < 1 ? 2 * a / w * (1 - t) : 0; };
-  const beatFactor = () => BEAT_SLACK + surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A);
+  // The Calendar's beats surge 20% harder, with less pace in the slack, so the average stays the same (12.12.2026).
+  // The Calendar's numbers (wave 1): Shards per stone for a break between beats, and how much harder its beats surge.
+  const CAL_SHARDS = 20, CAL_SURGE = 1.2, SPAT_X = 1.25; // 12.12.2026 bot, 96 runs: Calendar 52%, Regurgitator 50% (×1.25, charge 18)
+  const surgeK = () => shooter.id === 'calendar' ? CAL_SURGE : 1;
+  const slackOf = k => 1 - k * (1 - BEAT_SLACK);
+  const beatFactor = () => { const k = surgeK(); return slackOf(k) + k * (surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A)); };
+  // between the surges: the tribute rests, and the Calendar pays for breaks made then
+  const inSlack = () => rushDone && surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A) === 0;
   // Batch 1: the Veiled hides the tribute along the first quarter of the conduit.
   const VEIL = .25;
   // The tribute's pace in pixels a second, rising each cycle and ramping within a rite. It began at 24 (about one stone
@@ -1278,7 +1298,7 @@
     cascade++;
     // n counts every stone broken; core leaves out the ones an Avalanche dragged along, for the size-based bonuses
     const n = grp.length, core = n - (opts.extra || 0);
-    let shards = 0, mult = opts.bomb ? 2 : Math.max(1, 1 + (core - 3)), cash = 0, xmult = 1;
+    let shards = 0, mult = opts.bomb ? 2 : Math.max(1, 1 + (core - 3) * (isOf('thrall') ? .5 : 1)), cash = 0, xmult = 1;
     const fired = new Set(), notes = [];
     const echoes = grp.filter(b => b.kind === 'echo').length;
     // per-marble effects; Echo marbles make the whole group trigger again
@@ -1300,6 +1320,8 @@
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
     if (glass && !DRY) stats.glass = (stats.glass || 0) + glass;
     if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
+    // the Calendar pays for breaks made between beats, while the tribute rests
+    if (isOf('calendar') && inSlack()) { shards += CAL_SHARDS * n; notes.push(['BETWEEN BEATS +' + CAL_SHARDS * n, '#efe2c4']); }
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
     // once-only effects
@@ -1363,6 +1385,15 @@
     if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
     if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
     if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 4); if (pure) { mult += pure; fired.add('pure'); } }
+    // the Thrall's streak: each break within THRALL_WINDOW seconds of the last adds THRALL_STEP, and the streak pays on every break
+    if (isOf('thrall')) {
+      const live = DRY ? streakLive() : streakOn();
+      let sv;
+      if (DRY) sv = Math.min(THRALL_CAP, live ? streak + THRALL_STEP * (DRY.pops + 1) : THRALL_STEP * DRY.pops);
+      else { streak = live ? Math.min(THRALL_CAP, streak + THRALL_STEP) : 0; streakT = 0; sv = streak; idleCast = false; }
+      if (sv) { mult += sv; notes.push(['STREAK +' + sv, '#ffd9a8']); }
+    }
+    if (grp.some(b => b.spat) && !law('muzzle')) { xmult *= SPAT_X; notes.push(['SPAT BACK ×' + SPAT_X, '#f3cfc4']); }
     mult *= xmult;
     for (const g of touched) {
       if (g.key === 'kiln') { mult *= 2; g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
@@ -1373,6 +1404,7 @@
     if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
     if (opts.bomb && has('bigbang')) { mult *= 2; fired.add('bigbang'); }
     if (stillT > 0) { mult *= 2; notes.push(['STILLNESS ×2', '#f0c8ff']); }
+    if ((DRY ? auditArmed : auditLive) && shooter.id === 'tally') { mult *= 2; notes.push(['AUDIT ×2', '#e6c25a']); }
     if (has('piggy') && core >= 5) { cash += 1; fired.add('piggy'); }
     if (shooter.id === 'tally' && core >= 4 && !law('muzzle')) cash += 1;
     // overseers' laws
@@ -1395,12 +1427,7 @@
     score += gain; money += cash;
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
-    if (shooter.power && !law('muzzle')) {
-      const was = charge, pw = shooter.power;
-      charge = Math.min(pw.charge, charge + n * (cov('fervor') ? 1.25 : 1));
-      if (was < pw.charge && charge >= pw.charge)
-        banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your officiant' : 'Click your officiant or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
-    }
+    if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + n * (cov('fervor') ? 1.25 : 1));
     stats.zones[Math.max(0, Math.min(9, mid.pos / L * 10 | 0))]++;
 
     // ---- effects ----
@@ -1542,7 +1569,7 @@
       balls.forEach((b, i) => { b.pos += (i < ld.n ? push : 0) - back; });
       for (let i = 1; i < balls.length; i++) if (balls[i].pos < balls[i - 1].pos + D) balls[i].pos = balls[i - 1].pos + D;
       const after = d.after = sideAfter(j, x, y);
-      if (it.kind === 'bomb') blast(j); else land(it, j, after, x, y, laps);
+      if (it.kind === 'bomb') blast(j); else if (it.kind === 'hook') swallow(j); else land(it, j, after, x, y, laps);
       // gaps whose two edges match pull together, as in play, and may break again
       for (let guard = 0; guard < 60; guard++) {
         let i = 1;
@@ -1572,7 +1599,7 @@
     while (n < balls.length && touching(n - 1, n)) n++;
     const STEPS = 560, dt = 5 / SHOT_SPEED, push = new Float32Array(STEPS + 1), back = new Float32Array(STEPS + 1);
     let ph = beatPh, fz = freezeT, rw = rewindT, v = chainSpeed(), per = beatPeriod(), dub = dubAt(), p = 0, q = 0;
-    const beat = x => BEAT_SLACK + surge(x, 0, LUB_W, LUB_A) + surge(x, dub, DUB_W, DUB_A);
+    const sk = surgeK(), beat = x => slackOf(sk) + sk * (surge(x, 0, LUB_W, LUB_A) + surge(x, dub, DUB_W, DUB_A));
     for (let i = 1; i <= STEPS; i++) {
       fz -= dt;
       if (rw > 0) { rw -= dt; q += REWIND_SPEED * dt; }
@@ -1617,6 +1644,11 @@
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     shots.push(newProjectile(aim, it, SHOT_SPEED));
     cascade = 0;
+    auditLive = auditArmed; auditArmed = false;
+    if (isOf('thrall')) {
+      if (streakLost() && streak) { floats.push({ x: CX, y: CY - 70, text: 'STREAK LOST', color: '#ffd9a8', size: 12, t: 0, life: 1 }); streak = 0; streakT = 99; }
+      idleCast = it.kind !== 'frost' && it.kind !== 'rewind';
+    }
     cool = .16;
     rigFireFx();
     fillQueue();
@@ -1630,6 +1662,10 @@
     const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
     wastes++; stats.wastes = (stats.wastes || 0) + 1;
+    if (isOf('thrall') && flourishT <= 0 && streakT <= THRALL_WINDOW) {
+      if (streak) floats.push({ x, y: y - 18, text: 'STREAK LOST', color: '#ffd9a8', size: 12, t: 0, life: 1 });
+      streak = 0; streakT = 99;
+    }
     if (back) { returnStone(s.it.m); floats.push({ x, y, text: 'RETURNED', color: '#a3f3e6', size: 13, t: 0, life: 1.1 }); }
     else floats.push({ x, y, text: 'MISS', color: '#ff8a6a', size: 13, t: 0, life: 1 });
     if (law('stern')) {
@@ -1660,17 +1696,27 @@
     renderQueue();
   }
   // A tap on the officiant uses its power; before it is ready, the tap says how far it has charged.
+  // Is the power ready to use, and how full is it (0 to 1)? Audit runs on Lots, not on charge.
+  const powerArmed = () => grabArmed || auditArmed;
+  function powerReady() {
+    const pw = shooter.power;
+    if (!pw || law('muzzle') || powerArmed()) return false;
+    return pw.lots ? money >= pw.lots : charge >= pw.charge;
+  }
+  const powerFrac = () => { const pw = shooter.power; return !pw ? 0 : Math.min(1, pw.lots ? money / pw.lots : charge / pw.charge); };
   function officiantTap() {
     const pw = shooter.power;
     if (state !== 'play') return;
     if (!pw) return tell(`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`);
     if (law('muzzle')) return tell(`<b>${esc(pw.name)}</b> is muzzled: ${esc(lawText(curOverseer))}`);
-    if (charge >= pw.charge && !grabArmed) return usePower();
+    if (powerReady()) return usePower();
+    if (auditArmed) return tell(`<b>${esc(pw.name)}</b> is armed: every break your next cast sets off gets ×2 Favour.`);
+    if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${pw.lots}: ${esc(pw.desc)}`);
     if (!grabArmed) tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
   function usePower() {
     const pw = shooter.power;
-    if (state !== 'play' || !pw || charge < pw.charge || law('muzzle')) return;
+    if (state !== 'play' || !powerReady()) return;
     if (shooter.id === 'mouth' || shooter.id === 'vessel') {
       if (!queue.length) return;
       const kind = shooter.id === 'mouth' ? 'bomb' : 'prism';
@@ -1681,8 +1727,14 @@
       banners.push({ text: 'STILLNESS', color: '#f0c8ff', t: 0, life: 1 });
     } else if (shooter.id === 'siphon') {
       grabArmed = true;
+    } else if (shooter.id === 'tally') {
+      money -= pw.lots; auditArmed = true; hud();
+      banners.push({ text: 'AUDIT', sub: 'Every break of your next cast gets ×2 Favour', color: '#e6c25a', t: 0, life: 1.1 });
+    } else if (shooter.id === 'thrall') {
+      flourishT = 6; idleCast = false; if (streakT > THRALL_WINDOW) streakT = 0;
+      banners.push({ text: 'FLOURISH', sub: 'Your streak cannot break for 6 seconds', color: '#ffd9a8', t: 0, life: 1.1 });
     }
-    charge = 0;
+    if (!pw.lots) charge = 0;
     rings.push({ x: CX, y: CY, t: 0, life: .5, color: shooter.body[0], r0: 30, r1: 110 });
     burst(CX, CY, shooter.body[1], 18);
     renderPower();
@@ -1700,15 +1752,26 @@
     }
     return k;
   }
+  // The Regurgitator swallows the stone hit and the stones touching it on either side (up to 3), the hit one first.
+  function swallow(j) {
+    const lo = j > 0 && balls[j - 1].pos >= 0 && touching(j - 1, j) ? j - 1 : j;
+    const hi = j < balls.length - 1 && touching(j, j + 1) ? j + 1 : j;
+    const took = balls.splice(lo, hi - lo + 1);
+    const hit = took.splice(j - lo, 1)[0];
+    return [hit, ...took];
+  }
   function onHit(s, j) {
     const it = s.it;
     if (it.kind !== 'obsidian') toDiscard(it);
     const hb = balls[j];
     if (it.kind === 'hook') {
-      const b = balls.splice(j, 1)[0];
-      queue.unshift({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind === 'gilded' || b.kind === 'plain' ? b.kind : b.kind, color: b.color, note: 'Torn out by Extract.' });
-      popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
-      rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#c9a8ff', r0: 6, r1: 26 });
+      // Regurgitate: the stone hit and the one touching it on each side go into the throat, to be cast back in turn
+      const took = swallow(j);
+      queue.unshift(...took.map(b => ({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind, color: b.color, spat: true, note: `Spat back by the Regurgitator: its breaks get ×${SPAT_X} Favour.` })));
+      for (const b of took) {
+        popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
+        rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#f3cfc4', r0: 6, r1: 26 });
+      }
       renderQueue();
       return;
     }
@@ -1745,7 +1808,7 @@
     let color = takesHit ? hb.color : it.color;
     if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
-    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}) });
+    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(it.spat ? { spat: true } : {}) });
     let k = insertAt(j, after, mk());
     if (it.kind === 'twin') { const b2 = mk(); b2.ref = null; insertAt(k, true, b2); }
     if (it.kind === 'painter') {
@@ -1759,7 +1822,7 @@
   }
 
   // ---------- Save and load ----------
-  // The run is saved when each rite starts and after every change at the exchange. Closing the game mid-rite and
+  // The run is saved when each rite starts and after every change at the Antechamber. Closing the game mid-rite and
   // coming back restarts that rite (Alex, 05.12.2026). Losing a rite deletes the save at once; so does winning.
   // Version 2 (10.12.2026): the A1 finite reliquary changed the starting stones, so older saves are not resumed.
   const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 2;
@@ -1804,7 +1867,7 @@
     abandonArmed = 0;
     if (d) {
       const sh = SHOOTERS.find(s => s.id === d.shooter);
-      const where = d.at === 'shop' ? `at the exchange after the ${riteName(d.round).toLowerCase()}` : `at the ${riteName(d.round).toLowerCase()}`;
+      const where = d.at === 'shop' ? `in the Antechamber after the ${riteName(d.round).toLowerCase()}` : `at the ${riteName(d.round).toLowerCase()}`;
       $('save-desc').textContent = `Saved harvest: ${sh.name}, cycle ${cycleOf(d.round)}${d.endless ? ' (endless)' : ''}, ${where}, ${FAV}${d.money}.`;
     }
   }
@@ -1853,6 +1916,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; stillT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0; grabArmed = false;
+    auditArmed = false; auditLive = false; streak = 0; streakT = 99; flourishT = 0; wasReady = false; idleCast = false;
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -1901,7 +1965,7 @@
     }
     const base = RITE_PAY[slotOf(round)];
     const interest = Math.min(cov('tithe') ? 10 : 5, Math.floor(money / 5));
-    // A1: Favour for unspent stones replaces the batch 1 reward for clean casting: 1 for every 4 left, up to 3.
+    // A1: Lots for unspent stones replaces the batch 1 reward for clean casting: 1 for every 4 left, up to 3.
     // Luck tools (11.12.2026): and copies of half of them, up to 8, join the next rite as a reserve.
     const disc = Math.min(3, Math.floor(stonesLeft() / 4));
     const unspent = [...drawPile.map(m => ({ kind: m.kind, color: m.color })), ...queue.map(it => it.m ? { kind: it.m.kind, color: it.m.color } : { kind: it.kind, color: it.color })]
@@ -2004,7 +2068,7 @@
     setInfo(`<b>${esc(offName(o))}</b> performed.`);
   }
   let justBought = -1;
-  // The glyph cap (10.12.2026, review item): the exchange never offers a glyph you have set or one already on offer.
+  // The glyph cap (10.12.2026, review item): the Antechamber never offers a glyph you have set or one already on offer.
   function glyphOffer() {
     const pool = Object.keys(GLYPHS).filter(k => !glyphs.some(g => g.key === k) && !offers.some(o => o.type === 'glyph' && o.key === k));
     if (!pool.length) return null;
@@ -2013,7 +2077,7 @@
     if (key === 'trans') { const a = Math.random() * 4 | 0; pair = [a, (a + 1 + (Math.random() * 3 | 0)) % 4]; }
     return { type: 'glyph', key, pair, cost: GLYPHS[key].cost, sold: false };
   }
-  // Placing a glyph: the exchange steps aside and the board shows the sockets. Buying completes when a socket is chosen.
+  // Placing a glyph: the Antechamber steps aside and the board shows the sockets. Buying completes when a socket is chosen.
   function startPlacing(p) {
     placing = p; state = 'place';
     $('ov-shop').hidden = true; $('btn-place-cancel').hidden = false;
@@ -2107,17 +2171,9 @@
     $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : '');
     $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : `Harvest · ${shooter.name}`;
   }
-  function renderPower() {
-    const pw = shooter.power, btn = $('btn-power');
-    btn.hidden = !pw || state === 'title';
-    if (!pw) return;
-    const muzzled = state === 'play' && law('muzzle'), ready = charge >= pw.charge && !muzzled;
-    btn.classList.toggle('ready', ready && !grabArmed);
-    $('pfill').style.width = Math.min(100, charge / pw.charge * 100) + '%';
-    $('ptext').textContent = grabArmed ? 'Barb loaded' : muzzled ? pw.name + ': muzzled' : ready ? pw.name + '!' : `${pw.name} ${Math.floor(charge)}/${pw.charge}`;
-    btn.disabled = !ready || grabArmed;
-    btn.title = pw.desc;
-  }
+  // Alex, 12.12.2026: the power lives on the officiant alone (tap or click it, or press Q); the panel button is gone.
+  // Its charge, readiness and armed state are drawn on the officiant every frame (drawShooter), so nothing to render here.
+  function renderPower() {}
   let queueSig = '';
   function renderQueue() {
     const q = $('queue');
@@ -2162,8 +2218,8 @@
       if (o.type === 'charm') {
         const c = { key: o.key, color: o.color };
         const tag = o.color != null ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[o.color].fill}"></span>` : '';
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Relic</div><div class="name">${tag} ${esc(charmName(c))}</div><div class="desc">${esc(charmDesc(c))}</div>
-          <button data-buy="${i}" ${o.sold || money < o.cost || charms.length >= 5 ? 'disabled' : ''}>${o.sold ? 'Bought' : charms.length >= 5 ? 'Relics full' : 'Buy ' + FAV + o.cost}</button></div>`;
+        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Instrument</div><div class="name">${tag} ${esc(charmName(c))}</div><div class="desc">${esc(charmDesc(c))}</div>
+          <button data-buy="${i}" ${o.sold || money < o.cost || charms.length >= 5 ? 'disabled' : ''}>${o.sold ? 'Bought' : charms.length >= 5 ? 'Instruments full' : 'Buy ' + FAV + o.cost}</button></div>`;
       }
       return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Stone</div><img src="${spriteURL(o.color, o.kind)}" alt=""><div class="name">${esc(marbleLabel(o.kind, o.color))}</div><div class="desc">${esc(KINDS[o.kind].desc)}</div>
         <button data-buy="${i}" ${o.sold || money < o.cost ? 'disabled' : ''}>${o.sold ? 'Bought' : 'Buy ' + FAV + o.cost}</button></div>`;
@@ -2175,7 +2231,7 @@
     $('btn-reroll').disabled = money < rerollCost;
 
     $('owned-lbl').hidden = !charms.length && !glyphs.length && !covenants.length;
-    $('owned-lbl').textContent = covenants.length ? 'Your relics, glyphs and covenants' : 'Your relics and glyphs';
+    $('owned-lbl').textContent = covenants.length ? 'Your instruments, glyphs and covenants' : 'Your instruments and glyphs';
     $('owned').innerHTML = charms.map((c, i) => `<button data-sell="${i}" title="${esc(charmDesc(c))}">${esc(charmName(c))} · sell ${FAV}${Math.floor(c.cost / 2)}</button>`).join('') +
       glyphs.map((g, i) => `<button data-gmove="${i}" title="${esc(glyphDesc(g))}">Move ${esc(glyphName(g))}</button><button data-gsell="${i}" title="${esc(glyphDesc(g))}">${esc(glyphName(g))} · sell ${FAV}${Math.floor(g.cost / 2)}</button>`).join('') +
       covenants.map(k => `<span class="covtag" title="${esc(COVENANTS[k].desc)}">${esc(COVENANTS[k].name)}</span>`).join('');
@@ -2248,7 +2304,7 @@
     if (id) $(id).hidden = false;
   }
   const setInfo = html => { $('info').innerHTML = html; };
-  // Something the player asked to read (a tap on a stone, relic or the officiant). Where the info line is hidden
+  // Something the player asked to read (a tap on a stone, instrument or the officiant). Where the info line is hidden
   // (a phone on its side), it shows over the board for a few seconds as well.
   let toastTimer = 0;
   function tell(html) {
@@ -2279,7 +2335,7 @@
     $('pause-list').innerHTML =
       (ov ? sec('Overseer', [`<b>${esc(ov.name)}</b>: ${esc(lawText(curOverseer))}`]) : '') +
       sec('Officiant', [`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`]) +
-      sec('Relics', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}`)) +
+      sec('Instruments', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}`)) +
       sec('Glyphs', glyphs.map(g => `<b>${esc(glyphName(g))}</b>${law('effacer') ? ' (dark)' : ''}: ${esc(glyphDesc(g))}`)) +
       sec('Covenants', covenants.map(k => `<b>${esc(COVENANTS[k].name)}</b>: ${esc(COVENANTS[k].desc)}`));
   }
@@ -2371,6 +2427,15 @@
     if (cool > 0) cool -= dt;
     if (freezeT > 0) freezeT -= dt;
     if (stillT > 0) stillT -= dt;
+    streakT += dt; if (flourishT > 0) flourishT -= dt;
+    // The officiant tells you when its power is ready: a banner, a buzz on a phone, and its ring and label (drawShooter).
+    const rdy = powerReady();
+    if (rdy && !wasReady) {
+      const pw = shooter.power;
+      banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your officiant' : 'Click your officiant or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
+      if (coarse && navigator.vibrate) try { navigator.vibrate(35); } catch (e) {}
+    }
+    wasReady = rdy;
 
     // chameleons cycle colours while loaded or in flight
     let changed = false;
@@ -2465,15 +2530,9 @@
         lose(); return;
       }
     } else emptyT = 0;
-    renderPowerThrottled();
   }
   let emptyT = 0;
   const EMPTY_GRACE = .6;
-  let lastPowerSig = '';
-  function renderPowerThrottled() {
-    const sig = charge + '|' + grabArmed;
-    if (sig !== lastPowerSig) { lastPowerSig = sig; renderPower(); }
-  }
 
   // ---------- Draw ----------
   const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -2825,7 +2884,7 @@
     ctx.restore();
   }
 
-  // Shards × Mult tally: boxes pop in and count up, merge into the total, which rises to the gods (the harvest bar).
+  // Shards × Favour tally: boxes pop in and count up, merge into the total, which rises to the gods (the harvest bar).
   function drawTallies() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const tl of tallies) {
@@ -2996,6 +3055,9 @@
         au.addColorStop(0, `rgba(205,184,255,${.45 + .15 * Math.sin(t * 6)})`); au.addColorStop(1, 'rgba(205,184,255,0)');
         g.fillStyle = au; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill();
       }
+      if (st.slack) { // between beats: breaks now pay the Calendar's Shards
+        g.beginPath(); g.arc(0, 0, 43, 0, TAU); g.lineWidth = 3; g.strokeStyle = 'rgba(239,226,196,.55)'; g.stroke();
+      }
       const ck = st.clock || 0;
       g.save(); g.rotate(ck * .15);
       disc(g, 40, metal(g, 40, '#efe2c4', '#b3a58a', '#4a4134'), '#1f1a14', 2);
@@ -3019,42 +3081,90 @@
       g.fillStyle = '#5a4f3f'; g.fillRect(11, -3, 5, 1.6); g.fillRect(11, 1.4, 5, 1.6);
       g.restore();
     },
-    // Bone and vortex: a violet maw drawing through vertebrae. It spins faster with charge and races when the barb is loaded.
+    // The Regurgitator (12.12.2026, once the Siphon): a ribbed gullet seen from above. Ribs of bone close over a fleshy
+    // throat that swallows in waves, faster as it charges; the stones it has swallowed wait in the throat, and the
+    // gullet reaches toward the aim with a lipped mouth.
     siphon(g, a, t, f, st) {
-      g.save(); g.rotate(a);
-      for (const s of [-1, 1]) {
-        for (let i = 6; i >= 0; i--) {
-          const x = -26 - i * 4.6, y = s * (12 + i * 2.6 + Math.sin(t * 2.4 + i * .8) * (1 + i * .5));
-          g.beginPath(); g.arc(x, y, 6.5 - i * .6, 0, TAU);
-          g.fillStyle = i % 2 ? '#b9ab8e' : '#ddd3bc'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#3b3328'; g.stroke();
-        }
+      const fl = g.createRadialGradient(-6, -8, 4, 0, 0, 40);
+      fl.addColorStop(0, '#f6d9cf'); fl.addColorStop(.55, '#b5574c'); fl.addColorStop(1, '#3d1210');
+      disc(g, 38, fl, '#2a0c0a', 2);
+      // ribs
+      for (let i = 0; i < 9; i++) {
+        g.save(); g.rotate(i * TAU / 9 + Math.sin(t * 1.3) * .03);
+        g.beginPath(); g.moveTo(16, -5); g.quadraticCurveTo(36, -9, 41, 0); g.quadraticCurveTo(36, 5, 16, 3);
+        g.fillStyle = i % 2 ? '#d9ccb4' : '#efe6d2'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#4a3a2c'; g.stroke();
+        g.restore();
       }
-      g.restore();
-      disc(g, 38, metal(g, 38, '#e3d4ff', '#8a63e0', '#2a1650'), '#140a2a', 2);
       g.beginPath(); g.arc(0, 0, 33.5, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-      g.lineWidth = 3; g.strokeStyle = f >= 1 ? `rgba(235,222,255,${.75 + .25 * Math.sin(t * 8)})` : '#c9a8ff'; g.stroke();
-      disc(g, 28, '#0f0820');
-      const spd = st.armed ? 7 : 1.2 + f * 2.5;
-      g.lineWidth = 2; g.lineCap = 'round';
-      for (let k = 0; k < 3; k++) {
-        g.beginPath();
-        for (let u = 0; u <= 1.001; u += .08) {
-          const an = -t * spd + k * TAU / 3 + u * 3.4, r = 3 + u * 23;
-          g[u ? 'lineTo' : 'moveTo'](Math.cos(an) * r, Math.sin(an) * r);
-        }
-        g.strokeStyle = `rgba(201,168,255,${.3 + .55 * Math.max(f, st.armed ? 1 : 0)})`; g.stroke();
-      }
+      g.lineWidth = 3; g.strokeStyle = f >= 1 ? `rgba(255,214,200,${.75 + .25 * Math.sin(t * 8)})` : '#e79a8a'; g.stroke();
+      // the gullet toward the aim, ringed with cartilage
       g.save(); g.rotate(a); g.translate(-st.recoil * 4, 0);
-      g.beginPath(); g.moveTo(12, -8); g.lineTo(46, -16); g.lineTo(46, 16); g.lineTo(12, 8); g.closePath();
-      g.fillStyle = barrelGrad(g, 16, '#3b3328', '#f2ead8', '#b9ab8e', '#3b3328'); g.fill();
-      g.lineWidth = 1.2; g.strokeStyle = '#2a241c'; g.stroke();
-      for (const x of [22, 30, 38]) {
-        const h = 8 + (x - 12) / 34 * 8;
-        g.beginPath(); g.moveTo(x, -h); g.lineTo(x, h); g.lineWidth = 1.4; g.strokeStyle = 'rgba(59,51,40,.6)'; g.stroke();
-      }
-      g.beginPath(); g.ellipse(46, 0, 3.2, 15.5, 0, 0, TAU);
-      g.fillStyle = st.armed ? `rgba(201,168,255,${.7 + .3 * Math.sin(t * 10)})` : '#0f0820'; g.fill();
+      g.beginPath(); g.moveTo(10, -10); g.quadraticCurveTo(30, -12, 46, -9); g.lineTo(46, 9); g.quadraticCurveTo(30, 12, 10, 10); g.closePath();
+      g.fillStyle = barrelGrad(g, 12, '#3d1210', '#f3cfc4', '#b5574c', '#3d1210'); g.fill();
+      g.lineWidth = 1.2; g.strokeStyle = '#2a0c0a'; g.stroke();
+      for (const x of [20, 28, 36]) { g.beginPath(); g.moveTo(x, -10.5); g.lineTo(x, 10.5); g.lineWidth = 2; g.strokeStyle = 'rgba(239,230,210,.75)'; g.stroke(); }
+      g.beginPath(); g.ellipse(46, 0, 4, 9.5, 0, 0, TAU);
+      g.fillStyle = st.armed ? `rgba(255,190,170,${.7 + .3 * Math.sin(t * 10)})` : '#1a0605'; g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#d98a7a'; g.stroke();
       g.restore();
+      // the throat, swallowing in waves
+      const spd = st.armed ? 9 : 2 + f * 3, w = Math.sin(t * spd) * 1.5;
+      const th = g.createRadialGradient(0, 0, 2, 0, 0, 17 + w);
+      th.addColorStop(0, '#120303'); th.addColorStop(.7, '#4a0f0c'); th.addColorStop(1, '#8a2f28');
+      g.beginPath(); g.arc(0, 0, 17 + w, 0, TAU); g.fillStyle = th; g.fill();
+      for (let k = 0; k < 2; k++) {
+        const ph = (t * spd * .25 + k * .5) % 1;
+        g.beginPath(); g.arc(0, 0, 17 * (1 - ph), 0, TAU); g.lineWidth = 1.2; g.strokeStyle = `rgba(243,207,196,${.35 * ph})`; g.stroke();
+      }
+      // swallowed stones wait in the throat
+      const tq = st.throat || [];
+      tq.forEach((it, i) => {
+        const an = -t * .8 + i * TAU / Math.max(1, tq.length), r = tq.length > 1 ? 7 : 0, sz = 11;
+        if (it.color != null || it.kind !== 'plain') g.drawImage(sprite(it.color, it.kind), Math.cos(an) * r - sz / 2, Math.sin(an) * r - sz / 2, sz, sz);
+      });
+    },
+    // The Thrall (12.12.2026): a lean body bred for display, seen from above: pale shoulders crossed by a harness,
+    // a gold collar whose ring of light brightens with the streak, and a slender arm that offers the stone. The ring's
+    // arc shows the seconds left to keep the streak alive; it blazes gold during a Flourish.
+    thrall(g, a, t, f, st) {
+      if (st.flourish) {
+        const au = g.createRadialGradient(0, 0, 26, 0, 0, 60);
+        au.addColorStop(0, `rgba(255,217,168,${.45 + .15 * Math.sin(t * 7)})`); au.addColorStop(1, 'rgba(255,217,168,0)');
+        g.fillStyle = au; g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill();
+      }
+      g.save(); g.rotate(a);
+      // shoulders: an oval across the aim, and the arm along it
+      g.beginPath(); g.ellipse(-4, 0, 22, 38, 0, 0, TAU);
+      const sk = g.createLinearGradient(-26, -38, 18, 38); sk.addColorStop(0, '#fbf3ea'); sk.addColorStop(.5, '#d9c4b4'); sk.addColorStop(1, '#6e5646');
+      g.fillStyle = sk; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#2c211b'; g.stroke();
+      // the harness: two straps crossing the back, riveted in gold
+      for (const sgn of [-1, 1]) {
+        g.beginPath(); g.moveTo(-22, sgn * -26); g.lineTo(14, sgn * 26); g.lineWidth = 5; g.strokeStyle = '#3a2a20'; g.stroke();
+        for (const u of [.2, .5, .8]) { g.beginPath(); g.arc(-22 + 36 * u, sgn * (-26 + 52 * u), 1.6, 0, TAU); g.fillStyle = '#e6c25a'; g.fill(); }
+      }
+      // the arm
+      g.translate(-st.recoil * 5, 0);
+      g.beginPath(); g.moveTo(12, -6); g.quadraticCurveTo(32, -5, 46, -4); g.lineTo(46, 4); g.quadraticCurveTo(32, 5, 12, 6); g.closePath();
+      g.fillStyle = barrelGrad(g, 6, '#6e5646', '#fbf3ea', '#d9c4b4', '#6e5646'); g.fill(); g.lineWidth = 1.1; g.strokeStyle = '#2c211b'; g.stroke();
+      g.fillStyle = '#e6c25a'; g.fillRect(36, -5.5, 4, 11);
+      g.restore();
+      // the collar and its ring of light
+      disc(g, 16, '#1e1510', '#e6c25a', 2.5);
+      const glow = Math.min(1, (st.streak || 0) / THRALL_CAP);
+      const rg = g.createRadialGradient(0, 0, 2, 0, 0, 13);
+      rg.addColorStop(0, `rgba(255,236,200,${.35 + .6 * glow})`); rg.addColorStop(1, `rgba(255,170,90,${.1 + .4 * glow})`);
+      g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fillStyle = rg; g.fill();
+      if (st.streak > 0 || st.flourish) {
+        g.beginPath(); g.arc(0, 0, 20, -Math.PI / 2, -Math.PI / 2 + (st.window || 0) * TAU);
+        g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = st.flourish ? '#ffd27a' : '#ffd9a8'; g.stroke();
+      }
+      g.beginPath(); g.arc(0, 0, 25.5, -Math.PI / 2, -Math.PI / 2 + f * TAU);
+      g.lineWidth = 2.5; g.strokeStyle = f >= 1 ? `rgba(255,217,168,${.75 + .25 * Math.sin(t * 8)})` : '#b08a6a'; g.stroke();
+      if (st.streak > 0) {
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 10px Tektur, Impact, sans-serif';
+        g.lineWidth = 3; g.strokeStyle = 'rgba(20,12,8,.9)'; g.strokeText('+' + st.streak, 0, .5);
+        g.fillStyle = '#fff3dc'; g.fillText('+' + st.streak, 0, .5);
+      }
     },
     // A jade ledger strung with gold beads that click along as it keeps count, and a jade spout.
     tally(g, a, t, f, st) {
@@ -3104,26 +3214,49 @@
   };
 
   function drawShooter() {
-    const f = shooter.power ? Math.min(1, charge / shooter.power.charge) : 0;
+    const f = powerFrac();
     const t = performance.now() / 1000;
-    // The power's charge rings the officiant on its dais, and the ring pulses when the power is ready.
+    // The power's charge rings the officiant on its dais. Alex, 12.12.2026: no panel button, so a ready power must be
+    // hard to miss: the ring glows and throbs, light spills around the dais, and a label over it names the power and
+    // says to tap. An armed power (Regurgitate, Audit) says so in the same place.
     if (shooter.power && state !== 'title') {
-      const muz = law('muzzle'), rd = f >= 1 && !muz;
+      const muz = law('muzzle'), rd = state === 'play' && powerReady(), armed = powerArmed();
       ctx.save(); ctx.translate(CX, CY); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(0, 0, 47, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,6,6,.75)'; ctx.stroke();
+      if (rd || armed) {
+        const p = reduceMotion ? .6 : .5 + .5 * Math.sin(t * 6);
+        const sp = ctx.createRadialGradient(0, 0, 40, 0, 0, 74);
+        sp.addColorStop(0, `rgba(127,245,228,${.18 + .2 * p})`); sp.addColorStop(1, 'rgba(127,245,228,0)');
+        ctx.fillStyle = sp; ctx.beginPath(); ctx.arc(0, 0, 74, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 51 + p * 5, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(127,245,228,${.3 + .5 * p})`; ctx.stroke();
+      }
       if (!muz && f > 0) {
         ctx.beginPath(); ctx.arc(0, 0, 47, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-        ctx.lineWidth = rd ? 3.5 : 2.5; ctx.strokeStyle = rd ? '#7ff5e4' : '#2fa898'; ctx.stroke();
-      }
-      if (rd && !reduceMotion) {
-        const p = .5 + .5 * Math.sin(t * 5);
-        ctx.beginPath(); ctx.arc(0, 0, 50 + p * 3, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(127,245,228,${.2 + .4 * p})`; ctx.stroke();
+        if (rd) { ctx.shadowColor = '#7ff5e4'; ctx.shadowBlur = 12; }
+        ctx.lineWidth = rd ? 5 : 2.5; ctx.strokeStyle = rd ? '#bffcf3' : '#2fa898'; ctx.stroke();
+        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
     ctx.save(); ctx.translate(CX, CY);
-    RIGS[shooter.id](ctx, aim, t, f, { recoil, armed: grabArmed, still: stillT > 0 && state === 'play', clock: clockT });
+    RIGS[shooter.id](ctx, aim, t, f, { recoil, armed: grabArmed, still: stillT > 0 && state === 'play', clock: clockT,
+      slack: state === 'play' && inSlack(), throat: queue.filter(it => it.spat).slice(0, 3), audit: auditArmed,
+      streak: streakLive() ? streak : 0, window: flourishT > 0 ? 1 : streakLost() ? 0 : Math.max(0, 1 - streakT / THRALL_WINDOW), flourish: flourishT > 0 });
     ctx.restore();
+    // the label over the officiant, drawn over the rig so the barrel never hides it
+    if (shooter.power && state === 'play' && (powerReady() || powerArmed())) {
+      const armed = powerArmed();
+      const name = shooter.power.name.toUpperCase();
+      const txt = armed ? name + ' ARMED' : `${coarse ? 'TAP' : 'CLICK OR Q'} · ${name}`;
+      const p = reduceMotion ? 1 : 1 + .06 * Math.sin(t * 6);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `700 ${10 * uiK * p}px Tektur, Impact, sans-serif`;
+      const w = ctx.measureText(txt).width + 16 * uiK, h = 18 * uiK * p, y = CY - 62 - 6 * uiK;
+      rrg(ctx, CX - w / 2, y - h / 2, w, h, h / 2);
+      ctx.fillStyle = armed ? 'rgba(40,30,8,.92)' : 'rgba(4,32,28,.92)'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = armed ? '#e6c25a' : '#7ff5e4'; ctx.stroke();
+      ctx.fillStyle = armed ? '#ffe9a8' : '#bffcf3'; ctx.fillText(txt, CX, y + .5);
+    }
     // ambient flourishes while a power is ready
     if (f >= 1 && state === 'play' && !reduceMotion && Math.random() < .25) {
       const mx = CX + Math.cos(aim) * 50, my = CY + Math.sin(aim) * 50;
@@ -3173,7 +3306,10 @@
         for (let i = 0; i < 9; i++) P({ vx: ca * 90 + rnd() * 80, vy: sa * 90 + rnd() * 80, color: i % 3 ? '#2a2438' : '#a69cd0', r: 2.2, shard: true, g: 240, life: .6, vr: rnd() * 16 });
         break;
       case 'siphon':
-        for (let i = 0; i < 6; i++) P({ vx: ca * 60 + rnd() * 50, vy: sa * 60 + rnd() * 50, color: 'rgba(201,168,255,.85)', r: 2 + Math.random() * 2, g: -60, life: .6 });
+        for (let i = 0; i < 6; i++) P({ vx: ca * 70 + rnd() * 50, vy: sa * 70 + rnd() * 50, color: i % 2 ? 'rgba(243,207,196,.85)' : 'rgba(181,87,76,.85)', r: 2 + Math.random() * 2, g: 120, life: .5 });
+        break;
+      case 'thrall':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 110 + rnd() * 70, vy: sa * 110 + rnd() * 70, color: i % 2 ? '#ffd9a8' : '#e6c25a', r: 1.6, shard: true, life: .4, vr: 10 });
         break;
       case 'tally':
         for (let i = 0; i < 5; i++) P({ vx: ca * 80 + rnd() * 90, vy: sa * 80 + rnd() * 90 - 40, color: '#e6c25a', r: 2.3, g: 300, life: .7 });
@@ -3334,7 +3470,7 @@
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
     else if (e.key === 'x' || e.key === 'X') setAside();
-    else if (e.key === 'q' || e.key === 'Q') usePower();
+    else if (e.key === 'q' || e.key === 'Q') officiantTap();
     else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
     else if (e.key === 'Escape' && state === 'place') endPlacing();
@@ -3411,7 +3547,6 @@
     r.hidden = !r.hidden; $('btn-howto').textContent = r.hidden ? 'How to play' : 'Hide the rules';
   });
   $('btn-abandon').addEventListener('click', abandonRun);
-  $('btn-power').addEventListener('click', usePower);
   $('btn-bag').addEventListener('click', () => { if (state === 'play' || state === 'shop') openBag('view'); });
   $('btn-shop-bag').addEventListener('click', () => openBag('view'));
   $('btn-bag-close').addEventListener('click', closeBag);
@@ -3491,12 +3626,12 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
+    get s() { return { ready: powerReady(), streak, auditArmed, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; },
     step(dt) { update(dt); },
     pick(id) { pickedShooter = id; },
-    setCharge(v) { charge = v; }, freeze(t) { freezeT = t; },
+    setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => officiantTap(),
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
     setAim(a) { aim = a; }, fire, swap, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
