@@ -1384,7 +1384,7 @@
     if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); fired.add('hoarder'); }
     if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
     if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
-    if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 4); if (pure) { mult += pure; fired.add('pure'); } }
+    if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 8); if (pure) { mult += pure; fired.add('pure'); } }
     // the Thrall's streak: each break within THRALL_WINDOW seconds of the last adds THRALL_STEP, and the streak pays on every break
     if (isOf('thrall')) {
       const live = DRY ? streakLive() : streakOn();
@@ -3638,6 +3638,19 @@
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; },
     swear, get covOffer() { return covOffer; }, get covenants() { return covenants; },
     sell, get runOverseers() { return runOverseers; },
+    // the content tables with their in-game text, for tools/content.js (the README's content list)
+    tables: () => ({
+      minerals: COLORS.map(c => c.name),
+      officiants: SHOOTERS.map(s => ({ name: s.name, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      stones: Object.entries(KINDS).map(([k, v]) => ({ name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
+      instruments: Object.keys(CHARMS).map(k => ({ name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
+        desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
+      glyphs: Object.values(GLYPHS).map(g => ({ name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
+      offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
+        desc: k === 'devote' ? `The mineral rises a level: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favour when it breaks.` : offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
+      covenants: Object.values(COVENANTS).map(c => ({ name: c.name, desc: c.desc })),
+      overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
+    }),
   };
 })();
 </script>
