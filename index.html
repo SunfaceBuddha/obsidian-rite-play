@@ -184,6 +184,8 @@
   .owned button.sel, .owned .covtag.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .owned .covtag { cursor: pointer; }
   .owned-detail { margin: 8px auto 0; text-align: center; }
+  .kn { display: block; font-size: .9em; opacity: .82; margin-top: 4px; font-weight: 400; }
+  .kn b { font-weight: 700; }
   .owned-detail .acts { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
   .owned-detail .acts button { font-size: 12px; padding: 6px 12px; }
   #btn-bag.low { color: #ff6a4d; border-color: #ff6a4d; }
@@ -651,7 +653,8 @@
   // The Gaze (12.12.2026): the gods watch the inner conduit, the more closely the nearer the altar. It pays only through
   // the Lens and the Lure, an opt-in build for breaks near the altar (051226-13). Each rises from ×1 at FROM of the way
   // along to its TOP at the altar, measured at the middle stone of the break.
-  const GAZE_FROM = .4, GAZE_TOP = 3, LURE_FROM = .2, LURE_TOP = 1.6;
+  // Bot, 12.12.2026, 672 runs each, all waiting until halfway: no Gaze glyph 58%, with them at ×4/×2 62%, at ×3/×1.6 58%.
+  const GAZE_FROM = .4, GAZE_TOP = 4, LURE_FROM = .2, LURE_TOP = 2;
   const gaze = (f, from, top) => 1 + (top - 1) * Math.max(0, Math.min(1, (f - from) / (1 - from)));
   const GLYPHS = {
     kiln:   { name: 'Kiln', cost: 6, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Favor.' },
@@ -2213,6 +2216,15 @@
   // ---------- DOM rendering ----------
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // Playtest 12.12.2026 (Alex: in "2 stones become Votive" there was no way to know what Votive does): any text that
+  // names a stone kind gets a line under it saying what that kind does.
+  const KIND_BY_NAME = Object.fromEntries(Object.entries(KINDS).filter(([k]) => k !== 'plain').map(([k, v]) => [v.name, k]));
+  const KIND_RE = new RegExp(`\\b(${Object.keys(KIND_BY_NAME).sort((a, b) => b.length - a.length).join('|')})s?\\b`, 'g');
+  function kindNote(text, self) {
+    const ks = new Set();
+    for (const m of String(text || '').matchAll(KIND_RE)) { const k = KIND_BY_NAME[m[1]]; if (k && k !== self) ks.add(k); }
+    return [...ks].map(k => `<span class="kn"><b>${esc(KINDS[k].name)}</b>: ${esc(KINDS[k].desc)}</span>`).join('');
+  }
   function marbleLabel(kind, color) {
     if (kind === 'plain') return color != null ? COLORS[color].name : 'Raw';
     if (kind === 'hook') return 'Barb';
@@ -2275,7 +2287,7 @@
       const jb = i === justBought ? ' justbought' : '';
       if (o.type === 'glyph') {
         const full = glyphs.length >= maxGlyphs;
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Glyph</div><div class="name"><span style="display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:${GLYPHS[o.key].color}"></span> ${esc(glyphName(o))}</div><div class="desc">${esc(glyphDesc(o))}</div>
+        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Glyph</div><div class="name"><span style="display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:${GLYPHS[o.key].color}"></span> ${esc(glyphName(o))}</div><div class="desc">${esc(glyphDesc(o))}${kindNote(glyphDesc(o))}</div>
           <button data-buy="${i}" ${o.sold || money < o.cost || full ? 'disabled' : ''}>${o.sold ? 'Set' : full ? 'Glyphs full' : 'Buy and set ' + FAV + o.cost}</button></div>`;
       }
       if (o.type === 'bundle') {
@@ -2285,13 +2297,13 @@
       if (o.type === 'charm') {
         const c = { key: o.key, color: o.color };
         const tag = o.color != null ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[o.color].fill}"></span>` : '';
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Instrument</div><div class="name">${tag} ${esc(charmName(c))}</div><div class="desc">${esc(charmDesc(c))}</div>
+        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Instrument</div><div class="name">${tag} ${esc(charmName(c))}</div><div class="desc">${esc(charmDesc(c))}${kindNote(charmDesc(c))}</div>
           <button data-buy="${i}" ${o.sold || money < o.cost || charms.length >= 5 ? 'disabled' : ''}>${o.sold ? 'Bought' : charms.length >= 5 ? 'Instruments full' : 'Buy ' + FAV + o.cost}</button></div>`;
       }
-      return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Stone</div><img src="${spriteURL(o.color, o.kind)}" alt=""><div class="name">${esc(marbleLabel(o.kind, o.color))}</div><div class="desc">${esc(KINDS[o.kind].desc)}</div>
+      return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Stone</div><img src="${spriteURL(o.color, o.kind)}" alt=""><div class="name">${esc(marbleLabel(o.kind, o.color))}</div><div class="desc">${esc(KINDS[o.kind].desc)}${kindNote(KINDS[o.kind].desc, o.kind)}</div>
         <button data-buy="${i}" ${o.sold || money < o.cost ? 'disabled' : ''}>${o.sold ? 'Bought' : 'Buy ' + FAV + o.cost}</button></div>`;
     }).join('') + (covOffer && !covOffer.sold ? `<div class="card covenant"><div class="kind">Covenant</div><div class="name">${esc(COVENANTS[covOffer.key].name)}</div>
-      <div class="desc">${esc(COVENANTS[covOffer.key].desc)} Offered through ${esc(OVERSEERS[covOffer.by].name)}. Lasts the rest of the harvest.</div>
+      <div class="desc">${esc(COVENANTS[covOffer.key].desc)} Offered through ${esc(OVERSEERS[covOffer.by].name)}. Lasts the rest of the harvest.${kindNote(COVENANTS[covOffer.key].desc)}</div>
       <button data-cov="1" ${money < covOffer.cost ? 'disabled' : ''}>Swear ${FAV}${covOffer.cost}</button></div>` : '');
     justBought = -1;
     $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
@@ -2308,7 +2320,7 @@
       covenants.map(k => `<span class="covtag${sel('v' + k)}" data-own="v${esc(k)}" title="${esc(COVENANTS[k].desc)}">${esc(COVENANTS[k].name)}</span>`).join('');
     const it = ownedSel && ownedItem(ownedSel), od = $('owned-detail');
     od.hidden = !it;
-    if (it) od.innerHTML = `<b>${esc(it.name)}</b>: ${esc(it.desc)}` + (it.acts ? `<div class="acts">${it.acts}</div>` : '');
+    if (it) od.innerHTML = `<b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}` + (it.acts ? `<div class="acts">${it.acts}</div>` : '');
     saveShop();
   }
   function renderShooters() {
@@ -2317,7 +2329,7 @@
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
         <span class="stype">${s.power ? 'Power: ' + esc(s.power.name) : 'Passive'}</span></button>`).join('');
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}`;
+    $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
   const levelLine = () => levels.some(l => l > 1) ? 'Mineral levels: ' + levels.map((l, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${l}</span>`).join('') : '';
   function openBag(mode) {
@@ -2329,7 +2341,7 @@
     if (mode === 'bundle') {
       $('bag-title').textContent = 'A sealed bundle';
       $('bag-sub').innerHTML = 'Choose one offering to perform now. The others are lost. ' + levelLine();
-      $('baggrid').innerHTML = bundle.map((o, k) => `<button data-rite="${k}"><b>${esc(offName(o))}</b><span>${esc(offDesc(o))}</span></button>`).join('');
+      $('baggrid').innerHTML = bundle.map((o, k) => `<button data-rite="${k}"><b>${esc(offName(o))}</b><span>${esc(offDesc(o))}${kindNote(offDesc(o))}</span></button>`).join('');
       showOverlay('ov-bag', true);
       return;
     }
@@ -2344,7 +2356,7 @@
     if (mode === 'pick') {
       const o = rite.o, max = riteMax(o), def = OFFERINGS[o.key];
       $('bag-title').textContent = offName(o);
-      $('bag-sub').textContent = `${offDesc(o)} Chosen ${rite.chosen.length} of ${max}.`;
+      $('bag-sub').innerHTML = `${esc(offDesc(o))} Chosen ${rite.chosen.length} of ${max}.${kindNote(offDesc(o))}`;
       $('btn-bag-do').disabled = !rite.chosen.length;
       $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) => {
         const c = rite.chosen.filter(m => m.kind + '|' + m.color + (m.sealed ? '|s' : '') === k).length, ok = def.ok(g.m, o);
@@ -2392,7 +2404,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
   }
   const hideToast = () => { clearTimeout(toastTimer); $('toast').hidden = true; };
-  const stoneText = it => `<b>${esc(marbleLabel(it.kind, it.color))}</b>: ${esc(it.kind === 'hook' ? 'Tears the stone it hits out of the conduit and loads it.' : KINDS[it.kind].desc)}${it.note ? ' ' + esc(it.note) : ''}`;
+  const stoneText = it => `<b>${esc(marbleLabel(it.kind, it.color))}</b>: ${esc(it.kind === 'hook' ? 'Tears the stone it hits out of the conduit and loads it.' : KINDS[it.kind].desc)}${it.note ? ' ' + esc(it.note) : ''}${it.kind === 'hook' ? '' : kindNote(KINDS[it.kind].desc, it.kind)}`;
 
   // ---------- Pause ----------
   // The pause menu (10.12.2026, review item): resume, read everything you hold, the rules, or abandon the harvest.
@@ -2413,8 +2425,8 @@
     $('pause-list').innerHTML =
       (ov ? sec('Overseer', [`<b>${esc(ov.name)}</b>: ${esc(lawText(curOverseer))}`]) : '') +
       sec('Officiant', [`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`]) +
-      sec('Instruments', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}`)) +
-      sec('Glyphs', glyphs.map(g => `<b>${esc(glyphName(g))}</b>${law('effacer') ? ' (dark)' : ''}: ${esc(glyphDesc(g))}`)) +
+      sec('Instruments', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}${kindNote(charmDesc(c))}`)) +
+      sec('Glyphs', glyphs.map(g => `<b>${esc(glyphName(g))}</b>${law('effacer') ? ' (dark)' : ''}: ${esc(glyphDesc(g))}${kindNote(glyphDesc(g))}`)) +
       sec('Covenants', covenants.map(k => `<b>${esc(COVENANTS[k].name)}</b>: ${esc(COVENANTS[k].desc)}`));
   }
   function resumePause() {
@@ -3545,7 +3557,7 @@
       if (cv._touch && cv._touch.id === e.pointerId) { cv._touch.x = x; cv._touch.y = y; }
       if (e.pointerType === 'mouse') {
         const g = glyphs.find(g => g.socket === glyphUnder(x, y));
-        if (g) { setInfo(`<b>${esc(glyphName(g))}</b>: ${esc(glyphDesc(g))}`); cv._glyphInfo = true; }
+        if (g) { setInfo(`<b>${esc(glyphName(g))}</b>: ${esc(glyphDesc(g))}${kindNote(glyphDesc(g))}`); cv._glyphInfo = true; }
         else if (cv._glyphInfo) { cv._glyphInfo = false; defaultInfo(); }
       }
     }
@@ -3683,7 +3695,7 @@
     const b = e.target.closest('[data-k]');
     if (b && b.dataset.view) {
       const [kind, color] = b.dataset.k.split('|'), c = color === 'null' ? null : +color;
-      $('bag-detail').innerHTML = `<b>${esc(marbleLabel(kind, c))}</b>: ${esc(KINDS[kind].desc)}${b.dataset.k.endsWith('|s') ? ' Sealed: it never mutates.' : ''}`;
+      $('bag-detail').innerHTML = `<b>${esc(marbleLabel(kind, c))}</b>: ${esc(KINDS[kind].desc)}${b.dataset.k.endsWith('|s') ? ' Sealed: it never mutates.' : ''}${kindNote(KINDS[kind].desc, kind)}`;
       $('bag-detail').hidden = false;
       return;
     }
@@ -3703,7 +3715,7 @@
   });
   const charmInfo = e => {
     const el = e.target.closest('.charm[data-i]');
-    if (el) { const c = charms[+el.dataset.i]; if (c) (e.type === 'click' ? tell : setInfo)(`<b>${esc(charmName(c))}</b>${off(+el.dataset.i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}`); }
+    if (el) { const c = charms[+el.dataset.i]; if (c) (e.type === 'click' ? tell : setInfo)(`<b>${esc(charmName(c))}</b>${off(+el.dataset.i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}${kindNote(charmDesc(c))}`); }
   };
   $('charms').addEventListener('pointerover', charmInfo);
   $('charms').addEventListener('focusin', charmInfo);
