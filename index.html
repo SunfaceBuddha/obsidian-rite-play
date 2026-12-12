@@ -2067,7 +2067,7 @@
     $('over-title').textContent = 'Offered';
     $('over-text').textContent = (loseWhy === 'empty'
       ? `Your reliquary ran dry in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
-      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. ${shooter.name} was offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.`;
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.`;
     $('btn-endless').hidden = true;
     showOverlay('ov-over');
   }
