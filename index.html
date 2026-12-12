@@ -181,6 +181,12 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .owned { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .owned button { font-size: 12px; padding: 6px 9px; }
+  .owned button.sel, .owned .covtag.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
+  .owned .covtag { cursor: pointer; }
+  .owned-detail { margin: 8px auto 0; text-align: center; }
+  .owned-detail .acts { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+  .owned-detail .acts button { font-size: 12px; padding: 6px 12px; }
+  #btn-bag.low { color: #ff6a4d; border-color: #ff6a4d; }
   .reward { font-size: 13px; color: var(--dim); line-height: 1.6; }
   .reward b { color: var(--accent-hi); font-family: var(--display); font-weight: 700; }
   .baggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; width: 100%; }
@@ -311,10 +317,10 @@
         <ol class="rules">
           <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
           <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo.</li>
-          <li>Each break yields <b>Shards × Favour</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
+          <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
           <li>Your officiant has a power. Breaking stones charges it; when it is ready the officiant glows and its name hangs above it. Tap or click the officiant to use it.</li>
-          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones.</li>
+          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones. Tap anything you own there to read it, sell it, or move a glyph (onto another, the two swap).</li>
         </ol>
         </div>
         <div class="pick">
@@ -344,6 +350,7 @@
         </div>
         <div class="lbl section-lbl" id="owned-lbl">Your instruments and glyphs</div>
         <div class="owned" id="owned"></div>
+        <div class="detail owned-detail" id="owned-detail" hidden></div>
         <button class="primary" id="btn-next">Begin the next rite</button>
       </div>
     </div>
@@ -414,17 +421,17 @@
     { name: 'Jade',     fill: '#2fae7a', light: '#a3f0cc', dark: '#0d4a32', glyph: 'tri' },
     { name: 'Pyrite',   fill: '#dcae38', light: '#fff0b0', dark: '#6e4c08', glyph: 'square' },
   ];
-  const ACC = '#a3f3e6';          // alien light: the gods' colour
-  const FAV = '◈';                // Lots, the run's currency (12.12.2026; Favour now names what was Mult)
+  const ACC = '#a3f3e6';          // alien light: the gods' color
+  const FAV = '◈';                // Lots, the run's currency (12.12.2026; Favor now names what was Mult)
 
   // ---------- Stone kinds ----------
   const KINDS = {
     plain:     { name: 'Raw',       colored: true,  desc: 'A raw tribute stone.' },
     gilded:    { name: 'Votive',    colored: true,  cost: 3, desc: `Earn ${FAV}1 when it breaks.` },
     steel:     { name: 'Dense',     colored: true,  cost: 3, desc: '+30 Shards when it breaks.' },
-    glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Favour when it breaks. 1 in 4 chance it shatters for good.' },
+    glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Favor when it breaks. 1 in 4 chance it shatters for good.' },
     painter:   { name: 'Bleeding',  colored: true,  cost: 5, desc: 'Stains the stones on both sides its own mineral.' },
-    lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favour, 1 in 6 chance of +${FAV}2.` },
+    lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favor, 1 in 6 chance of +${FAV}2.` },
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
     seed:      { name: 'Geode',     colored: true,  cost: 4, desc: 'When it breaks, a raw stone of its mineral joins your reliquary, ready to cast in this rite.' },
@@ -440,19 +447,19 @@
     rewind:    { name: 'Ebb',       colored: false, cost: 5, desc: 'Drags the whole tribute backwards.' },
     // Rule-breakers (11.12.2026, the special stones paper): stones that bend how groups form and score.
     keystone:  { name: 'Keystone',  colored: true,  cost: 4, desc: 'A group with a Keystone in it breaks at 2 stones instead of 3.' },
-    lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Favour on its break for each lap it crossed.' },
+    lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Favor on its break for each lap it crossed.' },
     boomerang: { name: 'Boomerang', colored: true,  cost: 6, desc: 'When it breaks, it comes back to your reliquary to cast again this rite.' },
     hollow:    { name: 'Hollow',    colored: false, cost: 5, desc: 'Matches every mineral: it joins whichever group beside it is bigger. Scores no Shards itself.' },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
-    obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favour on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
+    obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favor on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
   };
   const SHOP_KINDS = Object.keys(KINDS).filter(k => k !== 'plain' && k !== 'obsidian');
   const OBS_SHARDS = 50, OBS_MULT = 3;
 
   // ---------- Offerings (rule M4-01) ----------
   // One-use rites bought at the Antechamber in sealed bundles: open one, see three, perform one at once.
-  // Mineral levels (P-M3-01): each level above 1 adds +5 Shards per stone of that mineral and +1 Favour to its breaks.
+  // Mineral levels (P-M3-01): each level above 1 adds +5 Shards per stone of that mineral and +1 Favor to its breaks.
   const BUNDLE_COST = 4, BUNDLE_SIZE = 3, LEVEL_SHARDS = 5, LEVEL_MULT = 1;
   const mname = c => COLORS[c].name;
   const OFFERINGS = {
@@ -465,7 +472,7 @@
     seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
-              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favour when it breaks.`, act: (m, o) => { levels[o.color]++; } },
+              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.`, act: (m, o) => { levels[o.color]++; } },
   };
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
@@ -486,32 +493,32 @@
 
   // ---------- Instruments ----------
   const CHARMS = {
-    lens:       { cost: 4, name: c => COLORS[c].name + ' Idol', desc: c => `+4 Favour when you break ${COLORS[c].name}.` },
-    haul:       { cost: 5, name: 'Great Tithe',   desc: '+2 Favour for each stone past 3 in a group.' },
-    domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Favour.' },
+    lens:       { cost: 4, name: c => COLORS[c].name + ' Idol', desc: c => `+4 Favor when you break ${COLORS[c].name}.` },
+    haul:       { cost: 5, name: 'Great Tithe',   desc: '+2 Favor for each stone past 3 in a group.' },
+    domino:     { cost: 6, name: 'Landslide',     desc: 'Combo breaks (chain reactions) get ×2 Favor.' },
     molasses:   { cost: 5, name: 'Copal Resin',   desc: 'The tribute moves 25% slower.' },
     piggy:      { cost: 4, name: 'Tithe Jar',     desc: `Earn ${FAV}1 for every group of 5 or more.` },
     foresight:  { cost: 4, name: "Seer's Eye",    desc: 'See 2 more stones ahead. Tap one to load it.' },
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
     steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 misses in each rite come back to your reliquary.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
-    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Favour on every break, but the tribute moves 20% faster.' },
-    hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Favour for every ${FAV}5 you hold.` },
+    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Favor on every break, but the tribute moves 20% faster.' },
+    hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Favor for every ${FAV}5 you hold.` },
     kaleido:    { cost: 8, name: 'Narrow Vein',   desc: 'The conduit carries only 3 minerals. It drops the one you own fewest of.' },
     gildtide:   { cost: 5, name: 'Votive Tide',   desc: `1 in 8 tribute stones is Votive. Breaking one earns ${FAV}1.` },
-    laststand:  { cost: 5, name: 'Brink',         desc: '×3 Favour while the tribute is in the last fifth of the conduit.' },
+    laststand:  { cost: 5, name: 'Brink',         desc: '×3 Favor while the tribute is in the last fifth of the conduit.' },
     fork:       { cost: 6, name: 'Lodestone',     desc: 'Raw stones you draw have a 1 in 3 chance to attune to the mineral nearest the altar.' },
     pockets:    { cost: 4, name: 'Full Reliquary', desc: '+1 Shard per stone you hold, on every break.' },
     fourleaf:   { cost: 5, name: 'Augury',        desc: 'Omen stones hit twice as often.' },
     greenhouse: { cost: 4, name: 'Fertile Seam',  desc: 'Geodes add 2 raw stones instead of 1.' },
     conductor:  { cost: 5, name: 'Storm Rod',     desc: 'Charged lightning arcs to 4 stones instead of 2.' },
-    goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favour for every Votive stone in a broken group.' },
-    collector:  { cost: 6, name: 'Collector',     desc: '+1 Favour for every special (non-raw) stone you hold.' },
-    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Favour.' },
+    goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favor for every Votive stone in a broken group.' },
+    collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every special (non-raw) stone you hold.' },
+    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Favor.' },
     // Batch 2: the mutation dial, high and zero.
     graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
-    chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favour for every mutation this harvest.' },
-    pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Favour for every 8 stones in your reliquary that never have.' },
+    chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favor for every mutation this harvest.' },
+    pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Favor for every 8 stones in your reliquary that never have.' },
     // Rule-breakers (11.12.2026)
     seam:       { cost: 6, name: 'Fault Seam',    desc: 'A single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
     avalanche:  { cost: 6, name: 'Avalanche',     desc: 'When a group breaks, the stone on each side of it breaks too and scores.' },
@@ -530,17 +537,17 @@
     // becomes the Regurgitator (Alex's idea, 08.12.2026; its id stays 'siphon' so saves and tools still find it),
     // the Tallykeeper gains Audit, and the Thrall is new.
     { id: 'calendar', name: 'Calendar', body: ['#efe2c4', '#b3a58a', '#4a4134'],
-      power: { name: 'Stillness', charge: 20, desc: 'Holds the tribute still for 4 seconds. Breaks while it lasts get ×2 Favour.' },
-      text: 'Counter-turning wheels of stone that keep the heartbeat. Passive: breaks between beats, while the tribute rests, score +20 Shards per stone, but every beat surges harder. Power: hold the tribute still for 4 seconds; breaks during it get ×2 Favour.' },
+      power: { name: 'Stillness', charge: 20, desc: 'Holds the tribute still for 4 seconds. Breaks while it lasts get ×2 Favor.' },
+      text: 'Counter-turning wheels of stone that keep the heartbeat. Passive: breaks between beats, while the tribute rests, score +20 Shards per stone, but every beat surges harder. Power: hold the tribute still for 4 seconds; breaks during it get ×2 Favor.' },
     { id: 'siphon', name: 'Regurgitator', body: ['#f3cfc4', '#b5574c', '#3d1210'],
       power: { name: 'Regurgitate', charge: 18, desc: 'Your next cast swallows the stone it hits and the one on each side. Then you cast all three back, one after another.' },
-      text: 'A ribbed gullet. Power: swallow three stones out of the tribute (the gap can set off a combo), then spit them back where they complete groups. Breaks with a stone it spat back get ×1.25 Favour.' },
+      text: 'A ribbed gullet. Power: swallow three stones out of the tribute (the gap can set off a combo), then spit them back where they complete groups. Breaks with a stone it spat back get ×1.25 Favor.' },
     { id: 'tally', name: 'Tallykeeper', body: ['#bdf5d9', '#2f9c6c', '#0d3b28'],
-      power: { name: 'Audit', lots: 5, desc: `Spend ${FAV}5: every break your next cast sets off gets ×2 Favour.` },
-      text: `A jade ledger strung with gold. Passive: groups of 4 or more earn ${FAV}1, and the Antechamber always offers an extra stone. Power: spend ${FAV}5 so that every break your next cast sets off gets ×2 Favour.` },
+      power: { name: 'Audit', lots: 5, desc: `Spend ${FAV}5: every break your next cast sets off gets ×2 Favor.` },
+      text: `A jade ledger strung with gold. Passive: groups of 4 or more earn ${FAV}1, and the Antechamber always offers an extra stone. Power: spend ${FAV}5 so that every break your next cast sets off gets ×2 Favor.` },
     { id: 'thrall', name: 'Thrall', body: ['#f1e6dc', '#9a7e6c', '#2c211b'],
       power: { name: 'Flourish', charge: 16, desc: 'For 6 seconds your streak cannot break.' },
-      text: 'Bred for display, harnessed, with a ring of light at its throat. Passive: each break within 3 seconds of the last adds +1 Favour to a streak (up to +3) that pays on every break; a miss, a cast that breaks nothing or a 3-second lull ends it. Group size adds only half the usual Favour. Power: for 6 seconds the streak cannot break.' },
+      text: 'Bred for display, harnessed, with a ring of light at its throat. Passive: each break within 3 seconds of the last adds +1 Favor to a streak (up to +3) that pays on every break; a miss, a cast that breaks nothing or a 3-second lull ends it. Group size adds only half the usual Favor. Power: for 6 seconds the streak cannot break.' },
     { id: 'vessel', name: 'Vessel', body: ['#c8fff0', '#3a9a72', '#123f2d'],
       power: { name: 'Transmute', charge: 16, desc: 'Turns your loaded stone into a Prism.' },
       text: 'A jade bowl of the gods’ ichor. Starts with 24 raw stones plus 3 random specials (the others start with 32 raw). Power: turn your loaded stone into a Prism.' },
@@ -557,12 +564,12 @@
       eyes: [[-16, -4, 9, 2.4, 0], [16, -4, 9, 2.4, 0]], ribs: 9, sweep: 0, flat: true },
     veil:     { name: 'The Veiled',    color: '#b08cff', law: 'A veil hides the tribute along the first quarter of the conduit.',
       eyes: [[-18, -2, 6, 5, 0], [0, -10, 7, 6, 0], [18, -2, 6, 5, 0]], ribs: 6, sweep: .2, veil: true },
-    fracture: { name: 'The Fractured', color: '#5fd0ff', law: 'All Favour is quartered.', final: true,
+    fracture: { name: 'The Fractured', color: '#5fd0ff', law: 'All Favor is quartered.', final: true,
       eyes: [[-15, -5, 10, 7, 0], [17, -2, 5, 4, .3]], ribs: 6, sweep: .35, crack: true },
     exact:    { name: 'The Exacting',  color: '#f3d36b', law: 'A lone group of 3 is rejected. Only combos and groups of 4 or more count.', final: true,
       eyes: [[-24, -3, 4.5, 3.5, 0], [-8, -6, 4.5, 3.5, 0], [8, -6, 4.5, 3.5, 0], [24, -3, 4.5, 3.5, 0]], ribs: 8, sweep: .1 },
     // Added 05.12.2026 (Content list OV rows): each one blunts one kind of build, as Balatro's bosses do.
-    leveller: { name: 'The Leveller',  color: '#9fb4c8', law: 'Mineral levels count for nothing in this rite.',
+    leveller: { name: 'The Leveler',   color: '#9fb4c8', law: 'Mineral levels count for nothing in this rite.',
       eyes: [[-14, -4, 8, 8, 0], [14, -4, 8, 8, 0]], ribs: 4, sweep: .15, flat: true },
     effacer:  { name: 'The Effacer',   color: '#c9a2e8', law: 'Your glyphs are dark in this rite.',
       eyes: [[0, -4, 15, 3.5, 0]], ribs: 8, sweep: .25 },
@@ -641,11 +648,16 @@
   // stretch, the conduit within STRETCH of its socket: on breaks that touch it, stones that cross it, or the head reaching it.
   const SOCKETS = [.12, .27, .42, .57, .72, .87];   // fractions of the conduit's length
   const STRETCH = D * 2.5, MAX_GLYPHS = 3, GLYPH_CHANCE = .35;
+  // The Gaze (12.12.2026): the gods watch the inner conduit, the more closely the nearer the altar. It pays only through
+  // the Lens and the Lure, an opt-in build for breaks near the altar (051226-13). Each rises from ×1 at FROM of the way
+  // along to its TOP at the altar, measured at the middle stone of the break.
+  const GAZE_FROM = .4, GAZE_TOP = 3, LURE_FROM = .2, LURE_TOP = 1.6;
+  const gaze = (f, from, top) => 1 + (top - 1) * Math.max(0, Math.min(1, (f - from) / (1 - from)));
   const GLYPHS = {
-    kiln:   { name: 'Kiln', cost: 6, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Favour.' },
+    kiln:   { name: 'Kiln', cost: 6, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Favor.' },
     tithe:  { name: 'Tithe Mark', cost: 5, color: '#a3f3e6', scoring: true, desc: `Breaks that touch its stretch earn ${FAV}1.` },
     hunger: { name: 'Hunger', cost: 6, color: '#e2453a', scoring: true,
-      desc: g => `Grows +1 Favour each time a group of 5 or more breaks touching its stretch, and adds its Favour to every break anywhere. Now +${(g && g.n) || 0}.` },
+      desc: g => `Grows +1 Favor each time a group of 5 or more breaks touching its stretch, and adds its Favor to every break anywhere. Now +${(g && g.n) || 0}.` },
     trans:  { name: 'Transmutation', cost: 5, color: '#d8c8ff',
       desc: g => g ? `Tribute stones of ${COLORS[g.pair[0]].name} that cross it turn ${COLORS[g.pair[1]].name}.` : 'Tribute stones of one mineral that cross it turn another.' },
     ward:   { name: 'Ward', cost: 4, color: '#bfe9ff', desc: 'The first time in each rite that the head of the tribute reaches it, the tribute is driven back.' },
@@ -656,6 +668,10 @@
       desc: 'Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+15 Shards each).' },
     crucible: { name: 'Crucible', cost: 4, color: '#ff7a45',
       desc: 'Obsidian that crosses it is scorched: the next break beside it, on either side, shatters it.' },
+    eye:    { name: 'Lens', cost: 6, color: '#f2a6ff', scoring: true,
+      desc: `Breaks that touch its stretch get the gods' Gaze: up to ×${GAZE_TOP} Favor, the nearer the altar the more, from ${GAZE_FROM * 100}% of the way along.` },
+    lure:   { name: 'Lure', cost: 5, color: '#c6ff8a',
+      desc: `Every break gets the gods' Gaze: up to ×${LURE_TOP} Favor, the nearer the altar the more, from ${LURE_FROM * 100}% of the way along.` },
   };
   // Socket geometry: where each socket sits on the conduit, and where its sign sits beside it, on whichever side
   // has more room between the loops (and keeps clear of the dais and the board's edge).
@@ -909,12 +925,21 @@
         x.lineTo(o + r * .2, o + r * .8); x.lineTo(o + r * .9, o - r * .25); x.lineTo(o + r * .6, o - r * .25); x.lineTo(o + r * .9, o - r * .85);
         x.closePath(); x.fill(); x.stroke();
         break;
-      case 'midas':
-        gemPath(x, o, r - 1.4); x.lineWidth = 2; x.strokeStyle = '#ffd56b'; x.stroke();
-        x.fillStyle = '#ffd56b';
-        x.beginPath(); x.ellipse(o, o - r * .62, r * .34, r * .12, 0, 0, TAU); x.fill();
-        x.beginPath(); x.moveTo(o - r * .1, o - r * .5); x.lineTo(o, o - r * .2); x.lineTo(o + r * .1, o - r * .5); x.fill();
+      case 'midas': {
+        // Anointed (12.12.2026): sacred oil poured over its crown, running down in drips, so it reads apart from
+        // the Votive's plain gold rim. Outlined dark first, then filled, so it shows on Pyrite too.
+        const top = o - r * .4, oil = () => {
+          x.beginPath(); x.moveTo(o - r * .86, top + r * .1); x.quadraticCurveTo(o, o - r * 1.25, o + r * .86, top + r * .1);
+          x.lineTo(o + r * .86, top + r * .14); x.closePath();
+          for (const [dx, len, w] of [[-.55, .5, .13], [.02, .2, .11], [.5, .68, .14]]) {
+            const cx = o + dx * r; x.moveTo(cx - w * r, top); x.lineTo(cx - w * r, top + len * r); x.arc(cx, top + len * r, w * r, Math.PI, 0, true); x.lineTo(cx + w * r, top); x.closePath();
+          }
+        };
+        oil(); x.lineWidth = 2.4; x.strokeStyle = 'rgba(60,36,0,.9)'; x.stroke();
+        oil(); x.fillStyle = '#ffd56b'; x.fill();
+        x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(o - r * .25, o - r * .66, r * .2, r * .07, -.2, 0, TAU); x.fill();
         break;
+      }
       case 'anchor':
         gemPath(x, o, r - 1.4); x.lineWidth = 2.8; x.strokeStyle = '#1b2028'; x.stroke();
         x.fillStyle = 'rgba(20,24,30,.8)';
@@ -1024,10 +1049,10 @@
   let DRY = null; // set while the combo preview plays a cast out on a copy of the tribute (see foretell)
   let chainColors = [0, 1, 2, 3], aim = -Math.PI / 2, cool = 0, phaseT = 0, popTimer = 0;
   let charge = 0, grabArmed = false;
-  // Tallykeeper's Audit: armed by the power, live for the breaks of the next cast. Thrall: the streak's Favour, the
+  // Tallykeeper's Audit: armed by the power, live for the breaks of the next cast. Thrall: the streak's Favor, the
   // seconds since the last break, and Flourish's seconds left.
   let auditArmed = false, auditLive = false, streak = 0, streakT = 99, flourishT = 0, wasReady = false, idleCast = false;
-  // The Thrall's numbers: Favour added per step, the streak's ceiling, the seconds allowed between breaks, and whether
+  // The Thrall's numbers: Favor added per step, the streak's ceiling, the seconds allowed between breaks, and whether
   // a cast that breaks nothing ends the streak as a miss does.
   const THRALL_STEP = 1, THRALL_CAP = 3, THRALL_WINDOW = 3, THRALL_IDLE = true; // 12.12.2026 bot, 96 runs each: no streak 35%, cap +2 46%, +3 50%, +4 54%, +2 a step uncapped 65%
   // idleCast: the last cast has broken nothing (yet). It is judged when the next cast is made, so a break that pays
@@ -1120,9 +1145,16 @@
     for (const m of pile) { const r = mutate(m); if (r) out.push(r); }
     return out;
   }
-  function showMutations(muts) {
-    muts.forEach((r, i) => floats.push({ x: CX, y: CY - 70 - i * 18, text: r.obs ? `${r.from.toUpperCase()} → OBSIDIAN` : `MUTATION: ${r.to.toUpperCase()}`,
-      color: r.obs ? '#b9a7d6' : '#8fe36b', size: 13, t: -i * .25, life: 1.8 }));
+  // Playtest 12.12.2026 (Alex: "mutation not visible at all"): the stones that changed as they regrew get a banner of
+  // their own once the rite's banners are done, the reliquary lists them, and each glows when it comes up to cast.
+  let lastMuts = [];
+  const mutLine = r => `${r.from} became ${r.obs ? 'Obsidian' : r.to}`;
+  function showMutations(muts, after) {
+    lastMuts = muts;
+    if (!muts.length) return;
+    const list = muts.slice(0, 3).map(mutLine).join('. ') + (muts.length > 3 ? `, and ${muts.length - 3} more` : '') + '.';
+    banners.push({ text: muts.length === 1 ? 'MUTATION' : muts.length + ' MUTATIONS', sub: list,
+      color: muts.every(r => r.obs) ? '#b9a7d6' : '#8fe36b', t: -after, life: 2.6 });
   }
   // A1: no reshuffle within a rite. When the draw pile is empty, the reliquary is spent.
   function drawOne() {
@@ -1145,6 +1177,7 @@
   }
   // Stones you can still cast in this rite: the draw pile plus the loaded and seen-ahead ones.
   const stonesLeft = () => drawPile.length + queue.length;
+  const leftByMineral = () => { const n = [0, 0, 0, 0]; for (const m of [...drawPile, ...queue]) if (m.color != null) n[m.color]++; return n; };
   // A stone back into the rite (a Geode's, a returned miss, a Wellspring's): it goes into the draw pile at random.
   function returnStone(m) {
     if (!m || !(bag.includes(m) || m.temp)) return;
@@ -1399,6 +1432,12 @@
       if (g.key === 'kiln') { mult *= 2; g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
       else if (g.key === 'tithe') { cash += 1; g.flare = 1; }
     }
+    // the Gaze: a Lens multiplies breaks on its stretch, a Lure every break, by how near the altar the break is
+    if (!law('effacer')) for (const g of glyphs) {
+      const x = g.key === 'eye' && touched.includes(g) ? gaze(mid.pos / L, GAZE_FROM, GAZE_TOP)
+        : g.key === 'lure' ? gaze(mid.pos / L, LURE_FROM, LURE_TOP) : 1;
+      if (x >= 1.05) { mult *= x; if (!DRY) g.flare = 1; notes.push(['GAZE ×' + x.toFixed(1), GLYPHS[g.key].color]); }
+    }
     if (has('domino') && cascade >= 2) { mult *= 2; fired.add('domino'); }
     if (has('cannon')) { mult *= 2; fired.add('cannon'); }
     if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
@@ -1457,6 +1496,21 @@
     if (score >= target && state === 'play') startClear();
   }
   let floats = [];
+  // Playtest 12.12.2026 (Alex lost a rite to an empty reliquary without noticing): at 5 stones left and at the last
+  // one, a banner names what is left and what is still to refine, and a phone buzzes. The count under the dais and
+  // the Stones button turn red from 5 down.
+  let lowWarn = 99;
+  function warnLow() {
+    const n = stonesLeft();
+    if (state !== 'play' || n > 5 || n < 1) return;
+    const step = n === 1 ? 1 : 5;
+    if (lowWarn <= step) return;
+    lowWarn = step;
+    banners = banners.filter(b => !b.low);
+    banners.push({ low: true, text: n === 1 ? 'LAST STONE' : n + ' STONES LEFT', sub: score < target ? `${Math.ceil(target - score).toLocaleString()} still to refine` : '',
+      color: '#ff6a4d', t: 0, life: 1.5 });
+    if (coarse && navigator.vibrate) try { navigator.vibrate([40, 70, 40]); } catch (e) {}
+  }
 
   function burst(x, y, color, n, debris) {
     if (parts.length > (coarse ? 400 : 700)) return;
@@ -1471,7 +1525,7 @@
     }
   }
 
-  // Glyphs that act on the moving chain: Transmutation recolours stones crossing its socket; Ward drives the tribute
+  // Glyphs that act on the moving chain: Transmutation recolors stones crossing its socket; Ward drives the tribute
   // back once a rite when the head reaches it (not during the opening rush).
   function glyphTick() {
     if (law('effacer')) { for (const b of balls) b.lp = b.pos; return; }
@@ -1627,6 +1681,7 @@
     }
     const near = balls[j].pos;
     out.onGlyph = out.pops > 0 && glyphs.some(g => GLYPHS[g.key].scoring && Math.abs(near - sockS(g.socket)) <= STRETCH + D);
+    out.at = near / L; // how far along the conduit the hit stone is (0 to 1), for the test bot
     return out;
   }
 
@@ -1710,7 +1765,7 @@
     if (!pw) return tell(`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`);
     if (law('muzzle')) return tell(`<b>${esc(pw.name)}</b> is muzzled: ${esc(lawText(curOverseer))}`);
     if (powerReady()) return usePower();
-    if (auditArmed) return tell(`<b>${esc(pw.name)}</b> is armed: every break your next cast sets off gets ×2 Favour.`);
+    if (auditArmed) return tell(`<b>${esc(pw.name)}</b> is armed: every break your next cast sets off gets ×2 Favor.`);
     if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${pw.lots}: ${esc(pw.desc)}`);
     if (!grabArmed) tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
@@ -1729,7 +1784,7 @@
       grabArmed = true;
     } else if (shooter.id === 'tally') {
       money -= pw.lots; auditArmed = true; hud();
-      banners.push({ text: 'AUDIT', sub: 'Every break of your next cast gets ×2 Favour', color: '#e6c25a', t: 0, life: 1.1 });
+      banners.push({ text: 'AUDIT', sub: 'Every break of your next cast gets ×2 Favor', color: '#e6c25a', t: 0, life: 1.1 });
     } else if (shooter.id === 'thrall') {
       flourishT = 6; idleCast = false; if (streakT > THRALL_WINDOW) streakT = 0;
       banners.push({ text: 'FLOURISH', sub: 'Your streak cannot break for 6 seconds', color: '#ffd9a8', t: 0, life: 1.1 });
@@ -1767,7 +1822,7 @@
     if (it.kind === 'hook') {
       // Regurgitate: the stone hit and the one touching it on each side go into the throat, to be cast back in turn
       const took = swallow(j);
-      queue.unshift(...took.map(b => ({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind, color: b.color, spat: true, note: `Spat back by the Regurgitator: its breaks get ×${SPAT_X} Favour.` })));
+      queue.unshift(...took.map(b => ({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind, color: b.color, spat: true, note: `Spat back by the Regurgitator: its breaks get ×${SPAT_X} Favor.` })));
       for (const b of took) {
         popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
         rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#f3cfc4', r0: 6, r1: 26 });
@@ -1930,14 +1985,14 @@
     asides = 0; held = new Map(); riteSize = drawPile.length;
     fillQueue();
     showOverlay(null);
-    state = 'play';
-    showMutations(muts);
+    state = 'play'; lowWarn = 99;
     banners.push({ text: riteName(round).toUpperCase(), sub: `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}`, color: ACC, t: 0, life: 1.3 });
     if (curOverseer) {
       const o = OVERSEERS[curOverseer.id];
       banners.push({ text: o.name.toUpperCase(), sub: lawText(curOverseer), color: curOverseer.id === 'forbid' ? COLORS[curOverseer.color].fill : o.color, t: -1, life: 2.8 });
       overseerFlare = 1;
     }
+    showMutations(muts, curOverseer ? 3.8 : 1.3);
     for (const g of glyphs) g.used = false;
     hud(); renderCharms(); renderPower(); defaultInfo();
     saveRun('rite');
@@ -2081,7 +2136,8 @@
   function startPlacing(p) {
     placing = p; state = 'place';
     $('ov-shop').hidden = true; $('btn-place-cancel').hidden = false;
-    setInfo(`<b>${esc(p.label)}</b>: tap an empty socket on the conduit to set it there.`);
+    setInfo(p.glyph ? `<b>${esc(p.label)}</b>: tap a socket on the conduit to move it there. A socket with another glyph swaps the two.`
+      : `<b>${esc(p.label)}</b>: tap an empty socket on the conduit to set it there.`);
   }
   function endPlacing() {
     placing = null; state = 'shop'; $('btn-place-cancel').hidden = true;
@@ -2090,8 +2146,9 @@
   function placeAt(si) {
     if (state !== 'place' || !placing || si < 0 || si >= SOCKETS.length) return false;
     const taken = glyphs.find(g => g.socket === si);
-    if (taken && taken !== placing.glyph) return false;
-    if (placing.glyph) placing.glyph.socket = si;
+    // Playtest 12.12.2026: moving a glyph onto another one swaps the two (a new glyph still needs an empty socket)
+    if (taken && taken !== placing.glyph && !placing.glyph) return false;
+    if (placing.glyph) { if (taken && taken !== placing.glyph) taken.socket = placing.glyph.socket; placing.glyph.socket = si; }
     else {
       const o = offers[placing.offer];
       if (!o || o.sold || money < o.cost) { endPlacing(); return false; }
@@ -2111,7 +2168,7 @@
     return true;
   }
   function sellGlyph(i) {
-    const g = glyphs[i]; if (!g) return;
+    const g = glyphs[i]; if (!g) return; ownedSel = null;
     money += Math.floor(g.cost / 2); glyphs.splice(i, 1);
     renderShop(); hud(); bumpEl('money');
   }
@@ -2131,8 +2188,17 @@
     money -= o.cost; o.sold = true; justBought = i;
     renderShop(); renderCharms(); hud(); bumpEl('money');
   }
+  let ownedSel = null;
+  const socketPct = si => Math.round(SOCKETS[si] * 100);
+  function ownedItem(k) {
+    const t = k[0], i = +k.slice(1);
+    if (t === 'c') { const c = charms[i]; return c && { name: charmName(c), desc: charmDesc(c), acts: `<button data-sell="${i}">Sell for ${FAV}${Math.floor(c.cost / 2)}</button>` }; }
+    if (t === 'g') { const g = glyphs[i]; return g && { name: glyphName(g), desc: `Set at ${socketPct(g.socket)}% of the conduit. ` + glyphDesc(g),
+      acts: `<button data-gmove="${i}">Move or swap</button><button data-gsell="${i}">Sell for ${FAV}${Math.floor(g.cost / 2)}</button>` }; }
+    const v = k.slice(1); return COVENANTS[v] && covenants.includes(v) && { name: COVENANTS[v].name, desc: COVENANTS[v].desc };
+  }
   function sell(i) {
-    const c = charms[i]; if (!c) return;
+    const c = charms[i]; if (!c) return; ownedSel = null;
     money += Math.floor(c.cost / 2);
     charms.splice(i, 1);
     renderShop(); renderCharms(); hud(); bumpEl('money');
@@ -2169,6 +2235,7 @@
     ab.firstChild.textContent = `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`;
     ab.disabled = state === 'play' && (law('stern') || asidesLeft() <= 0 || !drawPile.length);
     $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : '');
+    $('btn-bag').classList.toggle('low', (state === 'play' || state === 'paused') && stonesLeft() <= 5);
     $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : `Harvest · ${shooter.name}`;
   }
   // Alex, 12.12.2026: the power lives on the officiant alone (tap or click it, or press Q); the panel button is gone.
@@ -2232,9 +2299,16 @@
 
     $('owned-lbl').hidden = !charms.length && !glyphs.length && !covenants.length;
     $('owned-lbl').textContent = covenants.length ? 'Your instruments, glyphs and covenants' : 'Your instruments and glyphs';
-    $('owned').innerHTML = charms.map((c, i) => `<button data-sell="${i}" title="${esc(charmDesc(c))}">${esc(charmName(c))} · sell ${FAV}${Math.floor(c.cost / 2)}</button>`).join('') +
-      glyphs.map((g, i) => `<button data-gmove="${i}" title="${esc(glyphDesc(g))}">Move ${esc(glyphName(g))}</button><button data-gsell="${i}" title="${esc(glyphDesc(g))}">${esc(glyphName(g))} · sell ${FAV}${Math.floor(g.cost / 2)}</button>`).join('') +
-      covenants.map(k => `<span class="covtag" title="${esc(COVENANTS[k].desc)}">${esc(COVENANTS[k].name)}</span>`).join('');
+    // Playtest 12.12.2026: a tap on something you own reads it (a tap used to sell an instrument at once, and on a
+    // phone there was no other way to read it); Sell and Move are buttons under it.
+    if (ownedSel && !ownedItem(ownedSel)) ownedSel = null;
+    const sel = k => ownedSel === k ? ' sel' : '';
+    $('owned').innerHTML = charms.map((c, i) => `<button data-own="c${i}" class="${sel('c' + i)}" title="${esc(charmDesc(c))}">${esc(charmName(c))}</button>`).join('') +
+      glyphs.map((g, i) => `<button data-own="g${i}" class="${sel('g' + i)}" title="${esc(glyphDesc(g))}">${esc(glyphName(g))} <span class="sock">${socketPct(g.socket)}%</span></button>`).join('') +
+      covenants.map(k => `<span class="covtag${sel('v' + k)}" data-own="v${esc(k)}" title="${esc(COVENANTS[k].desc)}">${esc(COVENANTS[k].name)}</span>`).join('');
+    const it = ownedSel && ownedItem(ownedSel), od = $('owned-detail');
+    od.hidden = !it;
+    if (it) od.innerHTML = `<b>${esc(it.name)}</b>: ${esc(it.desc)}` + (it.acts ? `<div class="acts">${it.acts}</div>` : '');
     saveShop();
   }
   function renderShooters() {
@@ -2284,7 +2358,11 @@
     const dial = p ? `When a stone regrows it may mutate: ${pct(p * (1 - obsShare(p)))} into a better stone, ${pct(p * obsShare(p))} into Obsidian. ` : 'Your stones never mutate. ';
     const temps = drawPile.filter(m => m.temp).length + queue.filter(it => it.m && it.m.temp).length;
     $('bag-sub').innerHTML = (inRound ? `${stonesLeft()} of the rite's ${riteSize} stones are left to cast` + (riteSize > bag.length ? ` (${temps} of them from your reserve)` : '') + '. Spent stones regrow for the next rite. '
-      : `${bag.length} stones, each cast once a rite` + (reserve.length ? `, and ${reserve.length} in reserve for the next rite only` : '') + '. ') + dial + (coarse ? 'Tap one to read it. ' : 'Hover or click one to read it. ') + levelLine();
+      : `${bag.length} stones, each cast once a rite` + (reserve.length ? `, and ${reserve.length} in reserve for the next rite only` : '') + '. ') + dial + (coarse ? 'Tap one to read it. ' : 'Hover or click one to read it. ')
+      + `<br>${inRound ? 'Left by mineral' : 'By mineral'}: ` + (inRound ? leftByMineral() : [0, 1, 2, 3].map(c => bag.filter(m => m.color === c).length))
+        .map((v, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${v}</span>`).join('')
+      + (inRound && lastMuts.length ? `<br>Changed as they regrew for this rite: ${esc(lastMuts.map(mutLine).join('. '))}.` : '')
+      + (levels.some(l => l > 1) ? '<br>' : '') + levelLine();
     $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) =>
       `<button data-k="${esc(k)}" data-view="1" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
     ).join('');
@@ -2370,6 +2448,7 @@
   // ---------- Update ----------
   function update(dt) {
     recoil = Math.max(0, recoil - dt * 6);
+    warnLow();
     if (!(stillT > 0)) clockT += dt;
     for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= .985; p.rot += p.vr * dt; }
     parts = parts.filter(p => p.t < p.life);
@@ -2437,7 +2516,7 @@
     }
     wasReady = rdy;
 
-    // chameleons cycle colours while loaded or in flight
+    // chameleons cycle colors while loaded or in flight
     let changed = false;
     const cyc = it => {
       if (it.kind !== 'chameleon') return;
@@ -2467,7 +2546,7 @@
     }
     if (!rushDone && headFrac() > .2) rushDone = true;
 
-    // gaps with matching colours on both sides pull back together
+    // gaps with matching colors on both sides pull back together
     let closing = false;
     for (let i = 1; i < balls.length; i++) {
       const gap = balls[i].pos - balls[i - 1].pos - D;
@@ -2538,9 +2617,25 @@
   const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   const clamp01 = t => Math.max(0, Math.min(1, t));
   // Glyph bands lie on the conduit floor under the stones; signs sit beside the conduit, outside the stones' path.
+  // The Gaze, once a Lens or a Lure is set: the gods' teal light on the conduit floor, brighter toward the altar.
+  function drawGaze() {
+    if (law('effacer')) return;
+    const own = glyphs.filter(g => g.key === 'eye' || g.key === 'lure');
+    if (!own.length) return;
+    const from = Math.min(...own.map(g => g.key === 'lure' ? LURE_FROM : GAZE_FROM)) * L, step = 10;
+    const pulse = reduceMotion ? 1 : .85 + .15 * Math.sin(performance.now() / 700);
+    ctx.save(); ctx.lineCap = 'butt';
+    for (let s = from; s < L; s += step) {
+      const f = (s - from) / (L - from), [x0, y0] = pp(s), [x1, y1] = pp(Math.min(L, s + step + 1));
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.lineWidth = D + 12; ctx.strokeStyle = `rgba(163,243,230,${(.03 + .2 * f) * pulse})`; ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawGlyphBands() {
     const showEmpty = state === 'place';
     for (const g of glyphs) {
+      if (g.key === 'lure') continue;
       const k = SOCK[g.socket], col = GLYPHS[g.key].color;
       ctx.save();
       ctx.beginPath();
@@ -2559,7 +2654,7 @@
     const pulse = .5 + .5 * Math.sin(performance.now() / 160);
     SOCK.forEach((k, i) => {
       const taken = glyphs.find(g => g.socket === i);
-      if (taken && (!placing || taken !== placing.glyph)) return;
+      if (taken && (!placing || !placing.glyph)) return; // moving a glyph: every socket is a choice (a taken one swaps)
       ctx.beginPath(); ctx.arc(k.x, k.y, D / 2 + 9, 0, TAU);
       ctx.lineWidth = 3; ctx.strokeStyle = `rgba(163,243,230,${.4 + .5 * pulse})`; ctx.stroke();
     });
@@ -2615,9 +2710,15 @@
       } else if (g.key === 'crucible') {
         ctx.beginPath(); ctx.moveTo(k.sx - r * .45, k.sy - r * .3); ctx.lineTo(k.sx + r * .45, k.sy - r * .3); ctx.lineTo(k.sx + r * .3, k.sy + r * .45);
         ctx.lineTo(k.sx - r * .3, k.sy + r * .45); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      } else if (g.key === 'eye' || g.key === 'lure') { // an eye; the Lure's pupil is a ring
+        ctx.beginPath(); ctx.moveTo(k.sx - r * .62, k.sy); ctx.quadraticCurveTo(k.sx, k.sy - r * .62, k.sx + r * .62, k.sy);
+        ctx.quadraticCurveTo(k.sx, k.sy + r * .62, k.sx - r * .62, k.sy); ctx.closePath();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke();
+        ctx.beginPath(); ctx.arc(k.sx, k.sy, r * .2, 0, TAU);
+        if (g.key === 'eye') { ctx.fillStyle = col; ctx.fill(); } else ctx.stroke();
       }
     });
-    // kept left of centre so it clears the Cancel button in the board's top-right corner
+    // kept left of center so it clears the Cancel button in the board's top-right corner
     if (placingNow) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText('CHOOSE A SOCKET', CX - 70, 44, 18, '#a3f3e6', 5); }
   }
 
@@ -2675,7 +2776,7 @@
       const look = shots.length ? [shots[0].x, shots[0].y] : [CX + Math.cos(aim) * 220, CY + Math.sin(aim) * 220];
       drawWatchers(look); drawOverseer(look);
     }
-    drawGlyphBands();
+    drawGaze(); drawGlyphBands();
 
     // the Veiled's veil over the first quarter of the conduit
     const veilTo = law('veil') && state !== 'title' ? L * VEIL : 0;
@@ -2687,7 +2788,7 @@
       ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(176,140,255,.35)'; ctx.setLineDash([2, 8]); ctx.stroke();
       ctx.restore();
     }
-    // tribute (stones roll: rotation follows distance travelled)
+    // tribute (stones roll: rotation follows distance traveled)
     for (const b of balls) {
       if (b.dp >= L || b.dp < -330) continue;
       if (b.dp < veilTo) { const [vx, vy] = pp(b.dp); drawMarble(vx, vy, null, 'veiled', 1, b.pos < 0 ? .55 : 1); continue; }
@@ -2760,7 +2861,7 @@
         const b = balls[ev.j];
         const pulse = 1 + .12 * Math.sin(performance.now() / 90);
         ctx.beginPath(); ctx.arc(b.x, b.y, (R + 4) * pulse, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.85)'; ctx.stroke();
-        // combo preview: every stone the cast would break, the first break in its colour and the cascade in gold
+        // combo preview: every stone the cast would break, the first break in its color and the cascade in gold
         for (let i = 0; i < ev.marks.length; i += 2) {
           const m = ev.marks[i], step = ev.marks[i + 1];
           ctx.beginPath(); ctx.arc(m.x, m.y, R - 1, 0, TAU); ctx.lineWidth = step > 1 ? 2.5 : 2;
@@ -2822,8 +2923,9 @@
 
     if (flash > 0 && !reduceMotion) { ctx.fillStyle = `rgba(255,248,225,${flash * .5})`; ctx.fillRect(0, 0, W, H); }
 
-    for (const bn of banners) {
-      if (bn.t < 0) continue;
+    // only the newest banner shows (12.12.2026: they used to pile up, such as LAST STONE under RELIQUARY EMPTY)
+    const shown = banners.filter(bn => bn.t >= 0).sort((p, q) => p.t - q.t).slice(0, 1);
+    for (const bn of shown) {
       const k = bn.t / bn.life;
       const sc = k < .2 ? easeOutBack(k / .2) : 1;
       ctx.globalAlpha = k < .75 ? 1 : 1 - (k - .75) / .25;
@@ -2884,7 +2986,7 @@
     ctx.restore();
   }
 
-  // Shards × Favour tally: boxes pop in and count up, merge into the total, which rises to the gods (the harvest bar).
+  // Shards × Favor tally: boxes pop in and count up, merge into the total, which rises to the gods (the harvest bar).
   function drawTallies() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const tl of tallies) {
@@ -3277,6 +3379,13 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       outlinedText(String(n), CX, CY + 62, 15 * pulse, low ? '#ff6a4d' : '#ece3d2', 4);
       ctx.globalAlpha = .75; outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1;
+      // Playtest 12.12.2026: what is left of each mineral, as a small stone and a count
+      const by = leftByMineral(), y2 = CY + 62 + 23.5 * uiK, gap = 22 * uiK;
+      by.forEach((v, c) => {
+        const x = CX + (c - 1.5) * gap;
+        drawMarble(x - 4.5 * uiK, y2, c, 'plain', .27 * uiK, v ? 1 : .35);
+        ctx.globalAlpha = v ? 1 : .45; outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8, '#ece3d2', 3); ctx.globalAlpha = 1;
+      });
     }
     // With sight bought, the next stone waits in a flesh socket at the officiant's back, opposite its aim.
     if (ahead() > 0 && queue[1]) {
@@ -3558,10 +3667,14 @@
     const b = e.target.closest('[data-buy]'); if (b) buy(+b.dataset.buy);
   });
   $('owned').addEventListener('click', e => {
+    const o = e.target.closest('[data-own]'); if (!o) return;
+    ownedSel = ownedSel === o.dataset.own ? null : o.dataset.own; renderShop();
+  });
+  $('owned-detail').addEventListener('click', e => {
     const b = e.target.closest('[data-sell]'); if (b) return sell(+b.dataset.sell);
     const gs = e.target.closest('[data-gsell]'); if (gs) return sellGlyph(+gs.dataset.gsell);
     const gm = e.target.closest('[data-gmove]');
-    if (gm) { const g = glyphs[+gm.dataset.gmove]; if (g) startPlacing({ glyph: g, label: glyphName(g) }); }
+    if (gm) { const g = glyphs[+gm.dataset.gmove]; if (g) { ownedSel = null; startPlacing({ glyph: g, label: glyphName(g) }); } }
   });
   $('btn-place-cancel').addEventListener('click', () => { if (state === 'place') endPlacing(); });
   $('baggrid').addEventListener('click', e => {
@@ -3647,7 +3760,7 @@
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
       glyphs: Object.values(GLYPHS).map(g => ({ name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
       offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
-        desc: k === 'devote' ? `The mineral rises a level: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favour when it breaks.` : offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
+        desc: k === 'devote' ? `The mineral rises a level: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.` : offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
       covenants: Object.values(COVENANTS).map(c => ({ name: c.name, desc: c.desc })),
       overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
     }),
