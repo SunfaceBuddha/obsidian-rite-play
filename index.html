@@ -473,20 +473,35 @@
   const OFFERINGS = {
     stain:  { max: 3, colored: true, name: o => `Stain of ${mname(o.color)}`, desc: o => `Up to 3 chosen stones take ${mname(o.color)}.`,
               ok: (m, o) => KINDS[m.kind].colored && m.color !== o.color, act: (m, o) => { m.color = o.color; } },
-    gild:   { max: 2, name: () => 'Gilding', desc: () => 'Up to 2 chosen raw stones become Votive.', ok: m => m.kind === 'plain', act: m => { m.kind = 'gilded'; } },
-    weight: { max: 2, name: () => 'Weighting', desc: () => 'Up to 2 chosen raw stones become Dense.', ok: m => m.kind === 'plain', act: m => { m.kind = 'steel'; } },
-    glaze:  { max: 1, name: () => 'Glazing', desc: () => 'A chosen raw stone becomes Brittle.', ok: m => m.kind === 'plain', act: m => { m.kind = 'glass'; } },
     cleave: { max: 2, name: () => 'Cleaving', desc: () => 'Cast up to 2 chosen stones out of your reliquary for good.', ok: () => true, act: m => removeFromBag(m) },
     seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
               desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.`, act: (m, o) => { levels[o.color]++; } },
   };
+  // Enhancing (131226-07, 13.12.2026): an offering for every kind with a mineral, turning chosen raw stones into it;
+  // kinds stand in for both Balatro's enhancements and its ranks. ◈3 kinds take 2 stones, the rest 1.
+  // gild, weight and glaze keep their keys so saved bundles still open.
+  const ENHANCE = [['gild', 'gilded', 'Gilding'], ['weight', 'steel', 'Weighting'], ['glaze', 'glass', 'Glazing'],
+    ['weep', 'painter', 'Weeping'], ['foretell', 'lucky', 'Foretelling'], ['tune', 'echo', 'Tuning'], ['fade', 'ghost', 'Fading'],
+    ['quicken', 'seed', 'Quickening'], ['galvanize', 'shock', 'Galvanizing'], ['anoint', 'midas', 'Anointing'],
+    ['burden', 'anchor', 'Burdening'], ['key', 'keystone', 'Keying'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering']];
+  for (const [key, kind, name] of ENHANCE) {
+    const max = KINDS[kind].cost <= 3 ? 2 : 1;
+    OFFERINGS[key] = { max, type: 'enhance', kind, name: () => name,
+      desc: () => max > 1 ? `Up to ${max} chosen raw stones become ${KINDS[kind].name}.` : `A chosen raw stone becomes ${KINDS[kind].name}.`,
+      ok: m => m.kind === 'plain', act: m => { m.kind = kind; } };
+  }
+  // A bundle draws a type first, then an offering of that type, so more enhancing offerings do not make the others
+  // rarer: enhancing keeps the 3 shares in 8 that Gilding, Weighting and Glazing had.
+  const OFFER_TYPES = { stain: 1, enhance: 3, cleave: 1, seal: 1, twin: 1, devote: 1 };
+  const offType = k => OFFERINGS[k].type || k;
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
-  // ---------- Covenants (rule M4-02) ----------
-  // After each Overseen rite, the appeased overseer's god offers one covenant. It stays on offer until the next
-  // Overseen rite, and once sworn it lasts the rest of the harvest.
+  // ---------- Boons (rule M4-02; were covenants, renamed 13.12.2026, 131226-08) ----------
+  // After each Overseen rite, the appeased overseer's god offers one boon. It stays on offer until the next
+  // Overseen rite, and once taken it lasts the rest of the harvest. The code keeps the old names (COVENANTS, cov,
+  // covenants) so saves and the test tools still work; Covenant now names the mid-run oath to come (111226-03).
   const COVENANT_COST = 10;
   const COVENANTS = {
     hand:   { name: 'Open Hand',    desc: 'The first miss in each rite comes back to your reliquary.' },
@@ -2106,7 +2121,9 @@
     const out = [];
     let guard = 0;
     while (out.length < BUNDLE_SIZE && guard++ < 100) {
-      const key = rand(Object.keys(OFFERINGS));
+      let r = Math.random() * Object.values(OFFER_TYPES).reduce((a, b) => a + b, 0), type = 'stain';
+      for (const [t, w] of Object.entries(OFFER_TYPES)) { if (r < w) { type = t; break; } r -= w; }
+      const key = rand(Object.keys(OFFERINGS).filter(k => offType(k) === type));
       const o = { key, color: OFFERINGS[key].colored ? Math.random() * 4 | 0 : null };
       if (out.some(x => x.key === o.key)) continue;
       out.push(o);
@@ -2186,7 +2203,7 @@
     money -= o.cost; o.sold = true; covenants.push(o.key);
     if (o.key === 'spine') maxGlyphs++;
     renderShop(); hud(); bumpEl('money');
-    setInfo(`<b>${esc(COVENANTS[o.key].name)}</b> sworn: ${esc(COVENANTS[o.key].desc)}`);
+    setInfo(`<b>${esc(COVENANTS[o.key].name)}</b> is yours: ${esc(COVENANTS[o.key].desc)}`);
     return true;
   }
   function sellGlyph(i) {
@@ -2322,15 +2339,15 @@
       }
       return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Stone</div><img src="${spriteURL(o.color, o.kind)}" alt=""><div class="name">${esc(marbleLabel(o.kind, o.color))}</div><div class="desc">${esc(KINDS[o.kind].desc)}${kindNote(KINDS[o.kind].desc, o.kind)}</div>
         <button data-buy="${i}" ${o.sold || money < o.cost ? 'disabled' : ''}>${o.sold ? 'Bought' : 'Buy ' + FAV + o.cost}</button></div>`;
-    }).join('') + (covOffer && !covOffer.sold ? `<div class="card covenant"><div class="kind">Covenant</div><div class="name">${esc(COVENANTS[covOffer.key].name)}</div>
+    }).join('') + (covOffer && !covOffer.sold ? `<div class="card covenant"><div class="kind">Boon</div><div class="name">${esc(COVENANTS[covOffer.key].name)}</div>
       <div class="desc">${esc(COVENANTS[covOffer.key].desc)} Offered through ${esc(OVERSEERS[covOffer.by].name)}. Lasts the rest of the harvest.${kindNote(COVENANTS[covOffer.key].desc)}</div>
-      <button data-cov="1" ${money < covOffer.cost ? 'disabled' : ''}>Swear ${FAV}${covOffer.cost}</button></div>` : '');
+      <button data-cov="1" ${money < covOffer.cost ? 'disabled' : ''}>Accept ${FAV}${covOffer.cost}</button></div>` : '');
     justBought = -1;
     $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
     $('btn-reroll').disabled = money < rerollCost;
 
     $('owned-lbl').hidden = !charms.length && !glyphs.length && !covenants.length;
-    $('owned-lbl').textContent = covenants.length ? 'Your instruments, glyphs and covenants' : 'Your instruments and glyphs';
+    $('owned-lbl').textContent = covenants.length ? 'Your instruments, glyphs and boons' : 'Your instruments and glyphs';
     // Playtest 12.12.2026: a tap on something you own reads it (a tap used to sell an instrument at once, and on a
     // phone there was no other way to read it); Sell and Move are buttons under it.
     if (ownedSel && !ownedItem(ownedSel)) ownedSel = null;
@@ -2448,7 +2465,7 @@
       sec('Officiant', [`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`]) +
       sec('Instruments', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}${kindNote(charmDesc(c))}`)) +
       sec('Glyphs', glyphs.map(g => `<b>${esc(glyphName(g))}</b>${law('effacer') ? ' (dark)' : ''}: ${esc(glyphDesc(g))}${kindNote(glyphDesc(g))}`)) +
-      sec('Covenants', covenants.map(k => `<b>${esc(COVENANTS[k].name)}</b>: ${esc(COVENANTS[k].desc)}`));
+      sec('Boons', covenants.map(k => `<b>${esc(COVENANTS[k].name)}</b>: ${esc(COVENANTS[k].desc)}`));
   }
   function resumePause() {
     if (!pauseOpen) return;
@@ -3793,7 +3810,7 @@
     setAim(a) { aim = a; }, fire, swap, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; },
-    swear, get covOffer() { return covOffer; }, get covenants() { return covenants; },
+    swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
     sell, get runOverseers() { return runOverseers; },
     // the content tables with their in-game text, for tools/content.js (the README's content list)
     tables: () => ({
