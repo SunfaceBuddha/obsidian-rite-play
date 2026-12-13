@@ -323,7 +323,7 @@
         <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Your reliquary holds only so many stones for each rite. Let the tribute reach the altar, or run out of stones before the quota is met, and you are offered in its place.</p>
         <ol class="rules">
           <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
-          <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo.</li>
+          <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng; Chants, bought in the Antechamber, level a size up.</li>
           <li>The gods' Gaze, the teal light, falls on the inner conduit: a break there earns more Favor the nearer the altar it is, up to <span id="gaze-top">×2</span> at the altar itself. Letting the tribute come near pays, if you dare it.</li>
           <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
@@ -477,7 +477,8 @@
     seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
-              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.`, act: (m, o) => { levels[o.color]++; } },
+              desc: o => `${mname(o.color)} rises to level ${levels[o.color] + 1}: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.`,
+              gdesc: `The mineral rises a level: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.`, act: (m, o) => { levels[o.color]++; } },
   };
   // Enhancing (131226-07, 13.12.2026): an offering for every kind with a mineral, turning chosen raw stones into it;
   // kinds stand in for both Balatro's enhancements and its ranks. ◈3 kinds take 2 stones, the rest 1.
@@ -492,9 +493,21 @@
       desc: () => max > 1 ? `Up to ${max} chosen raw stones become ${KINDS[kind].name}.` : `A chosen raw stone becomes ${KINDS[kind].name}.`,
       ok: m => m.kind === 'plain', act: m => { m.kind = kind; } };
   }
+  // Chants (131226-06, 13.12.2026): levels by break size, as Balatro's Planets level its hands. A break's size is
+  // its core: the group and any stones a Fault Seam bridges, not those an Avalanche drags along; a Rupture's blast has
+  // none. Each level above 1 adds +5 Shards per stone and Favor that grows with the size, as rarer hands' Planets give
+  // more. The Dyad (a break of 2, which only a Keystone makes) is offered only while the reliquary holds a Keystone.
+  const CHANT_SIZES = [2, 3, 4, 5, 6], CHANT_NAMES = { 2: 'Dyad', 3: 'Triad', 4: 'Tetrad', 5: 'Pentad', 6: 'Throng' };
+  const CHANT_SHARDS = 5, CHANT_MULT = { 2: 1, 3: 1, 4: 2, 5: 3, 6: 4 };
+  const chantSize = core => Math.min(6, core);
+  const chantWhat = z => z === 6 ? 'Throngs, breaks of 6 or more stones,' : z === 2 ? 'Dyads, breaks of 2 stones (only a Keystone makes them),' : `${CHANT_NAMES[z]}s, breaks of ${z} stones,`;
+  for (const z of CHANT_SIZES) OFFERINGS['chant' + z] = { max: 0, type: 'chant', size: z, name: () => `${CHANT_NAMES[z]} Chant`,
+    desc: () => `${chantWhat(z)} rise to level ${chants[z - 2] + 1}: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
+    gdesc: `${chantWhat(z)} rise a level: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
+    avail: z === 2 ? () => bag.some(m => m.kind === 'keystone') : null, act: () => { chants[z - 2]++; } };
   // A bundle draws a type first, then an offering of that type, so more enhancing offerings do not make the others
-  // rarer: enhancing keeps the 3 shares in 8 that Gilding, Weighting and Glazing had.
-  const OFFER_TYPES = { stain: 1, enhance: 3, cleave: 1, seal: 1, twin: 1, devote: 1 };
+  // rarer: enhancing has 3 shares in 9, every other type 1 (Chants joined on 13.12.2026).
+  const OFFER_TYPES = { stain: 1, enhance: 3, cleave: 1, seal: 1, twin: 1, devote: 1, chant: 1 };
   const offType = k => OFFERINGS[k].type || k;
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
@@ -628,7 +641,10 @@
   // The Gaze for every run (12.12.2026) is worth most to a player who lets breaks ride toward the altar, so BASE1
   // went from 180 to 210. Person-like bot, 672 runs each: waiting until halfway 60% (66% at 180), the impatient bot
   // (GAZER=0) 43% (52% at 180).
-  const BASE1 = 210, GROWTH0 = 2.75, GROWTH_STEP = .2;
+  // Chants (13.12.2026) lift wins from cycle 3 on, more as their levels add up, so the growth into cycle 2 went from
+  // ×2.75 to ×2.83 (still falling by .2 a cycle): quotas 210 to 71,000 (were 57,000). Screens of 168 runs: at ×2.75 the bots won
+  // 73% and 52%, at ×2.85 61% and 38%, at ×2.95 49% and 30%.
+  const BASE1 = 210, GROWTH0 = 2.83, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -1092,7 +1108,7 @@
   const streakLive = () => !streakLost() && streakOn();
   const isOf = id => shooter.id === id && !law('muzzle');
   let offers = [], rerollCost = 2, bagMode = 'view';
-  let levels = [1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
+  let levels = [1, 1, 1, 1], chants = [1, 1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
   let covenants = [], covOffer = null;
   const cov = k => covenants.includes(k);
   let stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0) };
@@ -1446,6 +1462,9 @@
     if (cascade > 1) mult += cascade - 1;
     const col = opts.bomb ? null : opts.col;
     if (col != null && levels[col] > 1 && !law('leveller')) mult += LEVEL_MULT * (levels[col] - 1);
+    const csz = opts.bomb ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
+    if (clv > 1) { shards += CHANT_SHARDS * (clv - 1) * core; mult += CHANT_MULT[csz] * (clv - 1); }
+    if (csz >= 2 && (csz !== 3 || clv > 1)) notes.push([CHANT_NAMES[csz].toUpperCase() + (clv > 1 ? ' · LV ' + clv : ''), '#e9c46a']);
     charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; fired.add('lens' + i); } });
     if (has('haul') && !opts.bomb && core > 3) { mult += 2 * (core - 3); fired.add('haul'); }
     if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); fired.add('hoarder'); }
@@ -1501,6 +1520,7 @@
       return;
     }
     score += gain; money += cash;
+    if (csz >= 2 && !rejected) { (stats.sizes ||= [0, 0, 0, 0, 0])[csz - 2]++; }
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
     if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + n * (cov('fervor') ? 1.25 : 1));
@@ -1922,7 +1942,7 @@
   function saveRun(at) {
     if (!store) return;
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge,
-      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, covenants, covOffer, maxGlyphs,
+      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
@@ -1939,7 +1959,7 @@
     const d = readSave(); if (!d) { renderSaveRow(); return; }
     pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
     round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; lastFired = null; runWon = false;
-    bag = d.bag; reserve = d.reserve || []; charms = d.charms; levels = d.levels; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
+    bag = d.bag; reserve = d.reserve || []; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
@@ -1978,9 +1998,9 @@
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     round = 1; money = 4; charms = []; bag = starterBag(shooter); endless = false; charge = 0; lastFired = null; runWon = false;
     runOverseers = []; ovBag = []; seedOverseers();
-    stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0 };
+    stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
-    levels = [1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
+    levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
     startRound();
   }
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
@@ -2123,7 +2143,7 @@
     while (out.length < BUNDLE_SIZE && guard++ < 100) {
       let r = Math.random() * Object.values(OFFER_TYPES).reduce((a, b) => a + b, 0), type = 'stain';
       for (const [t, w] of Object.entries(OFFER_TYPES)) { if (r < w) { type = t; break; } r -= w; }
-      const key = rand(Object.keys(OFFERINGS).filter(k => offType(k) === type));
+      const key = rand(Object.keys(OFFERINGS).filter(k => offType(k) === type && (!OFFERINGS[k].avail || OFFERINGS[k].avail())));
       const o = { key, color: OFFERINGS[key].colored ? Math.random() * 4 | 0 : null };
       if (out.some(x => x.key === o.key)) continue;
       out.push(o);
@@ -2368,7 +2388,10 @@
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
-  const levelLine = () => levels.some(l => l > 1) ? 'Mineral levels: ' + levels.map((l, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${l}</span>`).join('') : '';
+  const levelLine = () => [levels.some(l => l > 1) ? 'Mineral levels: ' + levels.map((l, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${l}</span>`).join('') : '',
+    chants.some(l => l > 1) ? 'Chants: ' + CHANT_SIZES.filter(z => chants[z - 2] > 1).map(z => `<span class="lvl">${CHANT_NAMES[z]} ${chants[z - 2]}</span>`).join('') : ''].filter(Boolean).join('<br>');
+  // How many breaks of each size this run has made, to weigh a Chant by.
+  const sizeLine = () => { const n = stats.sizes || [0, 0, 0, 0, 0]; return n.some(v => v) ? 'Breaks this harvest: ' + CHANT_SIZES.map(z => `${CHANT_NAMES[z]} ${n[z - 2]}`).join(' · ') : ''; };
   function openBag(mode) {
     bagMode = mode;
     $('bag-detail').hidden = true;
@@ -2377,7 +2400,8 @@
     $('btn-bag-close').textContent = mode === 'bundle' ? 'Take none' : mode === 'pick' ? 'Forgo it' : 'Close';
     if (mode === 'bundle') {
       $('bag-title').textContent = 'A sealed bundle';
-      $('bag-sub').innerHTML = 'Choose one offering to perform now. The others are lost. ' + levelLine();
+      $('bag-sub').innerHTML = 'Choose one offering to perform now. The others are lost. ' + levelLine()
+        + (bundle.some(o => offType(o.key) === 'chant') && sizeLine() ? (levelLine() ? '<br>' : '') + sizeLine() : '');
       $('baggrid').innerHTML = bundle.map((o, k) => `<button data-rite="${k}"><b>${esc(offName(o))}</b><span>${esc(offDesc(o))}${kindNote(offDesc(o))}</span></button>`).join('');
       showOverlay('ov-bag', true);
       return;
@@ -2412,7 +2436,7 @@
         .map((v, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${v}</span>`).join('')
       + `<br>${inRound ? 'Special stones left' : 'Special stones'} (every kind but Raw): ${inRound ? leftSpecial() : bag.filter(isSpecial).length}`
       + (inRound && lastMuts.length ? `<br>Changed as they regrew for this rite: ${esc(lastMuts.map(mutLine).join('. '))}.` : '')
-      + (levels.some(l => l > 1) ? '<br>' : '') + levelLine();
+      + (levelLine() ? '<br>' + levelLine() : '') + (sizeLine() ? '<br>' + sizeLine() : '');
     $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) =>
       `<button data-k="${esc(k)}" data-view="1" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
     ).join('');
@@ -3809,7 +3833,7 @@
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
     setAim(a) { aim = a; }, fire, swap, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
-    openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; },
+    openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
     sell, get runOverseers() { return runOverseers; },
     // the content tables with their in-game text, for tools/content.js (the README's content list)
@@ -3821,7 +3845,7 @@
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
       glyphs: Object.values(GLYPHS).map(g => ({ name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
       offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
-        desc: k === 'devote' ? `The mineral rises a level: +${LEVEL_SHARDS} Shards per stone and +${LEVEL_MULT} Favor when it breaks.` : offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
+        desc: OFFERINGS[k].gdesc || offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
       covenants: Object.values(COVENANTS).map(c => ({ name: c.name, desc: c.desc })),
       overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
     }),
