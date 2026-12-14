@@ -58,7 +58,6 @@
   .bump { animation: bump .28s ease-out; }
   @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
   .stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1; }
-  #btn-place-cancel { position: absolute; top: 10px; right: 10px; z-index: 5; }
   /* Pause: a small button in the board's top-right corner, which the conduit leaves empty. */
   .pausebtn { position: absolute; top: 4px; right: 4px; z-index: 5; width: 34px; height: 34px; padding: 0; border-radius: 50%;
     background: rgba(25, 22, 26, .55); border-color: rgba(59, 50, 54, .7); display: flex; align-items: center; justify-content: center; }
@@ -163,31 +162,10 @@
   .info b { color: var(--ink); }
   .detail { font-size: 13px; line-height: 1.45; color: var(--ink); margin: 0; max-width: 52ch; }
   .detail b { color: var(--accent-hi); }
-  .offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; width: 100%; }
-  .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 10px;
-    display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; min-width: 0;
-    transition: transform .15s, border-color .15s;
-  }
-  .card:hover { transform: translateY(-3px) rotate(-.6deg); border-color: var(--accent); }
-  .card .kind { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
-  .card .name { font-weight: 700; font-size: 14px; }
-  .card .desc { font-size: 12px; line-height: 1.4; color: var(--dim); flex: 1; }
-  .card img { width: 34px; height: 34px; }
-  .card.sold { opacity: .35; transform: none; }
-  .card.justbought { animation: bought .35s ease-out; }
   @keyframes bought { 0% { transform: scale(1); } 40% { transform: scale(1.08); border-color: var(--accent-hi); } 100% { transform: scale(1); } }
-  .card button { width: 100%; padding: 8px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .owned { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .owned button { font-size: 12px; padding: 6px 9px; }
-  .owned button.sel, .owned .covtag.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
-  .owned .covtag { cursor: pointer; }
-  .owned-detail { margin: 8px auto 0; text-align: center; }
   .kn { display: block; font-size: .9em; opacity: .82; margin-top: 4px; font-weight: 400; }
   .kn b { font-weight: 700; }
-  .owned-detail .acts { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
-  .owned-detail .acts button { font-size: 12px; padding: 6px 12px; }
   #btn-bag.low { color: #ff6a4d; border-color: #ff6a4d; }
   .reward { font-size: 13px; color: var(--dim); line-height: 1.6; }
   .reward b { color: var(--accent-hi); font-family: var(--display); font-weight: 700; }
@@ -199,17 +177,13 @@
   .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .baggrid.rites button { flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px; font-size: 12px; line-height: 1.35; }
   .baggrid.rites b { font-size: 13px; }
+  .baggrid.rites b { display: flex; align-items: center; gap: 6px; }
+  .baggrid.rites b img { width: 22px; height: 22px; }
+  .baggrid .glb { width: 10px; height: 10px; transform: rotate(45deg); display: inline-block; flex: none; }
   .lvl { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
   .lvl i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  .card.covenant { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
-  .card.covenant .kind { color: var(--accent-hi); }
   .covtag { font-size: 12px; padding: 6px 9px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent-hi); }
   .section-lbl { align-self: stretch; text-align: left; }
-  /* Playtest 13.12.2026: the Lots you hold, in the Antechamber itself (on a phone it covers the HUD); the bar stays in view as it scrolls. */
-  .shop-bar { position: sticky; top: -18px; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-    padding: 6px 0; background: rgba(12, 9, 11, .97); box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .8); }
-  .shop-bar .purse { display: inline-flex; align-items: baseline; gap: 6px; }
-  .shop-bar .purse b { font-family: var(--display); font-size: 20px; line-height: 1; letter-spacing: 0; color: var(--accent-hi); display: inline-block; }
   .shooters { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: 100%; }
   .shooter { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px; font-weight: 400; }
   .shooter .sname { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
@@ -222,7 +196,7 @@
     kbd { display: none; }
   }
   @media (max-width: 560px), (max-height: 560px) {
-    #ov-shop, #ov-bag, #ov-title, #ov-pause {
+    #ov-bag, #ov-title, #ov-pause {
       position: fixed; z-index: 20; border-radius: 0; background: rgba(12, 9, 11, .97);
       padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -249,6 +223,7 @@
     .hud .goal { grid-column: 1 / -1; order: 3; }
     .controls { display: grid; grid-template-columns: 1fr 1fr; }
     .controls .queue { grid-column: 1 / -1; margin-left: 0; }
+    .app.shopping #btn-next { grid-column: 1 / -1; }
     .charms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
@@ -266,18 +241,83 @@
       grid-template-columns: min(calc(100dvh - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
     }
   }
-  /* Short landscape screens (a phone on its side): the Antechamber spreads wide so its cards fit in two rows. */
+  /* Short landscape screens (a phone on its side): the bundle and reliquary views spread wide. */
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
-    #ov-shop .ov, #ov-bag .ov { max-width: 900px; gap: 8px; }
-    #ov-shop h2 { font-size: 18px; }
-    #ov-shop .reward { font-size: 12px; line-height: 1.4; }
-    #ov-shop .offers { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
-    #ov-shop .card { padding: 7px; gap: 3px; }
-    #ov-shop .card .name { font-size: 13px; }
-    #ov-shop .card .desc { font-size: 11px; line-height: 1.3; }
-    #ov-shop .card img { width: 24px; height: 24px; }
-    #ov-shop .card button { padding: 6px; }
+    #ov-bag .ov { max-width: 900px; gap: 8px; }
   }
+
+  /* The Antechamber (14.12.2026, 141226-04): it fills the board, sized to it (cqmin), so it fits one screen on a phone
+     on its side as on a desktop. Head, the strip of sockets, the shelf of wares, and a panel that reads what you tap.
+     The sidebar keeps your Lots, your instruments (where an instrument is dropped), Reroll and Next rite. */
+  #ov-shop { padding: 8px; container-type: size; }
+  .shop-ov { position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: clamp(5px, 2cqmin, 14px); text-align: left; }
+  .shop-head { grid-row: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .spine-wrap { grid-row: 2; } .shelf { grid-row: 3; } .shop-detail { grid-row: 4; }
+  .shop-ov > * { grid-column: 1; }
+  .shop-head h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; font-size: clamp(14px, 5cqmin, 24px); line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-head .reward { font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-head .next { all: unset; cursor: pointer; display: block; color: var(--dim); font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-head .next b { color: var(--accent-hi); font-family: var(--body); }
+  .shop-head .next:focus-visible { outline: 2px solid var(--accent-hi); }
+  .spine-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .spine-lbl { display: flex; justify-content: space-between; font-size: clamp(8px, 2.3cqmin, 11px); }
+  /* the conduit from its start to the altar, the Gaze's teal from 40% of the way along */
+  .spine { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(3px, 1.4cqmin, 10px);
+    padding: clamp(3px, 1.2cqmin, 8px); border-radius: 10px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(60, 201, 181, 0) 0%, rgba(60, 201, 181, 0) 36%, rgba(60, 201, 181, .1) 42%, rgba(60, 201, 181, .3) 100%), var(--panel); }
+  .sock { position: relative; min-width: 0; height: clamp(30px, 10.5cqmin, 68px); padding: 2px; border-radius: 8px; border: 1px dashed var(--line);
+    background: rgba(12, 9, 11, .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: clamp(8.5px, 2.7cqmin, 12px); font-weight: 700; color: var(--dim); touch-action: none; }
+  .sock .pct { font-weight: 400; }
+  .sock i { width: clamp(9px, 2.8cqmin, 14px); height: clamp(9px, 2.8cqmin, 14px); transform: rotate(45deg); flex: none; }
+  .sock span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sock .gn { display: flex; align-items: center; gap: 4px; padding: 2px 3px; }
+  .sock .gn i { width: clamp(7px, 2.3cqmin, 11px); height: clamp(7px, 2.3cqmin, 11px); }
+  .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
+  .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
+  .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
+  @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 10px rgba(163, 243, 230, .7); } }
+  .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.4cqmin, 10px); }
+  .ware { position: relative; min-width: 0; height: clamp(40px, 13.5cqmin, 92px); padding: 0 clamp(4px, 1.5cqmin, 10px); border-radius: 10px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(4px, 1.5cqmin, 10px); align-items: center; text-align: left;
+    font-size: clamp(10px, 3.2cqmin, 17px); font-weight: 700; touch-action: none; }
+  .ware.bund, .ware.boon { grid-row: 2; }
+  .ware .wt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .ware .wk { font-size: .72em; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .ware .wn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ware .wp { color: var(--accent-hi); font-family: var(--display); font-size: .95em; }
+  .ware.sold { opacity: .3; }
+  .ware.boon { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
+  .ware.justbought { animation: bought .35s ease-out; }
+  .ico { width: clamp(16px, 5.5cqmin, 38px); height: clamp(16px, 5.5cqmin, 38px); display: flex; align-items: center; justify-content: center; flex: none; }
+  .ico img { width: 100%; height: 100%; }
+  .ico .gl { width: 62%; height: 62%; transform: rotate(45deg); border-radius: 2px; }
+  .ico .ins { width: 80%; height: 80%; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+  .ico .ins b { width: 40%; height: 40%; border-radius: 50%; background: var(--accent); }
+  .ico .bun { width: 86%; height: 72%; border-radius: 4px; border: 2px solid currentColor; box-sizing: border-box; position: relative; }
+  .ico .bun::after { content: ''; position: absolute; left: 50%; top: 50%; width: 36%; height: 44%; transform: translate(-50%, -50%); border-radius: 50%; background: currentColor; }
+  .ico .bn { font-size: 1.3em; color: var(--accent-hi); }
+  .shop-detail { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: rgba(25, 22, 26, .8);
+    padding: clamp(5px, 1.6cqmin, 12px) clamp(7px, 2cqmin, 14px); font-size: clamp(10.5px, 3.1cqmin, 14px); line-height: 1.35; color: var(--dim); }
+  .shop-detail b { color: var(--ink); }
+  .shop-detail .dk { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; }
+  .shop-detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .shop-detail .acts button { font-size: clamp(11px, 3.1cqmin, 14px); padding: clamp(4px, 1.4cqmin, 8px) clamp(8px, 2.4cqmin, 14px); }
+  .shop-detail .hint { font-size: .9em; opacity: .8; }
+  .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: pointer; background: none; }
+  .shop-drop { grid-row: 1 / 3; grid-column: 1; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 12px;
+    border: 2px dashed var(--accent-hi); background: rgba(12, 30, 28, .92); color: var(--accent-hi); font-family: var(--display); font-size: clamp(13px, 4.5cqmin, 22px); }
+  .shop-drop.over, .app [data-dropover] { background: rgba(30, 70, 64, .95); }
+  #charms.over, [data-drag="charm"] #charms .charm.empty { border-color: var(--accent-hi); }
+  [data-drag="charm"] #charms { outline: 2px dashed var(--accent-hi); outline-offset: 3px; border-radius: 10px; }
+  .dragghost { position: fixed; z-index: 50; pointer-events: none; opacity: .92; transform: translate(-50%, -60%) scale(1.06); box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }
+  .shop-only { display: none; }
+  .app.shopping .shop-only { display: block; }
+  .app.shopping #btn-swap, .app.shopping #btn-aside, .app.shopping .queue { display: none; }
+  .app.shopping .charm { cursor: pointer; }
   /* Touch devices held upright: the game is landscape only, so ask the player to turn the device. */
   #rotate {
     position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -290,8 +330,7 @@
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   @media (prefers-reduced-motion: reduce) {
     #rotate svg { animation: none; transform: rotate(-90deg); }
-    .bump, .card.justbought { animation: none; }
-    .card:hover { transform: none; }
+    .bump, .ware.justbought { animation: none; }
   }
 </style>
 
@@ -311,7 +350,6 @@
   </div>
 
   <div class="stage">
-    <button id="btn-place-cancel" hidden>Cancel</button>
     <button id="btn-pause" class="pausebtn" aria-label="Pause" title="Pause (Esc)" hidden><span aria-hidden="true"></span></button>
     <div class="toast" id="toast" role="status" hidden></div>
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
@@ -328,7 +366,7 @@
           <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5).</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
           <li>Your engine has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. Tap or click the engine to use it.</li>
-          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones. Tap anything you own there to read it, sell it, or move a glyph (onto another, the two swap).</li>
+          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments, glyphs and bundles (stones come in Stone bundles). Tap anything there to read it; drag a ware where it goes to buy it.</li>
         </ol>
         </div>
         <div class="pick">
@@ -345,21 +383,21 @@
       </div>
     </div>
 
+    <!-- The Antechamber (141226-04): one screen, as Balatro's shop on a phone. Tap to read, drag to buy. -->
     <div class="overlay" id="ov-shop" hidden>
-      <div class="ov">
-        <h2 id="shop-title">Rite accepted</h2>
-        <div class="reward" id="shop-reward"></div>
-        <div class="reward" id="shop-next"></div>
-        <div class="lbl section-lbl shop-bar"><span>The Antechamber</span><span class="purse">Your Lots <b id="shop-money">◈4</b></span></div>
-        <div class="offers" id="offers"></div>
-        <div class="row">
-          <button id="btn-reroll">Reroll ◈2</button>
-          <button id="btn-shop-bag">View stones</button>
+      <div class="shop-ov">
+        <div class="shop-head">
+          <h2 id="shop-title">Rite accepted</h2>
+          <div class="reward" id="shop-reward"></div>
+          <button class="reward next" id="shop-next" data-sel="n"></button>
         </div>
-        <div class="lbl section-lbl" id="owned-lbl">Your instruments and glyphs</div>
-        <div class="owned" id="owned"></div>
-        <div class="detail owned-detail" id="owned-detail" hidden></div>
-        <button class="primary" id="btn-next">Begin the next rite</button>
+        <div class="spine-wrap">
+          <div class="lbl spine-lbl"><span>Sockets, conduit start</span><span>altar</span></div>
+          <div class="spine" id="spine"></div>
+        </div>
+        <div class="shelf" id="offers"></div>
+        <div class="shop-detail" id="shop-detail" aria-live="polite"></div>
+        <div class="shop-drop" id="shop-drop" hidden></div>
       </div>
     </div>
 
@@ -407,6 +445,8 @@
     <button id="btn-swap">Swap<kbd>Space</kbd></button>
     <button id="btn-aside">Set aside 2<kbd>X</kbd></button>
     <button id="btn-bag">Stones 12<kbd>B</kbd></button>
+    <button id="btn-reroll" class="shop-only">Reroll ◈2</button>
+    <button class="primary shop-only" id="btn-next">Next rite</button>
     <div class="queue" id="queue"></div>
   </div>
 
@@ -505,9 +545,19 @@
     desc: () => `${chantWhat(z)} rise to level ${chants[z - 2] + 1}: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
     gdesc: `${chantWhat(z)} rise a level: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
     avail: z === 2 ? () => bag.some(m => m.kind === 'keystone') : null, act: () => { chants[z - 2]++; } };
-  // A bundle draws a type first, then an offering of that type, so more enhancing offerings do not make the others
-  // rarer: enhancing has 3 shares in 9, every other type 1 (Chants joined on 13.12.2026).
-  const OFFER_TYPES = { stain: 1, enhance: 3, cleave: 1, seal: 1, twin: 1, devote: 1, chant: 1 };
+  // The Antechamber's bundles (14.12.2026, 141226-04; Alex: stones in a stone bundle, and glyph, instrument and
+  // manipulation bundles; a fifth for levels, as Balatro keeps its Planets in their own pack). Each visit draws two by
+  // weight (w); opening one shows n choices, and you take one. Shaping and Hymn bundles draw an offering's type first,
+  // then an offering of that type, so the many enhancing offerings do not crowd out the rest.
+  const BUNDLES = {
+    stone: { name: 'Stone bundle',      short: 'Stones',      w: 4,   n: 3, desc: 'Choose 1 of 3 stones for your reliquary.' },
+    shape: { name: 'Shaping bundle',    short: 'Shaping',     w: 4,   n: 3, desc: 'Choose 1 of 3 offerings that change your stones, and perform it at once.' },
+    hymn:  { name: 'Hymn bundle',       short: 'Hymns',       w: 3,   n: 3, desc: 'Choose 1 of 3 offerings that raise a level: a Devotion raises a mineral, a Chant a break size.' },
+    charm: { name: 'Instrument bundle', short: 'Instruments', w: 1.2, n: 2, desc: 'Choose 1 of 2 instruments.' },
+    glyph: { name: 'Glyph bundle',      short: 'Glyphs',      w: 1.2, n: 2, desc: 'Choose 1 of 2 glyphs and set it in a socket.' },
+  };
+  const SHAPE_TYPES = { enhance: 3, stain: 1, cleave: 1, seal: 1, twin: 1 }, HYMN_TYPES = { devote: 1, chant: 1 };
+  const pickW = w => { let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(w)) { if (r < v) return k; r -= v; } return Object.keys(w)[0]; };
   const offType = k => OFFERINGS[k].type || k;
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
@@ -521,7 +571,7 @@
     plenty: { name: 'Plenty',       desc: '+1 ware in every Antechamber.' },
     spine:  { name: 'Deep Spine',   desc: '+1 glyph socket you can fill (4 glyphs).' },
     tide:   { name: 'Slow Tide',    desc: 'The tribute moves 10% slower.' },
-    thrift: { name: 'Thrift',       desc: `Rerolls and sealed bundles cost ${FAV}1 less.` },
+    thrift: { name: 'Thrift',       desc: `Rerolls and bundles cost ${FAV}1 less.` },
     tithe:  { name: 'Deep Tithe',   desc: `Hoard interest goes up to ${FAV}10.` },
     fervor: { name: 'Fervor',       desc: 'Your engine’s power charges 25% faster.' },
     sight:  { name: 'Second Sight', desc: 'See one more stone ahead. Tap it to load it.' },
@@ -662,7 +712,10 @@
   // 73% and 52%, at ×2.85 61% and 38%, at ×2.95 49% and 30%.
   // Tighter stones (14.12.2026: 20 starting stones, a reserve of up to 4) hit wasteful play hardest; Alex chose to keep
   // careful play at 60 to 65% and let the impatient bot fall to 20 to 30%, so BASE1 went from 210 to 200.
-  const BASE1 = 200, GROWTH0 = 2.83, GROWTH_STEP = .2;
+  // The Antechamber rework (14.12.2026, 141226-04) put more instruments and level-ups in reach (at base 200 the bots won
+  // 74% and 36%), so BASE1 went from 200 to 240 (quotas up to 81,000). Bots at 230: 66% and 30%; 240: 61% and 27%; 245: 61% and 28%;
+  // 260: 53% and 23%.
+  const BASE1 = 240, GROWTH0 = 2.83, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -1127,6 +1180,7 @@
   const cov = k => covenants.includes(k);
   let stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0) };
   let glyphs = [], placing = null, maxGlyphs = MAX_GLYPHS;
+  let shopSel = null, bundleBt = 'shape'; // what the Antechamber's panel reads (renderShop); the open bundle's type
   // effects
   let parts = [], popFx = [], rings = [], bolts = [], tallies = [], coins = [], banners = [];
   let shake = 0, flash = 0, hitStop = 0, recoil = 0, clockT = 0;
@@ -2061,8 +2115,8 @@
   // The run is saved when each rite starts and after every change at the Antechamber. Closing the game mid-rite and
   // coming back restarts that rite (Alex, 05.12.2026). Losing a rite deletes the save at once; so does winning.
   // Version 2 (10.12.2026): the A1 finite reliquary changed the starting stones, so older saves are not resumed.
-  // Version 3 (14.12.2026): engines replaced the officiants.
-  const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 3;
+  // Version 3 (14.12.2026): engines replaced the officiants. Version 4 (14.12.2026): the Antechamber's bundle types.
+  const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 4;
   const store = (() => { try { const s = window.localStorage, k = '__or_probe'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
   function saveRun(at) {
     if (!store) return;
@@ -2071,7 +2125,8 @@
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
-      shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML, shopNext: $('shop-next').innerHTML });
+      bundleBt, placeFree: placing && placing.free ? placing.free : null,
+      shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML });
     try { store.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) {}
   }
   const saveShop = () => { if (state === 'shop' || state === 'place') saveRun('shop'); };
@@ -2089,9 +2144,10 @@
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
-    $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = d.shopReward; $('shop-next').innerHTML = d.shopNext;
+    $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = d.shopReward; setNext(round + 1);
     state = 'shop'; renderShop(); showOverlay('ov-shop'); hud(); renderCharms(); renderPower(); defaultInfo();
-    if (d.bundle) { bundle = d.bundle; openBag('bundle'); }
+    if (d.bundle) { bundle = d.bundle; bundleBt = d.bundleBt || 'shape'; openBag('bundle'); }
+    else if (d.placeFree) startPlacing({ free: d.placeFree, label: glyphName(d.placeFree) });
     else if (d.rite) { rite = { o: d.rite, chosen: [] }; openBag('pick'); }
   }
   // Title screen: offer to continue a saved harvest. Starting a new one over it takes a second tap.
@@ -2148,6 +2204,12 @@
     const head = `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).`;
     return slotOf(r) === 2 ? `${head} Overseen by ${name}: ${esc(lawText(ov))}` : `${head} This cycle's overseer: ${name}, who will decree: ${esc(lawText(ov))}`;
   };
+  // The Antechamber's head names the next rite in one line; a tap on it (or the panel's default) reads it in full.
+  function setNext(r) {
+    const ov = overseerOfCycle(cycleOf(r)), el = $('shop-next');
+    el.innerHTML = `Next: ${esc(riteName(r))}, quota ${quotaFor(r).toLocaleString()} · <b>${esc(OVERSEERS[ov.id].name)}</b>`;
+    el.dataset.full = overseerLine(r);
+  }
   function startRound() {
     target = quotaFor(round); curOverseer = overseerFor(round);
     awake = wake();
@@ -2211,10 +2273,9 @@
     reserve = shuffle(unspent).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
     money += base + interest + disc;
     $('shop-title').textContent = `${riteName(round)} accepted` + (curOverseer ? `: ${OVERSEERS[curOverseer.id].name} appeased` : '');
-    $('shop-reward').innerHTML =
-      `${riteName(round)} ${FAV}${base} · Hoard ${FAV}${interest} · Unspent stones ${FAV}${disc} → <b>+${FAV}${base + interest + disc}</b>` +
-      (reserve.length ? `<br>${reserve.length} unspent stone${reserve.length > 1 ? 's' : ''} kept in reserve for the next rite.` : '<br>No stones left over for a reserve.');
-    $('shop-next').innerHTML = overseerLine(round + 1);
+    $('shop-reward').innerHTML = `<b>+${FAV}${base + interest + disc}</b>: rite ${FAV}${base}, hoard ${FAV}${interest}, unspent stones ${FAV}${disc}`
+      + (reserve.length ? ` · ${reserve.length} in reserve` : '');
+    setNext(round + 1);
     if (curOverseer) {
       const pool = Object.keys(COVENANTS).filter(k => !cov(k) && !(isWheel() && k === 'sight'));
       covOffer = pool.length ? { key: rand(pool), by: curOverseer.id, cost: COVENANT_COST, sold: false } : null;
@@ -2243,34 +2304,54 @@
   }
 
   // ---------- Shop ----------
-  function genOffers() {
+  // The wares (141226-04): 2 single wares (3 with Plenty), each an instrument you do not own or, GLYPH_CHANCE of the
+  // time, a glyph you have not set; then 2 bundles. A reroll (keepBundles) replaces only the single wares.
+  const ownsCharm = c => charms.some(o => o.key === c.key && o.color === c.color);
+  const charmKeys = () => Object.keys(CHARMS).filter(k => !(isWheel() && k === 'foresight'));
+  // An instrument you do not own and that is not among `taken` (wares on offer, or a bundle's other choices).
+  function charmPick(taken) {
+    for (let guard = 0; guard < 100; guard++) {
+      const key = rand(charmKeys()), c = { key, color: key === 'lens' ? Math.random() * 4 | 0 : null };
+      if (!ownsCharm(c) && !taken.some(o => o.key === c.key && o.color === c.color)) return c;
+    }
+    return null;
+  }
+  function genOffers(keepBundles) {
+    const kept = keepBundles ? offers.filter(o => o.type === 'bundle') : null;
     offers = [];
-    const owned = c => charms.some(o => o.key === c.key && o.color === c.color);
-    const keys = Object.keys(CHARMS).filter(k => !(isWheel() && k === 'foresight'));
     let guard = 0;
     while (offers.length < 2 + (cov('plenty') ? 1 : 0) && guard++ < 200) {
       if (Math.random() < GLYPH_CHANCE) { const go = glyphOffer(); if (go) { offers.push(go); continue; } }
-      const key = rand(keys);
-      const c = { key, color: key === 'lens' ? Math.random() * 4 | 0 : null };
-      if (owned(c) || offers.some(o => o.key === c.key && o.color === c.color)) continue;
-      offers.push({ type: 'charm', ...c, cost: CHARMS[key].cost, sold: false });
+      const c = charmPick(offers.filter(o => o.type === 'charm'));
+      if (c) offers.push({ type: 'charm', ...c, cost: CHARMS[c.key].cost, sold: false });
     }
-    for (let i = 0; i < 2; i++) {
-      const kind = rand(SHOP_KINDS);
-      offers.push({ type: 'marble', kind, color: KINDS[kind].colored ? Math.random() * 4 | 0 : null, cost: KINDS[kind].cost, sold: false });
-    }
-    for (let i = 0; i < 2; i++) offers.push({ type: 'bundle', cost: BUNDLE_COST - (cov('thrift') ? 1 : 0), sold: false });
+    if (kept) offers.push(...kept);
+    else for (let i = 0; i < 2; i++) offers.push(newBundle());
   }
-  // A sealed bundle: three different offerings, drawn when it is opened.
-  function sealBundle() {
-    const out = [];
-    let guard = 0;
-    while (out.length < BUNDLE_SIZE && guard++ < 100) {
-      let r = Math.random() * Object.values(OFFER_TYPES).reduce((a, b) => a + b, 0), type = 'stain';
-      for (const [t, w] of Object.entries(OFFER_TYPES)) { if (r < w) { type = t; break; } r -= w; }
-      const key = rand(Object.keys(OFFERINGS).filter(k => offType(k) === type && (!OFFERINGS[k].avail || OFFERINGS[k].avail())));
-      const o = { key, color: OFFERINGS[key].colored ? Math.random() * 4 | 0 : null };
-      if (out.some(x => x.key === o.key)) continue;
+  // A bundle's type, by weight: an Instrument bundle only while an instrument slot is free, a Glyph bundle only while
+  // a glyph can still be set and two you have not set exist.
+  function newBundle() {
+    const ok = t => t === 'charm' ? charms.length < 5 : t === 'glyph' ? glyphs.length < maxGlyphs && glyphPool([]).length >= 2 : true;
+    const bt = pickW(Object.fromEntries(Object.keys(BUNDLES).filter(ok).map(t => [t, BUNDLES[t].w])));
+    return { type: 'bundle', bt, cost: BUNDLE_COST - (cov('thrift') ? 1 : 0), sold: false };
+  }
+  // A bundle's choices, drawn when it is opened: stones, instruments, glyphs, or offerings (no two the same).
+  function sealBundle(bt) {
+    const out = [], n = BUNDLES[bt] ? BUNDLES[bt].n : BUNDLE_SIZE;
+    for (let guard = 0; out.length < n && guard < 100; guard++) {
+      let o;
+      if (bt === 'stone') {
+        const kind = rand(SHOP_KINDS); o = { t: 'stone', kind, color: KINDS[kind].colored ? Math.random() * 4 | 0 : null };
+        if (out.some(x => x.kind === o.kind && x.color === o.color)) continue;
+      } else if (bt === 'charm') { const c = charmPick(out); if (!c) break; o = { t: 'charm', ...c }; }
+      else if (bt === 'glyph') { const pool = glyphPool(out); if (!pool.length) break; o = { t: 'glyph', ...glyphOf(rand(pool)) }; }
+      else {
+        const type = pickW(bt === 'hymn' ? HYMN_TYPES : SHAPE_TYPES);
+        const pool = Object.keys(OFFERINGS).filter(k => offType(k) === type && (!OFFERINGS[k].avail || OFFERINGS[k].avail()));
+        if (!pool.length) continue;
+        const key = rand(pool); o = { key, color: OFFERINGS[key].colored ? Math.random() * 4 | 0 : null };
+        if (out.some(x => x.key === o.key && x.color === o.color)) continue;
+      }
       out.push(o);
     }
     return out;
@@ -2278,8 +2359,10 @@
   function openBundle(i) {
     const o = offers[i];
     if (state !== 'shop' || !o || o.type !== 'bundle' || o.sold || money < o.cost) return null;
-    money -= o.cost; o.sold = true; justBought = i;
-    bundle = sealBundle(); rite = null;
+    if (o.bt === 'charm' && charms.length >= 5) return null;
+    if (o.bt === 'glyph' && glyphs.length >= maxGlyphs) return null;
+    money -= o.cost; o.sold = true; justBought = i; shopSel = null;
+    bundleBt = o.bt || 'shape'; bundle = sealBundle(bundleBt); rite = null;
     renderShop(); hud(); bumpEl('money');
     openBag('bundle');
     return bundle;
@@ -2291,6 +2374,13 @@
     const o = bundle && bundle[k];
     if (!o) { closeBag(); return false; }
     bundle = null;
+    // a stone, an instrument or a glyph from a bundle (141226-04); a glyph still needs a socket
+    if (o.t === 'stone') { bag.push({ kind: o.kind, color: o.color }); closeBag(); renderShop(); hud(); setInfo(`<b>${esc(marbleLabel(o.kind, o.color))}</b> joins your reliquary.`); return true; }
+    if (o.t === 'charm') {
+      if (charms.length < 5) charms.push({ key: o.key, color: o.color, cost: CHARMS[o.key].cost });
+      closeBag(); renderShop(); renderCharms(); hud(); return true;
+    }
+    if (o.t === 'glyph') { closeBag(); startPlacing({ free: { key: o.key, pair: o.pair, cost: GLYPHS[o.key].cost }, label: glyphName(o) }); return true; }
     if (!OFFERINGS[o.key].max) { performRite(o, []); return true; }
     rite = { o, chosen: [] };
     saveShop();
@@ -2308,23 +2398,27 @@
   }
   let justBought = -1;
   // The glyph cap (10.12.2026, review item): the Antechamber never offers a glyph you have set or one already on offer.
-  function glyphOffer() {
-    const pool = Object.keys(GLYPHS).filter(k => !glyphs.some(g => g.key === k) && !offers.some(o => o.type === 'glyph' && o.key === k));
-    if (!pool.length) return null;
-    const key = rand(pool);
+  const glyphPool = taken => Object.keys(GLYPHS).filter(k => !glyphs.some(g => g.key === k) && !offers.some(o => o.type === 'glyph' && o.key === k) && !taken.some(o => o.key === k));
+  function glyphOf(key) {
     let pair = null;
     if (key === 'trans') { const a = Math.random() * 4 | 0; pair = [a, (a + 1 + (Math.random() * 3 | 0)) % 4]; }
-    return { type: 'glyph', key, pair, cost: GLYPHS[key].cost, sold: false };
+    return { key, pair };
+  }
+  function glyphOffer() {
+    const pool = glyphPool([]);
+    if (!pool.length) return null;
+    const key = rand(pool);
+    return { type: 'glyph', ...glyphOf(key), cost: GLYPHS[key].cost, sold: false };
   }
   // Placing a glyph: the Antechamber steps aside and the board shows the sockets. Buying completes when a socket is chosen.
+  // Placing a glyph (141226-04): the Antechamber's strip of sockets lights the ones it can go to; a tap or a drop
+  // there sets it. Buying completes when a socket is chosen; a glyph taken from a bundle is already paid for.
   function startPlacing(p) {
-    placing = p; state = 'place';
-    $('ov-shop').hidden = true; $('btn-place-cancel').hidden = false;
-    setInfo(p.glyph ? `<b>${esc(p.label)}</b>: tap a socket on the conduit to move it there. A socket with another glyph swaps the two.`
-      : `<b>${esc(p.label)}</b>: tap an empty socket on the conduit to set it there.`);
+    placing = p; state = 'place'; shopSel = null;
+    renderShop(); hud(); saveShop();
   }
   function endPlacing() {
-    placing = null; state = 'shop'; $('btn-place-cancel').hidden = true;
+    placing = null; state = 'shop';
     showOverlay('ov-shop'); renderShop(); hud(); defaultInfo();
   }
   function placeAt(si) {
@@ -2333,6 +2427,7 @@
     // Playtest 12.12.2026: moving a glyph onto another one swaps the two (a new glyph still needs an empty socket)
     if (taken && taken !== placing.glyph && !placing.glyph) return false;
     if (placing.glyph) { if (taken && taken !== placing.glyph) taken.socket = placing.glyph.socket; placing.glyph.socket = si; }
+    else if (placing.free) glyphs.push({ ...placing.free, socket: si, n: 0, flare: 1 });
     else {
       const o = offers[placing.offer];
       if (!o || o.sold || money < o.cost) { endPlacing(); return false; }
@@ -2345,14 +2440,14 @@
   function swear() {
     const o = covOffer;
     if (state !== 'shop' || !o || o.sold || money < o.cost) return false;
-    money -= o.cost; o.sold = true; covenants.push(o.key);
+    money -= o.cost; o.sold = true; covenants.push(o.key); shopSel = null;
     if (o.key === 'spine') maxGlyphs++;
     renderShop(); hud(); bumpEl('money');
     setInfo(`<b>${esc(COVENANTS[o.key].name)}</b> is yours: ${esc(COVENANTS[o.key].desc)}`);
     return true;
   }
   function sellGlyph(i) {
-    const g = glyphs[i]; if (!g) return; ownedSel = null;
+    const g = glyphs[i]; if (!g) return; shopSel = null;
     money += Math.floor(g.cost / 2); glyphs.splice(i, 1);
     renderShop(); hud(); bumpEl('money');
   }
@@ -2362,7 +2457,7 @@
     if (o.type === 'bundle') { openBundle(i); return; }
     if (o.type === 'glyph') {
       if (glyphs.length >= maxGlyphs) return;
-      startPlacing({ offer: i, label: glyphName(o) });
+      startPlacing({ offer: i, label: glyphName(o), cost: o.cost });
       return;
     }
     if (o.type === 'charm') {
@@ -2372,7 +2467,6 @@
     money -= o.cost; o.sold = true; justBought = i;
     renderShop(); renderCharms(); hud(); bumpEl('money');
   }
-  let ownedSel = null;
   const socketPct = si => Math.round(SOCKETS[si] * 100);
   function ownedItem(k) {
     const t = k[0], i = +k.slice(1);
@@ -2382,15 +2476,15 @@
     const v = k.slice(1); return COVENANTS[v] && covenants.includes(v) && { name: COVENANTS[v].name, desc: COVENANTS[v].desc };
   }
   function sell(i) {
-    const c = charms[i]; if (!c) return; ownedSel = null;
+    const c = charms[i]; if (!c) return; shopSel = null;
     money += Math.floor(c.cost / 2);
     charms.splice(i, 1);
     renderShop(); renderCharms(); hud(); bumpEl('money');
   }
   function reroll() {
     if (money < rerollCost) return;
-    money -= rerollCost; rerollCost++;
-    genOffers(); renderShop(); hud();
+    money -= rerollCost; rerollCost++; shopSel = null;
+    genOffers(true); renderShop(); hud();
   }
   function nextRound() { round++; startRound(); }
 
@@ -2413,7 +2507,6 @@
   function bumpEl(id) {
     if (reduceMotion) return;
     const el = $(id); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-    if (id === 'money' && state === 'shop') bumpEl('shop-money');
   }
   function hud() {
     $('round').textContent = endless ? `${cycleOf(round)}` : `${cycleOf(round)}/${CYCLES}`;
@@ -2422,7 +2515,8 @@
     $('score').textContent = `${ss.toLocaleString()} / ${target.toLocaleString()}`;
     $('fill').style.width = Math.max(0, Math.min(100, ss / target * 100)) + '%';
     $('bar').classList.toggle('near', ss / target >= .8);
-    $('money').textContent = FAV + money; $('shop-money').textContent = FAV + money;
+    $('money').textContent = FAV + money;
+    document.querySelector('.app').classList.toggle('shopping', state === 'shop' || state === 'place');
     $('btn-swap').disabled = state === 'play' && law('stern');
     const ab = $('btn-aside');
     ab.firstChild.textContent = `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`;
@@ -2453,7 +2547,7 @@
       const c = charms[i];
       if (!c) { html += '<div class="charm empty">empty</div>'; continue; }
       const tag = c.color != null ? `<span class="tag" style="background:${COLORS[c.color].fill}"></span>` : '';
-      html += `<div class="charm${off(i) ? ' silenced' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}${esc(charmName(c))}</div>`;
+      html += `<div class="charm${off(i) ? ' silenced' : ''}${shopSel === 'c' + i ? ' sel' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}${esc(charmName(c))}</div>`;
     }
     el.innerHTML = html;
   }
@@ -2465,45 +2559,76 @@
       clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('fired'), 260);
     }
   }
+  // What the Antechamber's panel reads: shopSel is 'w<i>' (a ware), 'wb' (the boon on offer), 'c<i>' (an instrument
+  // you hold), 'g<i>' (a glyph you set), 'v<key>' (a boon you hold) or 'n' (the next rite); null shows the default.
+  const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#3cc9b5', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff' };
+  function wareIcon(o) {
+    if (o.type === 'glyph') return `<span class="ico"><i class="gl" style="background:${GLYPHS[o.key].color}"></i></span>`;
+    if (o.type === 'charm') return `<span class="ico"><i class="ins" style="${o.color != null ? 'border-color:' + COLORS[o.color].fill : ''}"><b style="${o.color != null ? 'background:' + COLORS[o.color].fill : ''}"></b></i></span>`;
+    if (o.type === 'bundle') return o.bt === 'stone' ? `<span class="ico"><img src="${spriteURL(2, 'plain')}" alt=""></span>`
+      : `<span class="ico" style="color:${BUNDLE_HUE[o.bt] || ACC}"><i class="bun"></i></span>`;
+    return '<span class="ico"><span class="bn">✦</span></span>';
+  }
+  const wareKind = o => o.type === 'glyph' ? 'Glyph' : o.type === 'charm' ? 'Instrument' : o.type === 'bundle' ? 'Bundle' : 'Boon';
+  const wareName = o => o.type === 'glyph' ? glyphName(o) : o.type === 'charm' ? charmName(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).short : COVENANTS[o.key].name;
+  // Whether a ware can be bought now, and if not, why.
+  function wareBlock(o) {
+    if (o.sold) return o.type === 'bundle' ? 'Opened' : o.type === 'glyph' ? 'Set' : 'Bought';
+    if (money < o.cost) return `Needs ${FAV}${o.cost}`;
+    if ((o.type === 'charm' || (o.type === 'bundle' && o.bt === 'charm')) && charms.length >= 5) return 'Instruments full';
+    if ((o.type === 'glyph' || (o.type === 'bundle' && o.bt === 'glyph')) && glyphs.length >= maxGlyphs) return 'Glyphs full';
+    return '';
+  }
+  const wareOf = k => k === 'wb' ? (covOffer && !covOffer.sold ? { type: 'boon', key: covOffer.key, cost: covOffer.cost } : null) : offers[+k.slice(1)];
+  function shopDetail() {
+    if (state === 'place' && placing) return `<span class="dk">Glyph</span><br><b>${esc(placing.label)}</b>: ` + (placing.glyph
+      ? `tap another socket above, or drag it there, to move it; onto a glyph, the two swap.<div class="acts"><button data-act="cancel">Cancel</button></div>`
+      : placing.free ? 'tap an empty socket above to set it there.'
+      : `tap an empty socket above to set it there, for ${FAV}${placing.cost}.<div class="acts"><button data-act="cancel">Cancel</button></div>`);
+    const k = shopSel;
+    if (k && k[0] === 'w') {
+      const o = wareOf(k); if (!o) { shopSel = null; return shopDetail(); }
+      const why = wareBlock(o), verb = o.type === 'bundle' ? 'Open' : o.type === 'boon' ? 'Accept' : o.type === 'glyph' ? 'Buy and set' : 'Buy';
+      const desc = o.type === 'glyph' ? glyphDesc(o) : o.type === 'charm' ? charmDesc(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).desc
+        : COVENANTS[o.key].desc + ` Offered through ${OVERSEERS[covOffer.by].name}; it lasts the rest of the harvest.`;
+      const where = o.type === 'charm' ? 'to your instruments' : o.type === 'glyph' ? 'to a socket' : 'up onto the Antechamber';
+      return `<span class="dk">${wareKind(o)}</span><br><b>${esc(o.type === 'bundle' ? BUNDLES[o.bt].name : wareName(o))}</b>: ${esc(desc)}${kindNote(desc)}
+        <div class="acts"><button data-act="buy" ${why ? 'disabled' : ''}>${why || verb + ' ' + FAV + o.cost}</button>${why ? '' : `<span class="hint">or drag it ${where}</span>`}</div>`;
+    }
+    if (k === 'n') return $('shop-next').dataset.full || '';
+    if (k && k[0] === 'c') { const it = ownedItem(k); if (it) return `<span class="dk">Your instrument</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div>`; }
+    if (k && k[0] === 'g') { const it = ownedItem(k); if (it) return `<span class="dk">Your glyph</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div><span class="hint">Drag it to another socket to move it.</span>`; }
+    if (k && k[0] === 'v') { const it = ownedItem(k); if (it) return `<span class="dk">Your boon</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}`; }
+    shopSel = null;
+    return `${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
+      + `<br>${$('shop-next').dataset.full || ''}`
+      + (covenants.length ? `<br>Your boons: ${covenants.map(c => `<button class="covtag" data-own="v${esc(c)}">${esc(COVENANTS[c].name)}</button>`).join('')}` : '');
+  }
   function renderShop() {
-    $('offers').innerHTML = offers.map((o, i) => {
-      const jb = i === justBought ? ' justbought' : '';
-      if (o.type === 'glyph') {
-        const full = glyphs.length >= maxGlyphs;
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Glyph</div><div class="name"><span style="display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:${GLYPHS[o.key].color}"></span> ${esc(glyphName(o))}</div><div class="desc">${esc(glyphDesc(o))}${kindNote(glyphDesc(o))}</div>
-          <button data-buy="${i}" ${o.sold || money < o.cost || full ? 'disabled' : ''}>${o.sold ? 'Set' : full ? 'Glyphs full' : 'Buy and set ' + FAV + o.cost}</button></div>`;
-      }
-      if (o.type === 'bundle') {
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Offerings</div><div class="name">Sealed bundle</div><div class="desc">Open it to see ${BUNDLE_SIZE} offerings. Perform one of them at once.</div>
-          <button data-buy="${i}" ${o.sold || money < o.cost ? 'disabled' : ''}>${o.sold ? 'Opened' : 'Open ' + FAV + o.cost}</button></div>`;
-      }
-      if (o.type === 'charm') {
-        const c = { key: o.key, color: o.color };
-        const tag = o.color != null ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[o.color].fill}"></span>` : '';
-        return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Instrument</div><div class="name">${tag} ${esc(charmName(c))}</div><div class="desc">${esc(charmDesc(c))}${kindNote(charmDesc(c))}</div>
-          <button data-buy="${i}" ${o.sold || money < o.cost || charms.length >= 5 ? 'disabled' : ''}>${o.sold ? 'Bought' : charms.length >= 5 ? 'Instruments full' : 'Buy ' + FAV + o.cost}</button></div>`;
-      }
-      return `<div class="card${o.sold ? ' sold' : ''}${jb}"><div class="kind">Stone</div><img src="${spriteURL(o.color, o.kind)}" alt=""><div class="name">${esc(marbleLabel(o.kind, o.color))}</div><div class="desc">${esc(KINDS[o.kind].desc)}${kindNote(KINDS[o.kind].desc, o.kind)}</div>
-        <button data-buy="${i}" ${o.sold || money < o.cost ? 'disabled' : ''}>${o.sold ? 'Bought' : 'Buy ' + FAV + o.cost}</button></div>`;
-    }).join('') + (covOffer && !covOffer.sold ? `<div class="card covenant"><div class="kind">Boon</div><div class="name">${esc(COVENANTS[covOffer.key].name)}</div>
-      <div class="desc">${esc(COVENANTS[covOffer.key].desc)} Offered through ${esc(OVERSEERS[covOffer.by].name)}. Lasts the rest of the harvest.${kindNote(COVENANTS[covOffer.key].desc)}</div>
-      <button data-cov="1" ${money < covOffer.cost ? 'disabled' : ''}>Accept ${FAV}${covOffer.cost}</button></div>` : '');
+    const sel = k => shopSel === k ? ' sel' : '';
+    const ware = (o, i) => {
+      const k = o === 'boon' ? 'wb' : 'w' + i, w = o === 'boon' ? wareOf('wb') : o;
+      const cls = w.type === 'bundle' ? ' bund' : w.type === 'boon' ? ' boon' : '';
+      return `<button class="ware${cls}${o.sold ? ' sold' : ''}${i === justBought ? ' justbought' : ''}${sel(k)}" data-ware="${k}" ${o.sold ? 'disabled' : ''}
+        aria-label="${esc(wareKind(w) + ': ' + wareName(w) + ', ' + FAV + w.cost)}">${wareIcon(w)}<span class="wt"><span class="wk">${wareKind(w)}</span>
+        <span class="wn">${esc(wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : FAV + w.cost}</span></span></button>`;
+    };
+    $('offers').innerHTML = offers.map(ware).join('') + (covOffer && !covOffer.sold ? ware('boon') : '');
     justBought = -1;
+    const pl = state === 'place' && placing;
+    $('spine').innerHTML = SOCKETS.map((f, si) => {
+      const gi = glyphs.findIndex(x => x.socket === si), g = glyphs[gi];
+      const can = pl && (placing.glyph ? glyphs[gi] !== placing.glyph : !g);
+      return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
+        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn"><i style="background:${GLYPHS[g.key].color}"></i><span>${esc(GLYPHS[g.key].name)}</span></span>`
+        : ''}<span class="pct">${socketPct(si)}%</span></button>`;
+    }).join('');
     $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
-    $('btn-reroll').disabled = money < rerollCost;
-
-    $('owned-lbl').hidden = !charms.length && !glyphs.length && !covenants.length;
-    $('owned-lbl').textContent = covenants.length ? 'Your instruments, glyphs and boons' : 'Your instruments and glyphs';
-    // Playtest 12.12.2026: a tap on something you own reads it (a tap used to sell an instrument at once, and on a
-    // phone there was no other way to read it); Sell and Move are buttons under it.
-    if (ownedSel && !ownedItem(ownedSel)) ownedSel = null;
-    const sel = k => ownedSel === k ? ' sel' : '';
-    $('owned').innerHTML = charms.map((c, i) => `<button data-own="c${i}" class="${sel('c' + i)}" title="${esc(charmDesc(c))}">${esc(charmName(c))}</button>`).join('') +
-      glyphs.map((g, i) => `<button data-own="g${i}" class="${sel('g' + i)}" title="${esc(glyphDesc(g))}">${esc(glyphName(g))} <span class="sock">${socketPct(g.socket)}%</span></button>`).join('') +
-      covenants.map(k => `<span class="covtag${sel('v' + k)}" data-own="v${esc(k)}" title="${esc(COVENANTS[k].desc)}">${esc(COVENANTS[k].name)}</span>`).join('');
-    const it = ownedSel && ownedItem(ownedSel), od = $('owned-detail');
-    od.hidden = !it;
-    if (it) od.innerHTML = `<b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}` + (it.acts ? `<div class="acts">${it.acts}</div>` : '');
+    $('btn-reroll').disabled = money < rerollCost || state === 'place';
+    $('btn-next').disabled = state === 'place';
+    if (shopSel && shopSel[0] === 'c' && !ownedItem(shopSel)) shopSel = null;
+    $('shop-detail').innerHTML = shopDetail();
+    renderCharms();
     saveShop();
   }
   function renderShooters() {
@@ -2525,10 +2650,16 @@
     $('btn-bag-do').hidden = mode !== 'pick';
     $('btn-bag-close').textContent = mode === 'bundle' ? 'Take none' : mode === 'pick' ? 'Forgo it' : 'Close';
     if (mode === 'bundle') {
-      $('bag-title').textContent = 'A sealed bundle';
-      $('bag-sub').innerHTML = 'Choose one offering to perform now. The others are lost. ' + levelLine()
-        + (bundle.some(o => offType(o.key) === 'chant') && sizeLine() ? (levelLine() ? '<br>' : '') + sizeLine() : '');
-      $('baggrid').innerHTML = bundle.map((o, k) => `<button data-rite="${k}"><b>${esc(offName(o))}</b><span>${esc(offDesc(o))}${kindNote(offDesc(o))}</span></button>`).join('');
+      const B = BUNDLES[bundleBt] || BUNDLES.shape, hymn = bundleBt === 'hymn';
+      $('bag-title').textContent = B.name;
+      $('bag-sub').innerHTML = (bundleBt === 'shape' ? 'Choose one offering to perform now. ' : bundleBt === 'glyph' ? 'Choose one glyph, then a socket for it. ' : 'Choose one. ')
+        + 'The others are lost.' + (hymn && levelLine() ? '<br>' + levelLine() : '') + (hymn && sizeLine() ? '<br>' + sizeLine() : '');
+      const pickBtn = (k, head, d, self) => `<button data-rite="${k}"><b>${head}</b><span>${esc(d)}${kindNote(d, self)}</span></button>`;
+      $('baggrid').innerHTML = bundle.map((o, k) =>
+        o.t === 'stone' ? pickBtn(k, `<img src="${spriteURL(o.color, o.kind)}" alt=""> ${esc(marbleLabel(o.kind, o.color))}`, KINDS[o.kind].desc, o.kind)
+        : o.t === 'charm' ? pickBtn(k, esc(charmName(o)), charmDesc(o))
+        : o.t === 'glyph' ? pickBtn(k, `<i class="glb" style="background:${GLYPHS[o.key].color}"></i> ${esc(glyphName(o))}`, glyphDesc(o))
+        : pickBtn(k, esc(offName(o)), offDesc(o))).join('');
       showOverlay('ov-bag', true);
       return;
     }
@@ -2932,7 +3063,6 @@
       }
     });
     // kept left of center so it clears the Cancel button in the board's top-right corner
-    if (placingNow) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText('CHOOSE A SOCKET', CX - 70, 44, 18, '#a3f3e6', 5); }
   }
 
   function rrect(x, y, w, h, r) {
@@ -3774,9 +3904,9 @@
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
     else if (e.key === 'x' || e.key === 'X') setAside();
     else if (e.key === 'q' || e.key === 'Q') engineTap();
-    else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play') openBag('view'); }
+    else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play' || state === 'shop') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
-    else if (e.key === 'Escape' && state === 'place') endPlacing();
+    else if (e.key === 'Escape' && state === 'place' && !placing.free) endPlacing();
     else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && pauseOpen) resumePause();
     else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && state === 'play') openPause();
     else if (/^[2-6]$/.test(e.key)) loadSlot(+e.key - 1);
@@ -3834,7 +3964,7 @@
     endless = true; $('btn-endless').hidden = true;
     state = 'shop'; rerollCost = 2; money += 6; genOffers(); renderShop();
     $('shop-title').textContent = 'The endless harvest'; $('shop-reward').innerHTML = `The gods grant <b>+${FAV}6</b>. Quotas keep climbing.`;
-    $('shop-next').innerHTML = overseerLine(round + 1); curOverseer = null;
+    setNext(round + 1); curOverseer = null;
     showOverlay('ov-shop'); hud(); saveShop();
   });
   $('btn-swap').addEventListener('click', swap);
@@ -3851,26 +3981,90 @@
   });
   $('btn-abandon').addEventListener('click', abandonRun);
   $('btn-bag').addEventListener('click', () => { if (state === 'play' || state === 'shop') openBag('view'); });
-  $('btn-shop-bag').addEventListener('click', () => openBag('view'));
   $('btn-bag-close').addEventListener('click', closeBag);
   $('btn-reroll').addEventListener('click', reroll);
   $('btn-bag-do').addEventListener('click', () => { if (rite && rite.chosen.length) performRite(rite.o, rite.chosen); });
   $('btn-next').addEventListener('click', nextRound);
-  $('offers').addEventListener('click', e => {
-    if (e.target.closest('[data-cov]')) return swear();
-    const b = e.target.closest('[data-buy]'); if (b) buy(+b.dataset.buy);
-  });
-  $('owned').addEventListener('click', e => {
-    const o = e.target.closest('[data-own]'); if (!o) return;
-    ownedSel = ownedSel === o.dataset.own ? null : o.dataset.own; renderShop();
-  });
-  $('owned-detail').addEventListener('click', e => {
-    const b = e.target.closest('[data-sell]'); if (b) return sell(+b.dataset.sell);
+  // The Antechamber (141226-04): a tap reads a thing in the panel (while a glyph is being placed, a tap on a socket
+  // sets it there); the panel's buttons buy, sell and move.
+  let swallowClick = 0;
+  function selectShop(k) { if (state === 'place') return; shopSel = shopSel === k ? null : k; renderShop(); }
+  function shopAct(act) {
+    if (act === 'cancel') { if (state === 'place') endPlacing(); return; }
+    if (act !== 'buy' || !shopSel) return;
+    if (shopSel === 'wb') { swear(); renderShop(); return; }
+    const i = +shopSel.slice(1), o = offers[i]; if (!o) return;
+    shopSel = null;
+    if (o.type === 'bundle') openBundle(i); else buy(i);
+    if (state === 'shop') renderShop();
+  }
+  $('ov-shop').addEventListener('click', e => {
+    if (performance.now() < swallowClick) return;
+    const a = e.target.closest('[data-act]'); if (a) return shopAct(a.dataset.act);
+    const sl = e.target.closest('[data-sell]'); if (sl) return sell(+sl.dataset.sell);
     const gs = e.target.closest('[data-gsell]'); if (gs) return sellGlyph(+gs.dataset.gsell);
     const gm = e.target.closest('[data-gmove]');
-    if (gm) { const g = glyphs[+gm.dataset.gmove]; if (g) { ownedSel = null; startPlacing({ glyph: g, label: glyphName(g) }); } }
+    if (gm) { const g = glyphs[+gm.dataset.gmove]; if (g) startPlacing({ glyph: g, label: glyphName(g) }); return; }
+    const so = e.target.closest('.sock');
+    if (so) { if (state === 'place') placeAt(+so.dataset.sock); else if (so.dataset.own) selectShop(so.dataset.own); return; }
+    const w = e.target.closest('[data-ware]'); if (w) return selectShop(w.dataset.ware);
+    const o = e.target.closest('[data-own]'); if (o) return selectShop(o.dataset.own);
+    if (e.target.closest('#shop-next')) return selectShop('n');
   });
-  $('btn-place-cancel').addEventListener('click', () => { if (state === 'place') endPlacing(); });
+  // Drag to buy (141226-04): a ware dropped where it goes is bought there: an instrument on your instruments, a glyph
+  // on an empty socket, a bundle or the boon up on the Antechamber's head. A glyph you set drags to another socket.
+  let drag = null;
+  const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? { sock: el.closest('#spine .sock'), charms: el.closest('#charms'), up: el.closest('#shop-drop') } : {}; };
+  document.addEventListener('pointerdown', e => {
+    if (state !== 'shop' || (e.button || 0) > 0) return;
+    const el = e.target.closest('#offers .ware:not([disabled]), #spine .sock.full'); if (!el) return;
+    let what = 'ownglyph';
+    if (el.dataset.ware) { const o = wareOf(el.dataset.ware); if (!o || wareBlock(o)) return; what = o.type === 'bundle' || o.type === 'boon' ? 'up' : o.type; }
+    drag = { el, what, x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, ghost: null };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      drag.on = true;
+      const r = drag.el.getBoundingClientRect(), gh = drag.el.cloneNode(true);
+      gh.classList.add('dragghost'); gh.classList.remove('sel'); gh.style.width = r.width + 'px'; gh.style.height = r.height + 'px';
+      document.body.appendChild(gh); drag.ghost = gh;
+      document.body.dataset.drag = drag.what;
+      if (drag.what === 'up') {
+        const z = $('shop-drop'); z.textContent = drag.el.dataset.ware === 'wb' ? 'Release here to accept it' : 'Release here to open it'; z.hidden = false;
+      }
+    }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    const t = dropAt(e.clientX, e.clientY);
+    $('shop-drop').classList.toggle('over', !!t.up);
+    $('charms').classList.toggle('over', drag.what === 'charm' && !!t.charms);
+    e.preventDefault();
+  }, { passive: false });
+  function endDrag(e, cancel) {
+    const d = drag; drag = null;
+    if (!d || !d.on) return;
+    const t = dropAt(e.clientX, e.clientY);
+    d.ghost.remove(); delete document.body.dataset.drag;
+    $('shop-drop').hidden = true; $('shop-drop').classList.remove('over'); $('charms').classList.remove('over');
+    swallowClick = performance.now() + 350;
+    if (cancel || state !== 'shop') return;
+    if (d.what === 'ownglyph') {
+      const g = glyphs[+d.el.dataset.own.slice(1)];
+      if (g && t.sock) { placing = { glyph: g, label: glyphName(g) }; state = 'place'; placeAt(+t.sock.dataset.sock); }
+      return;
+    }
+    const k = d.el.dataset.ware, o = wareOf(k); if (!o) return;
+    shopSel = null;
+    if (d.what === 'charm' && t.charms) buy(+k.slice(1));
+    else if (d.what === 'glyph' && t.sock && !t.sock.classList.contains('full')) {
+      placing = { offer: +k.slice(1), label: glyphName(o), cost: o.cost }; state = 'place'; placeAt(+t.sock.dataset.sock);
+    } else if (d.what === 'up' && t.up) { if (k === 'wb') swear(); else openBundle(+k.slice(1)); }
+    if (state === 'shop') renderShop();
+    hud();
+  }
+  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) endDrag(e, false); });
+  addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(e, true); });
   $('baggrid').addEventListener('click', e => {
     const r = e.target.closest('[data-rite]');
     if (r && bagMode === 'bundle') { takeOffering(+r.dataset.rite); return; }
@@ -3897,6 +4091,7 @@
   });
   const charmInfo = e => {
     const el = e.target.closest('.charm[data-i]');
+    if (state === 'shop' || state === 'place') { if (el && e.type === 'click' && performance.now() >= swallowClick) selectShop('c' + el.dataset.i); return; }
     if (el) { const c = charms[+el.dataset.i]; if (c) (e.type === 'click' ? tell : setInfo)(`<b>${esc(charmName(c))}</b>${off(+el.dataset.i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}${kindNote(charmDesc(c))}`); }
   };
   $('charms').addEventListener('pointerover', charmInfo);
