@@ -325,7 +325,7 @@
           <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
           <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng; Chants, bought in the Antechamber, level a size up.</li>
           <li>The gods' Gaze, the teal light, falls on the inner conduit: a break there earns more Favor the nearer the altar it is, up to <span id="gaze-top">×2</span> at the altar itself. Letting the tribute come near pays, if you dare it.</li>
-          <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 8) join it as a reserve.</li>
+          <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5).</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
           <li>Your officiant has a power. Breaking stones charges it; when it is ready the officiant glows and its name hangs above it. Tap or click the officiant to use it.</li>
           <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones. Tap anything you own there to read it, sell it, or move a glyph (onto another, the two swap).</li>
@@ -586,7 +586,7 @@
       text: 'Bred for display, harnessed, with a ring of light at its throat. Passive: each break within 3 seconds of the last adds +1 Favor to a streak (up to +3) that pays on every break; a miss, a cast that breaks nothing or a 3-second lull ends it. Group size adds only half the usual Favor. Power: for 6 seconds the streak cannot break.' },
     { id: 'vessel', name: 'Vessel', body: ['#c8fff0', '#3a9a72', '#123f2d'],
       power: { name: 'Transmute', charge: 16, desc: 'Turns your loaded stone into a Prism.' },
-      text: 'A jade bowl of the gods’ ichor. Starts with 24 raw stones plus 3 random specials (the others start with 32 raw). Power: turn your loaded stone into a Prism.' },
+      text: 'A jade bowl of the gods’ ichor. Starts with 16 raw stones plus 3 random specials (the others start with 20 raw). Power: turn your loaded stone into a Prism.' },
   ];
 
   // ---------- Overseers ----------
@@ -644,7 +644,9 @@
   // Chants (13.12.2026) lift wins from cycle 3 on, more as their levels add up, so the growth into cycle 2 went from
   // ×2.75 to ×2.83 (still falling by .2 a cycle): quotas 210 to 71,000 (were 57,000). Screens of 168 runs: at ×2.75 the bots won
   // 73% and 52%, at ×2.85 61% and 38%, at ×2.95 49% and 30%.
-  const BASE1 = 210, GROWTH0 = 2.83, GROWTH_STEP = .2;
+  // Tighter stones (14.12.2026: 20 starting stones, a reserve of up to 4) hit wasteful play hardest; Alex chose to keep
+  // careful play at 60 to 65% and let the impatient bot fall to 20 to 30%, so BASE1 went from 210 to 200.
+  const BASE1 = 200, GROWTH0 = 2.83, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -1136,8 +1138,8 @@
   const toDiscard = it => { if (it && it.m && bag.includes(it.m)) discardPile.push(it.m); };
   // Luck tools (11.12.2026). Set aside: twice a rite the loaded stone can go to the bottom of the reliquary, as it is
   // (a stone a power changed stays changed); held keeps it until it is drawn again. Reserve: when a rite is met, copies
-  // of half the stones you did not cast (up to 8, never Obsidian) join the next rite as temporary stones, cast once.
-  const ASIDES = 2, RESERVE_CAP = 8;
+  // of half the stones you did not cast (up to 4, never Obsidian) join the next rite as temporary stones, cast once.
+  const ASIDES = 2, RESERVE_CAP = 4; // 4 since 14.12.2026 (was 8), with the smaller reliquary
   let asides = 0, held = new Map(), reserve = [], riteSize = 0;
   const asidesLeft = () => ASIDES - asides;
   const tempStone = r => ({ kind: r.kind, color: r.color, temp: true });
@@ -1145,7 +1147,9 @@
 
   // A1 finite reliquary (10.12.2026): the reliquary is the rite's budget. You start with 8 raw stones of each mineral
   // (the Vessel 6, plus 3 specials), each rite you can cast each stone once, and a rite whose stones run out is lost.
-  const STONES_PER = 8, VESSEL_PER = 6, VESSEL_SPECIALS = 3;
+  // Stones as tension (14.12.2026, Alex: "Let's do A"): a reliquary of 20 (was 32) and a reserve of up to 4 (was 8), so a
+  // rite gives about 24 stones (was about 40); the Vessel trades 4 raw stones (was 8) for its 3 specials.
+  const STONES_PER = 5, VESSEL_PER = 4, VESSEL_SPECIALS = 3;
   function starterBag(sh) {
     const b = [];
     const per = sh.id === 'vessel' ? VESSEL_PER : STONES_PER;
@@ -2078,8 +2082,9 @@
     const base = RITE_PAY[slotOf(round)];
     const interest = Math.min(cov('tithe') ? 10 : 5, Math.floor(money / 5));
     // A1: Lots for unspent stones replaces the batch 1 reward for clean casting: 1 for every 4 left, up to 3.
-    // Luck tools (11.12.2026): and copies of half of them, up to 8, join the next rite as a reserve.
-    const disc = Math.min(3, Math.floor(stonesLeft() / 4));
+    // Luck tools (11.12.2026): and copies of half of them, up to 8 (4 since 14.12.2026), join the next rite as a reserve.
+    // Stones as tension (14.12.2026): 1 for every 4 left, up to 5 (was 3), so a clean rite pays more than a wasteful one.
+    const disc = Math.min(5, Math.floor(stonesLeft() / 4));
     const unspent = [...drawPile.map(m => ({ kind: m.kind, color: m.color })), ...queue.map(it => it.m ? { kind: it.m.kind, color: it.m.color } : { kind: it.kind, color: it.color })]
       .filter(r => r.kind !== 'obsidian');
     reserve = shuffle(unspent).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
