@@ -493,8 +493,8 @@
     bomb:      { name: 'Rupture',   colored: false, cost: 5, desc: 'Blows apart the stone it hits and up to 2 on each side.' },
     frost:     { name: 'Stasis',    colored: false, cost: 4, desc: 'Holds the tribute still for 5 seconds.' },
     rewind:    { name: 'Ebb',       colored: false, cost: 5, desc: 'Drags the whole tribute backwards.' },
-    // Rule-breakers (11.12.2026, the special stones paper): stones that bend how groups form and score.
-    keystone:  { name: 'Keystone',  colored: true,  cost: 4, desc: 'A group with a Keystone in it breaks at 2 stones instead of 3.' },
+    // Rule-breakers (11.12.2026, the special stones paper): stones that bend how groups form and score. The Keystone
+    // (a group with one broke at 2) was removed on 14.12.2026 (141226-05; Alex: "I've seen it in play, and it's just wonky").
     lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Favor on its break for each lap it crossed.' },
     boomerang: { name: 'Boomerang', colored: true,  cost: 6, desc: 'When it breaks, it comes back to your reliquary to cast again this rite.' },
     hollow:    { name: 'Hollow',    colored: false, cost: 5, desc: 'Matches every mineral: it joins whichever group beside it is bigger. Scores no Shards itself.' },
@@ -526,7 +526,7 @@
   const ENHANCE = [['gild', 'gilded', 'Gilding'], ['weight', 'steel', 'Weighting'], ['glaze', 'glass', 'Glazing'],
     ['weep', 'painter', 'Weeping'], ['foretell', 'lucky', 'Foretelling'], ['tune', 'echo', 'Tuning'], ['fade', 'ghost', 'Fading'],
     ['quicken', 'seed', 'Quickening'], ['galvanize', 'shock', 'Galvanizing'], ['anoint', 'midas', 'Anointing'],
-    ['burden', 'anchor', 'Burdening'], ['key', 'keystone', 'Keying'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering']];
+    ['burden', 'anchor', 'Burdening'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering']];
   for (const [key, kind, name] of ENHANCE) {
     const max = KINDS[kind].cost <= 3 ? 2 : 1;
     OFFERINGS[key] = { max, type: 'enhance', kind, name: () => name,
@@ -536,15 +536,16 @@
   // Chants (131226-06, 13.12.2026): levels by break size, as Balatro's Planets level its hands. A break's size is
   // its core: the group and any stones a Fault Seam bridges, not those an Avalanche drags along; a Rupture's blast has
   // none. Each level above 1 adds +5 Shards per stone and Favor that grows with the size, as rarer hands' Planets give
-  // more. The Dyad (a break of 2, which only a Keystone makes) is offered only while the reliquary holds a Keystone.
+  // more. The Dyad (a break of 2) is dormant since the Keystone, the one thing that made pairs break, was removed
+  // (141226-05): its Chant is never offered and its count shows only if one happens.
   const CHANT_SIZES = [2, 3, 4, 5, 6], CHANT_NAMES = { 2: 'Dyad', 3: 'Triad', 4: 'Tetrad', 5: 'Pentad', 6: 'Throng' };
   const CHANT_SHARDS = 5, CHANT_MULT = { 2: 1, 3: 1, 4: 2, 5: 3, 6: 4 };
   const chantSize = core => Math.min(6, core);
-  const chantWhat = z => z === 6 ? 'Throngs, breaks of 6 or more stones,' : z === 2 ? 'Dyads, breaks of 2 stones (only a Keystone makes them),' : `${CHANT_NAMES[z]}s, breaks of ${z} stones,`;
+  const chantWhat = z => z === 6 ? 'Throngs, breaks of 6 or more stones,' : `${CHANT_NAMES[z]}s, breaks of ${z} stones,`;
   for (const z of CHANT_SIZES) OFFERINGS['chant' + z] = { max: 0, type: 'chant', size: z, name: () => `${CHANT_NAMES[z]} Chant`,
     desc: () => `${chantWhat(z)} rise to level ${chants[z - 2] + 1}: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
     gdesc: `${chantWhat(z)} rise a level: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
-    avail: z === 2 ? () => bag.some(m => m.kind === 'keystone') : null, act: () => { chants[z - 2]++; } };
+    avail: z === 2 ? () => false : null, act: () => { chants[z - 2]++; } };
   // The Antechamber's bundles (14.12.2026, 141226-04; Alex: stones in a stone bundle, and glyph, instrument and
   // manipulation bundles; a fifth for levels, as Balatro keeps its Planets in their own pack). Each visit draws two by
   // weight (w); opening one shows n choices, and you take one. Shaping and Hymn bundles draw an offering's type first,
@@ -939,7 +940,7 @@
     else if (gl === 'diamond') { x.moveTo(o, o - gr); x.lineTo(o + gr, o); x.lineTo(o, o + gr); x.lineTo(o - gr, o); }
     else if (gl === 'tri') { x.moveTo(o, o - gr); x.lineTo(o + gr, o + gr * .8); x.lineTo(o - gr, o + gr * .8); }
     else x.rect(o - gr * .75, o - gr * .75, gr * 1.5, gr * 1.5);
-    x.closePath(); x.fill();
+    x.closePath(); x.lineWidth = 1; x.strokeStyle = 'rgba(0,0,0,.3)'; x.stroke(); x.fill();
   }
   // Octagonal cut: a flat table in the middle and eight facets that catch the light as the stone rolls.
   const OCT = i => i * TAU / 8 + TAU / 16;
@@ -1004,32 +1005,37 @@
     x.lineCap = 'round'; x.lineJoin = 'round';
     const ring = (col, w, rr = r - 3) => { x.beginPath(); x.arc(o, o, rr, 0, TAU); x.lineWidth = w; x.strokeStyle = col; x.stroke(); };
     const W8 = 'rgba(255,255,255,.9)';
+    // Playtest 14.12.2026 (Alex: yellow on yellow is hard to see): a light marking gets a dark keyline under it, so
+    // its shape reads on every mineral, and gold markings turn paler on Pyrite.
+    const KEY = 'rgba(24,12,4,.78)', PY = color === 3;
+    const keyed = (path, w, col, kw = w + 1.8) => { path(); x.lineWidth = kw; x.strokeStyle = KEY; x.stroke(); path(); x.lineWidth = w; x.strokeStyle = col; x.stroke(); };
+    const keyRing = (col, w, rr) => keyed(() => { x.beginPath(); x.arc(o, o, rr, 0, TAU); }, w, col);
     switch (kind) {
-      case 'gilded': gemPath(x, o, r - 1.3); x.lineWidth = 2.6; x.strokeStyle = '#ffd56b'; x.stroke(); break;
+      case 'gilded': keyed(() => gemPath(x, o, r - 1.8), 2.6, PY ? '#ffe68f' : '#ffd56b', 4.6); break;
       case 'steel': {
         gemPath(x, o, r - 1.4); x.lineWidth = 2.6; x.strokeStyle = '#d9dee6'; x.stroke(); x.fillStyle = '#4d5562';
         for (let i = 0; i < 8; i += 2) { x.beginPath(); x.arc(o + Math.cos(OCT(i)) * (r - 1.6), o + Math.sin(OCT(i)) * (r - 1.6), 1.1, 0, TAU); x.fill(); }
         break;
       }
       case 'glass':
-        x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 1.2;
-        x.beginPath(); x.moveTo(o + r * .15, o - r * .1); x.lineTo(o + r * .45, o + r * .2); x.lineTo(o + r * .35, o + r * .55); x.stroke();
-        x.beginPath(); x.moveTo(o + r * .45, o + r * .2); x.lineTo(o + r * .78, o + r * .12); x.stroke();
+        keyed(() => { x.beginPath(); x.moveTo(o + r * .1, o - r * .15); x.lineTo(o + r * .45, o + r * .2); x.lineTo(o + r * .32, o + r * .62);
+          x.moveTo(o + r * .45, o + r * .2); x.lineTo(o + r * .82, o + r * .1); }, 1.4, 'rgba(255,255,255,.95)', 3.2);
         break;
       case 'painter':
-        x.fillStyle = 'rgba(255,255,255,.72)';
-        for (const [dx, dy, s] of [[-.45, .35, 1], [.4, .45, .8], [.1, -.55, .9]]) {
+        x.fillStyle = 'rgba(255,255,255,.92)'; x.strokeStyle = KEY; x.lineWidth = 1.4;
+        for (const [dx, dy, s] of [[-.45, .35, 1.25], [.42, .42, 1.05], [.1, -.55, 1.15]]) {
           x.beginPath(); x.moveTo(o + dx * r, o + dy * r - 3 * s); x.quadraticCurveTo(o + dx * r + 2.6 * s, o + dy * r + 1, o + dx * r, o + dy * r + 2 * s);
-          x.quadraticCurveTo(o + dx * r - 2.6 * s, o + dy * r + 1, o + dx * r, o + dy * r - 3 * s); x.fill();
+          x.quadraticCurveTo(o + dx * r - 2.6 * s, o + dy * r + 1, o + dx * r, o + dy * r - 3 * s); x.stroke(); x.fill();
         }
         break;
-      case 'lucky':
-        x.strokeStyle = '#7cf29a'; x.lineWidth = 1.6;
-        x.beginPath(); x.ellipse(o, o - r * .58, r * .3, r * .17, 0, 0, TAU); x.stroke();
-        x.fillStyle = '#7cf29a'; x.beginPath(); x.arc(o, o - r * .58, 1.6, 0, TAU); x.fill();
-        ring('rgba(124,242,154,.6)', 1.2, r - 2.4);
+      case 'lucky': {
+        const g = color === 2 ? '#d2ffdc' : '#7cf29a';
+        keyRing(g, 1.4, r - 2.6);
+        keyed(() => { x.beginPath(); x.ellipse(o, o - r * .56, r * .32, r * .18, 0, 0, TAU); }, 1.7, g);
+        x.fillStyle = g; x.beginPath(); x.arc(o, o - r * .56, 1.7, 0, TAU); x.fill();
         break;
-      case 'echo': ring('rgba(255,255,255,.85)', 1.1, r - 2.4); ring('rgba(255,255,255,.55)', 1.1, r - 5.2); break;
+      }
+      case 'echo': keyRing('rgba(255,255,255,.95)', 1.2, r - 2.4); keyRing('rgba(255,255,255,.8)', 1.2, r - 5.4); break;
       case 'ghost':
         x.setLineDash([2.5, 2.5]); gemPath(x, o, r - 1.4); x.lineWidth = 1.4; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke(); x.setLineDash([]);
         break;
@@ -1039,10 +1045,9 @@
         for (const [dx, dy] of [[.08, .1], [.3, .05], [.2, .32], [.38, .28]]) { x.beginPath(); x.moveTo(o + dx * r, o + dy * r - 2.2); x.lineTo(o + dx * r + 1.3, o + dy * r); x.lineTo(o + dx * r, o + dy * r + 2.2); x.lineTo(o + dx * r - 1.3, o + dy * r); x.fill(); }
         break;
       case 'shock':
-        x.fillStyle = '#fff36b'; x.strokeStyle = '#6b5a00'; x.lineWidth = .7;
         x.beginPath(); x.moveTo(o + r * .62, o - r * .85); x.lineTo(o + r * .25, o - r * .05); x.lineTo(o + r * .55, o - r * .05);
         x.lineTo(o + r * .2, o + r * .8); x.lineTo(o + r * .9, o - r * .25); x.lineTo(o + r * .6, o - r * .25); x.lineTo(o + r * .9, o - r * .85);
-        x.closePath(); x.fill(); x.stroke();
+        x.closePath(); x.lineWidth = 2.4; x.strokeStyle = KEY; x.stroke(); x.fillStyle = PY ? '#fffbe0' : '#fff36b'; x.fill();
         break;
       case 'midas': {
         // Anointed (12.12.2026): sacred oil poured over its crown, running down in drips, so it reads apart from
@@ -1055,7 +1060,7 @@
           }
         };
         oil(); x.lineWidth = 2.4; x.strokeStyle = 'rgba(60,36,0,.9)'; x.stroke();
-        oil(); x.fillStyle = '#ffd56b'; x.fill();
+        oil(); x.fillStyle = PY ? '#ffe68f' : '#ffd56b'; x.fill();
         x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(o - r * .25, o - r * .66, r * .2, r * .07, -.2, 0, TAU); x.fill();
         break;
       }
@@ -1106,20 +1111,16 @@
           x.beginPath(); x.moveTo(o - r * .05, o - r * .3); x.lineTo(o + r * .05, o - r * .8); x.stroke();
         }
         break;
-      case 'keystone': // a wedge-shaped capstone
-        x.fillStyle = 'rgba(255,255,255,.88)'; x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 1;
-        x.beginPath(); x.moveTo(o - r * .5, o - r * .45); x.lineTo(o + r * .5, o - r * .45); x.lineTo(o + r * .26, o + r * .5); x.lineTo(o - r * .26, o + r * .5); x.closePath(); x.fill(); x.stroke();
+      case 'lance': { // a spearhead through the stone
+        const head = () => { x.beginPath(); x.moveTo(o + r * .78, o - r * .78); x.lineTo(o + r * .12, o - r * .48); x.lineTo(o + r * .48, o - r * .12); x.closePath(); };
+        keyed(() => { x.beginPath(); x.moveTo(o - r * .75, o + r * .75); x.lineTo(o + r * .35, o - r * .35); }, 1.8, 'rgba(255,255,255,.95)');
+        head(); x.lineWidth = 1.8; x.strokeStyle = KEY; x.stroke(); x.fillStyle = 'rgba(255,255,255,.97)'; x.fill();
         break;
-      case 'lance': // a spearhead through the stone
-        x.strokeStyle = 'rgba(255,255,255,.92)'; x.lineWidth = 1.8;
-        x.beginPath(); x.moveTo(o - r * .75, o + r * .75); x.lineTo(o + r * .35, o - r * .35); x.stroke();
-        x.fillStyle = 'rgba(255,255,255,.95)';
-        x.beginPath(); x.moveTo(o + r * .78, o - r * .78); x.lineTo(o + r * .12, o - r * .48); x.lineTo(o + r * .48, o - r * .12); x.closePath(); x.fill();
-        break;
+      }
       case 'boomerang': // a curved blade
-        x.strokeStyle = 'rgba(255,214,140,.95)'; x.lineWidth = 3; x.lineCap = 'round';
-        x.beginPath(); x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .05, o - r * .05, o - r * .1, o + r * .6); x.stroke();
-        x.beginPath(); x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .1, o - r * .55, o + r * .6, o - r * .1); x.stroke();
+        x.lineCap = 'round';
+        keyed(() => { x.beginPath(); x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .05, o - r * .05, o - r * .1, o + r * .6);
+          x.moveTo(o - r * .55, o - r * .35); x.quadraticCurveTo(o + r * .1, o - r * .55, o + r * .6, o - r * .1); }, 3, PY || color === 0 ? '#fff0d2' : 'rgba(255,214,140,.97)', 5);
         break;
       case 'hollow': // a clear shell with nothing inside
         x.fillStyle = 'rgba(12,10,11,.82)'; x.beginPath(); x.arc(o, o, r * .42, 0, TAU); x.fill();
@@ -1382,8 +1383,8 @@
   }
 
   // ---------- Matching ----------
-  // Rule-breakers (11.12.2026): a Hollow stone is wild, matching every mineral; a group with a Keystone in it
-  // breaks at 2; under Fault Seam a single stone of another mineral no longer splits a group, and breaks with it.
+  // Rule-breakers (11.12.2026): a Hollow stone is wild, matching every mineral; under Fault Seam a single stone of
+  // another mineral no longer splits a group, and breaks with it. (The Keystone, whose group broke at 2, is gone.)
   const wild = b => b.kind === 'hollow';
   // can these two stones meet across a gap and pull together?
   const joins = (a, b) => wild(a) ? (wild(b) || b.color != null) : wild(b) ? a.color != null : a.color != null && a.color === b.color;
@@ -1402,9 +1403,9 @@
       else if (seam && hi < balls.length - 2 && touching(hi, hi + 1) && touching(hi + 1, hi + 2) && odd(balls[hi + 1]) && ok(balls[hi + 2])) hi += 2;
       else break;
     }
-    let count = 0, key = false;
-    for (let i = lo; i <= hi; i++) if (ok(balls[i])) { count++; if (balls[i].kind === 'keystone') key = true; }
-    return { lo, hi, col: c, count, need: key ? 2 : 3 };
+    let count = 0;
+    for (let i = lo; i <= hi; i++) if (ok(balls[i])) count++;
+    return { lo, hi, col: c, count, need: 3 };
   }
   // The group the stone at k belongs to. A Hollow takes whichever mineral beside it makes the bigger group.
   function runBounds(k) {
@@ -2139,7 +2140,14 @@
     const d = readSave(); if (!d) { renderSaveRow(); return; }
     pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
     round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; shellArmed = !!d.shell; lastFired = null; runWon = false;
-    bag = d.bag; reserve = d.reserve || []; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
+    // A save from before a stone kind or offering was retired (the Keystone, 14.12.2026): its stones turn plain, and
+    // its offerings drop out of an open bundle or rite.
+    const known = m => KINDS[m.kind] ? m : { ...m, kind: 'plain', color: m.color ?? 0 };
+    const keep = o => o.t === 'stone' ? !!KINDS[o.kind] : o.t ? true : !!OFFERINGS[o.key];
+    d.bag = d.bag.map(known); d.reserve = (d.reserve || []).map(known);
+    if (d.bundle) { d.bundle = d.bundle.filter(keep); if (!d.bundle.length) d.bundle = null; }
+    if (d.rite && !OFFERINGS[d.rite.key]) d.rite = null;
+    bag = d.bag; reserve = d.reserve; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
@@ -2642,7 +2650,7 @@
   const levelLine = () => [levels.some(l => l > 1) ? 'Mineral levels: ' + levels.map((l, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${l}</span>`).join('') : '',
     chants.some(l => l > 1) ? 'Chants: ' + CHANT_SIZES.filter(z => chants[z - 2] > 1).map(z => `<span class="lvl">${CHANT_NAMES[z]} ${chants[z - 2]}</span>`).join('') : ''].filter(Boolean).join('<br>');
   // How many breaks of each size this run has made, to weigh a Chant by.
-  const sizeLine = () => { const n = stats.sizes || [0, 0, 0, 0, 0]; return n.some(v => v) ? 'Breaks this harvest: ' + CHANT_SIZES.map(z => `${CHANT_NAMES[z]} ${n[z - 2]}`).join(' · ') : ''; };
+  const sizeLine = () => { const n = stats.sizes || [0, 0, 0, 0, 0]; return n.some(v => v) ? 'Breaks this harvest: ' + CHANT_SIZES.filter(z => z > 2 || n[0]).map(z => `${CHANT_NAMES[z]} ${n[z - 2]}`).join(' · ') : ''; };
   function openBag(mode) {
     bagMode = mode;
     $('bag-detail').hidden = true;
