@@ -83,7 +83,7 @@
     padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  /* Title screen: intro, then officiant tiles with the chosen one's description underneath. Landscape puts them side by side. */
+  /* Title screen: intro, then engine tiles with the chosen one's description underneath. Landscape puts them side by side. */
   #ov-title .ov { max-width: 560px; }
   .title-ov .intro, .title-ov .pick { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
   .title-ov .sdetail { font-size: 13px; line-height: 1.45; color: var(--dim); text-align: left; align-self: stretch; max-width: none; min-height: 3.2em; }
@@ -314,7 +314,7 @@
     <button id="btn-place-cancel" hidden>Cancel</button>
     <button id="btn-pause" class="pausebtn" aria-label="Pause" title="Pause (Esc)" hidden><span aria-hidden="true"></span></button>
     <div class="toast" id="toast" role="status" hidden></div>
-    <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your officiant on the dais in the middle"></canvas>
+    <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
 
     <div class="overlay" id="ov-title">
       <div class="ov title-ov">
@@ -327,12 +327,12 @@
           <li>The gods' Gaze, the teal light, falls on the inner conduit: a break there earns more Favor the nearer the altar it is, up to <span id="gaze-top">×2</span> at the altar itself. Letting the tribute come near pays, if you dare it.</li>
           <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5).</li>
           <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
-          <li>Your officiant has a power. Breaking stones charges it; when it is ready the officiant glows and its name hangs above it. Tap or click the officiant to use it.</li>
+          <li>Your engine has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. Tap or click the engine to use it.</li>
           <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments and stones. Tap anything you own there to read it, sell it, or move a glyph (onto another, the two swap).</li>
         </ol>
         </div>
         <div class="pick">
-        <div class="lbl section-lbl">Choose your officiant</div>
+        <div class="lbl section-lbl">Choose your engine</div>
         <div class="shooters" id="shooters"></div>
         <p class="sdetail" id="shooter-desc" aria-live="polite"></p>
         <div class="row start-row">
@@ -523,7 +523,7 @@
     tide:   { name: 'Slow Tide',    desc: 'The tribute moves 10% slower.' },
     thrift: { name: 'Thrift',       desc: `Rerolls and sealed bundles cost ${FAV}1 less.` },
     tithe:  { name: 'Deep Tithe',   desc: `Hoard interest goes up to ${FAV}10.` },
-    fervor: { name: 'Fervor',       desc: 'Your officiant’s power charges 25% faster.' },
+    fervor: { name: 'Fervor',       desc: 'Your engine’s power charges 25% faster.' },
     sight:  { name: 'Second Sight', desc: 'See one more stone ahead. Tap it to load it.' },
   };
 
@@ -562,31 +562,47 @@
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
   const charmDesc = c => typeof CHARMS[c.key].desc === 'function' ? CHARMS[c.key].desc(c.color) : CHARMS[c.key].desc;
 
-  // ---------- Officiants ----------
+  // ---------- Engines ----------
+  // The first seven engines (14.12.2026; the Engine roster of 12.12.2026, Alex: "We good to proceed with building the
+  // first 7 engines? If so, go ahead") replace the seven officiants: you are the officiant, and what you cast from is an
+  // engine. (Internally they are still 'shooters'.) Each changes one thing about how you play; mechanical engines pay in
+  // Shards, biological ones in Favor, ritual ones in Lots. A power charges by the stones you break.
+  // The engines' numbers (14.12.2026, tuned with the bots; the texts below read them):
+  // the Flare's seconds; the Prospector's vein chance, a veined stone's Shards and an unveined one's; the Brood Sac's
+  // seconds to bud, its Favor ceiling and which of its stones bud (every second one); the Writ Press's quota factor,
+  // how long a Reprieve drives the tribute back (an Ebb's worth), the smallest break that prints a writ and the most
+  // writs a rite.
+  const FLARE_T = 6, VEIN_CHANCE = 1 / 8, VEIN_X = 2, VEIN_DULL = 1, BUD_DELAY = 3, BUD_CAP = 4, BUD_EVERY = 3, PRESS_QUOTA = 1, REPRIEVE_T = 1.1, WRIT_MIN = 3, WRIT_CAP = 4;
+  // the Prayer Wheel's chambers and reload seconds, and what a full turn pays (all cast; every one broke a group)
+  const WHEEL_N = 6, WHEEL_RELOAD = 2.5, TURN_PAY = 2, TURN_PAY_ALL = 3;
+  // the Lamprey's bites per latched stone, and the Favor each stone eaten adds to the next break
+  const LATCH_BITES = 3, FED_FAVOR = 2;
+  // the Bone Mortar's flight seconds; how near a stone a lob must land; Plunging fire's Shards per stone a lap; the
+  // Shell's reach (stone centers within this of where it lands)
+  const LOB_T = .5, LAND_R = D * 1.25, PLUNGE_SHARDS = 10, SHELL_R = D * 1.4;
+  const pctOf = x => Math.round(Math.abs(x) * 100) + '%';
   const SHOOTERS = [
-    { id: 'mouth', name: 'Stone Mouth', body: ['#c9bfae', '#6e6558', '#24201c'],
-      power: { name: 'Rupture', charge: 24, desc: 'Turns your loaded stone into a Rupture.' },
-      text: 'A carved head that offers stones on its tongue. Power: turn your loaded stone into a Rupture.' },
-    { id: 'lattice', name: 'Lattice', body: ['#bffcf3', '#46d6c2', '#0d3a35'],
-      text: 'A frame of the gods’ light. Passive: casts bounce off the board edges up to twice. The aim line shows the bounces.' },
-    // Officiant wave 1 (12.12.2026, the officiant roster sketch): the Calendar keeps the heartbeat, the Siphon
-    // becomes the Regurgitator (Alex's idea, 08.12.2026; its id stays 'siphon' so saves and tools still find it),
-    // the Tallykeeper gains Audit, and the Thrall is new.
-    { id: 'calendar', name: 'Calendar', body: ['#efe2c4', '#b3a58a', '#4a4134'],
-      power: { name: 'Stillness', charge: 20, desc: 'Holds the tribute still for 4 seconds. Breaks while it lasts get ×2 Favor.' },
-      text: 'Counter-turning wheels of stone that keep the heartbeat. Passive: breaks between beats, while the tribute rests, score +20 Shards per stone, but every beat surges harder. Power: hold the tribute still for 4 seconds; breaks during it get ×2 Favor.' },
-    { id: 'siphon', name: 'Regurgitator', body: ['#f3cfc4', '#b5574c', '#3d1210'],
-      power: { name: 'Regurgitate', charge: 18, desc: 'Your next cast swallows the stone it hits and the one on each side. Then you cast all three back, one after another.' },
-      text: 'A ribbed gullet. Power: swallow three stones out of the tribute (the gap can set off a combo), then spit them back where they complete groups. Breaks with a stone it spat back get ×1.25 Favor.' },
-    { id: 'tally', name: 'Tallykeeper', body: ['#bdf5d9', '#2f9c6c', '#0d3b28'],
-      power: { name: 'Audit', lots: 5, desc: `Spend ${FAV}5: every break your next cast sets off gets ×2 Favor.` },
-      text: `A jade ledger strung with gold. Passive: groups of 4 or more earn ${FAV}1, and the Antechamber always offers an extra stone. Power: spend ${FAV}5 so that every break your next cast sets off gets ×2 Favor.` },
-    { id: 'thrall', name: 'Thrall', body: ['#f1e6dc', '#9a7e6c', '#2c211b'],
-      power: { name: 'Flourish', charge: 16, desc: 'For 6 seconds your streak cannot break.' },
-      text: 'Bred for display, harnessed, with a ring of light at its throat. Passive: each break within 3 seconds of the last adds +1 Favor to a streak (up to +3) that pays on every break; a miss, a cast that breaks nothing or a 3-second lull ends it. Group size adds only half the usual Favor. Power: for 6 seconds the streak cannot break.' },
-    { id: 'vessel', name: 'Vessel', body: ['#c8fff0', '#3a9a72', '#123f2d'],
-      power: { name: 'Transmute', charge: 16, desc: 'Turns your loaded stone into a Prism.' },
-      text: 'A jade bowl of the gods’ ichor. Starts with 16 raw stones plus 3 random specials (the others start with 20 raw). Power: turn your loaded stone into a Prism.' },
+    { id: 'pit', name: 'Pit Cannon', family: 'Starter', body: ['#e3c48a', '#8a6634', '#2a1d10'],
+      power: { name: 'Flare', charge: 16, desc: `For ${FLARE_T} seconds every break gets the Gaze as if it were at the altar.` },
+      text: `A squat mining cannon on a turntable, its breech a snarling idol, fed by a hide bellows that still breathes. Power: fire a votive flare; for ${FLARE_T} seconds every break gets the Gaze as if it were at the altar (×2).` },
+    { id: 'prospector', name: 'Prospector', family: 'Mechanical', body: ['#f3dc94', '#a8862e', '#3a2c0c'],
+      power: { name: 'Assay', charge: 20, desc: 'Every stone of your loaded stone’s mineral in the tribute becomes veined.' },
+      text: `A survey turret: a great lens-eye on a jointed brass arm, its joints wrapped in sinew. Passive: 1 tribute stone in ${Math.round(1 / VEIN_CHANCE)} carries a vein, a gold glint; a veined stone gives ${VEIN_X} times its Shards${VEIN_DULL < 1 ? `, but stones without one give ${pctOf(1 - VEIN_DULL)} fewer` : ''}. Power: vein every stone of your loaded stone’s mineral in the tribute.` },
+    { id: 'mortar', name: 'Bone Mortar', family: 'Mechanical', body: ['#efe6d6', '#8a7a62', '#2a2218'],
+      power: { name: 'Shell', charge: 20, desc: `Your next lob bursts where it lands, breaking every stone within ${SHELL_R / D} stones of that point, on the neighboring laps too, whatever their mineral.` },
+      text: `A stubby blasting mortar on a tripod of bone, its tube banded with prayer wheels, a gland at its base sweating the propellant. It lobs: the stone flies over the tribute and lands where you point, on any lap, half a second later, so lead the moving tribute; a lob into an empty stretch is lost. Passive: a lob’s break gives +${PLUNGE_SHARDS} Shards per stone for each lap it flew over; a lobbed Lance counts those laps as pierced. Power: the next lob bursts where it lands, breaking every stone within ${SHELL_R / D} stones of that point, on the neighboring laps too, whatever their mineral.` },
+    { id: 'brood', name: 'Brood Sac', family: 'Biological', body: ['#f6d2c8', '#b9645c', '#3e1614'],
+      power: { name: 'Clutch', charge: 18, desc: 'Every stone of your loaded stone’s mineral in the tribute buds at once.' },
+      text: `A swollen sac in a brass cradle, held shut by nails stamped with glyphs. Passive: ${['every stone', 'every second stone', 'every third stone', 'every fourth stone'][BUD_EVERY - 1] || `one stone in ${BUD_EVERY}`} it casts, if it has not broken ${BUD_DELAY} seconds after it lands, buds a raw stone of its mineral beside it, once; each bud this rite adds +1 Favor to every break (up to +${BUD_CAP}). Buds make the tribute longer. Power: every stone of your loaded stone’s mineral in the tribute buds at once.` },
+    { id: 'lamprey', name: 'Lamprey', family: 'Biological', body: ['#f0d68a', '#8a4a44', '#2a0e0c'],
+      power: { name: 'Frenzy', charge: 20, desc: 'Every latched stone eats at once, on both sides.' },
+      text: `A ring of rasping teeth on a muscular stalk, sheathed in hammered gold and hung with prayer beads. Passive: its stones latch where they land, and on each heartbeat a latched stone swallows a stone beside it (the one toward the altar if it can), up to ${LATCH_BITES}; the gaps it leaves can close into combos. Each stone eaten adds +${FED_FAVOR} Favor to your next break. It eats what you built too, though never Obsidian. Power: every latched stone eats at once, on both sides.` },
+    { id: 'press', name: 'Writ Press', family: 'Ritual', body: ['#efe3c6', '#8a7350', '#2a2014'],
+      power: { name: 'Reprieve', lots: 4, desc: 'Drives the tribute back.' },
+      text: `A screw press of iron and bone that prints writs on vellum thin as skin. Passive: every break of ${WRIT_MIN} or more stones that the Gaze falls on prints a writ, ${FAV}1, up to ${FAV}${WRIT_CAP} a rite${PRESS_QUOTA > 1 ? `; but quotas are ${pctOf(PRESS_QUOTA - 1)} higher` : ''}. Power: spend ${FAV}4, then ${FAV}1 more each time in a run, to drive the tribute back.` },
+    { id: 'wheel', name: 'Prayer Wheel', family: 'Ritual', body: ['#f3dc94', '#9a6a2a', '#2e1c0a'],
+      power: { name: 'Spin', charge: 16, desc: 'The wheel reloads at once; the stones still in it go to the bottom of your reliquary.' },
+      text: `A drum of six prayer chambers on a pillar, spun by a pair of grafted hands. It loads six stones at once and you choose which to fire; once all six are spent it reloads, in ${WHEEL_RELOAD} seconds. It cannot set stones aside, and the Antechamber does not offer it Seer's Eye or Second Sight. Passive: casting all six of a load earns ${FAV}${TURN_PAY}, or ${FAV}${TURN_PAY_ALL} if every one of them broke a group. Power: reload at once; the stones still in the wheel go to the bottom of your reliquary.` },
   ];
 
   // ---------- Overseers ----------
@@ -609,7 +625,7 @@
       eyes: [[-14, -4, 8, 8, 0], [14, -4, 8, 8, 0]], ribs: 4, sweep: .15, flat: true },
     effacer:  { name: 'The Effacer',   color: '#c9a2e8', law: 'Your glyphs are dark in this rite.',
       eyes: [[0, -4, 15, 3.5, 0]], ribs: 8, sweep: .25 },
-    muzzle:   { name: 'The Muzzler',   color: '#d8b48a', law: 'Your officiant is muzzled: its power does not charge or fire, and its passive is gone.',
+    muzzle:   { name: 'The Muzzler',   color: '#d8b48a', law: 'Your engine is muzzled: its power does not charge or fire, and its passive is gone.',
       eyes: [[-20, -6, 6, 6, 0], [20, -6, 6, 6, 0]], ribs: 10, sweep: 0 },
     miser:    { name: 'The Miser',     color: '#e8c26a', law: 'Breaks earn no Lots in this rite.',
       eyes: [[-10, -3, 5, 7, -.2], [10, -3, 5, 7, .2]], ribs: 5, sweep: .4 },
@@ -658,6 +674,8 @@
   // them, the final cycle 20% (was 36%). Without the cap after cycle 6, cycle 7 was as deadly as the final.
   // A1 (10.12.2026): compressed with the rite steps, to ×1.08 in cycle 1 rising to ×1.5 from cycle 6.
   const OVERSEEN_X = c => 1 + Math.min(c, 6) / 12, FINAL_X = .8;
+  // the Writ Press's catch: its quotas are PRESS_QUOTA times the rest
+  const quotaFor = r => shooter.id === 'press' ? nice(targetFor(r) * PRESS_QUOTA) : targetFor(r);
   const targetFor = r => nice(baseFor(cycleOf(r)) * RITE_X[slotOf(r)] * (r === FINAL ? FINAL_X : slotOf(r) === 2 ? OVERSEEN_X(cycleOf(r)) : 1));
   const riteName = r => RITES[slotOf(r)] + ' rite';
 
@@ -821,7 +839,7 @@
       b.beginPath(); b.moveTo(CX + Math.cos(a) * r0, CY + Math.sin(a) * r0); b.lineTo(CX + Math.cos(a) * 70, CY + Math.sin(a) * 70);
       b.lineWidth = i % 5 ? 1.5 : 2.6; b.strokeStyle = i % 5 ? 'rgba(214,198,170,.22)' : 'rgba(70,214,194,.4)'; b.stroke();
     }
-    // stepped octagonal dais where the officiant stands
+    // stepped octagonal dais where the engine stands
     const oct = r => { b.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + TAU / 16; b[i ? 'lineTo' : 'moveTo'](CX + Math.cos(a) * r, CY + Math.sin(a) * r); } b.closePath(); };
     [[56, '#2b2522', '#0a0808'], [50, '#3a322d', '#14100f'], [44, '#4a413a', '#1c1715']].forEach(([r, c0, c1]) => {
       const dg = b.createLinearGradient(CX - r, CY - r, CX + r, CY + r);
@@ -1024,12 +1042,6 @@
         x.fillStyle = W8; x.beginPath(); x.moveTo(ax + 3.2, ay - 1); x.lineTo(ax - 2, ay - 3.4); x.lineTo(ax - .6, ay + 2.6); x.closePath(); x.fill();
         break;
       }
-      case 'hook':
-        x.strokeStyle = '#3b3328'; x.lineWidth = 2;
-        x.beginPath(); x.arc(o, o + r * .1, r * .45, Math.PI * .1, Math.PI * 1.1); x.stroke();
-        x.beginPath(); x.moveTo(o + r * .44, o + r * .15); x.lineTo(o + r * .44, o - r * .6); x.stroke();
-        x.beginPath(); x.moveTo(o - r * .45, o + r * .1); x.lineTo(o - r * .7, o - r * .2); x.stroke();
-        break;
       case 'obsidian': case 'obsidianc':
         // a pale glassy rim so it reads on the dark board, a hard sheen, and once cracked a jagged white fracture
         gemPath(x, o, r - 1.2); x.lineWidth = 1.8; x.strokeStyle = 'rgba(206,190,240,.85)'; x.stroke();
@@ -1089,25 +1101,25 @@
   };
 
   // ---------- Run state ----------
-  let state = 'title', shooter = SHOOTERS[0], pickedShooter = 'mouth';
+  let state = 'title', shooter = SHOOTERS[0], pickedShooter = 'pit';
   let round = 1, money = 4, score = 0, shownScore = 0, target = 300, endless = false;
   let bag = [], drawPile = [], discardPile = [], queue = [], charms = [];
   let balls = [], shots = [], lastFired = null;
-  let freezeT = 0, stillT = 0, rewindT = 0, roundT = 0, rushDone = false, cascade = 0, wastes = 0, drawCount = 0;
+  let freezeT = 0, rewindT = 0, roundT = 0, rushDone = false, cascade = 0, wastes = 0, drawCount = 0;
   let DRY = null; // set while the combo preview plays a cast out on a copy of the tribute (see foretell)
   let chainColors = [0, 1, 2, 3], aim = -Math.PI / 2, cool = 0, phaseT = 0, popTimer = 0;
-  let charge = 0, grabArmed = false;
-  // Tallykeeper's Audit: armed by the power, live for the breaks of the next cast. Thrall: the streak's Favor, the
-  // seconds since the last break, and Flourish's seconds left.
-  let auditArmed = false, auditLive = false, streak = 0, streakT = 99, flourishT = 0, wasReady = false, idleCast = false;
-  // The Thrall's numbers: Favor added per step, the streak's ceiling, the seconds allowed between breaks, and whether
-  // a cast that breaks nothing ends the streak as a miss does.
-  const THRALL_STEP = 1, THRALL_CAP = 3, THRALL_WINDOW = 3, THRALL_IDLE = true; // 12.12.2026 bot, 96 runs each: no streak 35%, cap +2 46%, +3 50%, +4 54%, +2 a step uncapped 65%
-  // idleCast: the last cast has broken nothing (yet). It is judged when the next cast is made, so a break that pays
-  // reads the streak as live whatever idleCast says; only the aim preview, made before that cast, counts the loss.
-  const streakLost = () => THRALL_IDLE && idleCast && flourishT <= 0 && !shots.length;
-  const streakOn = () => streakT <= THRALL_WINDOW || flourishT > 0;
-  const streakLive = () => !streakLost() && streakOn();
+  let charge = 0, wasReady = false;
+  // The Pit Cannon's Flare (seconds left) and the Brood Sac's buds this rite.
+  let flareT = 0, buds = 0, budN = 0; // budN: the stones the Brood Sac has cast this rite (every BUD_EVERY-th buds)
+  // The Lamprey: Favor waiting for the next break, from the stones its latched stones have eaten.
+  let fed = 0, writs = 0; // the Lamprey's meal for the next break; the Writ Press's writs this rite
+  // The Prayer Wheel: seconds of reload left, and the load being cast (its id, whether it was a full six, how many of
+  // its casts have landed or missed, and how many of them broke a group).
+  let wheelT = 0, turnId = 0, turnFull = false, turnRes = 0, turnBroke = 0;
+  const isWheel = () => shooter.id === 'wheel';
+  // The Bone Mortar: where you point (it lobs to a point, not along a line), and whether a Shell is armed.
+  let aimPt = [CX, CY - 150], shellArmed = false;
+  const isLob = () => shooter.id === 'mortar';
   const isOf = id => shooter.id === id && !law('muzzle');
   let offers = [], rerollCost = 2, bagMode = 'view';
   let levels = [1, 1, 1, 1], chants = [1, 1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
@@ -1130,7 +1142,7 @@
   // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
   // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the instruments see further. Any stone you
   // can see ahead can be loaded in place of the loaded one.
-  const qLen = () => 2 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
+  const qLen = () => isWheel() ? WHEEL_N : 2 + (has('foresight') ? 2 : 0) + (cov('sight') ? 1 : 0);
   const ahead = () => qLen() - 1;
   const touching = (i, j) => balls[j].pos - balls[i].pos <= D + 1.5;
   const headFrac = () => balls.length ? balls[balls.length - 1].pos / L : 0;
@@ -1148,16 +1160,11 @@
   // A1 finite reliquary (10.12.2026): the reliquary is the rite's budget. You start with 8 raw stones of each mineral
   // (the Vessel 6, plus 3 specials), each rite you can cast each stone once, and a rite whose stones run out is lost.
   // Stones as tension (14.12.2026, Alex: "Let's do A"): a reliquary of 20 (was 32) and a reserve of up to 4 (was 8), so a
-  // rite gives about 24 stones (was about 40); the Vessel trades 4 raw stones (was 8) for its 3 specials.
-  const STONES_PER = 5, VESSEL_PER = 4, VESSEL_SPECIALS = 3;
-  function starterBag(sh) {
+  // rite gives about 24 stones (was about 40).
+  const STONES_PER = 5;
+  function starterBag() {
     const b = [];
-    const per = sh.id === 'vessel' ? VESSEL_PER : STONES_PER;
-    for (let c = 0; c < 4; c++) for (let i = 0; i < per; i++) b.push({ kind: 'plain', color: c });
-    if (sh.id === 'vessel') for (let i = 0; i < VESSEL_SPECIALS; i++) {
-      const kind = rand(SHOP_KINDS);
-      b.push({ kind, color: KINDS[kind].colored ? Math.random() * 4 | 0 : null });
-    }
+    for (let c = 0; c < 4; c++) for (let i = 0; i < STONES_PER; i++) b.push({ kind: 'plain', color: c });
     return b;
   }
 
@@ -1222,8 +1229,21 @@
     return it;
   }
   function fillQueue() {
+    // the Prayer Wheel loads six at once, and only when all six are spent and its reload is done
+    if (isWheel() && (queue.length || wheelT > 0)) { renderQueue(); return; }
     while (queue.length < qLen()) { const it = drawOne(); if (!it) break; queue.push(it); }
+    if (isWheel() && queue.length) { turnId++; turnFull = queue.length === WHEEL_N; turnRes = 0; turnBroke = 0; }
     renderQueue();
+  }
+  // The Prayer Wheel's full turn: once every stone of a full load has landed or missed, it pays.
+  function turnDone(id, broke) {
+    if (id !== turnId) return;
+    turnRes++; if (broke) turnBroke++;
+    if (turnFull && turnRes === WHEEL_N && isOf('wheel')) {
+      const v = turnBroke >= WHEEL_N ? TURN_PAY_ALL : TURN_PAY;
+      money += v; hud();
+      banners.push({ text: 'A FULL TURN', sub: `${FAV}${v}` + (v === TURN_PAY_ALL ? ': every stone broke a group' : ''), color: '#f3dc94', t: 0, life: 1.2 });
+    }
   }
   // Stones you can still cast in this rite: the draw pile plus the loaded and seen-ahead ones.
   const stonesLeft = () => drawPile.length + queue.length;
@@ -1271,7 +1291,7 @@
     else color = rand(chainColors);
     const kind = has('gildtide') && Math.random() < 1 / 8 ? 'gilded' : 'plain';
     const [x, y] = pp(pos);
-    return { color, kind, pos, dp: pos, x, y, ref: null };
+    return { color, kind, pos, dp: pos, x, y, ref: null, ...(isOf('prospector') && Math.random() < VEIN_CHANCE ? { vein: true } : {}) };
   }
   // Batch 1 (06.12.2026), B4 Heartbeat: the tribute moves in pulses, surges on the beat and slack between,
   // at the same average pace as before. The beat follows a real heart rate (Alex, 06.12.2026): 90 beats a minute,
@@ -1286,14 +1306,7 @@
   const beatPeriod = () => 60 / bpm();
   const dubAt = () => (.30 - .00125 * (bpm() - 90)) / beatPeriod();
   const surge = (ph, at, w, a) => { const t = (ph - at) / w; return t >= 0 && t < 1 ? 2 * a / w * (1 - t) : 0; };
-  // The Calendar's beats surge 20% harder, with less pace in the slack, so the average stays the same (12.12.2026).
-  // The Calendar's numbers (wave 1): Shards per stone for a break between beats, and how much harder its beats surge.
-  const CAL_SHARDS = 20, CAL_SURGE = 1.2, SPAT_X = 1.25; // 12.12.2026 bot, 96 runs: Calendar 52%, Regurgitator 50% (×1.25, charge 18)
-  const surgeK = () => shooter.id === 'calendar' ? CAL_SURGE : 1;
-  const slackOf = k => 1 - k * (1 - BEAT_SLACK);
-  const beatFactor = () => { const k = surgeK(); return slackOf(k) + k * (surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A)); };
-  // between the surges: the tribute rests, and the Calendar pays for breaks made then
-  const inSlack = () => rushDone && surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A) === 0;
+  const beatFactor = () => BEAT_SLACK + surge(beatPh, 0, LUB_W, LUB_A) + surge(beatPh, dubAt(), DUB_W, DUB_A);
   // Batch 1: the Veiled hides the tribute along the first quarter of the conduit.
   const VEIL = .25;
   // The tribute's pace in pixels a second, rising each cycle and ramping within a rite. It began at 24 (about one stone
@@ -1385,17 +1398,20 @@
     cascade++;
     // n counts every stone broken; core leaves out the ones an Avalanche dragged along, for the size-based bonuses
     const n = grp.length, core = n - (opts.extra || 0);
-    let shards = 0, mult = opts.bomb ? 2 : Math.max(1, 1 + (core - 3) * (isOf('thrall') ? .5 : 1)), cash = 0, xmult = 1;
+    let shards = 0, mult = opts.bomb ? 2 : Math.max(1, core - 2), cash = 0, xmult = 1;
     const fired = new Set(), notes = [];
     const echoes = grp.filter(b => b.kind === 'echo').length;
+    // the Prospector: a veined stone gives VEIN_X times its Shards, any other VEIN_DULL of them
+    const prosp = isOf('prospector'), veins = prosp ? grp.filter(b => b.vein).length : 0;
     // per-marble effects; Echo marbles make the whole group trigger again
     for (let rep = 0; rep <= echoes; rep++) {
       for (const b of grp) {
         if (b.kind === 'obsidian' || b.kind === 'hollow') continue;
-        shards += 10;
-        if (b.color != null && levels[b.color] > 1 && !law('leveller')) shards += LEVEL_SHARDS * (levels[b.color] - 1);
-        if (b.kind === 'steel') shards += 30;
-        else if (b.kind === 'gilded') { cash += 1; if (has('goldstd')) { mult += 2; fired.add('goldstd'); } }
+        let sv = 10;
+        if (b.color != null && levels[b.color] > 1 && !law('leveller')) sv += LEVEL_SHARDS * (levels[b.color] - 1);
+        if (b.kind === 'steel') sv += 30;
+        shards += prosp ? sv * (b.vein ? VEIN_X : VEIN_DULL) : sv;
+        if (b.kind === 'gilded') { cash += 1; if (has('goldstd')) { mult += 2; fired.add('goldstd'); } }
         else if (b.kind === 'glass') xmult *= 1.5;
         else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
           const k = has('fourleaf') ? 2 : 1;
@@ -1405,10 +1421,9 @@
       }
     }
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
+    if (veins) notes.push([(veins > 1 ? veins + ' VEINS' : 'VEIN') + ' ×' + VEIN_X, '#ffd56b']);
     if (glass && !DRY) stats.glass = (stats.glass || 0) + glass;
     if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
-    // the Calendar pays for breaks made between beats, while the tribute rests
-    if (isOf('calendar') && inSlack()) { shards += CAL_SHARDS * n; notes.push(['BETWEEN BEATS +' + CAL_SHARDS * n, '#efe2c4']); }
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
     // once-only effects
@@ -1475,24 +1490,23 @@
     if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
     if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
     if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 8); if (pure) { mult += pure; fired.add('pure'); } }
-    // the Thrall's streak: each break within THRALL_WINDOW seconds of the last adds THRALL_STEP, and the streak pays on every break
-    if (isOf('thrall')) {
-      const live = DRY ? streakLive() : streakOn();
-      let sv;
-      if (DRY) sv = Math.min(THRALL_CAP, live ? streak + THRALL_STEP * (DRY.pops + 1) : THRALL_STEP * DRY.pops);
-      else { streak = live ? Math.min(THRALL_CAP, streak + THRALL_STEP) : 0; streakT = 0; sv = streak; idleCast = false; }
-      if (sv) { mult += sv; notes.push(['STREAK +' + sv, '#ffd9a8']); }
-    }
-    if (grp.some(b => b.spat) && !law('muzzle')) { xmult *= SPAT_X; notes.push(['SPAT BACK ×' + SPAT_X, '#f3cfc4']); }
+    // the Brood Sac: each bud born this rite adds +1 Favor to every break, up to BUD_CAP
+    if (isOf('brood') && buds) { const v = Math.min(BUD_CAP, buds); mult += v; notes.push(['BROOD +' + v, '#f6d2c8']); }
+    // the Bone Mortar's Plunging fire: a break with a lobbed stone in it pays for each lap the lob flew over
+    if (isOf('mortar')) { const pl = Math.max(0, ...grp.map(b => b.plunge || 0)); if (pl) { shards += PLUNGE_SHARDS * pl * n; notes.push(['PLUNGE ×' + pl, '#efe6d6']); } }
+    // the Lamprey: the stones its latched stones ate pay on the next break
+    if (isOf('lamprey') && fed) { mult += fed; notes.push(['FED +' + fed, '#f0d68a']); if (!DRY) fed = 0; }
     mult *= xmult;
     for (const g of touched) {
       if (g.key === 'kiln') { mult *= 2; g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
       else if (g.key === 'tithe') { cash += 1; g.flare = 1; }
     }
+    let gazed = false; // whether the Gaze falls on this break (the Writ Press's writs need it)
     // the Gaze: every break, by how near the altar it is; a Lens on whose stretch it falls, or a Lure, raises it
     {
       const lens = touched.find(g => g.key === 'eye'), lure = law('effacer') ? null : glyphs.find(g => g.key === 'lure');
-      const x = gazeAt(mid.pos / L, !!lens, !!lure);
+      const x = gazeAt(flareT > 0 ? 1 : mid.pos / L, !!lens, !!lure); // a Flare: as if at the altar
+      gazed = x > 1;
       if (x >= 1.05) {
         mult *= x; if (!DRY) for (const g of [lens, lure]) if (g) g.flare = 1;
         notes.push(['GAZE ×' + x.toFixed(1), lens ? GLYPHS.eye.color : lure ? GLYPHS.lure.color : ACC]);
@@ -1502,10 +1516,9 @@
     if (has('cannon')) { mult *= 2; fired.add('cannon'); }
     if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
     if (opts.bomb && has('bigbang')) { mult *= 2; fired.add('bigbang'); }
-    if (stillT > 0) { mult *= 2; notes.push(['STILLNESS ×2', '#f0c8ff']); }
-    if ((DRY ? auditArmed : auditLive) && shooter.id === 'tally') { mult *= 2; notes.push(['AUDIT ×2', '#e6c25a']); }
     if (has('piggy') && core >= 5) { cash += 1; fired.add('piggy'); }
-    if (shooter.id === 'tally' && core >= 4 && !law('muzzle')) cash += 1;
+    // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
+    if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
     // overseers' laws
     if (law('fracture')) mult *= .25;
     let rejected = null;
@@ -1663,7 +1676,7 @@
   function newProjectile(a, it, speed) {
     const dx = Math.cos(a), dy = Math.sin(a);
     return { x: CX + dx * 30, y: CY + dy * 30, vx: dx * speed, vy: dy * speed, it,
-      bounces: shooter.id === 'lattice' && !law('muzzle') ? 2 : 0, ghost: it && it.kind === 'ghost' ? 1 : 0, lance: !!it && it.kind === 'lance', laps: 0, trail: [] };
+      bounces: 0, ghost: it && it.kind === 'ghost' ? 1 : 0, lance: !!it && it.kind === 'lance', laps: 0, trail: [] };
   }
   function sideAfter(j, x, y) {
     const [ax, ay] = pp(balls[j].pos + D / 2), [bx, by] = pp(balls[j].pos - D / 2);
@@ -1672,7 +1685,7 @@
   // Combo preview (11.12.2026): play the cast out on a copy of the tribute, its whole cascade included, with gaps
   // closing at once, and report what it would break and score. Chance is left out: Omen rolls, where lightning
   // lands, and Brittle shattering. Stones under the Veiled's veil count as unknown and match nothing.
-  function foretell(it, j, x, y, laps, ld, k) {
+  function foretell(it, j, x, y, laps, ld, k, plunge, shell) {
     const keep = { balls, cascade, money, parts, popFx, rings, bolts, tallies, coins, banners, floats, gl: glyphs.map(g => [g.n, g.flare]) };
     const veil = law('veil') ? L * VEIL : -1e9;
     balls = balls.map(b => b.pos < veil ? { ...b, color: null, kind: 'plain', src: b } : { ...b, src: b });
@@ -1684,7 +1697,7 @@
       balls.forEach((b, i) => { b.pos += (i < ld.n ? push : 0) - back; });
       for (let i = 1; i < balls.length; i++) if (balls[i].pos < balls[i - 1].pos + D) balls[i].pos = balls[i - 1].pos + D;
       const after = d.after = sideAfter(j, x, y);
-      if (it.kind === 'bomb') blast(j); else if (it.kind === 'hook') swallow(j); else land(it, j, after, x, y, laps);
+      if (shell) shellBurst(x, y); else if (it.kind === 'bomb') blast(j); else land(it, j, after, x, y, laps, plunge);
       // gaps whose two edges match pull together, as in play, and may break again
       for (let guard = 0; guard < 60; guard++) {
         let i = 1;
@@ -1714,7 +1727,7 @@
     while (n < balls.length && touching(n - 1, n)) n++;
     const STEPS = 560, dt = 5 / SHOT_SPEED, push = new Float32Array(STEPS + 1), back = new Float32Array(STEPS + 1);
     let ph = beatPh, fz = freezeT, rw = rewindT, v = chainSpeed(), per = beatPeriod(), dub = dubAt(), p = 0, q = 0;
-    const sk = surgeK(), beat = x => slackOf(sk) + sk * (surge(x, 0, LUB_W, LUB_A) + surge(x, dub, DUB_W, DUB_A));
+    const beat = x => BEAT_SLACK + surge(x, 0, LUB_W, LUB_A) + surge(x, dub, DUB_W, DUB_A);
     for (let i = 1; i <= STEPS; i++) {
       fz -= dt;
       if (rw > 0) { rw -= dt; q += REWIND_SPEED * dt; }
@@ -1736,7 +1749,7 @@
     if (r === null || r === 'out') return { miss: true, path, size: 0, pops: 0, gain: 0 };
     const j = r;
     const out = { j, x: s.x, y: s.y, after: sideAfter(j, s.x, s.y), path, size: 0, pops: 0, gain: 0, broken: 0, combo: 0, laps: s.laps || 0, marks: [] };
-    if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'hook') {
+    if (it.kind !== 'frost' && it.kind !== 'rewind') {
       const d = foretell(it, j, s.x, s.y, s.laps, s.lead, s.k);
       Object.assign(out, { after: d.after, size: d.first || 0, pops: d.pops, gain: d.gain, broken: d.broken, combo: d.combo, s1: d.s1, m1: d.m1, rejected: d.rejected, marks: d.marks });
     }
@@ -1746,27 +1759,107 @@
     return out;
   }
 
+  // ---- The Bone Mortar's lob ----
+  // Plunging fire counts the laps of the conduit a lob flies over between the dais and (x, y), the lap it lands on
+  // left out. The conduit never changes, so a coarse copy of it (a segment every 6 px) is made once.
+  let lapSegs = null;
+  const segX = (ax, ay, bx, by, cx, cy, dx, dy) => {
+    const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (!d) return false;
+    const u = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, v = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+    return u >= 0 && u <= 1 && v >= 0 && v < 1;
+  };
+  function lapsOver(x, y) {
+    if (!lapSegs) { lapSegs = []; for (let i = 0; i + 6 <= L; i += 6) lapSegs.push([LX[i], LY[i], LX[i + 6], LY[i + 6]]); }
+    const dx = x - CX, dy = y - CY, len = Math.hypot(dx, dy);
+    if (len <= D) return 0;
+    const k = (len - D) / len, ex = CX + dx * k, ey = CY + dy * k;
+    let n = 0;
+    for (const [ax, ay, bx, by] of lapSegs) if (segX(CX, CY, ex, ey, ax, ay, bx, by)) n++;
+    return n;
+  }
+  // The stone nearest (x, y), within LAND_R, where the tribute will be when a lob lands (the lead tables at LOB_T
+  // seconds; a step of them is 5 px of a cast at SHOT_SPEED), or where it is now (ld null). -1: an empty stretch.
+  const lobStep = () => Math.round(LOB_T * SHOT_SPEED / 5);
+  function lobHit(x, y, ld) {
+    const k = ld ? Math.min(lobStep(), ld.push.length - 1) : 0, push = ld ? ld.push[k] : 0, back = ld ? ld.back[k] : 0;
+    let best = -1, bd = LAND_R * LAND_R;
+    for (let j = 0; j < balls.length; j++) {
+      const at = balls[j].pos + (ld && j < ld.n ? push : 0) - back;
+      if (at < 0) continue;
+      const [px, py] = pp(at), d = (px - x) ** 2 + (py - y) ** 2;
+      if (d < bd) { bd = d; best = j; }
+    }
+    return best;
+  }
+  // the lob's flight drawn as a rising and falling arc, for the aim guide
+  function lobPath(x, y) {
+    const out = [];
+    for (let i = 0; i <= 16; i++) { const f = i / 16; out.push([CX + (x - CX) * f, CY + (y - CY) * f - 70 * Math.sin(Math.PI * f)]); }
+    return out;
+  }
+  // What would a lob to (x, y) do? The aim guide's (and the test bot's) counterpart of evalShot.
+  function evalLob(x, y, rawIt) {
+    if (!rawIt) return null;
+    x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(H, y));
+    const it = resolveMirror(rawIt), ld = leadNow(), k = Math.min(lobStep(), ld.push.length - 1), path = lobPath(x, y);
+    const j = lobHit(x, y, ld);
+    if (j < 0) return { miss: true, path, size: 0, pops: 0, gain: 0, x, y };
+    const plunge = isOf('mortar') ? lapsOver(x, y) : 0;
+    const laps = it.kind === 'lance' ? lapsOver(x, y) : 0; // a lobbed Lance counts the laps it flew over as laps pierced
+    const out = { j, x, y, after: false, path, size: 0, pops: 0, gain: 0, broken: 0, combo: 0, laps, plunge, marks: [] };
+    if (shellArmed || (it.kind !== 'frost' && it.kind !== 'rewind')) {
+      const d = foretell(it, j, x, y, laps, ld, k, plunge, shellArmed);
+      Object.assign(out, { after: d.after, size: d.first || 0, pops: d.pops, gain: d.gain, broken: d.broken, combo: d.combo, s1: d.s1, m1: d.m1, rejected: d.rejected, marks: d.marks });
+    }
+    const near = balls[j].pos;
+    out.onGlyph = out.pops > 0 && glyphs.some(g => GLYPHS[g.key].scoring && Math.abs(near - sockS(g.socket)) <= STRETCH + D);
+    out.at = near / L;
+    return out;
+  }
+  // Where every stone of the tribute will be when a lob lands, and half a stone to either side of it (the test bot's
+  // candidate targets).
+  function lobTargets() {
+    const ld = leadNow(), k = Math.min(lobStep(), ld.push.length - 1), out = [];
+    balls.forEach((b, j) => { const at = b.pos + (j < ld.n ? ld.push[k] : 0) - ld.back[k]; if (at >= 0) out.push(pp(at + R * .5), pp(Math.max(0, at - R * .5))); });
+    return out;
+  }
+  // The Bone Mortar's Shell: every stone within SHELL_R of where it lands breaks, on any lap, whatever its mineral. Each
+  // run of touching stones breaks as one Rupture-like group, from the head back so the indices stay true.
+  function shellBurst(x, y) {
+    const idx = [];
+    balls.forEach((b, i) => { if (b.pos < 0) return; const [bx, by] = pp(b.pos); if ((bx - x) ** 2 + (by - y) ** 2 <= SHELL_R * SHELL_R) idx.push(i); });
+    if (DRY) DRY.first = idx.length;
+    burst(x, y, '#ffcf4a', 30, true);
+    rings.push({ x, y, t: 0, life: .5, color: '#efe6d6', r0: 10, r1: SHELL_R * 1.6 });
+    if (!DRY) { flash = Math.max(flash, .3); shake = Math.max(shake, 6); }
+    for (let e = idx.length - 1; e >= 0;) {
+      let st = e;
+      while (st > 0 && idx[st - 1] === idx[st] - 1 && touching(idx[st - 1], idx[st])) st--;
+      pop(idx[st], idx[e], { bomb: true });
+      e = st - 1;
+    }
+    return idx.length > 0;
+  }
+  function newLob(it) {
+    const tx = Math.max(0, Math.min(W, aimPt[0])), ty = Math.max(0, Math.min(H, aimPt[1]));
+    const shell = shellArmed; shellArmed = false;
+    const over = lapsOver(tx, ty);
+    return { x: CX, y: CY, it, lob: { tx, ty, t: 0 }, shell, plunge: isOf('mortar') ? over : 0, laps: it.kind === 'lance' ? over : 0, trail: [] };
+  }
+
   function fire() {
     if (state !== 'play' || cool > 0 || shots.length >= 2) return;
-    if (grabArmed) {
-      grabArmed = false;
-      shots.push(newProjectile(aim, { kind: 'hook', color: null, m: null }, SHOT_SPEED * 1.15));
-      cool = .2; renderPower(); rigFireFx();
-      return;
-    }
     if (!queue.length) return;
     if (law('unbinder')) { awake = wake(); renderCharms(); }
     const it = resolveMirror(queue.shift());
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
-    shots.push(newProjectile(aim, it, SHOT_SPEED));
+    const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
+    if (isWheel()) shot.turn = turnId;
+    shots.push(shot);
     cascade = 0;
-    auditLive = auditArmed; auditArmed = false;
-    if (isOf('thrall')) {
-      if (streakLost() && streak) { floats.push({ x: CX, y: CY - 70, text: 'STREAK LOST', color: '#ffd9a8', size: 12, t: 0, life: 1 }); streak = 0; streakT = 99; }
-      idleCast = it.kind !== 'frost' && it.kind !== 'rewind';
-    }
     cool = .16;
     rigFireFx();
+    if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
     fillQueue();
   }
   // A1 (10.12.2026): a stone cast into nothing is simply spent, as every cast is; the waste penalty (2% of the
@@ -1778,10 +1871,7 @@
     const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
     wastes++; stats.wastes = (stats.wastes || 0) + 1;
-    if (isOf('thrall') && flourishT <= 0 && streakT <= THRALL_WINDOW) {
-      if (streak) floats.push({ x, y: y - 18, text: 'STREAK LOST', color: '#ffd9a8', size: 12, t: 0, life: 1 });
-      streak = 0; streakT = 99;
-    }
+    if (s.turn) turnDone(s.turn, false);
     if (back) { returnStone(s.it.m); floats.push({ x, y, text: 'RETURNED', color: '#a3f3e6', size: 13, t: 0, life: 1.1 }); }
     else floats.push({ x, y, text: 'MISS', color: '#ff8a6a', size: 13, t: 0, life: 1 });
     if (law('stern')) {
@@ -1798,7 +1888,7 @@
     renderQueue();
   }
   function setAside() {
-    if (state !== 'play' || !queue.length || !drawPile.length || asidesLeft() <= 0 || law('stern')) return;
+    if (state !== 'play' || isWheel() || !queue.length || !drawPile.length || asidesLeft() <= 0 || law('stern')) return;
     const it = queue.shift();
     const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it);
     held.set(m, it); drawPile.unshift(m);
@@ -1811,44 +1901,60 @@
     [queue[0], queue[i]] = [queue[i], queue[0]];
     renderQueue();
   }
-  // A tap on the officiant uses its power; before it is ready, the tap says how far it has charged.
-  // Is the power ready to use, and how full is it (0 to 1)? Audit runs on Lots, not on charge.
-  const powerArmed = () => grabArmed || auditArmed;
+  // A tap on the engine uses its power; before it is ready, the tap says how far it has charged.
+  // A power paid in Lots (the Writ Press's Reprieve) costs 1 more each time it is used in a run.
+  const lotsCost = pw => pw.lots + (stats.reprieves || 0);
+  const powerArmed = () => shellArmed;
   function powerReady() {
     const pw = shooter.power;
     if (!pw || law('muzzle') || powerArmed()) return false;
-    return pw.lots ? money >= pw.lots : charge >= pw.charge;
+    return pw.lots ? money >= lotsCost(pw) : charge >= pw.charge;
   }
-  const powerFrac = () => { const pw = shooter.power; return !pw ? 0 : Math.min(1, pw.lots ? money / pw.lots : charge / pw.charge); };
-  function officiantTap() {
+  const powerFrac = () => { const pw = shooter.power; return !pw ? 0 : Math.min(1, pw.lots ? money / lotsCost(pw) : charge / pw.charge); };
+  function engineTap() {
     const pw = shooter.power;
     if (state !== 'play') return;
     if (!pw) return tell(`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`);
     if (law('muzzle')) return tell(`<b>${esc(pw.name)}</b> is muzzled: ${esc(lawText(curOverseer))}`);
     if (powerReady()) return usePower();
-    if (auditArmed) return tell(`<b>${esc(pw.name)}</b> is armed: every break your next cast sets off gets ×2 Favor.`);
-    if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${pw.lots}: ${esc(pw.desc)}`);
-    if (!grabArmed) tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
+    if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${lotsCost(pw)}: ${esc(pw.desc)}`);
+    tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
   function usePower() {
     const pw = shooter.power;
     if (state !== 'play' || !powerReady()) return;
-    if (shooter.id === 'mouth' || shooter.id === 'vessel') {
-      if (!queue.length) return;
-      const kind = shooter.id === 'mouth' ? 'bomb' : 'prism';
-      queue[0] = { ...queue[0], kind, color: null, note: `Made by ${pw.name}.` };
-      renderQueue();
-    } else if (shooter.id === 'calendar') {
-      freezeT = Math.max(freezeT, 4); stillT = 4;
-      banners.push({ text: 'STILLNESS', color: '#f0c8ff', t: 0, life: 1 });
-    } else if (shooter.id === 'siphon') {
-      grabArmed = true;
-    } else if (shooter.id === 'tally') {
-      money -= pw.lots; auditArmed = true; hud();
-      banners.push({ text: 'AUDIT', sub: 'Every break of your next cast gets ×2 Favor', color: '#e6c25a', t: 0, life: 1.1 });
-    } else if (shooter.id === 'thrall') {
-      flourishT = 6; idleCast = false; if (streakT > THRALL_WINDOW) streakT = 0;
-      banners.push({ text: 'FLOURISH', sub: 'Your streak cannot break for 6 seconds', color: '#ffd9a8', t: 0, life: 1.1 });
+    const id = shooter.id;
+    if (id === 'pit') {
+      flareT = FLARE_T;
+      banners.push({ text: 'FLARE', sub: 'Every break gets the Gaze as if it were at the altar', color: '#ffcf7a', t: 0, life: 1.1 });
+    } else if (id === 'prospector' || id === 'brood') {
+      const col = queue[0] ? resolveMirror(queue[0]).color : null;
+      if (col == null) return tell(`<b>${esc(pw.name)}</b> needs a loaded stone with a mineral.`);
+      if (id === 'prospector') {
+        let n = 0;
+        for (const b of balls) if (b.pos >= 0 && b.color === col && !b.vein && b.kind !== 'obsidian') { b.vein = true; n++; rings.push({ x: b.x, y: b.y, t: 0, life: .4, color: '#ffd56b', r0: 6, r1: 22 }); }
+        banners.push({ text: 'ASSAY', sub: `${n} ${COLORS[col].name} stone${n === 1 ? '' : 's'} veined`, color: '#ffd56b', t: 0, life: 1.1 });
+      } else {
+        const tg = balls.filter(b => b.pos >= 0 && b.color === col && b.kind !== 'obsidian'), born = [];
+        for (const b of tg) { const bud = budBeside(b); if (bud) born.push(bud); }
+        for (const bud of born) { const k = balls.indexOf(bud); if (k >= 0) checkMatch(k); }
+        banners.push({ text: 'CLUTCH', sub: `${born.length} bud${born.length === 1 ? '' : 's'}`, color: '#f6d2c8', t: 0, life: 1.1 });
+      }
+    } else if (id === 'mortar') {
+      if (shellArmed) return tell('A Shell is already armed: your next lob carries it.');
+      shellArmed = true;
+      banners.push({ text: 'SHELL', sub: 'Your next lob bursts where it lands', color: '#efe6d6', t: 0, life: 1.1 });
+    } else if (id === 'lamprey') {
+      const n = feed(true);
+      banners.push({ text: 'FRENZY', sub: n ? `${n} stone${n === 1 ? '' : 's'} eaten` : 'Nothing latched to eat', color: '#f0d68a', t: 0, life: 1 });
+    } else if (id === 'wheel') {
+      // Spin: the stones still in the wheel go to the bottom of the reliquary as they are, and it reloads at once
+      for (const it of queue.splice(0)) { const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it); held.set(m, it); drawPile.unshift(m); }
+      wheelT = 0; fillQueue();
+      banners.push({ text: 'SPIN', sub: 'The wheel reloads', color: '#f3dc94', t: 0, life: 1 });
+    } else if (id === 'press') {
+      money -= lotsCost(pw); stats.reprieves = (stats.reprieves || 0) + 1; rewindT = Math.max(rewindT, REPRIEVE_T); hud();
+      banners.push({ text: 'REPRIEVE', sub: `The tribute is driven back. Next one: ${FAV}${lotsCost(pw)}`, color: '#efe3c6', t: 0, life: 1.2 });
     }
     if (!pw.lots) charge = 0;
     rings.push({ x: CX, y: CY, t: 0, life: .5, color: shooter.body[0], r0: 30, r1: 110 });
@@ -1868,42 +1974,52 @@
     }
     return k;
   }
-  // The Regurgitator swallows the stone hit and the stones touching it on either side (up to 3), the hit one first.
-  function swallow(j) {
-    const lo = j > 0 && balls[j - 1].pos >= 0 && touching(j - 1, j) ? j - 1 : j;
-    const hi = j < balls.length - 1 && touching(j, j + 1) ? j + 1 : j;
-    const took = balls.splice(lo, hi - lo + 1);
-    const hit = took.splice(j - lo, 1)[0];
-    return [hit, ...took];
+  // The Lamprey: on each heartbeat every latched stone eats the stone touching it, toward the altar if it can, else
+  // behind it, using a bite; a Frenzy eats on both sides at once, free. Latched stones and Obsidian are not eaten.
+  function feed(both) {
+    let ate = 0;
+    for (const b of balls.filter(x => x.latch > 0 && x.pos >= 0)) {
+      for (const dir of [1, -1]) {
+        const k = balls.indexOf(b), j = k + dir;
+        if (k < 0 || j < 0 || j >= balls.length) continue;
+        const o = balls[j];
+        if (o.pos < 0 || o.kind === 'obsidian' || o.latch || !(dir > 0 ? touching(k, j) : touching(j, k))) continue;
+        balls.splice(j, 1); ate++;
+        popFx.push({ x: o.x, y: o.y, color: o.color, kind: o.kind, t: 0, life: .2 });
+        burst(o.x, o.y, '#8a4a44', 8); b.squash = 1;
+        if (!both) { b.latch--; break; }
+      }
+    }
+    if (ate) { fed += ate * FED_FAVOR; floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
+    return ate;
+  }
+  // The Brood Sac: a raw stone of b's mineral buds behind it, so everything from b on moves up a stone.
+  function budBeside(b) {
+    const j = balls.indexOf(b);
+    if (j < 0 || b.color == null) return null;
+    const bud = { color: b.color, kind: 'plain', pos: 0, dp: 0, x: b.x, y: b.y, ref: null, ins: { x: b.x, y: b.y, t: 0 }, squash: 1, cr: 0, bud: true };
+    insertAt(j, false, bud);
+    buds++; stats.buds = (stats.buds || 0) + 1;
+    rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#f6d2c8', r0: 6, r1: 22 });
+    return bud;
   }
   function onHit(s, j) {
-    const it = s.it;
+    const it = s.it, done = broke => { if (s.turn) turnDone(s.turn, broke); };
     if (it.kind !== 'obsidian') toDiscard(it);
     const hb = balls[j];
-    if (it.kind === 'hook') {
-      // Regurgitate: the stone hit and the one touching it on each side go into the throat, to be cast back in turn
-      const took = swallow(j);
-      queue.unshift(...took.map(b => ({ m: b.kind === 'obsidian' && b.ref && bag.includes(b.ref) ? b.ref : null, kind: b.kind, color: b.color, spat: true, note: `Spat back by the Regurgitator: its breaks get ×${SPAT_X} Favor.` })));
-      for (const b of took) {
-        popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
-        rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#f3cfc4', r0: 6, r1: 26 });
-      }
-      renderQueue();
-      return;
-    }
-    if (it.kind === 'bomb') return blast(j);
+    if (it.kind === 'bomb') { blast(j); return done(true); }
     if (it.kind === 'frost') {
       freezeT = 5; burst(hb.x, hb.y, '#bfe9ff', 24);
       rings.push({ x: hb.x, y: hb.y, t: 0, life: .6, color: '#bfe9ff', r0: 10, r1: 140 });
       floats.push({ x: hb.x, y: hb.y - 20, text: 'STASIS', color: '#bfe9ff', size: 16, t: 0, life: 1.2 });
-      return;
+      return done(false);
     }
     if (it.kind === 'rewind') {
       rewindT = 1.1; burst(hb.x, hb.y, '#c9b3ff', 24);
       floats.push({ x: hb.x, y: hb.y - 20, text: 'EBB', color: '#d2bfff', size: 16, t: 0, life: 1.2 });
-      return;
+      return done(false);
     }
-    land(it, j, sideAfter(j, s.x, s.y), s.x, s.y, s.laps);
+    done(land(it, j, sideAfter(j, s.x, s.y), s.x, s.y, s.laps, s.plunge));
   }
   // A Rupture blows apart the stone it hits and up to 2 on each side (3 with Fault Line).
   function blast(j) {
@@ -1918,14 +2034,18 @@
     pop(lo, hi, { bomb: true });
   }
   // A cast stone joins the tribute beside the stone it hit (shared by real casts and the combo preview).
-  function land(it, j, after, x, y, laps) {
+  function land(it, j, after, x, y, laps, plunge) {
     const hb = balls[j];
     const takesHit = it.kind === 'prism' || it.kind === 'twin';
     let color = takesHit ? hb.color : it.color;
     if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
-    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(it.spat ? { spat: true } : {}) });
+    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(plunge ? { plunge } : {}) });
     let k = insertAt(j, after, mk());
+    // the Brood Sac: a stone it cast buds once, BUD_DELAY seconds after it lands, if it has not broken by then
+    if (!DRY && isOf('brood') && color != null && ++budN % BUD_EVERY === 0) balls[k].budAt = roundT + BUD_DELAY;
+    // the Lamprey: its stones latch where they land
+    if (!DRY && isOf('lamprey')) balls[k].latch = LATCH_BITES;
     if (it.kind === 'twin') { const b2 = mk(); b2.ref = null; insertAt(k, true, b2); }
     if (it.kind === 'painter') {
       const stain = b => b.kind !== 'obsidian' && b.kind !== 'hollow';
@@ -1934,18 +2054,19 @@
       burst(x, y, COLORS[color].fill, 14);
     }
     rings.push({ x, y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 });
-    checkMatch(k);
+    return checkMatch(k);
   }
 
   // ---------- Save and load ----------
   // The run is saved when each rite starts and after every change at the Antechamber. Closing the game mid-rite and
   // coming back restarts that rite (Alex, 05.12.2026). Losing a rite deletes the save at once; so does winning.
   // Version 2 (10.12.2026): the A1 finite reliquary changed the starting stones, so older saves are not resumed.
-  const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 2;
+  // Version 3 (14.12.2026): engines replaced the officiants.
+  const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 3;
   const store = (() => { try { const s = window.localStorage, k = '__or_probe'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
   function saveRun(at) {
     if (!store) return;
-    const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge,
+    const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge, shell: shellArmed,
       bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
@@ -1962,7 +2083,7 @@
   function resumeRun() {
     const d = readSave(); if (!d) { renderSaveRow(); return; }
     pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
-    round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; lastFired = null; runWon = false;
+    round = d.round; money = d.money; endless = !!d.endless; charge = d.charge || 0; shellArmed = !!d.shell; lastFired = null; runWon = false;
     bag = d.bag; reserve = d.reserve || []; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
@@ -2000,7 +2121,7 @@
   // ---------- Round flow ----------
   function newRun() {
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    round = 1; money = 4; charms = []; bag = starterBag(shooter); endless = false; charge = 0; lastFired = null; runWon = false;
+    round = 1; money = 4; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
@@ -2024,15 +2145,15 @@
   const overseerFor = r => slotOf(r) === 2 ? overseerOfCycle(cycleOf(r)) : null;
   const overseerLine = r => {
     const c = cycleOf(r), ov = overseerOfCycle(c), name = `<b>${esc(OVERSEERS[ov.id].name)}</b>`;
-    const head = `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${targetFor(r).toLocaleString()}).`;
+    const head = `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).`;
     return slotOf(r) === 2 ? `${head} Overseen by ${name}: ${esc(lawText(ov))}` : `${head} This cycle's overseer: ${name}, who will decree: ${esc(lawText(ov))}`;
   };
   function startRound() {
-    target = targetFor(round); curOverseer = overseerFor(round);
+    target = quotaFor(round); curOverseer = overseerFor(round);
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
-    freezeT = 0; stillT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0; grabArmed = false;
-    auditArmed = false; auditLive = false; streak = 0; streakT = 99; flourishT = 0; wasReady = false; idleCast = false;
+    freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0;
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -2064,7 +2185,7 @@
     state = 'clear'; phaseT = 0; popTimer = 0;
     reclaimGlass();
     for (const s of shots) toDiscard(s.it);
-    shots = []; grabArmed = false;
+    shots = [];
     banners.push({ text: 'QUOTA MET', color: ACC, t: 0, life: 1.4 });
     flash = Math.max(flash, .35);
   }
@@ -2095,7 +2216,7 @@
       (reserve.length ? `<br>${reserve.length} unspent stone${reserve.length > 1 ? 's' : ''} kept in reserve for the next rite.` : '<br>No stones left over for a reserve.');
     $('shop-next').innerHTML = overseerLine(round + 1);
     if (curOverseer) {
-      const pool = Object.keys(COVENANTS).filter(k => !cov(k));
+      const pool = Object.keys(COVENANTS).filter(k => !cov(k) && !(isWheel() && k === 'sight'));
       covOffer = pool.length ? { key: rand(pool), by: curOverseer.id, cost: COVENANT_COST, sold: false } : null;
     }
     curOverseer = null; awake = null; renderCharms();
@@ -2109,7 +2230,7 @@
   function lose() {
     state = 'lose'; phaseT = 0; clearSave(); reclaimGlass();
     for (const s of shots) toDiscard(s.it);
-    shots = []; grabArmed = false;
+    shots = [];
   }
   function showGameOver() {
     state = 'over';
@@ -2125,7 +2246,7 @@
   function genOffers() {
     offers = [];
     const owned = c => charms.some(o => o.key === c.key && o.color === c.color);
-    const keys = Object.keys(CHARMS);
+    const keys = Object.keys(CHARMS).filter(k => !(isWheel() && k === 'foresight'));
     let guard = 0;
     while (offers.length < 2 + (cov('plenty') ? 1 : 0) && guard++ < 200) {
       if (Math.random() < GLYPH_CHANCE) { const go = glyphOffer(); if (go) { offers.push(go); continue; } }
@@ -2134,8 +2255,7 @@
       if (owned(c) || offers.some(o => o.key === c.key && o.color === c.color)) continue;
       offers.push({ type: 'charm', ...c, cost: CHARMS[key].cost, sold: false });
     }
-    const nm = shooter.id === 'tally' ? 3 : 2;
-    for (let i = 0; i < nm; i++) {
+    for (let i = 0; i < 2; i++) {
       const kind = rand(SHOP_KINDS);
       offers.push({ type: 'marble', kind, color: KINDS[kind].colored ? Math.random() * 4 | 0 : null, cost: KINDS[kind].cost, sold: false });
     }
@@ -2288,7 +2408,6 @@
   }
   function marbleLabel(kind, color) {
     if (kind === 'plain') return color != null ? COLORS[color].name : 'Raw';
-    if (kind === 'hook') return 'Barb';
     return KINDS[kind].colored && color != null ? `${KINDS[kind].name} ${COLORS[color].name}` : KINDS[kind].name;
   }
   function bumpEl(id) {
@@ -2308,19 +2427,21 @@
     const ab = $('btn-aside');
     ab.firstChild.textContent = `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`;
     ab.disabled = state === 'play' && (law('stern') || asidesLeft() <= 0 || !drawPile.length);
+    ab.style.display = isWheel() ? 'none' : ''; // the Prayer Wheel cannot set stones aside
     $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : '');
     $('btn-bag').classList.toggle('low', (state === 'play' || state === 'paused') && stonesLeft() <= 5);
     $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : `Harvest · ${shooter.name}`;
   }
-  // Alex, 12.12.2026: the power lives on the officiant alone (tap or click it, or press Q); the panel button is gone.
-  // Its charge, readiness and armed state are drawn on the officiant every frame (drawShooter), so nothing to render here.
+  // Alex, 12.12.2026: the power lives on the engine alone (tap or click it, or press Q); the panel button is gone.
+  // Its charge, readiness and armed state are drawn on the engine every frame (drawShooter), so nothing to render here.
   function renderPower() {}
   let queueSig = '';
   function renderQueue() {
     const q = $('queue');
     const pick = !law('stern');
     queueSig = queue.map(it => it.kind + it.color).join(',');
-    q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? '<span class="lbl">Ahead</span>' : '') +
+    if (isWheel() && !queue.length && wheelT > 0) { q.innerHTML = '<span class="lbl">Reloading</span>'; hud(); return; }
+    q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? `<span class="lbl">${isWheel() ? 'Chambers' : 'Ahead'}</span>` : '') +
       `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}${it.mut ? ' mut' : ''}" data-i="${i}" aria-label="${esc(marbleLabel(it.kind, it.color))}${it.mut ? ' (mutated)' : ''}${i === 0 ? ' (loaded)' : ''}"><img src="${spriteURL(it.color, it.kind)}" alt="">${it.color != null && levels[it.color] > 1 ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
     ).join('');
     hud();
@@ -2389,7 +2510,7 @@
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
-        <span class="stype">${s.power ? 'Power: ' + esc(s.power.name) : 'Passive'}</span></button>`).join('');
+        <span class="stype">${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
@@ -2461,7 +2582,7 @@
     if (id) $(id).hidden = false;
   }
   const setInfo = html => { $('info').innerHTML = html; };
-  // Something the player asked to read (a tap on a stone, instrument or the officiant). Where the info line is hidden
+  // Something the player asked to read (a tap on a stone, instrument or the engine). Where the info line is hidden
   // (a phone on its side), it shows over the board for a few seconds as well.
   let toastTimer = 0;
   function tell(html) {
@@ -2471,7 +2592,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
   }
   const hideToast = () => { clearTimeout(toastTimer); $('toast').hidden = true; };
-  const stoneText = it => `<b>${esc(marbleLabel(it.kind, it.color))}</b>: ${esc(it.kind === 'hook' ? 'Tears the stone it hits out of the conduit and loads it.' : KINDS[it.kind].desc)}${it.note ? ' ' + esc(it.note) : ''}${it.kind === 'hook' ? '' : kindNote(KINDS[it.kind].desc, it.kind)}`;
+  const stoneText = it => `<b>${esc(marbleLabel(it.kind, it.color))}</b>: ${esc(KINDS[it.kind].desc)}${it.note ? ' ' + esc(it.note) : ''}${kindNote(KINDS[it.kind].desc, it.kind)}`;
 
   // ---------- Pause ----------
   // The pause menu (10.12.2026, review item): resume, read everything you hold, the rules, or abandon the harvest.
@@ -2491,7 +2612,7 @@
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div>${r}</div>`).join('') : '';
     $('pause-list').innerHTML =
       (ov ? sec('Overseer', [`<b>${esc(ov.name)}</b>: ${esc(lawText(curOverseer))}`]) : '') +
-      sec('Officiant', [`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`]) +
+      sec('Engine', [`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`]) +
       sec('Instruments', charms.map((c, i) => `<b>${esc(charmName(c))}</b>${off(i) ? ' (asleep)' : ''}: ${esc(charmDesc(c))}${kindNote(charmDesc(c))}`)) +
       sec('Glyphs', glyphs.map(g => `<b>${esc(glyphName(g))}</b>${law('effacer') ? ' (dark)' : ''}: ${esc(glyphDesc(g))}${kindNote(glyphDesc(g))}`)) +
       sec('Boons', covenants.map(k => `<b>${esc(COVENANTS[k].name)}</b>: ${esc(COVENANTS[k].desc)}`));
@@ -2515,12 +2636,12 @@
   const tipSeen = k => tipsSeen.includes(k);
   const seeTip = k => { tipsSeen.push(k); try { if (store) store.setItem(TIP_KEY, JSON.stringify(tipsSeen)); } catch (e) {} };
   const defaultInfo = () => {
-    if (state === 'title') return setInfo('Choose your officiant. Each one changes how a run plays.');
+    if (state === 'title') return setInfo('Choose your engine. Each one changes how a run plays.');
     let t = curOverseer && state !== 'over' ? `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides: ${esc(lawText(curOverseer))} `
       : `<b>${esc(shooter.name)}</b>: ${esc(shooter.text)} `;
     const pw = shooter.power;
-    if (coarse) t += 'Drag to aim, lift to cast. Lift over the officiant to cancel' + (pw ? `; tap it to use ${pw.name}.` : '.') + ' Tap a stone under “Ahead” to load it; Set aside sends the loaded one to the bottom.';
-    else t += (pw ? `Click the officiant or press Q to use ${pw.name}. ` : '') + 'Right-click to swap, or click a stone under “Ahead” to load it; X sets the loaded one aside.';
+    if (coarse) t += (isLob() ? 'Drag to where the stone should come down, lift to lob' : 'Drag to aim, lift to cast') + '. Lift over the engine to cancel' + (pw ? `; tap it to use ${pw.name}.` : '.') + ' Tap a stone under “Ahead” to load it; Set aside sends the loaded one to the bottom.';
+    else t += (pw ? `Click the engine or press Q to use ${pw.name}. ` : '') + 'Right-click to swap, or click a stone under “Ahead” to load it; X sets the loaded one aside.';
     setInfo(t);
   };
 
@@ -2528,7 +2649,7 @@
   function update(dt) {
     recoil = Math.max(0, recoil - dt * 6);
     warnLow();
-    if (!(stillT > 0)) clockT += dt;
+    clockT += dt;
     for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= .985; p.rot += p.vr * dt; }
     parts = parts.filter(p => p.t < p.life);
     for (const f of floats) f.t += dt;
@@ -2584,13 +2705,13 @@
     roundT += dt;
     if (cool > 0) cool -= dt;
     if (freezeT > 0) freezeT -= dt;
-    if (stillT > 0) stillT -= dt;
-    streakT += dt; if (flourishT > 0) flourishT -= dt;
-    // The officiant tells you when its power is ready: a banner, a buzz on a phone, and its ring and label (drawShooter).
+    if (flareT > 0) flareT -= dt;
+    if (wheelT > 0) { wheelT -= dt; if (wheelT <= 0) { wheelT = 0; fillQueue(); } }
+    // The engine tells you when its power is ready: a banner, a buzz on a phone, and its ring and label (drawShooter).
     const rdy = powerReady();
     if (rdy && !wasReady) {
       const pw = shooter.power;
-      banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your officiant' : 'Click your officiant or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
+      banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your engine' : 'Click your engine or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
       if (coarse && navigator.vibrate) try { navigator.vibrate(35); } catch (e) {}
     }
     wasReady = rdy;
@@ -2616,7 +2737,7 @@
       const was = beatPh, dub = dubAt();
       beatPh += dt / beatPeriod();
       if (was < dub && beatPh >= dub) beatFx = Math.max(beatFx, .65);
-      if (beatPh >= 1) { beatPh -= 1; beatFx = 1; }
+      if (beatPh >= 1) { beatPh -= 1; beatFx = 1; if (isOf('lamprey')) feed(false); }
     }
     beatFx = Math.max(0, beatFx - dt * 2.5);
     for (let i = 1; i < balls.length; i++) {
@@ -2624,6 +2745,12 @@
       if (balls[i].pos < need) balls[i].pos = need;
     }
     if (!rushDone && headFrac() > .2) rushDone = true;
+    // the Brood Sac: a stone it cast buds once its time comes (one a frame)
+    if (isOf('brood')) for (const b of balls) if (b.budAt && roundT >= b.budAt) {
+      b.budAt = 0;
+      const bud = budBeside(b); if (bud) { const k = balls.indexOf(bud); if (k >= 0) checkMatch(k); }
+      break;
+    }
 
     // gaps with matching colors on both sides pull back together
     let closing = false;
@@ -2666,9 +2793,19 @@
     for (const s of flying) {
       if (state !== 'play') { toDiscard(s.it); continue; }
       cyc(s.it);
+      if (s.lob) { // the Bone Mortar's lob: it flies over the tribute and comes down at its mark
+        const lb = s.lob; lb.t += dt;
+        const f = Math.min(1, lb.t / LOB_T);
+        s.x = CX + (lb.tx - CX) * f; s.y = CY + (lb.ty - CY) * f;
+        if (f < 1) { keep.push(s); continue; }
+        if (s.shell) { toDiscard(s.it); const hit = shellBurst(s.x, s.y); if (!hit) waste(s); else if (s.turn) turnDone(s.turn, true); continue; }
+        const j = lobHit(s.x, s.y, null);
+        if (j < 0) { toDiscard(s.it); waste(s); } else onHit(s, j);
+        continue;
+      }
       s.trail.push([s.x, s.y]); if (s.trail.length > 7) s.trail.shift();
       const res = advance(s, Math.hypot(s.vx, s.vy) * dt, null);
-      if (res === 'out') { toDiscard(s.it); if (s.it.kind !== 'hook') waste(s); }
+      if (res === 'out') { toDiscard(s.it); waste(s); }
       else if (res !== null) onHit(s, res);
       else keep.push(s);
     }
@@ -2678,9 +2815,7 @@
     for (const b of balls) { const [x, y] = pp(b.pos); b.x = x; b.y = y; }
     if (balls.length && balls[balls.length - 1].pos >= L) { lose(); return; }
     // A1: once the reliquary is spent, nothing is in flight and no gap is closing, the rite is lost.
-    // (A Siphon with Extract ready can still tear a stone out of the conduit to cast.)
-    const barb = shooter.id === 'siphon' && charge >= shooter.power.charge && !law('muzzle');
-    if (!queue.length && !shots.length && !grabArmed && !barb && !closing) {
+    if (!queue.length && !shots.length && !closing && !(wheelT > 0)) {
       emptyT += dt;
       if (emptyT >= EMPTY_GRACE) {
         loseWhy = 'empty'; stats.empties = (stats.empties || 0) + 1;
@@ -2884,6 +3019,24 @@
         ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 2.5;
         ctx.strokeStyle = `rgba(255,122,69,${.6 + .3 * Math.sin(performance.now() / 160 + b.pos)})`; ctx.stroke();
       }
+      if (b.vein) { // the Prospector's vein: a gold seam and a glint
+        const tw = .65 + .35 * Math.sin(performance.now() / 260 + b.pos * .1);
+        ctx.beginPath(); ctx.moveTo(x - R * .55, y + R * .3); ctx.quadraticCurveTo(x - R * .1, y - R * .05, x + R * .15, y + R * .1);
+        ctx.quadraticCurveTo(x + R * .35, y + R * .18, x + R * .55, y - R * .3);
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,214,107,.9)'; ctx.stroke();
+        starMark(x + R * .45, y - R * .45, R * .42 * tw, '#fff3c4');
+      }
+      if (b.latch) { // the Lamprey's latched stone: a turning ring of teeth, brighter with more bites left
+        ctx.save(); ctx.translate(x, y); ctx.rotate(performance.now() / 500 + b.pos * .05);
+        ctx.fillStyle = '#f3e6c8';
+        for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(R + 3, -2.2); ctx.lineTo(R - 1.5, 0); ctx.lineTo(R + 3, 2.2); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(x, y, R + 3, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(240,214,138,${.25 + .2 * b.latch})`; ctx.stroke();
+      }
+      if (b.budAt) { // the Brood Sac: a planted stone swells toward its bud
+        const k = clamp01(1 - (b.budAt - roundT) / BUD_DELAY);
+        ctx.beginPath(); ctx.arc(x, y, R + 1 + k * 3, 0, TAU); ctx.lineWidth = 1.5 + k * 1.5; ctx.strokeStyle = `rgba(246,210,200,${.3 + .5 * k})`; ctx.stroke();
+      }
       if (b.hint > 0) { // pointed out the first time
         const p = (performance.now() / 700) % 1;
         ctx.globalAlpha = Math.min(1, b.hint) * (1 - p); ctx.beginPath(); ctx.arc(x, y, R + 4 + p * 18, 0, TAU);
@@ -2921,16 +3074,22 @@
     ctx.globalAlpha = 1;
 
     if (freezeT > 0 && state === 'play') {
-      ctx.fillStyle = stillT > 0 ? `rgba(220,170,255,${.1 + .04 * Math.sin(performance.now() / 200)})` : `rgba(170,225,255,${.08 + .04 * Math.sin(performance.now() / 200)})`;
+      ctx.fillStyle = `rgba(170,225,255,${.08 + .04 * Math.sin(performance.now() / 200)})`;
       ctx.fillRect(0, 0, W, H);
     }
 
     // aim guide
-    const cur = grabArmed ? { kind: 'hook', color: null } : queue[0];
+    const cur = queue[0];
     aimHint = null; aimEv = null;
     if (state === 'play' && cur) {
-      const ev = evalShot(aim, cur);
+      const ev = isLob() ? evalLob(aimPt[0], aimPt[1], cur) : evalShot(aim, cur);
       aimEv = ev && !ev.miss ? Object.assign(ev, { it: cur }) : null;
+      if (isLob() && ev) { // the mark where the lob will come down; a Shell's reach shown around it
+        const ok = !ev.miss;
+        ctx.beginPath(); ctx.arc(ev.x, ev.y, shellArmed ? SHELL_R : R + 3, 0, TAU); ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+        ctx.strokeStyle = ok ? (shellArmed ? 'rgba(255,207,74,.85)' : 'rgba(163,243,230,.8)') : 'rgba(255,138,106,.7)'; ctx.stroke(); ctx.setLineDash([]);
+        if (!ok) { ctx.beginPath(); ctx.moveTo(ev.x - 6, ev.y - 6); ctx.lineTo(ev.x + 6, ev.y + 6); ctx.moveTo(ev.x + 6, ev.y - 6); ctx.lineTo(ev.x - 6, ev.y + 6); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,138,106,.8)'; ctx.stroke(); }
+      }
       const good = ev && !ev.miss && ev.pops > 0 && !(law('veil') && balls[ev.j].pos < L * VEIL);
       if (aimEv) aimEv.good = good;
       if (good && ev.onGlyph) aimHint = balls[ev.j].pos;
@@ -2957,15 +3116,19 @@
 
     // shots with trails
     for (const s of shots) {
+      if (s.lob) { // a shadow on the floor, the stone high above it, and its mark
+        const f = Math.min(1, s.lob.t / LOB_T), h = 70 * Math.sin(Math.PI * f);
+        ctx.beginPath(); ctx.ellipse(s.x, s.y, R * (.9 - .3 * h / 70), R * (.5 - .15 * h / 70), 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(s.lob.tx, s.lob.ty, s.shell ? SHELL_R : R + 3, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = s.shell ? 'rgba(255,207,74,.7)' : 'rgba(239,230,214,.5)'; ctx.stroke();
+        drawMarble(s.x, s.y - h, s.it.color, s.it.kind, 1 + .45 * h / 70);
+        continue;
+      }
       const col = s.it.color != null ? COLORS[s.it.color].fill : '#e9e2d0';
       s.trail.forEach(([x, y], i) => {
         ctx.globalAlpha = (i + 1) / s.trail.length * .35; ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(x, y, R * (.4 + .5 * (i + 1) / s.trail.length), 0, TAU); ctx.fill();
       });
       ctx.globalAlpha = 1;
-      if (s.it.kind === 'hook') {
-        ctx.strokeStyle = '#cfc3a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(s.x, s.y); ctx.stroke();
-      }
       drawMarble(s.x, s.y, s.it.color, s.it.kind, 1, s.ghost === 2 ? .45 : 1);
     }
 
@@ -3131,9 +3294,9 @@
       ctx.fillStyle = '#e6fffb'; ctx.fill();
     }
   }
-  // ---------- Officiants (drawings) ----------
+  // ---------- Engines (drawings) ----------
   // Each rig is drawn around (0,0) on any canvas context g, so the same code paints the board and the picker previews.
-  // a: aim angle, t: seconds (animation), f: power charge 0..1, st: { recoil, armed, still, clock }
+  // a: aim angle, t: seconds (animation), f: power charge 0..1, st: { recoil, flare, buds }
   const tipRadius = () => 30;
   function rrg(g, x, y, w, h, r) {
     g.beginPath();
@@ -3157,252 +3320,193 @@
   }
 
   const RIGS = {
-    // A brutish carved head. Its tongue is the barrel and carries the stone; tally notches and eyes kindle as it charges.
-    mouth(g, a, t, f, st) {
-      disc(g, 39, metal(g, 39, '#c9bfae', '#6e6558', '#24201c'), '#120f0e', 2);
-      const n = 10, lit = Math.floor(f * n + 1e-6);
-      for (let i = 0; i < n; i++) {
-        g.save(); g.rotate(i / n * TAU - Math.PI / 2);
-        g.fillStyle = i < lit ? (f >= 1 ? `rgba(130,255,236,${.75 + .25 * Math.sin(t * 8 + i)})` : '#46d6c2') : '#2a2522';
-        g.fillRect(31.5, -2, 6, 4);
-        g.restore();
-      }
+    // Pit Cannon: a squat mining cannon on a riveted turntable. Its breech is a snarling idol whose eyes kindle as the
+    // Flare charges, a hide bellows breathes at its flank, and prayer strips hang from the gold bands of its barrel.
+    pit(g, a, t, f, st) {
+      disc(g, 40, metal(g, 40, '#9a958c', '#4d4944', '#1b1916'), '#0e0d0c', 2);
+      for (let i = 0; i < 12; i++) { const an = i * TAU / 12; g.beginPath(); g.arc(Math.cos(an) * 35, Math.sin(an) * 35, 1.8, 0, TAU); g.fillStyle = '#c9c1b3'; g.fill(); }
+      disc(g, 27, '#2a2622', 'rgba(0,0,0,.6)', 1.5);
       g.save(); g.rotate(a);
-      for (const s of [-1, 1]) {
-        g.beginPath(); g.arc(-4, s * 30, 7, 0, TAU); g.fillStyle = '#d9cdb4'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#3b3328'; g.stroke();
-        g.beginPath(); g.arc(-4, s * 30, 3, 0, TAU); g.fillStyle = f >= 1 ? '#7ff5e4' : '#1a5e56'; g.fill();
-      }
-      const fg = g.createLinearGradient(-26, 0, 26, 0); fg.addColorStop(0, '#9a9080'); fg.addColorStop(1, '#4b443c');
-      rrg(g, -24, -23, 48, 46, 9); g.fillStyle = fg; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#1a1614'; g.stroke();
-      rrg(g, -19, -21, 9, 42, 4); g.fillStyle = '#a89d8c'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#2a2420'; g.stroke();
-      g.beginPath(); g.moveTo(-17, -15); g.lineTo(-17, 15); g.lineWidth = 1; g.strokeStyle = 'rgba(70,214,194,.55)'; g.stroke();
-      for (const s of [-1, 1]) {
-        g.beginPath(); g.ellipse(-4, s * 10, 4.2, 7, 0, 0, TAU); g.fillStyle = '#0d0a09'; g.fill();
-        g.beginPath(); g.ellipse(-3.5, s * 10, 2, 3.6, 0, 0, TAU); g.fillStyle = `rgba(110,245,225,${.25 + .75 * f})`; g.fill();
-      }
-      g.beginPath(); g.moveTo(1, -5); g.lineTo(11, -8); g.lineTo(11, 8); g.lineTo(1, 5); g.closePath();
-      g.fillStyle = '#7a6f62'; g.fill(); g.strokeStyle = '#2a2420'; g.stroke();
-      for (const s of [-1, 1]) { g.beginPath(); g.arc(9.4, s * 4.6, 1.7, 0, TAU); g.fillStyle = '#1a1412'; g.fill(); }
-      rrg(g, 13, -14, 11, 28, 4); g.fillStyle = '#140c0b'; g.fill();
-      g.fillStyle = '#e8dcc2';
-      for (let i = 0; i < 4; i++) { g.fillRect(13.6, -12.5 + i * 7, 2.6, 4); g.fillRect(21, -12.5 + i * 7, 2.4, 4); }
+      // the bellows, breathing
+      const br = 1 + (reduceMotion ? 0 : .09 * Math.sin(t * 2.6));
+      g.save(); g.translate(-4, -21); g.scale(1, br);
+      g.beginPath(); g.ellipse(0, 0, 13, 8, 0, 0, TAU); g.fillStyle = '#8a5a3c'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#3a2214'; g.stroke();
+      g.strokeStyle = 'rgba(40,20,10,.6)'; for (const x of [-6, 0, 6]) { g.beginPath(); g.moveTo(x, -7); g.lineTo(x, 7); g.stroke(); }
+      g.restore();
       g.translate(-st.recoil * 6, 0);
-      g.beginPath(); g.moveTo(16, -9); g.quadraticCurveTo(36, -11, 46, -6.5); g.quadraticCurveTo(53, 0, 46, 6.5); g.quadraticCurveTo(36, 11, 16, 9); g.closePath();
-      const tg = g.createLinearGradient(0, -10, 0, 10); tg.addColorStop(0, '#ec8e78'); tg.addColorStop(.5, '#b8382a'); tg.addColorStop(1, '#5e150e');
-      g.fillStyle = tg; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#3a0c08'; g.stroke();
-      g.beginPath(); g.moveTo(20, 0); g.lineTo(45, 0); g.lineWidth = 1; g.strokeStyle = 'rgba(60,10,8,.55)'; g.stroke();
-      if (f >= 1) {
-        const gl = g.createRadialGradient(48, 0, 1, 48, 0, 15);
-        gl.addColorStop(0, `rgba(127,245,228,${.5 + .25 * Math.sin(t * 9)})`); gl.addColorStop(1, 'rgba(127,245,228,0)');
-        g.fillStyle = gl; g.beginPath(); g.arc(48, 0, 15, 0, TAU); g.fill();
+      // the barrel, bronze, with gold bands and prayer strips
+      rrg(g, -2, -11, 46, 22, 6); g.fillStyle = barrelGrad(g, 11, '#3a2810', '#f0d6a0', '#a87a3c', '#3a2810'); g.fill();
+      g.lineWidth = 1.3; g.strokeStyle = '#1e1408'; g.stroke();
+      for (const x of [14, 32]) {
+        g.fillStyle = '#e6c25a'; g.fillRect(x, -11.5, 3.5, 23); g.strokeStyle = '#6e4c08'; g.lineWidth = .8; g.strokeRect(x, -11.5, 3.5, 23);
+        g.fillStyle = x === 14 ? '#b5382a' : '#e8dcc0'; g.fillRect(x + 4.5, 9, 2.4, 7); g.fillRect(x + 8, 9, 2.4, 5);
       }
+      g.beginPath(); g.ellipse(44, 0, 3.5, 11.5, 0, 0, TAU); g.fillStyle = '#5a3e18'; g.fill(); g.strokeStyle = '#1e1408'; g.stroke();
+      g.beginPath(); g.ellipse(44.5, 0, 2, 7.5, 0, 0, TAU); g.fillStyle = '#0c0805'; g.fill();
+      if (st.flare) {
+        const gl = g.createRadialGradient(47, 0, 1, 47, 0, 20);
+        gl.addColorStop(0, `rgba(255,207,122,${.7 + .25 * Math.sin(t * 12)})`); gl.addColorStop(1, 'rgba(255,140,60,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(47, 0, 20, 0, TAU); g.fill();
+      }
+      // the breech: a snarling idol
+      disc(g, 14, metal(g, 14, '#d9c49a', '#8a6634', '#2a1d10'), '#1e1408', 1.3);
+      g.beginPath(); g.moveTo(-11, -7); g.quadraticCurveTo(-3, -11, 3, -6); g.lineWidth = 2; g.strokeStyle = '#3a2810'; g.stroke();
+      g.beginPath(); g.moveTo(-11, 7); g.quadraticCurveTo(-3, 11, 3, 6); g.stroke();
+      for (const sy of [-1, 1]) { g.beginPath(); g.ellipse(-3, sy * 5, 2.4, 3, 0, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,140,${.75 + .25 * Math.sin(t * 8)})` : `rgba(255,170,80,${.2 + .6 * f})`; g.fill(); }
+      g.beginPath(); g.moveTo(-10, -3); g.lineTo(-10, 3); g.lineWidth = 3; g.strokeStyle = '#1a0e06'; g.stroke();
+      g.fillStyle = '#f0e6d0'; for (const sy of [-2.6, 0, 2.6]) g.fillRect(-11.6, sy - .7, 2.2, 1.4);
       g.restore();
     },
-    // A frame of the gods' light: a turning hexagonal lattice, with twin rails that sling the stone.
-    lattice(g, a, t, f, st) {
-      g.save(); g.rotate(t * .25);
-      const hex = r => { g.beginPath(); for (let i = 0; i < 6; i++) { const an = i * TAU / 6; g[i ? 'lineTo' : 'moveTo'](Math.cos(an) * r, Math.sin(an) * r); } g.closePath(); };
-      hex(40); g.fillStyle = 'rgba(8,22,24,.94)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#46d6c2'; g.stroke();
-      hex(31); g.lineWidth = 1; g.strokeStyle = 'rgba(127,245,228,.3)'; g.stroke();
-      g.strokeStyle = 'rgba(127,245,228,.35)';
-      for (const k of [0, 1]) {
-        g.beginPath();
-        for (let i = 0; i < 3; i++) { const an = (i * 2 + k) * TAU / 6; g[i ? 'lineTo' : 'moveTo'](Math.cos(an) * 40, Math.sin(an) * 40); }
-        g.closePath(); g.stroke();
+    // Prospector: a survey turret. Votive candles ring its base among dials; a jointed brass arm, its joints wrapped in
+    // sinew, carries a great lens-eye that kindles gold as Assay charges.
+    prospector(g, a, t, f, st) {
+      disc(g, 40, metal(g, 40, '#8f7a4a', '#4a3c1c', '#1a1408'), '#0c0904', 2);
+      for (let i = 0; i < 10; i++) {
+        const an = i * TAU / 10 + .3, x = Math.cos(an) * 33, y = Math.sin(an) * 33;
+        if (i % 5 === 0) { disc2(g, x, y, 4.2, '#e8dcc0', '#3a2c0c'); g.save(); g.translate(x, y); g.rotate(t * .7 + i); g.beginPath(); g.moveTo(0, 0); g.lineTo(3.4, 0); g.lineWidth = 1; g.strokeStyle = '#3a2c0c'; g.stroke(); g.restore(); continue; }
+        g.fillStyle = '#efe3c6'; g.fillRect(x - 1.6, y - 1, 3.2, 4);
+        const fl = reduceMotion ? 1 : .8 + .2 * Math.sin(t * 9 + i * 2);
+        g.beginPath(); g.ellipse(x, y - 2.6, 1.3, 2.4 * fl, 0, 0, TAU); g.fillStyle = 'rgba(255,200,110,.95)'; g.fill();
       }
-      for (let i = 0; i < 6; i++) {
-        const an = i * TAU / 6, x = Math.cos(an) * 40, y = Math.sin(an) * 40;
-        const gl = g.createRadialGradient(x, y, 0, x, y, 8); gl.addColorStop(0, 'rgba(191,252,243,.85)'); gl.addColorStop(1, 'rgba(70,214,194,0)');
-        g.fillStyle = gl; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill();
-        g.beginPath(); g.arc(x, y, 2.4, 0, TAU); g.fillStyle = '#e6fffb'; g.fill();
-      }
-      g.restore();
-      disc(g, 24, '#061113', 'rgba(127,245,228,.8)', 1.5);
-      g.save(); g.rotate(-t * .8); g.strokeStyle = '#bffcf3'; g.lineWidth = 1.4;
-      for (let k = 0; k < 3; k++) {
-        g.rotate(TAU / 3);
-        g.beginPath(); g.moveTo(15, -3.5); g.lineTo(19, 0); g.lineTo(15, 3.5); g.stroke();
-      }
-      g.restore();
-      g.save(); g.rotate(a);
-      for (const s of [-1, 1]) {
-        g.fillStyle = '#16302f'; rrg(g, 8, s * 12 - 2.5, 40, 5, 2.5); g.fill(); g.lineWidth = 1; g.strokeStyle = '#7ff5e4'; g.stroke();
-      }
-      const cx = 30 - st.recoil * 12;
-      g.strokeStyle = `rgba(191,252,243,${.55 + .3 * Math.sin(t * 14)})`; g.lineWidth = 1.5; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(48, -12); g.lineTo(cx - 9, -4); g.lineTo(cx - 9, 4); g.lineTo(48, 12); g.stroke();
-      for (const s of [-1, 1]) { g.beginPath(); g.arc(48, s * 12, 3.6, 0, TAU); g.fillStyle = '#e6fffb'; g.fill(); }
-      g.restore();
-    },
-    // Counter-turning wheels of twenty and thirteen with an obsidian blade. The wheels stop during Stillness.
-    calendar(g, a, t, f, st) {
-      if (st.still) {
-        const au = g.createRadialGradient(0, 0, 30, 0, 0, 58);
-        au.addColorStop(0, `rgba(205,184,255,${.45 + .15 * Math.sin(t * 6)})`); au.addColorStop(1, 'rgba(205,184,255,0)');
-        g.fillStyle = au; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill();
-      }
-      if (st.slack) { // between beats: breaks now pay the Calendar's Shards
-        g.beginPath(); g.arc(0, 0, 43, 0, TAU); g.lineWidth = 3; g.strokeStyle = 'rgba(239,226,196,.55)'; g.stroke();
-      }
-      const ck = st.clock || 0;
-      g.save(); g.rotate(ck * .15);
-      disc(g, 40, metal(g, 40, '#efe2c4', '#b3a58a', '#4a4134'), '#1f1a14', 2);
-      for (let i = 0; i < 20; i++) { g.save(); g.rotate(i * TAU / 20); g.fillStyle = i % 5 ? '#6e6453' : '#2e2820'; g.fillRect(32, -2.2, 7, 4.4); g.restore(); }
-      g.restore();
-      g.beginPath(); g.arc(0, 0, 29.5, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-      g.lineWidth = 3; g.strokeStyle = f >= 1 ? `rgba(163,243,230,${.75 + .25 * Math.sin(t * 8)})` : '#46d6c2'; g.stroke();
-      g.save(); g.rotate(-ck * .4);
-      disc(g, 27, metal(g, 27, '#d9ccb0', '#8c7f68', '#2e281f'), '#1f1a14', 1.5);
-      for (let i = 0; i < 13; i++) { g.save(); g.rotate(i * TAU / 13); g.beginPath(); g.arc(0, -21.5, 2, 0, TAU); g.fillStyle = '#3b342a'; g.fill(); g.restore(); }
-      g.restore();
-      disc(g, 13, '#1d1916', '#a89a7e', 1.5);
-      g.beginPath(); g.ellipse(0, 0, 7, 3.6, 0, 0, TAU); g.fillStyle = st.still ? '#e9dcff' : '#a3f3e6'; g.fill();
-      g.beginPath(); g.arc(0, 0, 2, 0, TAU); g.fillStyle = '#0b0a0c'; g.fill();
+      disc(g, 15, metal(g, 15, '#f3dc94', '#a8862e', '#3a2c0c'), '#1a1408', 1.3);
       g.save(); g.rotate(a); g.translate(-st.recoil * 4, 0);
-      g.beginPath(); g.moveTo(14, -9); g.lineTo(42, -5.5); g.lineTo(54, 0); g.lineTo(42, 5.5); g.lineTo(14, 9); g.closePath();
-      const bl = g.createLinearGradient(0, -9, 0, 9); bl.addColorStop(0, '#6a6088'); bl.addColorStop(.45, '#1a1724'); bl.addColorStop(1, '#050408');
-      g.fillStyle = bl; g.fill(); g.lineWidth = 1; g.strokeStyle = '#a69cd0'; g.stroke();
-      g.beginPath(); g.moveTo(17, -1.5); g.lineTo(17 + 34 * f, -1.5); g.lineWidth = 1.6; g.strokeStyle = `rgba(205,190,255,${.35 + .55 * f})`; g.stroke();
-      g.fillStyle = '#a89a7e'; g.fillRect(11, -10, 5, 20);
-      g.fillStyle = '#5a4f3f'; g.fillRect(11, -3, 5, 1.6); g.fillRect(11, 1.4, 5, 1.6);
+      rrg(g, 6, -4.5, 22, 9, 4); g.fillStyle = barrelGrad(g, 4.5, '#3a2c0c', '#f3dc94', '#a8862e', '#3a2c0c'); g.fill(); g.lineWidth = 1; g.strokeStyle = '#1a1408'; g.stroke();
+      rrg(g, 28, -3.5, 14, 7, 3); g.fill(); g.stroke();
+      g.beginPath(); g.arc(28, 0, 6, 0, TAU); g.fillStyle = '#9c4a3c'; g.fill(); g.strokeStyle = '#3e1614'; g.stroke();
+      g.strokeStyle = 'rgba(62,22,20,.8)'; g.lineWidth = 1; for (const d of [-3, 0, 3]) { g.beginPath(); g.moveTo(28 + d, -5.5); g.lineTo(28 + d + 1.5, 5.5); g.stroke(); }
+      disc2(g, 44, 0, 11, metal(g, 11, '#f3dc94', '#a8862e', '#3a2c0c'), '#1a1408');
+      const lg = g.createRadialGradient(42, -3, 1, 44, 0, 8.5); lg.addColorStop(0, '#f6fbff'); lg.addColorStop(.4, '#8fb8c8'); lg.addColorStop(1, '#16303a');
+      g.beginPath(); g.arc(44, 0, 8.2, 0, TAU); g.fillStyle = lg; g.fill();
+      g.beginPath(); g.arc(44, 0, 3.4, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,107,${.8 + .2 * Math.sin(t * 8)})` : `rgba(255,214,107,${.25 + .6 * f})`; g.fill();
       g.restore();
     },
-    // The Regurgitator (12.12.2026, once the Siphon): a ribbed gullet seen from above. Ribs of bone close over a fleshy
-    // throat that swallows in waves, faster as it charges; the stones it has swallowed wait in the throat, and the
-    // gullet reaches toward the aim with a lipped mouth.
-    siphon(g, a, t, f, st) {
-      const fl = g.createRadialGradient(-6, -8, 4, 0, 0, 40);
-      fl.addColorStop(0, '#f6d9cf'); fl.addColorStop(.55, '#b5574c'); fl.addColorStop(1, '#3d1210');
-      disc(g, 38, fl, '#2a0c0a', 2);
-      // ribs
-      for (let i = 0; i < 9; i++) {
-        g.save(); g.rotate(i * TAU / 9 + Math.sin(t * 1.3) * .03);
-        g.beginPath(); g.moveTo(16, -5); g.quadraticCurveTo(36, -9, 41, 0); g.quadraticCurveTo(36, 5, 16, 3);
-        g.fillStyle = i % 2 ? '#d9ccb4' : '#efe6d2'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#4a3a2c'; g.stroke();
+    // Brood Sac: a swollen translucent sac in a brass cradle, stones showing inside like eggs, held shut by a ring of
+    // glyph-stamped nails. A fleshy spout turns with the aim; the sac swells with each bud this rite.
+    brood(g, a, t, f, st) {
+      disc(g, 40, null, '#b38a3a', 5);
+      for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * TAU / 4 + TAU / 8); rrg(g, 34, -4, 9, 8, 2); g.fillStyle = '#8a6a2a'; g.fill(); g.restore(); }
+      g.save(); g.rotate(a); g.translate(-st.recoil * 4, 0);
+      g.beginPath(); g.moveTo(20, -10); g.quadraticCurveTo(38, -9, 47, -5); g.quadraticCurveTo(50, 0, 47, 5); g.quadraticCurveTo(38, 9, 20, 10); g.closePath();
+      g.fillStyle = barrelGrad(g, 10, '#5e1e1a', '#f6d2c8', '#b9645c', '#5e1e1a'); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#3e1614'; g.stroke();
+      g.beginPath(); g.ellipse(47, 0, 2.8, 6, 0, 0, TAU); g.fillStyle = '#3e1614'; g.fill();
+      g.restore();
+      const sw = 1 + Math.min(8, st.buds || 0) * .012 + (reduceMotion ? 0 : .035 * Math.sin(t * 2));
+      g.save(); g.scale(sw, sw);
+      const sg = g.createRadialGradient(-8, -10, 3, 0, 0, 31); sg.addColorStop(0, 'rgba(255,236,230,.95)'); sg.addColorStop(.55, 'rgba(214,128,118,.85)'); sg.addColorStop(1, 'rgba(110,34,30,.95)');
+      g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.fillStyle = sg; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#5e1e1a'; g.stroke();
+      [[-9, -6, 0], [8, -9, 1], [10, 8, 2], [-6, 10, 3], [0, 0, 1]].forEach(([x, y, c]) => { g.globalAlpha = .55; drawEgg(g, x, y, 5.5, COLORS[c].fill); g.globalAlpha = 1; });
+      g.strokeStyle = 'rgba(120,30,26,.55)'; g.lineWidth = 1;
+      for (let i = 0; i < 5; i++) { const an = i * 1.3 + .4; g.beginPath(); g.moveTo(Math.cos(an) * 29, Math.sin(an) * 29); g.quadraticCurveTo(Math.cos(an + .3) * 18, Math.sin(an + .3) * 18, Math.cos(an + .6) * 9, Math.sin(an + .6) * 9); g.stroke(); }
+      g.restore();
+      for (let i = 0; i < 10; i++) {
+        const an = i * TAU / 10;
+        g.beginPath(); g.moveTo(Math.cos(an) * 38, Math.sin(an) * 38); g.lineTo(Math.cos(an) * 29, Math.sin(an) * 29); g.lineWidth = 1.6; g.strokeStyle = '#3a3430'; g.stroke();
+        disc2(g, Math.cos(an) * 38, Math.sin(an) * 38, 2.3, f >= 1 ? '#ffe9a8' : '#c9a24a', '#3a2c0c');
+      }
+    },
+    // Writ Press: a square frame of iron with bone posts, a screw with a turning handle, and a platen carved with the
+    // gods' faces. It casts its stones from a roll of vellum sealed in red wax.
+    press(g, a, t, f, st) {
+      rrg(g, -37, -37, 74, 74, 8); g.fillStyle = metal(g, 40, '#7a7068', '#3a3430', '#141210'); g.fill(); g.lineWidth = 2; g.strokeStyle = '#0c0b0a'; g.stroke();
+      for (const [x, y] of [[-30, -30], [30, -30], [30, 30], [-30, 30]]) disc2(g, x, y, 5, '#efe3c6', '#5a4a32');
+      disc(g, 24, metal(g, 24, '#d8c49a', '#8a7350', '#2a2014'), '#1a140c', 1.5);
+      g.strokeStyle = 'rgba(42,32,20,.7)'; g.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * TAU / 3); g.beginPath(); g.arc(0, -15, 4.5, 0, Math.PI); g.stroke(); g.beginPath(); g.arc(-2, -18, .9, 0, TAU); g.arc(2, -18, .9, 0, TAU); g.fillStyle = 'rgba(42,32,20,.8)'; g.fill(); g.restore(); }
+      g.save(); g.rotate(a); g.translate(-st.recoil * 4, 0);
+      rrg(g, 10, -8, 36, 16, 7); g.fillStyle = barrelGrad(g, 8, '#8a7350', '#fff6e0', '#e8dcc0', '#8a7350'); g.fill(); g.lineWidth = 1; g.strokeStyle = '#5a4a32'; g.stroke();
+      g.strokeStyle = 'rgba(90,74,50,.5)'; for (const x of [18, 24, 40]) { g.beginPath(); g.moveTo(x, -7); g.lineTo(x, 7); g.stroke(); }
+      g.beginPath(); g.arc(31, 0, 5.5, 0, TAU); g.fillStyle = '#a3241c'; g.fill(); g.strokeStyle = '#4a0c08'; g.stroke();
+      g.beginPath(); g.moveTo(31, 5); g.lineTo(28, 13); g.moveTo(31, 5); g.lineTo(34, 13); g.lineWidth = 1.6; g.strokeStyle = '#a3241c'; g.stroke();
+      g.restore();
+      g.save(); g.rotate(t * .5);
+      g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = '#2a2420'; g.beginPath(); g.moveTo(-17, 0); g.lineTo(17, 0); g.stroke();
+      for (const x of [-17, 17]) disc2(g, x, 0, 3.4, '#efe3c6', '#5a4a32');
+      g.restore();
+      disc(g, 8, metal(g, 8, '#c9c1b3', '#5a524a', '#1a1816'), '#0c0b0a', 1.2);
+      g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,107,${.8 + .2 * Math.sin(t * 8)})` : `rgba(230,194,90,${.25 + .6 * f})`; g.fill();
+    },
+    // Bone Mortar: a stubby blasting mortar on a tripod of bone, its tube banded with prayer wheels; a gland at its base
+    // sweats the propellant, and the muzzle glows when a Shell is armed.
+    mortar(g, a, t, f, st) {
+      for (let i = 0; i < 3; i++) {
+        g.save(); g.rotate(i * TAU / 3 + .5);
+        g.beginPath(); g.moveTo(10, -3); g.lineTo(38, -2); g.lineTo(38, 2); g.lineTo(10, 3); g.closePath(); g.fillStyle = '#e8dcc6'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#5a4a32'; g.stroke();
+        disc2(g, 38, 0, 4.2, '#f3ead8', '#5a4a32'); disc2(g, 10, 0, 3.6, '#f3ead8', '#5a4a32');
         g.restore();
       }
-      g.beginPath(); g.arc(0, 0, 33.5, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-      g.lineWidth = 3; g.strokeStyle = f >= 1 ? `rgba(255,214,200,${.75 + .25 * Math.sin(t * 8)})` : '#e79a8a'; g.stroke();
-      // the gullet toward the aim, ringed with cartilage
-      g.save(); g.rotate(a); g.translate(-st.recoil * 4, 0);
-      g.beginPath(); g.moveTo(10, -10); g.quadraticCurveTo(30, -12, 46, -9); g.lineTo(46, 9); g.quadraticCurveTo(30, 12, 10, 10); g.closePath();
-      g.fillStyle = barrelGrad(g, 12, '#3d1210', '#f3cfc4', '#b5574c', '#3d1210'); g.fill();
-      g.lineWidth = 1.2; g.strokeStyle = '#2a0c0a'; g.stroke();
-      for (const x of [20, 28, 36]) { g.beginPath(); g.moveTo(x, -10.5); g.lineTo(x, 10.5); g.lineWidth = 2; g.strokeStyle = 'rgba(239,230,210,.75)'; g.stroke(); }
-      g.beginPath(); g.ellipse(46, 0, 4, 9.5, 0, 0, TAU);
-      g.fillStyle = st.armed ? `rgba(255,190,170,${.7 + .3 * Math.sin(t * 10)})` : '#1a0605'; g.fill();
-      g.lineWidth = 2; g.strokeStyle = '#d98a7a'; g.stroke();
+      const gl = 1 + (reduceMotion ? 0 : .07 * Math.sin(t * 3));
+      g.save(); g.scale(gl, gl);
+      const gg = g.createRadialGradient(-3, -3, 2, 0, 0, 18); gg.addColorStop(0, '#f6e0b0'); gg.addColorStop(.6, '#c98a4a'); gg.addColorStop(1, '#5a2e10');
+      g.beginPath(); g.arc(0, 0, 18, 0, TAU); g.fillStyle = gg; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#3a1c08'; g.stroke();
       g.restore();
-      // the throat, swallowing in waves
-      const spd = st.armed ? 9 : 2 + f * 3, w = Math.sin(t * spd) * 1.5;
-      const th = g.createRadialGradient(0, 0, 2, 0, 0, 17 + w);
-      th.addColorStop(0, '#120303'); th.addColorStop(.7, '#4a0f0c'); th.addColorStop(1, '#8a2f28');
-      g.beginPath(); g.arc(0, 0, 17 + w, 0, TAU); g.fillStyle = th; g.fill();
-      for (let k = 0; k < 2; k++) {
-        const ph = (t * spd * .25 + k * .5) % 1;
-        g.beginPath(); g.arc(0, 0, 17 * (1 - ph), 0, TAU); g.lineWidth = 1.2; g.strokeStyle = `rgba(243,207,196,${.35 * ph})`; g.stroke();
-      }
-      // swallowed stones wait in the throat
-      const tq = st.throat || [];
-      tq.forEach((it, i) => {
-        const an = -t * .8 + i * TAU / Math.max(1, tq.length), r = tq.length > 1 ? 7 : 0, sz = 11;
-        if (it.color != null || it.kind !== 'plain') g.drawImage(sprite(it.color, it.kind), Math.cos(an) * r - sz / 2, Math.sin(an) * r - sz / 2, sz, sz);
-      });
-    },
-    // The Thrall (12.12.2026): a lean body bred for display, seen from above: pale shoulders crossed by a harness,
-    // a gold collar whose ring of light brightens with the streak, and a slender arm that offers the stone. The ring's
-    // arc shows the seconds left to keep the streak alive; it blazes gold during a Flourish.
-    thrall(g, a, t, f, st) {
-      if (st.flourish) {
-        const au = g.createRadialGradient(0, 0, 26, 0, 0, 60);
-        au.addColorStop(0, `rgba(255,217,168,${.45 + .15 * Math.sin(t * 7)})`); au.addColorStop(1, 'rgba(255,217,168,0)');
-        g.fillStyle = au; g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill();
-      }
-      g.save(); g.rotate(a);
-      // shoulders: an oval across the aim, and the arm along it
-      g.beginPath(); g.ellipse(-4, 0, 22, 38, 0, 0, TAU);
-      const sk = g.createLinearGradient(-26, -38, 18, 38); sk.addColorStop(0, '#fbf3ea'); sk.addColorStop(.5, '#d9c4b4'); sk.addColorStop(1, '#6e5646');
-      g.fillStyle = sk; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#2c211b'; g.stroke();
-      // the harness: two straps crossing the back, riveted in gold
-      for (const sgn of [-1, 1]) {
-        g.beginPath(); g.moveTo(-22, sgn * -26); g.lineTo(14, sgn * 26); g.lineWidth = 5; g.strokeStyle = '#3a2a20'; g.stroke();
-        for (const u of [.2, .5, .8]) { g.beginPath(); g.arc(-22 + 36 * u, sgn * (-26 + 52 * u), 1.6, 0, TAU); g.fillStyle = '#e6c25a'; g.fill(); }
-      }
-      // the arm
-      g.translate(-st.recoil * 5, 0);
-      g.beginPath(); g.moveTo(12, -6); g.quadraticCurveTo(32, -5, 46, -4); g.lineTo(46, 4); g.quadraticCurveTo(32, 5, 12, 6); g.closePath();
-      g.fillStyle = barrelGrad(g, 6, '#6e5646', '#fbf3ea', '#d9c4b4', '#6e5646'); g.fill(); g.lineWidth = 1.1; g.strokeStyle = '#2c211b'; g.stroke();
-      g.fillStyle = '#e6c25a'; g.fillRect(36, -5.5, 4, 11);
+      for (let i = 0; i < 3; i++) { const ph = (t * .6 + i / 3) % 1, an = i * 2.1 + 1; g.beginPath(); g.arc(Math.cos(an) * (12 + ph * 8), Math.sin(an) * (12 + ph * 8), 1.6 * (1 - ph) + .4, 0, TAU); g.fillStyle = `rgba(246,224,176,${.8 * (1 - ph)})`; g.fill(); }
+      g.save(); g.rotate(a); g.translate(-st.recoil * 6, 0);
+      rrg(g, 4, -13, 34, 26, 8); g.fillStyle = barrelGrad(g, 13, '#2a2218', '#d8ccb4', '#8a7a62', '#2a2218'); g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#141008'; g.stroke();
+      for (const x of [12, 24]) { rrg(g, x, -15, 6, 30, 2); g.fillStyle = '#e6c25a'; g.fill(); g.strokeStyle = '#6e4c08'; g.lineWidth = .8; g.stroke(); g.fillStyle = '#6e4c08'; for (let k = -2; k <= 2; k++) g.fillRect(x + 1, k * 5.5 - .6, 4, 1.2); }
+      g.beginPath(); g.ellipse(38, 0, 4.5, 13, 0, 0, TAU); g.fillStyle = '#3a3024'; g.fill(); g.strokeStyle = '#141008'; g.stroke();
+      g.beginPath(); g.ellipse(38.5, 0, 3, 10, 0, 0, TAU); g.fillStyle = st.shell ? `rgba(255,207,74,${.7 + .3 * Math.sin(t * 10)})` : '#0c0905'; g.fill();
       g.restore();
-      // the collar and its ring of light
-      disc(g, 16, '#1e1510', '#e6c25a', 2.5);
-      const glow = Math.min(1, (st.streak || 0) / THRALL_CAP);
-      const rg = g.createRadialGradient(0, 0, 2, 0, 0, 13);
-      rg.addColorStop(0, `rgba(255,236,200,${.35 + .6 * glow})`); rg.addColorStop(1, `rgba(255,170,90,${.1 + .4 * glow})`);
-      g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fillStyle = rg; g.fill();
-      if (st.streak > 0 || st.flourish) {
-        g.beginPath(); g.arc(0, 0, 20, -Math.PI / 2, -Math.PI / 2 + (st.window || 0) * TAU);
-        g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = st.flourish ? '#ffd27a' : '#ffd9a8'; g.stroke();
-      }
-      g.beginPath(); g.arc(0, 0, 25.5, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-      g.lineWidth = 2.5; g.strokeStyle = f >= 1 ? `rgba(255,217,168,${.75 + .25 * Math.sin(t * 8)})` : '#b08a6a'; g.stroke();
-      if (st.streak > 0) {
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 10px Tektur, Impact, sans-serif';
-        g.lineWidth = 3; g.strokeStyle = 'rgba(20,12,8,.9)'; g.strokeText('+' + st.streak, 0, .5);
-        g.fillStyle = '#fff3dc'; g.fillText('+' + st.streak, 0, .5);
-      }
+      g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,107,${.8 + .2 * Math.sin(t * 8)})` : `rgba(201,138,74,${.3 + .6 * f})`; g.fill();
     },
-    // A jade ledger strung with gold beads that click along as it keeps count, and a jade spout.
-    tally(g, a, t, f, st) {
-      const jg = g.createLinearGradient(-38, -38, 38, 38); jg.addColorStop(0, '#8ee6bb'); jg.addColorStop(.5, '#2f9c6c'); jg.addColorStop(1, '#0d3b28');
-      rrg(g, -36, -36, 72, 72, 9); g.fillStyle = jg; g.fill(); g.lineWidth = 2; g.strokeStyle = '#06261a'; g.stroke();
-      rrg(g, -31, -31, 62, 62, 6); g.lineWidth = 1.2; g.strokeStyle = 'rgba(220,255,240,.35)'; g.stroke();
-      for (let row = 0; row < 4; row++) {
-        const y = -21 + row * 14;
-        g.beginPath(); g.moveTo(-28, y); g.lineTo(28, y); g.lineWidth = 1; g.strokeStyle = 'rgba(6,38,26,.85)'; g.stroke();
-        const split = Math.floor((t * .8 + row * 1.37) % 6);
-        for (let k = 0; k < 5; k++) {
-          const x = k < split ? -25 + k * 5.4 : 25 - (4 - k) * 5.4;
-          g.beginPath(); g.arc(x, y, 2.6, 0, TAU); g.fillStyle = '#e6c25a'; g.fill(); g.lineWidth = .8; g.strokeStyle = '#6e4c08'; g.stroke();
-        }
-      }
-      disc(g, 15, '#0d3b28', '#8ee6bb', 1.2);
+    // Lamprey: a muscular stalk sheathed in hammered gold, hung with prayer beads, ending in a ring of rasping teeth
+    // that turns as it waits and quickens as Frenzy charges.
+    lamprey(g, a, t, f, st) {
+      disc(g, 40, metal(g, 40, '#6e3a34', '#3a1614', '#140606'), '#0a0303', 2);
+      for (let i = 0; i < 18; i++) { const an = i * TAU / 18 + t * .2; disc2(g, Math.cos(an) * 35, Math.sin(an) * 35, 2.6, i % 6 ? '#c9a24a' : '#9c3a2c', '#3a1c08'); }
       g.save(); g.rotate(a); g.translate(-st.recoil * 5, 0);
-      rrg(g, 8, -9, 40, 18, 5); g.fillStyle = barrelGrad(g, 9, '#0d3b28', '#bdf5d9', '#2f9c6c', '#0d3b28'); g.fill();
-      g.lineWidth = 1.2; g.strokeStyle = '#06261a'; g.stroke();
-      g.fillStyle = '#e6c25a'; g.fillRect(17, -9, 3, 18); g.fillRect(40, -9, 3, 18);
-      g.beginPath(); g.ellipse(48, 0, 2.6, 8, 0, 0, TAU); g.fillStyle = '#06261a'; g.fill();
+      for (let i = 0; i < 4; i++) { const x = 6 + i * 9; rrg(g, x, -9 + i * .6, 10, 18 - i * 1.2, 4); g.fillStyle = barrelGrad(g, 9, '#5e1e1a', '#e8a898', '#a8544c', '#5e1e1a'); g.fill(); g.lineWidth = 1; g.strokeStyle = '#3a0c08'; g.stroke(); }
+      g.fillStyle = '#e6c25a'; g.fillRect(14, -9.5, 3, 19); g.fillRect(32, -8.5, 3, 17);
+      g.beginPath(); g.arc(46, 0, 9, 0, TAU); g.fillStyle = '#2a0808'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#c9a24a'; g.stroke();
+      g.save(); g.translate(46, 0); g.rotate(t * (1 + 3 * f)); g.fillStyle = '#f3e6c8';
+      for (let i = 0; i < 9; i++) { g.rotate(TAU / 9); g.beginPath(); g.moveTo(8, -1.8); g.lineTo(3.5, 0); g.lineTo(8, 1.8); g.closePath(); g.fill(); }
       g.restore();
+      g.restore();
+      disc(g, 15, metal(g, 15, '#f0d68a', '#8a6a2a', '#2a1808'), '#1a0e04', 1.3);
+      g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,170,150,${.8 + .2 * Math.sin(t * 8)})` : `rgba(200,90,80,${.3 + .6 * f})`; g.fill();
     },
-    // A jade bowl of the gods' ichor. The pool swells and brightens as it charges; the lip pours toward the aim.
-    vessel(g, a, t, f, st) {
-      disc(g, 40, metal(g, 40, '#c8fff0', '#3a9a72', '#123f2d'), '#06261a', 2);
-      for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * TAU / 16 + .1); g.fillStyle = 'rgba(6,38,26,.55)'; g.fillRect(33.5, -1.2, 5, 2.4); g.restore(); }
-      g.save(); g.rotate(a); g.translate(-st.recoil * 3, 0);
-      g.beginPath(); g.moveTo(24, -13); g.quadraticCurveTo(44, -10, 50, -3.5); g.lineTo(50, 3.5); g.quadraticCurveTo(44, 10, 24, 13); g.closePath();
-      g.fillStyle = barrelGrad(g, 13, '#123f2d', '#c8fff0', '#3a9a72', '#123f2d'); g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#06261a'; g.stroke();
-      g.beginPath(); g.moveTo(28, 0); g.lineTo(48, 0); g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = `rgba(127,245,228,${.3 + .6 * f})`; g.stroke();
-      g.restore();
-      disc(g, 30, '#0a1a14', '#0d3b28', 2);
-      const pr = 8 + 19 * Math.max(.1, f);
-      const ig = g.createRadialGradient(0, 0, 1, 0, 0, pr);
-      ig.addColorStop(0, f >= 1 ? `rgba(235,255,250,${.85 + .15 * Math.sin(t * 6)})` : '#bffcf3'); ig.addColorStop(.5, '#46d6c2'); ig.addColorStop(1, 'rgba(90,60,200,.9)');
-      g.beginPath();
-      for (let i = 0; i <= 24; i++) { const an = i / 24 * TAU, rr = pr + Math.sin(an * 5 + t * 3) * 1.2; g[i ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); }
-      g.closePath(); g.fillStyle = ig; g.fill();
-      g.save(); g.rotate(t * 1.2); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, pr * .55, 0, Math.PI * .9); g.stroke(); g.restore();
-      g.lineWidth = 1;
-      for (let i = 0; i < 5; i++) {
-        const ph = (t * .8 + i * .37) % 1, an = i * 2.3, rr = pr * .7 * ph;
-        g.beginPath(); g.arc(Math.cos(an) * rr, Math.sin(an) * rr, 1 + ph * 1.5, 0, TAU); g.strokeStyle = `rgba(255,255,255,${.6 * (1 - ph)})`; g.stroke();
+    // Prayer Wheel: a drum of six chambers, each a little reliquary window, turning on a pillar. Two grafted hands grip
+    // it; the chamber at the beaten-gold muzzle is the loaded one, and the drum spins round as it reloads.
+    wheel(g, a, t, f, st) {
+      disc(g, 40, metal(g, 40, '#8a6a3a', '#4a3216', '#1a1006'), '#0c0804', 2);
+      for (const sy of [-1, 1]) { // the grafted hands, at the drum's flanks
+        g.save(); g.rotate(a + sy * Math.PI / 2);
+        g.beginPath(); g.ellipse(39, 0, 7, 5.5, 0, 0, TAU); g.fillStyle = '#e8c8b4'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#6e4038'; g.stroke();
+        for (const fy of [-3.2, -1, 1.2, 3.4]) { g.beginPath(); g.moveTo(34, fy); g.lineTo(30.5, fy * .9); g.lineWidth = 2; g.strokeStyle = '#e8c8b4'; g.stroke(); }
+        g.beginPath(); g.arc(44, 0, 2.4, 0, TAU); g.fillStyle = '#9c4a3c'; g.fill();
+        g.restore();
       }
+      g.save(); g.rotate(a + (st.spin || 0) * TAU);
+      for (let i = 0; i < 6; i++) {
+        const an = i * TAU / 6, x = Math.cos(an) * 30, y = Math.sin(an) * 30;
+        g.beginPath(); g.arc(x, y, 8.5, 0, TAU); g.fillStyle = '#1a1006'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#e6c25a'; g.stroke();
+        g.save(); g.translate(Math.cos(an + TAU / 12) * 34, Math.sin(an + TAU / 12) * 34); g.rotate(an); g.fillStyle = 'rgba(230,194,90,.8)'; g.fillRect(-1, -3, 2, 6); g.restore();
+      }
+      g.restore();
+      g.save(); g.rotate(a); g.translate(-st.recoil * 3, 0);
+      g.beginPath(); g.moveTo(36, -7); g.lineTo(48, -5); g.lineTo(48, 5); g.lineTo(36, 7); g.closePath();
+      g.fillStyle = barrelGrad(g, 7, '#6e4c08', '#fff3c4', '#e6c25a', '#6e4c08'); g.fill(); g.lineWidth = 1; g.strokeStyle = '#3a2808'; g.stroke();
+      g.restore();
+      disc(g, 15, metal(g, 15, '#f3dc94', '#9a6a2a', '#2e1c0a'), '#1a1006', 1.3);
+      g.save(); g.rotate(-t * .6); g.strokeStyle = 'rgba(46,28,10,.75)'; g.lineWidth = 1;
+      for (let i = 0; i < 6; i++) { g.rotate(TAU / 6); g.beginPath(); g.moveTo(4, 0); g.lineTo(12, 0); g.stroke(); }
+      g.restore();
+      g.beginPath(); g.arc(0, 0, 3.5, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,107,${.8 + .2 * Math.sin(t * 8)})` : `rgba(230,194,90,${.25 + .6 * f})`; g.fill();
     },
   };
+  function disc2(g, x, y, r, fill, stroke) {
+    g.beginPath(); g.arc(x, y, r, 0, TAU);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.lineWidth = 1; g.strokeStyle = stroke; g.stroke(); }
+  }
+  function drawEgg(g, x, y, r, fill) {
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = fill; g.fill();
+    g.beginPath(); g.arc(x - r * .35, y - r * .35, r * .35, 0, TAU); g.fillStyle = 'rgba(255,255,255,.5)'; g.fill();
+  }
 
   function drawShooter() {
     const f = powerFrac();
     const t = performance.now() / 1000;
-    // The power's charge rings the officiant on its dais. Alex, 12.12.2026: no panel button, so a ready power must be
+    // The power's charge rings the engine on its dais. Alex, 12.12.2026: no panel button, so a ready power must be
     // hard to miss: the ring glows and throbs, light spills around the dais, and a label over it names the power and
     // says to tap. An armed power (Regurgitate, Audit) says so in the same place.
     if (shooter.power && state !== 'title') {
@@ -3425,11 +3529,9 @@
       ctx.restore();
     }
     ctx.save(); ctx.translate(CX, CY);
-    RIGS[shooter.id](ctx, aim, t, f, { recoil, armed: grabArmed, still: stillT > 0 && state === 'play', clock: clockT,
-      slack: state === 'play' && inSlack(), throat: queue.filter(it => it.spat).slice(0, 3), audit: auditArmed,
-      streak: streakLive() ? streak : 0, window: flourishT > 0 ? 1 : streakLost() ? 0 : Math.max(0, 1 - streakT / THRALL_WINDOW), flourish: flourishT > 0 });
+    RIGS[shooter.id](ctx, aim, t, f, { recoil, flare: flareT > 0 && state === 'play', buds, spin: wheelT > 0 ? 1 - wheelT / WHEEL_RELOAD : 0, shell: shellArmed });
     ctx.restore();
-    // the label over the officiant, drawn over the rig so the barrel never hides it
+    // the label over the engine, drawn over the rig so the barrel never hides it
     if (shooter.power && state === 'play' && (powerReady() || powerArmed())) {
       const armed = powerArmed();
       const name = shooter.power.name.toUpperCase();
@@ -3446,13 +3548,10 @@
     // ambient flourishes while a power is ready
     if (f >= 1 && state === 'play' && !reduceMotion && Math.random() < .25) {
       const mx = CX + Math.cos(aim) * 50, my = CY + Math.sin(aim) * 50;
-      if (shooter.id === 'mouth') parts.push({ x: mx, y: my, vx: (Math.random() - .5) * 30, vy: -30 - Math.random() * 30, life: .5, t: 0, color: '#7ff5e4', r: 1.4, g: -20, shard: false, rot: 0, vr: 0 });
-      if (shooter.id === 'vessel') parts.push({ x: CX + (Math.random() - .5) * 30, y: CY - 10, vx: (Math.random() - .5) * 20, vy: -40, life: .6, t: 0, color: '#bffcf3', r: 1.6, g: -10, shard: false, rot: 0, vr: 0 });
     }
     const tr = tipRadius(shooter.id);
     const tx = CX + Math.cos(aim) * tr, ty = CY + Math.sin(aim) * tr;
-    if (grabArmed) drawMarble(tx, ty, null, 'hook');
-    else if (queue[0]) {
+    if (queue[0]) {
       const it = resolveMirror(queue[0]);
       drawMarble(tx, ty, it.color, it.kind);
     }
@@ -3477,8 +3576,13 @@
         outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8, '#ece3d2', 3); ctx.globalAlpha = 1;
       }
     }
-    // With sight bought, the next stone waits in a flesh socket at the officiant's back, opposite its aim.
-    if (ahead() > 0 && queue[1]) {
+    // The Prayer Wheel: the other stones of the load wait in its chambers, around the drum.
+    if (isWheel()) {
+      const spin = wheelT > 0 ? (1 - wheelT / WHEEL_RELOAD) * TAU : 0;
+      for (let i = 1; i < WHEEL_N; i++) if (queue[i]) { const an = aim + i * TAU / WHEEL_N + spin; drawMarble(CX + Math.cos(an) * 30, CY + Math.sin(an) * 30, queue[i].color, queue[i].kind, .5); }
+    }
+    // With sight bought, the next stone waits in a flesh socket at the engine's back, opposite its aim.
+    else if (ahead() > 0 && queue[1]) {
       const bx = CX - Math.cos(aim) * 31, by = CY - Math.sin(aim) * 31;
       ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, TAU); ctx.fillStyle = '#5a1d1a'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#c98a7a'; ctx.stroke();
@@ -3486,7 +3590,7 @@
       drawMarble(bx, by, queue[1].color, queue[1].kind, .62);
     }
   }
-  // Per-officiant burst when a stone leaves it.
+  // Per-engine burst when a stone leaves it.
   function rigFireFx() {
     recoil = 1;
     if (reduceMotion) return;
@@ -3494,27 +3598,27 @@
     const P = o => parts.push(Object.assign({ x: mx, y: my, vx: 0, vy: 0, life: .5, t: 0, color: '#fff', r: 2, g: 0, shard: false, rot: Math.random() * TAU, vr: 0 }, o));
     const rnd = () => Math.random() - .5;
     switch (shooter.id) {
-      case 'mouth':
-        for (let i = 0; i < 5; i++) P({ vx: ca * 50 + rnd() * 40, vy: sa * 50 + rnd() * 40 - 10, r: 4 + Math.random() * 3, color: 'rgba(200,190,170,.45)', g: -40, life: .7 });
-        for (let i = 0; i < 6; i++) P({ vx: ca * 220 + rnd() * 120, vy: sa * 220 + rnd() * 120, color: '#7ff5e4', r: 1.6, life: .3 });
+      case 'pit':
+        for (let i = 0; i < 5; i++) P({ vx: ca * 50 + rnd() * 40, vy: sa * 50 + rnd() * 40 - 10, r: 4 + Math.random() * 3, color: 'rgba(170,160,150,.45)', g: -40, life: .7 });
+        for (let i = 0; i < 6; i++) P({ vx: ca * 220 + rnd() * 120, vy: sa * 220 + rnd() * 120, color: '#ffcf7a', r: 1.6, life: .3 });
         break;
-      case 'lattice':
-        for (let i = 0; i < 8; i++) { const d = rnd() * 1.4; P({ vx: Math.cos(aim + d) * 200, vy: Math.sin(aim + d) * 200, color: i % 2 ? '#bffcf3' : '#46d6c2', r: 2, shard: true, life: .3, vr: 10 }); }
+      case 'prospector':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 120 + rnd() * 80, vy: sa * 120 + rnd() * 80, color: i % 2 ? '#ffd56b' : '#fff3c4', r: 1.5, shard: true, life: .35, vr: 10 });
         break;
-      case 'calendar':
-        for (let i = 0; i < 9; i++) P({ vx: ca * 90 + rnd() * 80, vy: sa * 90 + rnd() * 80, color: i % 3 ? '#2a2438' : '#a69cd0', r: 2.2, shard: true, g: 240, life: .6, vr: rnd() * 16 });
+      case 'brood':
+        for (let i = 0; i < 7; i++) P({ vx: ca * 70 + rnd() * 50, vy: sa * 70 + rnd() * 50, color: i % 2 ? 'rgba(246,210,200,.85)' : 'rgba(185,100,92,.85)', r: 2 + Math.random() * 2, g: 140, life: .55 });
         break;
-      case 'siphon':
-        for (let i = 0; i < 6; i++) P({ vx: ca * 70 + rnd() * 50, vy: sa * 70 + rnd() * 50, color: i % 2 ? 'rgba(243,207,196,.85)' : 'rgba(181,87,76,.85)', r: 2 + Math.random() * 2, g: 120, life: .5 });
+      case 'mortar':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 40 + rnd() * 60, vy: sa * 40 + rnd() * 60 - 30, r: 4 + Math.random() * 3, color: 'rgba(216,204,180,.45)', g: -50, life: .8 });
         break;
-      case 'thrall':
-        for (let i = 0; i < 6; i++) P({ vx: ca * 110 + rnd() * 70, vy: sa * 110 + rnd() * 70, color: i % 2 ? '#ffd9a8' : '#e6c25a', r: 1.6, shard: true, life: .4, vr: 10 });
+      case 'lamprey':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 70 + rnd() * 50, vy: sa * 70 + rnd() * 50, color: i % 2 ? 'rgba(232,168,152,.85)' : 'rgba(240,214,138,.85)', r: 1.8 + Math.random() * 1.5, g: 140, life: .5 });
         break;
-      case 'tally':
-        for (let i = 0; i < 5; i++) P({ vx: ca * 80 + rnd() * 90, vy: sa * 80 + rnd() * 90 - 40, color: '#e6c25a', r: 2.3, g: 300, life: .7 });
+      case 'wheel':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 100 + rnd() * 70, vy: sa * 100 + rnd() * 70, color: i % 2 ? '#f3dc94' : '#e6c25a', r: 1.6, shard: true, life: .4, vr: 12 });
         break;
-      case 'vessel':
-        for (let i = 0; i < 8; i++) P({ vx: ca * 60 + rnd() * 50, vy: sa * 60 + rnd() * 50, color: i % 2 ? '#7ff5e4' : '#bffcf3', r: 1.5 + Math.random() * 1.5, g: 140, life: .6 });
+      case 'press':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 90 + rnd() * 70, vy: sa * 90 + rnd() * 70, color: i % 3 ? '#efe3c6' : '#a3241c', r: 2.2, shard: true, g: 120, life: .6, vr: rnd() * 14 });
         break;
     }
   }
@@ -3525,7 +3629,7 @@
     const g = c.getContext('2d');
     g.scale(192 / 116, 192 / 116); g.translate(58, 58);
     const a = -.6, sh = SHOOTERS.find(s => s.id === id);
-    RIGS[id](g, a, 1.3, sh.power ? .7 : 0, { recoil: 0, armed: false, still: false, clock: 2 });
+    RIGS[id](g, a, 1.3, sh.power ? .7 : 0, { recoil: 0, flare: false, buds: 0 });
     const r = tipRadius(id), x = Math.cos(a) * r, y = Math.sin(a) * r;
     g.drawImage(sprite(0, 'plain'), x - SPR / 2, y - SPR / 2, SPR, SPR); g.drawImage(HL, x - SPR / 2, y - SPR / 2, SPR, SPR);
     const url = c.toDataURL();
@@ -3627,7 +3731,7 @@
 
   // ---------- Input ----------
   const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  const setAim = e => { const [x, y] = toLocal(e); if (Math.hypot(x - CX, y - CY) > 8) aim = Math.atan2(y - CY, x - CX); return [x, y]; };
+  const setAim = e => { const [x, y] = toLocal(e); aimPt = [x, y]; if (Math.hypot(x - CX, y - CY) > 8) aim = Math.atan2(y - CY, x - CX); return [x, y]; };
   const glyphUnder = (x, y) => SOCK.findIndex(k => Math.hypot(x - k.sx, y - k.sy) < 24 || Math.hypot(x - k.x, y - k.y) < 22);
   cv.addEventListener('pointermove', e => {
     if (state === 'play') {
@@ -3647,7 +3751,7 @@
     const [x, y] = toLocal(e);
     const onLauncher = Math.hypot(x - CX, y - CY) < 40;
     if (e.pointerType === 'mouse') {
-      if (onLauncher) officiantTap(); else { setAim(e); fire(); }
+      if (onLauncher) engineTap(); else { setAim(e); fire(); }
     } else {
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       cv._touch = { onLauncher, id: e.pointerId, x, y, lens: null };
@@ -3660,7 +3764,7 @@
     if (state !== 'play' || e.pointerType === 'mouse' || !t || t.id !== e.pointerId) return;
     const [x, y] = toLocal(e);
     const near = Math.hypot(x - CX, y - CY) < 40;
-    if (t.onLauncher) { if (near) officiantTap(); }
+    if (t.onLauncher) { if (near) engineTap(); }
     else if (!near) { setAim(e); fire(); }
   });
   cv.addEventListener('pointercancel', () => { cv._touch = null; });
@@ -3669,13 +3773,13 @@
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
     else if (e.key === 'x' || e.key === 'X') setAside();
-    else if (e.key === 'q' || e.key === 'Q') officiantTap();
+    else if (e.key === 'q' || e.key === 'Q') engineTap();
     else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
     else if (e.key === 'Escape' && state === 'place') endPlacing();
     else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && pauseOpen) resumePause();
     else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && state === 'play') openPause();
-    else if (/^[2-4]$/.test(e.key)) loadSlot(+e.key - 1);
+    else if (/^[2-6]$/.test(e.key)) loadSlot(+e.key - 1);
     else if ((e.key === 'f' || e.key === 'F') && fsOK) toggleFull();
   });
 
@@ -3741,8 +3845,8 @@
   $('btn-howto').addEventListener('click', () => {
     const r = $('pause-rules');
     if (!r.innerHTML) r.innerHTML = document.querySelector('#ov-title .rules').innerHTML +
-      (coarse ? '<li>Drag anywhere on the board to aim and lift to cast; the scrying glass in a corner shows where it will land. Lift over the officiant to cancel, or tap it to use its power.</li>'
-              : '<li>Click the officiant or press Q to use its power. B shows your reliquary; Esc pauses.</li>');
+      (coarse ? '<li>Drag anywhere on the board to aim and lift to cast; the scrying glass in a corner shows where it will land. Lift over the engine to cancel, or tap it to use its power.</li>'
+              : '<li>Click the engine or press Q to use its power. B shows your reliquary; Esc pauses.</li>');
     r.hidden = !r.hidden; $('btn-howto').textContent = r.hidden ? 'How to play' : 'Hide the rules';
   });
   $('btn-abandon').addEventListener('click', abandonRun);
@@ -3823,20 +3927,20 @@
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !external) openPause(); });
   resize();
-  bag = starterBag(shooter);
+  bag = starterBag();
   renderShooters(); renderSaveRow(); renderCharms(); renderQueue(); renderPower(); hud(); defaultInfo();
   requestAnimationFrame(frame);
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { ready: powerReady(), streak, auditArmed, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
+    get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: law('veil') ? L * VEIL : 0, cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; },
     step(dt) { update(dt); },
     pick(id) { pickedShooter = id; },
-    setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => officiantTap(),
+    setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => engineTap(),
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
-    setAim(a) { aim = a; }, fire, swap, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
+    setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = Math.atan2(y - CY, x - CX); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
@@ -3844,7 +3948,7 @@
     // the content tables with their in-game text, for tools/content.js (the README's content list)
     tables: () => ({
       minerals: COLORS.map(c => c.name),
-      officiants: SHOOTERS.map(s => ({ name: s.name, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      engines: SHOOTERS.map(s => ({ name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
       stones: Object.entries(KINDS).map(([k, v]) => ({ name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
       instruments: Object.keys(CHARMS).map(k => ({ name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
