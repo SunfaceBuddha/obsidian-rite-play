@@ -300,6 +300,12 @@
   .ico .bun { width: 86%; height: 72%; border-radius: 4px; border: 2px solid currentColor; box-sizing: border-box; position: relative; }
   .ico .bun::after { content: ''; position: absolute; left: 50%; top: 50%; width: 36%; height: 44%; transform: translate(-50%, -50%); border-radius: 50%; background: currentColor; }
   .ico .bn { font-size: 1.3em; color: var(--accent-hi); }
+  /* a god's mark (19.12.2026): a badge on a ware's icon, or inline beside a name */
+  .ico { position: relative; }
+  .gm { position: absolute; left: -6px; top: -6px; width: 52%; height: 52%; border-radius: 50%; background: #17121c; box-shadow: 0 0 0 1px rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
+  .gm svg { width: 70%; height: 70%; display: block; }
+  .gmi { display: inline-flex; width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: 3px; }
+  .gmi svg { width: 100%; height: 100%; display: block; }
   .shop-detail { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: rgba(25, 22, 26, .8);
     padding: clamp(5px, 1.6cqmin, 12px) clamp(7px, 2cqmin, 14px); font-size: clamp(10.5px, 3.1cqmin, 14px); line-height: 1.35; color: var(--dim); }
   .shop-detail b { color: var(--ink); }
@@ -546,6 +552,58 @@
     desc: () => `${chantWhat(z)} rise to level ${chants[z - 2] + 1}: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
     gdesc: `${chantWhat(z)} rise a level: +${CHANT_SHARDS} Shards per stone and +${CHANT_MULT[z]} Favor.`,
     avail: z === 2 ? () => false : null, act: () => { chants[z - 2]++; } };
+  // Chants by manner of break (181226-02, 19.12.2026): beside the size Chants, Chants that level how a break happens.
+  // The Cascade Chant (combos) has no god and is always offered; the others belong to a god and are offered only while
+  // you hold something of theirs. Levels start at 1 (no bonus); each level above 1 adds the bonus once more.
+  const MANNERS = {
+    cascade: { name: 'Cascade', what: 'Breaks in a combo rise', bonus: `+${CHANT_SHARDS} Shards per stone and +2 Favor per step of the combo` },
+    storm:   { name: 'Storm', god: 'elec', what: 'Arcs rise', bonus: '+15 Shards for each stone an arc strikes' },
+    ruin:    { name: 'Ruin', god: 'blast', what: 'Blasts (a Rupture’s, or a Shell’s) rise', bonus: '+10 Shards per stone' },
+    feast:   { name: 'Feast', god: 'hunger', what: 'Devouring rises', bonus: '+2 Favor for each stone an Avalanche drags along or a Lamprey eats',
+               ok: () => charms.some(c => c.key === 'avalanche') || shooter.id === 'lamprey' },
+  };
+  const MANNER_START = () => ({ cascade: 1, storm: 1, ruin: 1, feast: 1 });
+  const mlv = k => (manners[k] || 1) - 1; // levels above the first
+  for (const [k, m] of Object.entries(MANNERS)) OFFERINGS['chant_' + k] = { max: 0, type: 'chant', manner: k, name: () => `${m.name} Chant`,
+    desc: () => `${m.what} to level ${(manners[k] || 1) + 1}: ${m.bonus}, per level.`,
+    gdesc: `${m.what} a level: ${m.bonus}, per level.`,
+    avail: m.ok || (m.god ? () => holdsGod(m.god) : null), act: () => { manners[k] = (manners[k] || 1) + 1; } };
+
+  // ---------- Gods (181226-04, 191226-02) ----------
+  // Ten alien gods: six of the machine (careful setup, Shards) and four of the flesh (release, Favor). Each owns some of
+  // the stones, instruments, glyphs and engines, shown by its mark on them; ritual pieces (Votive, Omen, the Tithe ones)
+  // and plain tools belong to no god. The names are the domains for now, until the gods are named (K4).
+  const GODS = {
+    elec:   { name: 'Electricity', fam: 'machine', d: 'M9.5 1 3 9h4.5L6 15l7-9H8.5z' },
+    fire:   { name: 'Ignition',    fam: 'machine', d: 'M8 1c2 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-4 3-6 0 2 1 3 2 3 0-2 0-4 0-6z' },
+    blast:  { name: 'Explosivity', fam: 'machine', d: 'M8 0l1.5 5L14 2l-3 4.5L16 8l-5 1.5 3 4.5-4.5-3L8 16l-1.5-5L2 14l3-4.5L0 8l5-1.5L2 2l4.5 3z' },
+    cool:   { name: 'Cooling',     fam: 'machine', s: 1, d: 'M8 1v14M2 4.5l12 7M2 11.5l12-7' },
+    acid:   { name: 'Corrosion',   fam: 'machine', d: 'M6 1h4v4l4 8a1.5 1.5 0 0 1-1.3 2H3.3A1.5 1.5 0 0 1 2 13l4-8z' },
+    metal:  { name: 'Metal',       fam: 'machine', d: 'M8 1l6 3.5v7L8 15l-6-3.5v-7zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5z' },
+    hunger: { name: 'Hunger',      fam: 'flesh',   d: 'M1 3h14l-3 8-2-5-2 6-2-6-2 5z' },
+    growth: { name: 'Growth',      fam: 'flesh',   s: 1, d: 'M8 15V7m0 2C8 5 5 3 2 3c0 4 3 6 6 6m0-2c0-3 3-5 6-5 0 3-3 5-6 5' },
+    ichor:  { name: 'Ichor',       fam: 'flesh',   d: 'M8 1S3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 1 8 1z' },
+    change: { name: 'Change',      fam: 'flesh',   s: 1, d: 'M8 8a1 1 0 0 1 2 0 2 2 0 0 1-4 0 3 3 0 0 1 6 0 4 4 0 0 1-8 0 5 5 0 0 1 10 0' },
+  };
+  const GOD_HUE = { machine: '#c9d2dc', flesh: '#e7a9a0' };
+  const GOD_OF = {
+    kind: { shock: 'elec', bomb: 'blast', frost: 'cool', rewind: 'cool', glass: 'acid', steel: 'metal', anchor: 'metal', lance: 'metal',
+            seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change' },
+    charm: { conductor: 'elec', bigbang: 'blast', molasses: 'cool', haul: 'metal', pockets: 'metal', avalanche: 'hunger',
+             greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change' },
+    glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change' },
+    engine: { mortar: 'blast', prospector: 'metal', lamprey: 'hunger', brood: 'growth' },
+  };
+  const godOf = (t, k) => (GOD_OF[t] || {})[k] || null;
+  // whether you hold anything of god g: a stone in your reliquary, an instrument, a glyph, or your engine
+  const holdsGod = g => bag.some(m => godOf('kind', m.kind) === g) || charms.some(c => godOf('charm', c.key) === g)
+    || glyphs.some(x => godOf('glyph', x.key) === g) || godOf('engine', shooter.id) === g;
+  // a god's mark, as an inline SVG in its family's hue
+  const godMark = (g, cls = 'gm') => {
+    const G = GODS[g]; if (!G) return '';
+    const c = GOD_HUE[G.fam];
+    return `<i class="${cls}" title="${G.name}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${G.d}" fill-rule="evenodd" ${G.s ? `fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"` : `fill="${c}"`}/></svg></i>`;
+  };
   // The Antechamber's bundles (14.12.2026, 141226-04; Alex: stones in a stone bundle, and glyph, instrument and
   // manipulation bundles; a fifth for levels, as Balatro keeps its Planets in their own pack). Each visit draws two by
   // weight (w); opening one shows n choices, and you take one. Shaping and Hymn bundles draw an offering's type first,
@@ -1177,6 +1235,10 @@
   const isOf = id => shooter.id === id && !law('muzzle');
   let offers = [], rerollCost = 2, bagMode = 'view';
   let levels = [1, 1, 1, 1], chants = [1, 1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
+  let manners = MANNER_START(); // the Chants by manner of break (MANNERS): their levels
+  // The tally (181226-02): stones destroyed since the last cast, by breaks, arcs and bites. tollShow and tollT keep the
+  // count on screen a moment after the next cast resets it.
+  let toll = 0, tollShow = 0, tollT = 9;
   let covenants = [], covOffer = null;
   const cov = k => covenants.includes(k);
   let stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0) };
@@ -1511,10 +1573,11 @@
       }
       notes.push(['ANOINTED', '#ffd56b']);
     }
+    let struck = 0; // stones the arcs destroyed
     if (zaps && !opts.bomb) {
-      const col = opts.col;
+      const col = opts.col, arcV = 15 + 15 * mlv('storm'); // the Storm Chant: +15 a struck stone per level
       // where the lightning lands is chance: a preview counts its Shards but leaves the stones in place
-      if (DRY) { let c = 0; for (const b of balls) if (b.pos >= 0 && b.color === col) c++; shards += 15 * Math.min(zaps, c); }
+      if (DRY) { let c = 0; for (const b of balls) if (b.pos >= 0 && b.color === col) c++; shards += arcV * Math.min(zaps, c); }
       else for (let z = 0; z < zaps; z++) {
         const cands = []; balls.forEach((b, i) => { if (b.pos >= 0 && b.color === col) cands.push(i); });
         if (!cands.length) break;
@@ -1523,9 +1586,9 @@
         popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
         burst(b.x, b.y, '#fff36b', 10);
         balls.splice(i, 1);
-        shards += 15;
+        shards += arcV; struck++;
       }
-      notes.push(['ARC', '#fff36b']);
+      notes.push([mlv('storm') ? 'ARC · STORM ' + manners.storm : 'ARC', '#fff36b']);
     }
     if (has('pockets')) { shards += bag.length; fired.add('pockets'); }
     const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && core < 4 && cascade < 2));
@@ -1533,7 +1596,16 @@
       if (!willReject && core >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
       if (g.n) mult += g.n;
     }
-    if (cascade > 1) mult += cascade - 1;
+    if (cascade > 1) {
+      mult += cascade - 1;
+      // the Cascade Chant: a break in a combo gets +5 Shards a stone and +2 Favor a step of the combo, per level
+      const cl = mlv('cascade');
+      if (cl) { shards += CHANT_SHARDS * cl * n; mult += 2 * (cascade - 1) * cl; notes.push(['CASCADE · LV ' + manners.cascade, '#e9c46a']); }
+    }
+    // the Ruin Chant: a blast gets +10 Shards a stone per level
+    if (opts.bomb && mlv('ruin')) { shards += 10 * mlv('ruin') * n; notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
+    // the Feast Chant: +2 Favor for each stone an Avalanche dragged along, per level
+    if (opts.extra && mlv('feast')) { mult += 2 * mlv('feast') * opts.extra; notes.push(['FEAST +' + 2 * mlv('feast') * opts.extra, '#f0d68a']); }
     const col = opts.bomb ? null : opts.col;
     if (col != null && levels[col] > 1 && !law('leveller')) mult += LEVEL_MULT * (levels[col] - 1);
     const csz = opts.bomb ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
@@ -1595,7 +1667,7 @@
     if (csz >= 2 && !rejected) { (stats.sizes ||= [0, 0, 0, 0, 0])[csz - 2]++; }
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
-    if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + n * (cov('fervor') ? 1.25 : 1));
+    destroyed(n + struck);
     stats.zones[Math.max(0, Math.min(9, mid.pos / L * 10 | 0))]++;
 
     // ---- effects ----
@@ -1911,7 +1983,7 @@
     const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
     if (isWheel()) shot.turn = turnId;
     shots.push(shot);
-    cascade = 0;
+    cascade = 0; toll = 0;
     cool = .16;
     rigFireFx();
     if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
@@ -2029,6 +2101,14 @@
     }
     return k;
   }
+  // Destruction (181226-02): every stone destroyed, by a break, an arc or a bite, charges the engine and counts in the
+  // tally of the cast. (Before, only the stones of a break charged it.)
+  function destroyed(k) {
+    if (DRY || !k) return;
+    toll += k; tollShow = toll; tollT = 0;
+    stats.bestToll = Math.max(stats.bestToll || 0, toll);
+    if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + k * (cov('fervor') ? 1.25 : 1));
+  }
   // The Lamprey: on each heartbeat every latched stone eats the stone touching it, toward the altar if it can, else
   // behind it, using a bite; a Frenzy eats on both sides at once, free. Latched stones and Obsidian are not eaten.
   function feed(both) {
@@ -2045,7 +2125,7 @@
         if (!both) { b.latch--; break; }
       }
     }
-    if (ate) { fed += ate * FED_FAVOR; floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
+    if (ate) { destroyed(ate); fed += ate * (FED_FAVOR + 2 * mlv('feast')); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
     return ate;
   }
   // The Brood Sac: a raw stone of b's mineral buds behind it, so everything from b on moves up a stone.
@@ -2122,7 +2202,7 @@
   function saveRun(at) {
     if (!store) return;
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge, shell: shellArmed,
-      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, covenants, covOffer, maxGlyphs,
+      bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, manners, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
       runOverseers, ovBag, stats };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
@@ -2147,7 +2227,7 @@
     d.bag = d.bag.map(known); d.reserve = (d.reserve || []).map(known);
     if (d.bundle) { d.bundle = d.bundle.filter(keep); if (!d.bundle.length) d.bundle = null; }
     if (d.rite && !OFFERINGS[d.rite.key]) d.rite = null;
-    bag = d.bag; reserve = d.reserve; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
+    bag = d.bag; reserve = d.reserve; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; manners = { ...MANNER_START(), ...(d.manners || {}) }; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
@@ -2189,7 +2269,7 @@
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
-    levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
+    levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
     startRound();
   }
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
@@ -2223,7 +2303,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
-    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0;
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9;
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -2555,7 +2635,7 @@
       const c = charms[i];
       if (!c) { html += '<div class="charm empty">empty</div>'; continue; }
       const tag = c.color != null ? `<span class="tag" style="background:${COLORS[c.color].fill}"></span>` : '';
-      html += `<div class="charm${off(i) ? ' silenced' : ''}${shopSel === 'c' + i ? ' sel' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}${esc(charmName(c))}</div>`;
+      html += `<div class="charm${off(i) ? ' silenced' : ''}${shopSel === 'c' + i ? ' sel' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}${godMark(godOf('charm', c.key), 'gmi')}${esc(charmName(c))}</div>`;
     }
     el.innerHTML = html;
   }
@@ -2571,13 +2651,15 @@
   // you hold), 'g<i>' (a glyph you set), 'v<key>' (a boon you hold) or 'n' (the next rite); null shows the default.
   const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#3cc9b5', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff' };
   function wareIcon(o) {
-    if (o.type === 'glyph') return `<span class="ico"><i class="gl" style="background:${GLYPHS[o.key].color}"></i></span>`;
-    if (o.type === 'charm') return `<span class="ico"><i class="ins" style="${o.color != null ? 'border-color:' + COLORS[o.color].fill : ''}"><b style="${o.color != null ? 'background:' + COLORS[o.color].fill : ''}"></b></i></span>`;
+    if (o.type === 'glyph') return `<span class="ico"><i class="gl" style="background:${GLYPHS[o.key].color}"></i>${godMark(godOf('glyph', o.key))}</span>`;
+    if (o.type === 'charm') return `<span class="ico"><i class="ins" style="${o.color != null ? 'border-color:' + COLORS[o.color].fill : ''}"><b style="${o.color != null ? 'background:' + COLORS[o.color].fill : ''}"></b></i>${godMark(godOf('charm', o.key))}</span>`;
     if (o.type === 'bundle') return o.bt === 'stone' ? `<span class="ico"><img src="${spriteURL(2, 'plain')}" alt=""></span>`
       : `<span class="ico" style="color:${BUNDLE_HUE[o.bt] || ACC}"><i class="bun"></i></span>`;
     return '<span class="ico"><span class="bn">✦</span></span>';
   }
   const wareKind = o => o.type === 'glyph' ? 'Glyph' : o.type === 'charm' ? 'Instrument' : o.type === 'bundle' ? 'Bundle' : 'Boon';
+  // ' · <mark> God' for the detail panel's kind line, if the piece belongs to a god
+  const godTag = (t, k) => { const g = godOf(t, k); return g ? ` · ${godMark(g, 'gmi')}${GODS[g].name}` : ''; };
   const wareName = o => o.type === 'glyph' ? glyphName(o) : o.type === 'charm' ? charmName(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).short : COVENANTS[o.key].name;
   // Whether a ware can be bought now, and if not, why.
   function wareBlock(o) {
@@ -2600,12 +2682,12 @@
       const desc = o.type === 'glyph' ? glyphDesc(o) : o.type === 'charm' ? charmDesc(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).desc
         : COVENANTS[o.key].desc + ` Offered through ${OVERSEERS[covOffer.by].name}; it lasts the rest of the harvest.`;
       const where = o.type === 'charm' ? 'to your instruments' : o.type === 'glyph' ? 'to a socket' : 'up onto the Antechamber';
-      return `<span class="dk">${wareKind(o)}</span><br><b>${esc(o.type === 'bundle' ? BUNDLES[o.bt].name : wareName(o))}</b>: ${esc(desc)}${kindNote(desc)}
+      return `<span class="dk">${wareKind(o)}${o.type === 'glyph' || o.type === 'charm' ? godTag(o.type, o.key) : ''}</span><br><b>${esc(o.type === 'bundle' ? BUNDLES[o.bt].name : wareName(o))}</b>: ${esc(desc)}${kindNote(desc)}
         <div class="acts"><button data-act="buy" ${why ? 'disabled' : ''}>${why || verb + ' ' + FAV + o.cost}</button>${why ? '' : `<span class="hint">or drag it ${where}</span>`}</div>`;
     }
     if (k === 'n') return $('shop-next').dataset.full || '';
-    if (k && k[0] === 'c') { const it = ownedItem(k); if (it) return `<span class="dk">Your instrument</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div>`; }
-    if (k && k[0] === 'g') { const it = ownedItem(k); if (it) return `<span class="dk">Your glyph</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div><span class="hint">Drag it to another socket to move it.</span>`; }
+    if (k && k[0] === 'c') { const it = ownedItem(k); if (it) return `<span class="dk">Your instrument${godTag('charm', charms[+k.slice(1)].key)}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div>`; }
+    if (k && k[0] === 'g') { const it = ownedItem(k); if (it) return `<span class="dk">Your glyph${godTag('glyph', glyphs[+k.slice(1)].key)}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div><span class="hint">Drag it to another socket to move it.</span>`; }
     if (k && k[0] === 'v') { const it = ownedItem(k); if (it) return `<span class="dk">Your boon</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}`; }
     shopSel = null;
     return `${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
@@ -2643,12 +2725,13 @@
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
-        <span class="stype">${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
+        <span class="stype">${godOf('engine', s.id) ? godMark(godOf('engine', s.id), 'gmi') : ''}${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
   const levelLine = () => [levels.some(l => l > 1) ? 'Mineral levels: ' + levels.map((l, c) => `<span class="lvl"><i style="background:${COLORS[c].fill}"></i>${esc(mname(c))} ${l}</span>`).join('') : '',
-    chants.some(l => l > 1) ? 'Chants: ' + CHANT_SIZES.filter(z => chants[z - 2] > 1).map(z => `<span class="lvl">${CHANT_NAMES[z]} ${chants[z - 2]}</span>`).join('') : ''].filter(Boolean).join('<br>');
+    chants.some(l => l > 1) || Object.values(manners).some(l => l > 1) ? 'Chants: ' + CHANT_SIZES.filter(z => chants[z - 2] > 1).map(z => `<span class="lvl">${CHANT_NAMES[z]} ${chants[z - 2]}</span>`).join('')
+      + Object.keys(MANNERS).filter(k => manners[k] > 1).map(k => `<span class="lvl">${MANNERS[k].god ? godMark(MANNERS[k].god, 'gmi') : ''}${MANNERS[k].name} ${manners[k]}</span>`).join('') : ''].filter(Boolean).join('<br>');
   // How many breaks of each size this run has made, to weigh a Chant by.
   const sizeLine = () => { const n = stats.sizes || [0, 0, 0, 0, 0]; return n.some(v => v) ? 'Breaks this harvest: ' + CHANT_SIZES.filter(z => z > 2 || n[0]).map(z => `${CHANT_NAMES[z]} ${n[z - 2]}`).join(' · ') : ''; };
   function openBag(mode) {
@@ -2664,10 +2747,10 @@
         + 'The others are lost.' + (hymn && levelLine() ? '<br>' + levelLine() : '') + (hymn && sizeLine() ? '<br>' + sizeLine() : '');
       const pickBtn = (k, head, d, self) => `<button data-rite="${k}"><b>${head}</b><span>${esc(d)}${kindNote(d, self)}</span></button>`;
       $('baggrid').innerHTML = bundle.map((o, k) =>
-        o.t === 'stone' ? pickBtn(k, `<img src="${spriteURL(o.color, o.kind)}" alt=""> ${esc(marbleLabel(o.kind, o.color))}`, KINDS[o.kind].desc, o.kind)
-        : o.t === 'charm' ? pickBtn(k, esc(charmName(o)), charmDesc(o))
-        : o.t === 'glyph' ? pickBtn(k, `<i class="glb" style="background:${GLYPHS[o.key].color}"></i> ${esc(glyphName(o))}`, glyphDesc(o))
-        : pickBtn(k, esc(offName(o)), offDesc(o))).join('');
+        o.t === 'stone' ? pickBtn(k, `<img src="${spriteURL(o.color, o.kind)}" alt=""> ${godMark(godOf('kind', o.kind), 'gmi')}${esc(marbleLabel(o.kind, o.color))}`, KINDS[o.kind].desc, o.kind)
+        : o.t === 'charm' ? pickBtn(k, godMark(godOf('charm', o.key), 'gmi') + esc(charmName(o)), charmDesc(o))
+        : o.t === 'glyph' ? pickBtn(k, `<i class="glb" style="background:${GLYPHS[o.key].color}"></i> ${godMark(godOf('glyph', o.key), 'gmi')}${esc(glyphName(o))}`, glyphDesc(o))
+        : pickBtn(k, (OFFERINGS[o.key].manner && MANNERS[OFFERINGS[o.key].manner].god ? godMark(MANNERS[OFFERINGS[o.key].manner].god, 'gmi') : '') + esc(offName(o)), offDesc(o))).join('');
       showOverlay('ov-bag', true);
       return;
     }
@@ -2703,7 +2786,7 @@
       + (inRound && lastMuts.length ? `<br>Changed as they regrew for this rite: ${esc(lastMuts.map(mutLine).join('. '))}.` : '')
       + (levelLine() ? '<br>' + levelLine() : '') + (sizeLine() ? '<br>' + sizeLine() : '');
     $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) =>
-      `<button data-k="${esc(k)}" data-view="1" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
+      `<button data-k="${esc(k)}" data-view="1" title="${esc(KINDS[g.m.kind].desc)}${g.m.sealed ? ' Sealed: it never mutates.' : ''}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${godMark(godOf('kind', g.m.kind), 'gmi')}${esc(marbleLabel(g.m.kind, g.m.color))}${g.m.sealed ? ' (sealed)' : ''}<br><b>${inRound ? g.left + '/' + g.n : '×' + g.n}</b></span></button>`
     ).join('');
     if (state === 'play') state = 'paused';
     showOverlay('ov-bag', true);
@@ -2793,6 +2876,7 @@
     parts = parts.filter(p => p.t < p.life);
     for (const f of floats) f.t += dt;
     floats = floats.filter(f => f.t < f.life);
+    tollT += dt;
     for (const a of [popFx, rings, bolts, banners]) for (const e of a) e.t += dt;
     popFx = popFx.filter(e => e.t < e.life); rings = rings.filter(e => e.t < e.life);
     bolts = bolts.filter(e => e.t < e.life); banners = banners.filter(e => e.t < e.life);
@@ -3293,6 +3377,7 @@
     }
     ctx.globalAlpha = 1;
 
+    drawToll();
     drawTallies();
     drawCoins();
 
@@ -3372,6 +3457,21 @@
   }
 
   // Shards × Favor tally: boxes pop in and count up, merge into the total, which rises to the gods (the harvest bar).
+  // The tally (181226-02): from TOLL_SHOW stones destroyed in one cast, a count climbs above the dais; it swells with each
+  // stone and fades soon after the last.
+  const TOLL_SHOW = 4, TOLL_HOLD = 1.2;
+  function drawToll() {
+    if (tollShow < TOLL_SHOW || tollT > TOLL_HOLD + .4) return;
+    const fade = tollT < TOLL_HOLD ? 1 : 1 - (tollT - TOLL_HOLD) / .4;
+    const pop = tollT < .15 ? 1 + .35 * (1 - tollT / .15) : 1;
+    const size = Math.min(40, 18 + tollShow * 1.1) * pop;
+    const hot = Math.min(1, (tollShow - TOLL_SHOW) / 16); // whiter as it climbs
+    ctx.globalAlpha = fade;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    outlinedText(String(tollShow), CX, CY - 104, size, `hsl(${30 - hot * 20},${90 - hot * 40}%,${62 + hot * 26}%)`, 5);
+    outlinedText('DESTROYED', CX, CY - 104 + size * .62 * uiK + 6, 10, '#d9cbb3', 3);
+    ctx.globalAlpha = 1;
+  }
   function drawTallies() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const tl of tallies) {
@@ -4079,7 +4179,7 @@
     const b = e.target.closest('[data-k]');
     if (b && b.dataset.view) {
       const [kind, color] = b.dataset.k.split('|'), c = color === 'null' ? null : +color;
-      $('bag-detail').innerHTML = `<b>${esc(marbleLabel(kind, c))}</b>: ${esc(KINDS[kind].desc)}${b.dataset.k.endsWith('|s') ? ' Sealed: it never mutates.' : ''}${kindNote(KINDS[kind].desc, kind)}`;
+      $('bag-detail').innerHTML = `<b>${esc(marbleLabel(kind, c))}</b>${godOf('kind', kind) ? ` (${godMark(godOf('kind', kind), 'gmi')}${GODS[godOf('kind', kind)].name})` : ''}: ${esc(KINDS[kind].desc)}${b.dataset.k.endsWith('|s') ? ' Sealed: it never mutates.' : ''}${kindNote(KINDS[kind].desc, kind)}`;
       $('bag-detail').hidden = false;
       return;
     }
@@ -4145,17 +4245,21 @@
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
     setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = Math.atan2(y - CY, x - CX); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
-    openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
+    openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
     sell, get runOverseers() { return runOverseers; },
     // the content tables with their in-game text, for tools/content.js (the README's content list)
     tables: () => ({
       minerals: COLORS.map(c => c.name),
-      engines: SHOOTERS.map(s => ({ name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
-      stones: Object.entries(KINDS).map(([k, v]) => ({ name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
-      instruments: Object.keys(CHARMS).map(k => ({ name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
+      gods: Object.entries(GODS).map(([k, g]) => ({ name: g.name, fam: g.fam, chant: Object.values(MANNERS).filter(m => m.god === k).map(m => m.name + ' Chant').join(', '),
+        holds: [['kind', KINDS], ['charm', CHARMS], ['glyph', GLYPHS]].flatMap(([t, T]) => Object.keys(GOD_OF[t]).filter(x => GOD_OF[t][x] === k).map(x => typeof T[x].name === 'function' ? T[x].name(0).replace(COLORS[0].name + ' ', '') : T[x].name))
+          .concat(SHOOTERS.filter(e => GOD_OF.engine[e.id] === k).map(e => e.name + ' (engine)')) })),
+      god: (t, k) => { const g = godOf(t, k); return g ? GODS[g].name : ''; },
+      engines: SHOOTERS.map(s => ({ god: godOf('engine', s.id) ? GODS[godOf('engine', s.id)].name : '', name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      stones: Object.entries(KINDS).map(([k, v]) => ({ god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
+      instruments: Object.keys(CHARMS).map(k => ({ god: godOf('charm', k) ? GODS[godOf('charm', k)].name : '', name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
-      glyphs: Object.values(GLYPHS).map(g => ({ name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
+      glyphs: Object.entries(GLYPHS).map(([k, g]) => ({ god: godOf('glyph', k) ? GODS[godOf('glyph', k)].name : '', name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
       offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
         desc: OFFERINGS[k].gdesc || offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
       covenants: Object.values(COVENANTS).map(c => ({ name: c.name, desc: c.desc })),
