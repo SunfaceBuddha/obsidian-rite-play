@@ -554,11 +554,12 @@
     avail: z === 2 ? () => false : null, act: () => { chants[z - 2]++; } };
   // Chants by manner of break (181226-02, 19.12.2026): beside the size Chants, Chants that level how a break happens.
   // The Cascade Chant (combos) has no god and is always offered; the others belong to a god and are offered only while
-  // you hold something of theirs. Levels start at 1 (no bonus); each level above 1 adds the bonus once more.
+  // you hold something that makes their manner of break (ok): a piece of their god, or an engine that does it, since
+  // engines belong to no god. Levels start at 1 (no bonus); each level above 1 adds the bonus once more.
   const MANNERS = {
     cascade: { name: 'Cascade', what: 'Breaks in a combo rise', bonus: `+${CHANT_SHARDS} Shards per stone and +2 Favor per step of the combo` },
-    storm:   { name: 'Storm', god: 'elec', what: 'Arcs rise', bonus: '+15 Shards for each stone an arc strikes' },
-    ruin:    { name: 'Ruin', god: 'blast', what: 'Blasts (a Rupture’s, or a Shell’s) rise', bonus: '+10 Shards per stone' },
+    storm:   { name: 'Storm', god: 'elec', what: 'Arcs rise', bonus: '+15 Shards for each stone an arc strikes', ok: () => holdsGod('elec') },
+    ruin:    { name: 'Ruin', god: 'blast', what: 'Blasts (a Rupture’s, or a Shell’s) rise', bonus: '+10 Shards per stone', ok: () => holdsGod('blast') || shooter.id === 'mortar' },
     feast:   { name: 'Feast', god: 'hunger', what: 'Devouring rises', bonus: '+2 Favor for each stone an Avalanche drags along or a Lamprey eats',
                ok: () => charms.some(c => c.key === 'avalanche') || shooter.id === 'lamprey' },
   };
@@ -567,12 +568,13 @@
   for (const [k, m] of Object.entries(MANNERS)) OFFERINGS['chant_' + k] = { max: 0, type: 'chant', manner: k, name: () => `${m.name} Chant`,
     desc: () => `${m.what} to level ${(manners[k] || 1) + 1}: ${m.bonus}, per level.`,
     gdesc: `${m.what} a level: ${m.bonus}, per level.`,
-    avail: m.ok || (m.god ? () => holdsGod(m.god) : null), act: () => { manners[k] = (manners[k] || 1) + 1; } };
+    avail: m.ok || null, act: () => { manners[k] = (manners[k] || 1) + 1; } };
 
   // ---------- Gods (181226-04, 191226-02) ----------
-  // Ten alien gods: six of the machine (careful setup, Shards) and four of the flesh (release, Favor). Each owns some of
-  // the stones, instruments, glyphs and engines, shown by its mark on them; ritual pieces (Votive, Omen, the Tithe ones)
-  // and plain tools belong to no god. The names are the domains for now, until the gods are named (K4).
+  // Twelve alien gods: six of the machine (careful setup, Shards) and six of the flesh (release, Favor; Heart and Sinew
+  // joined on 19.12.2026). Each owns some of the stones, instruments and glyphs, shown by its mark on them; ritual pieces
+  // (Votive, Omen, the Tithe ones) and plain tools belong to no god, and neither do engines (Alex, 19.12.2026: "Engines
+  // are just engines"). The names are the domains for now, until the gods are named (K4).
   const GODS = {
     elec:   { name: 'Electricity', fam: 'machine', d: 'M9.5 1 3 9h4.5L6 15l7-9H8.5z' },
     fire:   { name: 'Ignition',    fam: 'machine', d: 'M8 1c2 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-4 3-6 0 2 1 3 2 3 0-2 0-4 0-6z' },
@@ -581,23 +583,23 @@
     acid:   { name: 'Corrosion',   fam: 'machine', d: 'M6 1h4v4l4 8a1.5 1.5 0 0 1-1.3 2H3.3A1.5 1.5 0 0 1 2 13l4-8z' },
     metal:  { name: 'Metal',       fam: 'machine', d: 'M8 1l6 3.5v7L8 15l-6-3.5v-7zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5z' },
     hunger: { name: 'Hunger',      fam: 'flesh',   d: 'M1 3h14l-3 8-2-5-2 6-2-6-2 5z' },
-    growth: { name: 'Growth',      fam: 'flesh',   s: 1, d: 'M8 15V7m0 2C8 5 5 3 2 3c0 4 3 6 6 6m0-2c0-3 3-5 6-5 0 3-3 5-6 5' },
+    growth: { name: 'Growth',      fam: 'flesh',   d: 'M2 9.5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0zm2.6 1a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0zM9.7 5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zm1.6 7a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM1.7 3a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0z' },
     ichor:  { name: 'Ichor',       fam: 'flesh',   d: 'M8 1S3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 1 8 1z' },
     change: { name: 'Change',      fam: 'flesh',   s: 1, d: 'M8 8a1 1 0 0 1 2 0 2 2 0 0 1-4 0 3 3 0 0 1 6 0 4 4 0 0 1-8 0 5 5 0 0 1 10 0' },
+    heart:  { name: 'Heart',       fam: 'flesh',   s: 1, d: 'M1 9h3l1.5-4 2.5 8 2.5-10 2 6h2.5' },
+    sinew:  { name: 'Sinew',       fam: 'flesh',   s: 1, d: 'M1 5c3 0 4 6 7 6s4-6 7-6M1 11c3 0 4-6 7-6s4 6 7 6' },
   };
   const GOD_HUE = { machine: '#c9d2dc', flesh: '#e7a9a0' };
   const GOD_OF = {
     kind: { shock: 'elec', bomb: 'blast', frost: 'cool', rewind: 'cool', glass: 'acid', steel: 'metal', anchor: 'metal', lance: 'metal',
             seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change' },
     charm: { conductor: 'elec', bigbang: 'blast', molasses: 'cool', haul: 'metal', pockets: 'metal', avalanche: 'hunger',
-             greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change' },
+             greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change', domino: 'sinew' },
     glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change' },
-    engine: { mortar: 'blast', prospector: 'metal', lamprey: 'hunger', brood: 'growth' },
   };
   const godOf = (t, k) => (GOD_OF[t] || {})[k] || null;
-  // whether you hold anything of god g: a stone in your reliquary, an instrument, a glyph, or your engine
-  const holdsGod = g => bag.some(m => godOf('kind', m.kind) === g) || charms.some(c => godOf('charm', c.key) === g)
-    || glyphs.some(x => godOf('glyph', x.key) === g) || godOf('engine', shooter.id) === g;
+  // whether you hold anything of god g: a stone in your reliquary, an instrument or a glyph
+  const holdsGod = g => bag.some(m => godOf('kind', m.kind) === g) || charms.some(c => godOf('charm', c.key) === g) || glyphs.some(x => godOf('glyph', x.key) === g);
   // a god's mark, as an inline SVG in its family's hue
   const godMark = (g, cls = 'gm') => {
     const G = GODS[g]; if (!G) return '';
@@ -2725,7 +2727,7 @@
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
-        <span class="stype">${godOf('engine', s.id) ? godMark(godOf('engine', s.id), 'gmi') : ''}${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
+        <span class="stype">${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
@@ -4253,9 +4255,9 @@
       minerals: COLORS.map(c => c.name),
       gods: Object.entries(GODS).map(([k, g]) => ({ name: g.name, fam: g.fam, chant: Object.values(MANNERS).filter(m => m.god === k).map(m => m.name + ' Chant').join(', '),
         holds: [['kind', KINDS], ['charm', CHARMS], ['glyph', GLYPHS]].flatMap(([t, T]) => Object.keys(GOD_OF[t]).filter(x => GOD_OF[t][x] === k).map(x => typeof T[x].name === 'function' ? T[x].name(0).replace(COLORS[0].name + ' ', '') : T[x].name))
-          .concat(SHOOTERS.filter(e => GOD_OF.engine[e.id] === k).map(e => e.name + ' (engine)')) })),
+          })),
       god: (t, k) => { const g = godOf(t, k); return g ? GODS[g].name : ''; },
-      engines: SHOOTERS.map(s => ({ god: godOf('engine', s.id) ? GODS[godOf('engine', s.id)].name : '', name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      engines: SHOOTERS.map(s => ({ name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
       stones: Object.entries(KINDS).map(([k, v]) => ({ god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
       instruments: Object.keys(CHARMS).map(k => ({ god: godOf('charm', k) ? GODS[godOf('charm', k)].name : '', name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
