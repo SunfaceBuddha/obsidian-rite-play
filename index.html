@@ -479,6 +479,15 @@
   const FAV = '◈';                // Lots, the run's currency (12.12.2026; Favor now names what was Mult)
 
   // ---------- Stone kinds ----------
+  // Wave 1 of the gods (19.12.2026; the Pantheon draft, Alex: "Yep, let's do wave 1"). Machine stones charge while they
+  // wait in the tribute; flesh stones spread when they break (191226-02). Every number here is a first guess to tune.
+  // Electricity: a Charged stone's arcs start at ARC0 Shards and gain ARC_BEAT a heartbeat while it waits, up to ARC_MAX.
+  const ARC0 = 15, ARC_BEAT = 3, ARC_MAX = 120;
+  // Explosivity: a Primed stone's blast reaches 1 stone on each side, and 1 more every PRIME_BEATS heartbeats, up to PRIME_MAX.
+  const PRIME_BEATS = 5, PRIME_MAX = 4;
+  // Ignition: an Ember's heat starts at HEAT0 Shards and gains HEAT_BEAT a heartbeat, up to HEAT_MAX; its fire walks
+  // FIRE_REACH stones each way (BELLOWS more with the Bellows); Tinder makes 1 tribute stone in TINDER an Ember.
+  const HEAT0 = 10, HEAT_BEAT = 3, HEAT_MAX = 120, FIRE_REACH = 3, BELLOWS = 2, TINDER = 10;
   const KINDS = {
     plain:     { name: 'Raw',       colored: true,  desc: 'A raw tribute stone.' },
     gilded:    { name: 'Votive',    colored: true,  cost: 3, desc: `Earn ${FAV}1 when it breaks.` },
@@ -489,7 +498,9 @@
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
     seed:      { name: 'Geode',     colored: true,  cost: 4, desc: 'When it breaks, a raw stone of its mineral joins your reliquary, ready to cast in this rite.' },
-    shock:     { name: 'Charged',   colored: true,  cost: 5, desc: 'When it breaks, lightning arcs to 2 more stones of its mineral anywhere on the conduit (+15 Shards each).' },
+    // Reworked in wave 1 (191226-02 and 04): it stores charge while it waits, and its lightning seeks Charged stones of its
+    // mineral first, each discharging in turn (chain lightning). Jumping across minerals is electricity's legendary.
+    shock:     { name: 'Charged',   colored: true,  cost: 5, desc: `While it sits in the tribute it stores charge, +${ARC_BEAT} a heartbeat (from ${ARC0}, up to ${ARC_MAX}). When it breaks, lightning arcs to 2 stones of its mineral, Charged ones first, each struck stone paying the charge as Shards; a Charged stone struck discharges in turn.` },
     midas:     { name: 'Anointed',  colored: true,  cost: 5, desc: 'When it breaks, the stones on both sides of the gap turn Votive.' },
     anchor:    { name: 'Ballast',   colored: true,  cost: 4, desc: 'While it sits in the conduit, the tribute moves 25% slower.' },
     prism:     { name: 'Prism',     colored: false, cost: 4, desc: 'Takes the mineral of the stone it hits.' },
@@ -504,6 +515,11 @@
     lance:     { name: 'Lance',     colored: true,  cost: 5, desc: 'Passes through every lap of the tribute in its line and lands on the last. ×1.5 Favor on its break for each lap it crossed.' },
     boomerang: { name: 'Boomerang', colored: true,  cost: 6, desc: 'When it breaks, it comes back to your reliquary to cast again this rite.' },
     hollow:    { name: 'Hollow',    colored: false, cost: 5, desc: 'Matches every mineral: it joins whichever group beside it is bigger. Scores no Shards itself.' },
+    // Wave 1 of the gods (19.12.2026): a stone for each of ignition, explosivity, hunger and growth.
+    ember:     { name: 'Ember',     colored: true,  cost: 5, desc: `While it sits in the tribute it smolders, +${HEAT_BEAT} heat a heartbeat (from ${HEAT0}, up to ${HEAT_MAX}). When it breaks, or a break touches it, it lights: fire walks out ${FIRE_REACH} stones each way, a stone a heartbeat, burning the stones of its mineral for the heat as Shards and lighting any Ember it reaches.` },
+    primed:    { name: 'Primed',    colored: true,  cost: 5, desc: `While it sits in the tribute its blast grows: 1 stone on each side, 1 more every ${PRIME_BEATS} heartbeats, up to ${PRIME_MAX}. When it breaks, or a break touches it, it blows apart the stones around it.` },
+    maw:       { name: 'Maw',       colored: true,  cost: 5, desc: 'When it breaks, its group devours the stone on each side, of any mineral; a Maw devoured devours on.' },
+    spore:     { name: 'Spore',     colored: true,  cost: 5, desc: 'When it breaks, the stones on each side of the gap bud a raw stone of their own mineral into it, which can make new groups.' },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
     obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favor on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
@@ -532,7 +548,8 @@
   const ENHANCE = [['gild', 'gilded', 'Gilding'], ['weight', 'steel', 'Weighting'], ['glaze', 'glass', 'Glazing'],
     ['weep', 'painter', 'Weeping'], ['foretell', 'lucky', 'Foretelling'], ['tune', 'echo', 'Tuning'], ['fade', 'ghost', 'Fading'],
     ['quicken', 'seed', 'Quickening'], ['galvanize', 'shock', 'Galvanizing'], ['anoint', 'midas', 'Anointing'],
-    ['burden', 'anchor', 'Burdening'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering']];
+    ['burden', 'anchor', 'Burdening'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering'],
+    ['kindle', 'ember', 'Kindling'], ['prime', 'primed', 'Priming'], ['starve', 'maw', 'Starving'], ['sow', 'spore', 'Seeding']];
   for (const [key, kind, name] of ENHANCE) {
     const max = KINDS[kind].cost <= 3 ? 2 : 1;
     OFFERINGS[key] = { max, type: 'enhance', kind, name: () => name,
@@ -559,11 +576,14 @@
   const MANNERS = {
     cascade: { name: 'Cascade', what: 'Breaks in a combo rise', bonus: `+${CHANT_SHARDS} Shards per stone and +2 Favor per step of the combo` },
     storm:   { name: 'Storm', god: 'elec', what: 'Arcs rise', bonus: '+15 Shards for each stone an arc strikes', ok: () => holdsGod('elec') },
-    ruin:    { name: 'Ruin', god: 'blast', what: 'Blasts (a Rupture’s, or a Shell’s) rise', bonus: '+10 Shards per stone', ok: () => holdsGod('blast') || shooter.id === 'mortar' },
-    feast:   { name: 'Feast', god: 'hunger', what: 'Devouring rises', bonus: '+2 Favor for each stone an Avalanche drags along or a Lamprey eats',
-               ok: () => charms.some(c => c.key === 'avalanche') || shooter.id === 'lamprey' },
+    ruin:    { name: 'Ruin', god: 'blast', what: 'Blasts (a Rupture’s, a Primed stone’s, a Sapper’s Mark’s or a Shell’s) rise', bonus: '+10 Shards per stone', ok: () => holdsGod('blast') || shooter.id === 'mortar' },
+    feast:   { name: 'Feast', god: 'hunger', what: 'Devouring rises', bonus: '+2 Favor for each stone devoured (by a Maw, an Avalanche or a Lamprey)',
+               ok: () => holdsGod('hunger') || shooter.id === 'lamprey' },
+    // wave 1 (19.12.2026)
+    pyre:    { name: 'Pyre', god: 'fire', what: 'Burning rises', bonus: '+10 Shards for each stone fire burns', ok: () => holdsGod('fire') },
+    bloom:   { name: 'Bloom', god: 'growth', what: 'Budding rises', bonus: '+2 Favor for each bud in a break', ok: () => holdsGod('growth') || shooter.id === 'brood' },
   };
-  const MANNER_START = () => ({ cascade: 1, storm: 1, ruin: 1, feast: 1 });
+  const MANNER_START = () => ({ cascade: 1, storm: 1, ruin: 1, feast: 1, pyre: 1, bloom: 1 });
   const mlv = k => (manners[k] || 1) - 1; // levels above the first
   for (const [k, m] of Object.entries(MANNERS)) OFFERINGS['chant_' + k] = { max: 0, type: 'chant', manner: k, name: () => `${m.name} Chant`,
     desc: () => `${m.what} to level ${(manners[k] || 1) + 1}: ${m.bonus}, per level.`,
@@ -592,10 +612,12 @@
   const GOD_HUE = { machine: '#c9d2dc', flesh: '#e7a9a0' };
   const GOD_OF = {
     kind: { shock: 'elec', bomb: 'blast', frost: 'cool', rewind: 'cool', glass: 'acid', steel: 'metal', anchor: 'metal', lance: 'metal',
-            seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change' },
+            seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change',
+            ember: 'fire', primed: 'blast', maw: 'hunger', spore: 'growth' },
     charm: { conductor: 'elec', bigbang: 'blast', molasses: 'cool', haul: 'metal', pockets: 'metal', avalanche: 'hunger',
-             greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change', domino: 'sinew' },
-    glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change' },
+             greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change', domino: 'sinew',
+             capacitor: 'elec', dynamo: 'elec', blastcap: 'blast', bellows: 'fire', tinder: 'fire', gullet: 'hunger', blossom: 'growth' },
+    glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change', sapper: 'blast' },
   };
   const godOf = (t, k) => (GOD_OF[t] || {})[k] || null;
   // whether you hold anything of god g: a stone in your reliquary, an instrument or a glyph
@@ -661,7 +683,7 @@
     conductor:  { cost: 5, name: 'Storm Rod',     desc: 'Charged lightning arcs to 4 stones instead of 2.' },
     goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favor for every Votive stone in a broken group.' },
     collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every special (non-raw) stone you hold.' },
-    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side and score ×2 Favor.' },
+    bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×2 Favor.' },
     // Batch 2: the mutation dial, high and zero.
     graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
     chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favor for every mutation this harvest.' },
@@ -669,6 +691,14 @@
     // Rule-breakers (11.12.2026)
     seam:       { cost: 6, name: 'Fault Seam',    desc: 'A single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
     avalanche:  { cost: 6, name: 'Avalanche',     desc: 'When a group breaks, the stone on each side of it breaks too and scores.' },
+    // Wave 1 of the gods (19.12.2026, the Pantheon draft)
+    capacitor:  { cost: 5, name: 'Capacitor',     desc: 'Charged stones store charge twice as fast.' },
+    dynamo:     { cost: 6, name: 'Dynamo',        desc: '×2 Shards on every break with a Charged stone in it.' },
+    blastcap:   { cost: 5, name: 'Blasting Cap',  desc: 'A blast that reaches a Primed stone sets it off too.' },
+    bellows:    { cost: 5, name: 'Bellows',       desc: `Fire walks ${BELLOWS} stones further each way.` },
+    tinder:     { cost: 6, name: 'Tinder',        desc: `1 in ${TINDER} tribute stones is an Ember.` },
+    gullet:     { cost: 6, name: 'Gullet',        desc: '+1 Favor for every stone devoured this rite.' },
+    blossom:    { cost: 5, name: 'Blossom',       desc: '+1 Favor for every bud this rite.' },
   };
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
   const charmDesc = c => typeof CHARMS[c.key].desc === 'function' ? CHARMS[c.key].desc(c.color) : CHARMS[c.key].desc;
@@ -776,7 +806,10 @@
   // The Antechamber rework (14.12.2026, 141226-04) put more instruments and level-ups in reach (at base 200 the bots won
   // 74% and 36%), so BASE1 went from 200 to 240 (quotas up to 81,000). Bots at 230: 66% and 30%; 240: 61% and 27%; 245: 61% and 28%;
   // 260: 53% and 23%.
-  const BASE1 = 240, GROWTH0 = 2.83, GROWTH_STEP = .2;
+  // Wave 1 of the gods (19.12.2026) put more pieces in the offers, so the strong old ones came up less: at 240 the bots won
+  // 56% and 23% (the same with the bot ignoring every wave 1 piece, so the pieces are neutral and the cause is dilution).
+  // BASE1 went from 240 to 225: 65% and 25%.
+  const BASE1 = 225, GROWTH0 = 2.83, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -846,6 +879,7 @@
       desc: 'Your own stones in a break that touches its stretch come back to your reliquary, to be cast again in this rite.' },
     cond:   { name: 'Conductor', cost: 5, color: '#fff36b', scoring: true,
       desc: 'Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+15 Shards each).' },
+    sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast one more stone on each side, of any mineral.' },
     crucible: { name: 'Crucible', cost: 4, color: '#ff7a45',
       desc: 'Obsidian that crosses it is scorched: the next break beside it, on either side, shatters it.' },
     eye:    { name: 'Lens', cost: 6, color: '#f2a6ff', scoring: true,
@@ -1186,6 +1220,37 @@
         x.fillStyle = 'rgba(12,10,11,.82)'; x.beginPath(); x.arc(o, o, r * .42, 0, TAU); x.fill();
         ring('rgba(255,255,255,.9)', 1.4, r * .42);
         break;
+      // Wave 1 of the gods (19.12.2026)
+      case 'ember': { // a coal with glowing cracks
+        x.fillStyle = 'rgba(30,12,6,.82)'; x.beginPath(); x.arc(o, o, r * .5, 0, TAU); x.fill();
+        keyed(() => { x.beginPath(); x.moveTo(o - r * .38, o - r * .1); x.lineTo(o - r * .05, o + r * .05); x.lineTo(o + r * .1, o - r * .3);
+          x.moveTo(o - r * .05, o + r * .05); x.lineTo(o + r * .05, o + r * .38); x.moveTo(o + r * .1, o - r * .3); x.lineTo(o + r * .4, o - r * .05); }, 1.6, '#ffb347', 1.6);
+        x.fillStyle = 'rgba(255,170,70,.9)'; x.beginPath(); x.arc(o - r * .05, o + r * .05, 1.6, 0, TAU); x.fill();
+        break;
+      }
+      case 'primed': { // a charge with a fuse
+        const band = () => { x.beginPath(); x.rect(o - r * .55, o - r * .18, r * 1.1, r * .5); };
+        band(); x.fillStyle = 'rgba(40,20,14,.85)'; x.fill(); x.lineWidth = 1.2; x.strokeStyle = 'rgba(255,207,74,.9)'; x.stroke();
+        keyed(() => { x.beginPath(); x.moveTo(o, o - r * .18); x.quadraticCurveTo(o + r * .1, o - r * .6, o + r * .45, o - r * .62); }, 1.5, '#ffe3a0');
+        x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(o + r * .5, o - r * .64, 2, 0, TAU); x.fill();
+        break;
+      }
+      case 'maw': { // a round mouth ringed with teeth
+        x.fillStyle = 'rgba(28,6,8,.88)'; x.beginPath(); x.arc(o, o, r * .5, 0, TAU); x.fill();
+        x.fillStyle = 'rgba(245,236,214,.97)';
+        for (let i = 0; i < 10; i++) { // short teeth from the rim, leaving a dark throat
+          const a = i * TAU / 10, h = TAU / 22;
+          x.beginPath(); x.moveTo(o + Math.cos(a - h) * r * .5, o + Math.sin(a - h) * r * .5); x.lineTo(o + Math.cos(a) * r * .27, o + Math.sin(a) * r * .27);
+          x.lineTo(o + Math.cos(a + h) * r * .5, o + Math.sin(a + h) * r * .5); x.closePath(); x.fill();
+        }
+        break;
+      }
+      case 'spore': // a budding cluster of pale cells
+        x.strokeStyle = KEY; x.lineWidth = 1.4; x.fillStyle = 'rgba(232,248,214,.95)';
+        for (const [dx, dy, rr] of [[-.18, .12, .3], [.32, -.22, .2], [.3, .38, .15], [-.42, -.38, .12]]) {
+          x.beginPath(); x.arc(o + dx * r, o + dy * r, rr * r, 0, TAU); x.stroke(); x.fill();
+        }
+        break;
       case 'veiled':
         x.strokeStyle = 'rgba(163,243,230,.8)'; x.lineWidth = 1.3;
         x.beginPath(); x.moveTo(o - r * .55, o); x.quadraticCurveTo(o, o - r * .45, o + r * .55, o); x.quadraticCurveTo(o, o + r * .45, o - r * .55, o); x.stroke();
@@ -1227,6 +1292,8 @@
   let flareT = 0, buds = 0, budN = 0; // budN: the stones the Brood Sac has cast this rite (every BUD_EVERY-th buds)
   // The Lamprey: Favor waiting for the next break, from the stones its latched stones have eaten.
   let fed = 0, writs = 0; // the Lamprey's meal for the next break; the Writ Press's writs this rite
+  // Wave 1 (19.12.2026): the stones devoured this rite (for the Gullet), and the fires walking the tribute
+  let eatenR = 0, fires = [];
   // The Prayer Wheel: seconds of reload left, and the load being cast (its id, whether it was a full six, how many of
   // its casts have landed or missed, and how many of them broke a group).
   let wheelT = 0, turnId = 0, turnFull = false, turnRes = 0, turnBroke = 0;
@@ -1408,7 +1475,7 @@
       color = rand(opts);
     } else if (a && Math.random() < .42) color = a.color;
     else color = rand(chainColors);
-    const kind = has('gildtide') && Math.random() < 1 / 8 ? 'gilded' : 'plain';
+    const kind = has('gildtide') && Math.random() < 1 / 8 ? 'gilded' : has('tinder') && Math.random() < 1 / TINDER ? 'ember' : 'plain';
     const [x, y] = pp(pos);
     return { color, kind, pos, dp: pos, x, y, ref: null, ...(isOf('prospector') && Math.random() < VEIN_CHANCE ? { vein: true } : {}) };
   }
@@ -1489,13 +1556,24 @@
     const g = runBounds(k);
     if (DRY && DRY.first == null) DRY.first = g.col == null ? 0 : g.count;
     if (g.col == null || g.count < g.need) return false;
-    let { lo, hi } = g, extra = 0;
-    // Avalanche: the stone on each side of the group breaks with it (Obsidian only cracks, as ever)
-    if (has('avalanche')) {
-      if (lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].kind !== 'obsidian') { lo--; extra++; }
-      if (hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].kind !== 'obsidian') { hi++; extra++; }
+    let { lo, hi } = g, eaten = 0, sapped = 0;
+    // Devouring: the stone on each side of the group breaks with it, once for an Avalanche and once more for each Maw
+    // in the group; a Maw devoured devours on, on its side (wave 1). Obsidian only cracks, as ever.
+    let eatL = (has('avalanche') ? 1 : 0), eatR = eatL;
+    for (let i = lo; i <= hi; i++) if (balls[i].kind === 'maw') { eatL++; eatR++; }
+    const canL = () => lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].kind !== 'obsidian';
+    const canR = () => hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].kind !== 'obsidian';
+    while (eatL > 0 && canL()) { lo--; eatL--; eaten++; if (balls[lo].kind === 'maw') eatL++; }
+    while (eatR > 0 && canR()) { hi++; eatR--; eaten++; if (balls[hi].kind === 'maw') eatR++; }
+    // Sapper's Mark (wave 1): a break that touches its stretch blasts one more stone on each side
+    if (!law('effacer')) for (const gl of glyphs) if (gl.key === 'sapper') {
+      const sp = sockS(gl.socket);
+      let on = false; for (let i = g.lo; i <= g.hi; i++) if (Math.abs(balls[i].pos - sp) <= STRETCH) { on = true; break; }
+      if (!on) continue;
+      if (canL()) { lo--; sapped++; } if (canR()) { hi++; sapped++; }
+      if (!DRY) gl.flare = 1;
     }
-    pop(lo, hi, { col: g.col, extra });
+    pop(lo, hi, { col: g.col, extra: eaten + sapped, eaten, sapped });
     return true;
   }
 
@@ -1514,7 +1592,9 @@
       if (o.cr === 3) { const i = balls.indexOf(o); if (i >= 0) { balls.splice(i, 1); grp.push(o); glass++; } }
     }
     if (!DRY) for (const o of grp) if (o.kind === 'obsidian' && o.ref && bag.includes(o.ref)) removeFromBag(o.ref);
-    cascade++;
+    // a fire's burn is no group: it is not a step of a combo, has no size, and is never rejected as a lone group
+    const burn = !!opts.fire, nogrp = opts.bomb || burn;
+    if (!burn) cascade++;
     // n counts every stone broken; core leaves out the ones an Avalanche dragged along, for the size-based bonuses
     const n = grp.length, core = n - (opts.extra || 0);
     let shards = 0, mult = opts.bomb ? 2 : Math.max(1, core - 2), cash = 0, xmult = 1;
@@ -1546,22 +1626,24 @@
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
     // once-only effects
-    let shattered = 0, seeds = 0, zaps = 0, midas = false, welled = 0, back = 0;
+    let shattered = 0, seeds = 0, midas = false, welled = 0, back = 0;
+    const arcs = []; // the lightning this break sends out: the Shards each arc carries
     for (const b of grp) {
       if (b.kind === 'lance' && b.laps) xmult *= 1.5 ** b.laps;
+      // a Charged stone arcs to 2 stones (4 with the Storm Rod), each arc carrying the charge it stored
+      if (b.kind === 'shock') { for (let z = has('conductor') ? 4 : 2; z > 0; z--) arcs.push(Math.round(b.zap || ARC0)); if (has('conductor') && !DRY) fired.add('conductor'); }
       if (b.kind === 'boomerang' && b.ref && !DRY && (bag.includes(b.ref) || b.ref.temp)) { returnStone(b.ref); back++; }
-      if (DRY) { if (b.kind === 'shock') zaps += has('conductor') ? 4 : 2; if (b.kind === 'midas') midas = true; continue; }
+      if (DRY) { if (b.kind === 'midas') midas = true; continue; }
       // (only if the stone it came from is still Brittle: it may have regrown and mutated since it was cast)
       if (b.kind === 'glass' && b.ref && b.ref.kind === 'glass' && Math.random() < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
       if (b.kind === 'seed') {
         const k = has('greenhouse') ? 2 : 1; if (k > 1) fired.add('greenhouse');
         for (let i = 0; i < k; i++) { const m = { kind: 'plain', color: b.color }; bag.push(m); returnStone(m); seeds++; }
       }
-      if (b.kind === 'shock') { zaps += has('conductor') ? 4 : 2; if (has('conductor')) fired.add('conductor'); }
       if (b.kind === 'midas') midas = true;
     }
     for (const g of touched) {
-      if (g.key === 'cond' && !opts.bomb) { zaps += 2; g.flare = 1; }
+      if (g.key === 'cond' && !nogrp) { arcs.push(ARC0, ARC0); g.flare = 1; }
       else if (g.key === 'well' && !DRY) {
         for (const b of grp) if (b.ref && b.kind !== 'obsidian' && discardPile.includes(b.ref)) { returnStone(b.ref); welled++; }
         if (welled) g.flare = 1;
@@ -1575,30 +1657,66 @@
       }
       notes.push(['ANOINTED', '#ffd56b']);
     }
-    let struck = 0; // stones the arcs destroyed
-    if (zaps && !opts.bomb) {
-      const col = opts.col, arcV = 15 + 15 * mlv('storm'); // the Storm Chant: +15 a struck stone per level
-      // where the lightning lands is chance: a preview counts its Shards but leaves the stones in place
-      if (DRY) { let c = 0; for (const b of balls) if (b.pos >= 0 && b.color === col) c++; shards += arcV * Math.min(zaps, c); }
-      else for (let z = 0; z < zaps; z++) {
-        const cands = []; balls.forEach((b, i) => { if (b.pos >= 0 && b.color === col) cands.push(i); });
+    // Embers, Primed stones and buds this break sets off, dealt with once it is scored (setOff)
+    const trig = [], near = (a, b) => a && b && Math.abs(b.pos - a.pos) <= D + 2;
+    const gapL = near(balls[lo - 1], grp[0]) ? balls[lo - 1] : null, gapR = near(grp[n - 1], balls[lo]) ? balls[lo] : null;
+    let struck = 0, chained = 0; // stones the arcs destroyed; Charged stones among them, each discharging in turn
+    if (arcs.length && !nogrp) {
+      // Chain lightning (191226-04): each arc strikes a stone of the break's mineral, a Charged one if there is any, and a
+      // Charged stone struck sends out its own arcs. Which plain stone is struck is chance: a preview takes the first
+      // and leaves the stones in place, since the Shards are the same.
+      const col = opts.col, sb = 15 * mlv('storm'), gone = new Set(), q = arcs.map(v => ({ v, from: mid }));
+      for (let guard = 0; q.length && guard < 300; guard++) {
+        const a = q.shift(), cands = [], charged = [];
+        balls.forEach((b, i) => { if (b.pos >= 0 && b.color === col && !gone.has(b)) { cands.push(i); if (b.kind === 'shock') charged.push(i); } });
         if (!cands.length) break;
-        const i = rand(cands), b = balls[i];
-        bolts.push({ x1: mid.x, y1: mid.y, x2: b.x, y2: b.y, t: 0, life: .35, seed: Math.random() * 1000 });
+        const pool = charged.length ? charged : cands, i = DRY ? pool[0] : rand(pool), b = balls[i];
+        shards += a.v + sb; struck++;
+        if (b.kind === 'shock') { chained++; for (let z = has('conductor') ? 4 : 2; z > 0; z--) q.push({ v: Math.round(b.zap || ARC0), from: b }); }
+        if (DRY) { gone.add(b); continue; }
+        bolts.push({ x1: a.from.x, y1: a.from.y, x2: b.x, y2: b.y, t: 0, life: .35 + .05 * Math.min(6, chained), seed: Math.random() * 1000 });
         popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
         burst(b.x, b.y, '#fff36b', 10);
+        // lightning lights an Ember and sets off a Primed stone it strikes
+        if ((b.kind === 'ember' || b.kind === 'primed') && !b.fired) {
+          b.fired = true;
+          const l = i > 0 && touching(i - 1, i) ? balls[i - 1] : null, r = i < balls.length - 1 && touching(i, i + 1) ? balls[i + 1] : null;
+          trig.push(b.kind === 'ember' ? { kind: 'ember', heat: b.heat || HEAT0, col: b.color, l, r, x: b.x, y: b.y } : { kind: 'primed', reach: primeReach(b), l, r, x: b.x, y: b.y });
+        }
         balls.splice(i, 1);
-        shards += arcV; struck++;
       }
-      notes.push([mlv('storm') ? 'ARC · STORM ' + manners.storm : 'ARC', '#fff36b']);
+      if (!DRY && chained) stats.chain = Math.max(stats.chain || 0, chained + (grp.some(b => b.kind === 'shock') ? 1 : 0));
+      notes.push([(chained ? 'CHAIN LIGHTNING' : 'ARC') + (mlv('storm') ? ' · STORM ' + manners.storm : ''), '#fff36b']);
+    }
+    // Embers in the break light, and Primed stones go off (inside a blast only with a Blasting Cap); a break that is
+    // not a blast lights an Ember beside it and sets off a Primed stone beside it.
+    for (const b of grp) if (!b.fired) {
+      if (b.kind === 'ember') { b.fired = true; trig.push({ kind: 'ember', heat: b.heat || HEAT0, col: b.color, l: gapL, r: gapR, x: b.x, y: b.y }); }
+      else if (b.kind === 'primed' && (!opts.bomb || has('blastcap'))) { b.fired = true; trig.push({ kind: 'primed', reach: primeReach(b), l: gapL, r: gapR, x: b.x, y: b.y }); if (opts.bomb && !DRY) fired.add('blastcap'); }
+    }
+    // (an Ember is marked only when it burns, since its own burn is what starts its fire)
+    if (!opts.bomb) for (const b of [gapL, gapR]) if (b && !b.fired && (b.kind === 'ember' || b.kind === 'primed')) { if (b.kind === 'primed') b.fired = true; trig.push({ kind: b.kind, self: b }); }
+    // Spore (wave 1): the stones on each side of the gap each bud a raw stone of their own mineral into it
+    if (grp.some(b => b.kind === 'spore')) {
+      const room = gapL && gapR ? gapR.pos - gapL.pos - D : 9 * D;
+      let k = 0;
+      for (const [side, nb] of [[-1, gapL], [1, gapR]]) {
+        if (!nb || nb.color == null || nb.kind === 'obsidian' || room < D * (k + 1)) continue;
+        const pos = nb.pos - side * D, [bx, by] = pp(pos);
+        const bud = { color: nb.color, kind: 'plain', pos, dp: pos, x: bx, y: by, ref: null, ins: { x: bx, y: by, t: 0 }, squash: 1, cr: 0, bud: true };
+        balls.splice(balls.indexOf(nb) + (side < 0 ? 1 : 0), 0, bud); k++;
+        trig.push({ kind: 'bud', self: bud });
+        if (!DRY) { buds++; stats.buds = (stats.buds || 0) + 1; rings.push({ x: bx, y: by, t: 0, life: .4, color: '#c8f2a0', r0: 6, r1: 22 }); }
+      }
+      if (k) notes.push(['SPORE · ' + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']);
     }
     if (has('pockets')) { shards += bag.length; fired.add('pockets'); }
-    const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && core < 4 && cascade < 2));
+    const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && !burn && core < 4 && cascade < 2));
     if (!law('effacer')) for (const g of glyphs) if (g.key === 'hunger') {
       if (!willReject && core >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
       if (g.n) mult += g.n;
     }
-    if (cascade > 1) {
+    if (cascade > 1 && !burn) {
       mult += cascade - 1;
       // the Cascade Chant: a break in a combo gets +5 Shards a stone and +2 Favor a step of the combo, per level
       const cl = mlv('cascade');
@@ -1606,11 +1724,23 @@
     }
     // the Ruin Chant: a blast gets +10 Shards a stone per level
     if (opts.bomb && mlv('ruin')) { shards += 10 * mlv('ruin') * n; notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
-    // the Feast Chant: +2 Favor for each stone an Avalanche dragged along, per level
-    if (opts.extra && mlv('feast')) { mult += 2 * mlv('feast') * opts.extra; notes.push(['FEAST +' + 2 * mlv('feast') * opts.extra, '#f0d68a']); }
+    // the Ruin Chant counts the stones a Sapper's Mark blasts too
+    if (opts.sapped) { if (mlv('ruin')) shards += 10 * mlv('ruin') * opts.sapped; notes.push(['SAPPED +' + opts.sapped, GLYPHS.sapper.color]); }
+    // the Feast Chant: +2 Favor for each stone devoured (by a Maw or an Avalanche here), per level
+    const eaten = opts.eaten || 0;
+    if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
+    else if (eaten && grp.some(b => b.kind === 'maw')) notes.push(['DEVOURED ' + eaten, '#f0d68a']);
+    // the Gullet: +1 Favor for every stone devoured this rite, this break's included
+    if (has('gullet') && eatenR + eaten) { mult += eatenR + eaten; fired.add('gullet'); }
+    // a fire's burn: each stone pays the fire's heat as Shards, and the Pyre Chant +10 more per level
+    if (burn) { shards += (opts.fire + 10 * mlv('pyre')) * n; notes.push(['BURNT' + (mlv('pyre') ? ' · PYRE ' + manners.pyre : ''), '#ff9a3c']); }
+    // buds: the Bloom Chant gives +2 Favor for each bud in the break, per level; the Blossom +1 for every bud this rite
+    const budsIn = grp.filter(b => b.bud).length;
+    if (budsIn && mlv('bloom')) { mult += 2 * mlv('bloom') * budsIn; notes.push(['BLOOM +' + 2 * mlv('bloom') * budsIn, '#c8f2a0']); }
+    if (has('blossom') && buds) { mult += buds; fired.add('blossom'); }
     const col = opts.bomb ? null : opts.col;
     if (col != null && levels[col] > 1 && !law('leveller')) mult += LEVEL_MULT * (levels[col] - 1);
-    const csz = opts.bomb ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
+    const csz = nogrp ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
     if (clv > 1) { shards += CHANT_SHARDS * (clv - 1) * core; mult += CHANT_MULT[csz] * (clv - 1); }
     if (csz >= 2 && (csz !== 3 || clv > 1)) notes.push([CHANT_NAMES[csz].toUpperCase() + (clv > 1 ? ' · LV ' + clv : ''), '#e9c46a']);
     charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; fired.add('lens' + i); } });
@@ -1641,18 +1771,20 @@
         notes.push(['GAZE ×' + x.toFixed(1), lens ? GLYPHS.eye.color : lure ? GLYPHS.lure.color : ACC]);
       }
     }
-    if (has('domino') && cascade >= 2) { mult *= 2; fired.add('domino'); }
+    if (has('domino') && cascade >= 2 && !burn) { mult *= 2; fired.add('domino'); }
     if (has('cannon')) { mult *= 2; fired.add('cannon'); }
     if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
     if (opts.bomb && has('bigbang')) { mult *= 2; fired.add('bigbang'); }
     if (has('piggy') && core >= 5) { cash += 1; fired.add('piggy'); }
     // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
     if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
+    // the Dynamo: ×2 Shards on a break with a Charged stone in it
+    if (has('dynamo') && grp.some(b => b.kind === 'shock')) { shards *= 2; fired.add('dynamo'); }
     // overseers' laws
     if (law('fracture')) mult *= .25;
     let rejected = null;
     if (law('forbid') && !opts.bomb && opts.col === curOverseer.color) rejected = 'FORBIDDEN';
-    else if (law('exact') && !opts.bomb && core < 4 && cascade < 2) rejected = 'REJECTED';
+    else if (law('exact') && !nogrp && core < 4 && cascade < 2) rejected = 'REJECTED';
     if (rejected) { cash = 0; fired.clear(); notes.length = 0; }
     if (law('miser')) cash = 0;
     mult = Math.round(mult * 10) / 10;
@@ -1663,9 +1795,10 @@
       if (gain > DRY.best) { DRY.best = gain; DRY.shards = shards; DRY.mult = mult; }
       if (DRY.pops === 1) { DRY.s1 = shards; DRY.m1 = mult; DRY.rejected = rejected; }
       money += cash;
+      setOff(trig);
       return;
     }
-    score += gain; money += cash;
+    score += gain; money += cash; eatenR += eaten;
     if (csz >= 2 && !rejected) { (stats.sizes ||= [0, 0, 0, 0, 0])[csz - 2]++; }
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
@@ -1697,6 +1830,75 @@
     if (has('undertow')) rewindT = Math.max(rewindT, .18);
     hud();
     if (score >= target && state === 'play') startClear();
+    setOff(trig);
+  }
+  // ---------- Wave 1: what a break sets off (19.12.2026) ----------
+  const primeReach = b => Math.min(PRIME_MAX, 1 + Math.floor((b.beats || 0) / PRIME_BEATS));
+  // t.self: a stone still in the tribute; otherwise t.l and t.r are the stones on each side of where it was
+  function setOff(trig) {
+    for (const t of trig) {
+      if (t.kind === 'bud') { const j = balls.indexOf(t.self); if (j >= 0) checkMatch(j); }
+      else if (t.kind === 'primed') detonate(t);
+      else if (t.kind === 'ember' && !DRY) light(t); // fire burns over heartbeats, so a preview leaves it out
+    }
+  }
+  // A Primed stone blows apart the stones around it, as far as its blast has grown.
+  function detonate(t) {
+    let lo, hi, r, c;
+    if (t.self) { const j = balls.indexOf(t.self); if (j < 0) return; r = primeReach(t.self); lo = hi = j; c = t.self; }
+    else { // where it was: the stone on each side of the gap is the first its blast reaches
+      const a = t.l ? balls.indexOf(t.l) : -1, b = t.r ? balls.indexOf(t.r) : -1;
+      if (a < 0 && b < 0) return;
+      lo = a >= 0 ? a : b; hi = b >= 0 ? b : a; r = t.reach - 1; c = t;
+    }
+    let k = r; while (k > 0 && lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) { lo--; k--; }
+    k = r; while (k > 0 && hi < balls.length - 1 && touching(hi, hi + 1)) { hi++; k--; }
+    if (!DRY) {
+      stats.dets = (stats.dets || 0) + 1;
+      burst(c.x, c.y, '#ffcf4a', 26, true); rings.push({ x: c.x, y: c.y, t: 0, life: .5, color: '#ffcf4a', r0: 10, r1: 50 + 20 * r }); flash = Math.max(flash, .25);
+    }
+    pop(lo, hi, { bomb: true });
+  }
+  // An Ember lights: one still in the tribute burns at once (and its burn starts the fire); one already gone starts a
+  // fire from where it was, whose path is fixed as it lights: FIRE_REACH stones each way over touching stones.
+  function light(t) {
+    if (t.self) { const j = balls.indexOf(t.self); if (j >= 0) pop(j, j, { fire: Math.round(t.self.heat || HEAT0), col: t.self.color }); return; }
+    const reach = FIRE_REACH + (has('bellows') ? BELLOWS : 0), path = (from, d) => {
+      const out = []; let i = from ? balls.indexOf(from) : -1;
+      while (i >= 0 && i < balls.length && balls[i].pos >= 0 && out.length < reach) { out.push(balls[i]); const j = i + d; if (j < 0 || j >= balls.length || !(d > 0 ? touching(i, j) : touching(j, i))) break; i = j; }
+      return out;
+    };
+    const f = { col: t.col, heat: Math.round(t.heat), L: path(t.l, -1), R: path(t.r, 1) };
+    for (const b of [...f.L, ...f.R]) b.onFire = (b.onFire || 0) + 1;
+    fires.push(f); stats.fires = (stats.fires || 0) + 1;
+    if (has('bellows')) pulseCharms(new Set(['bellows']));
+    rings.push({ x: t.x, y: t.y, t: 0, life: .5, color: '#ff9a3c', r0: 8, r1: 40 });
+    floats.push({ x: t.x, y: t.y - 20, text: 'ALIGHT ' + f.heat, color: '#ff9a3c', size: 13, t: 0, life: 1 });
+  }
+  // On each heartbeat every fire takes a step each way: it burns a stone of its mineral, lights an Ember, or passes over.
+  function stepFires() {
+    for (const f of fires.slice()) {
+      for (const side of [f.L, f.R]) {
+        const b = side.shift(); if (!b) continue;
+        b.onFire = Math.max(0, (b.onFire || 1) - 1);
+        const i = balls.indexOf(b); if (i < 0 || b.pos < 0) continue;
+        burst(b.x, b.y, '#ff9a3c', 6);
+        if (b.kind === 'ember' && !b.fired) pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color }); // it burns, and its fire starts
+        else if (b.color === f.col && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col }); }
+      }
+      if (!f.L.length && !f.R.length) fires.splice(fires.indexOf(f), 1);
+    }
+  }
+  // Machine stones charge while they wait (191226-02): on each heartbeat Charged stones store charge, Embers heat up and
+  // Primed stones' blasts grow.
+  function beatTick() {
+    const cap = has('capacitor') ? 2 : 1;
+    for (const b of balls) if (b.pos >= 0) {
+      if (b.kind === 'shock') b.zap = Math.min(ARC_MAX, (b.zap || ARC0) + ARC_BEAT * cap);
+      else if (b.kind === 'ember' && !b.fired) b.heat = Math.min(HEAT_MAX, (b.heat || HEAT0) + HEAT_BEAT);
+      else if (b.kind === 'primed') b.beats = (b.beats || 0) + 1;
+    }
+    if (fires.length) stepFires();
   }
   let floats = [];
   // Playtest 12.12.2026 (Alex lost a rite to an empty reliquary without noticing): at 5 stones left and at the last
@@ -2127,7 +2329,7 @@
         if (!both) { b.latch--; break; }
       }
     }
-    if (ate) { destroyed(ate); fed += ate * (FED_FAVOR + 2 * mlv('feast')); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
+    if (ate) { destroyed(ate); eatenR += ate; fed += ate * (FED_FAVOR + 2 * mlv('feast')); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
     return ate;
   }
   // The Brood Sac: a raw stone of b's mineral buds behind it, so everything from b on moves up a stone.
@@ -2305,7 +2507,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
-    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9;
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = [];
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -2962,7 +3164,7 @@
       const was = beatPh, dub = dubAt();
       beatPh += dt / beatPeriod();
       if (was < dub && beatPh >= dub) beatFx = Math.max(beatFx, .65);
-      if (beatPh >= 1) { beatPh -= 1; beatFx = 1; if (isOf('lamprey')) feed(false); }
+      if (beatPh >= 1) { beatPh -= 1; beatFx = 1; if (isOf('lamprey')) feed(false); beatTick(); }
     }
     beatFx = Math.max(0, beatFx - dt * 2.5);
     for (let i = 1; i < balls.length; i++) {
@@ -3249,6 +3451,27 @@
         ctx.quadraticCurveTo(x + R * .35, y + R * .18, x + R * .55, y - R * .3);
         ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,214,107,.9)'; ctx.stroke();
         starMark(x + R * .45, y - R * .45, R * .42 * tw, '#fff3c4');
+      }
+      // Wave 1 (19.12.2026): what a waiting machine stone has stored, and the fire's path
+      if (b.kind === 'shock' && b.zap > ARC0) { // stored charge: a flickering ring, brighter as it fills
+        const k = clamp01((b.zap - ARC0) / (ARC_MAX - ARC0)), fl = .7 + .3 * Math.sin(performance.now() / 55 + b.pos);
+        ctx.beginPath(); ctx.arc(x, y, R + 2 + 2 * k, 0, TAU); ctx.lineWidth = 1.2 + 1.8 * k; ctx.strokeStyle = `rgba(255,243,107,${(.25 + .65 * k) * fl})`; ctx.stroke();
+      }
+      if (b.kind === 'ember' && !b.fired) { // heat: a glow that deepens
+        const k = clamp01(((b.heat || HEAT0) - HEAT0) / (HEAT_MAX - HEAT0)), fl = .75 + .25 * Math.sin(performance.now() / 210 + b.pos);
+        ctx.beginPath(); ctx.arc(x, y, R + 1.5 + 2.5 * k, 0, TAU); ctx.lineWidth = 1.5 + 2 * k; ctx.strokeStyle = `rgba(255,140,50,${(.2 + .6 * k) * fl})`; ctx.stroke();
+      }
+      if (b.kind === 'primed') { // its blast's reach: a dashed ring that widens
+        const rc = primeReach(b);
+        ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, R + 3 + 4 * (rc - 1), 0, TAU); ctx.lineWidth = 1.4;
+        ctx.strokeStyle = `rgba(255,207,74,${.35 + .12 * rc})`; ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (b.onFire) { // on a fire's path: a flame licks it
+        const fl = performance.now() / 90 + b.pos;
+        const tongue = (w, h, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - R * w, y - R * .1);
+          ctx.quadraticCurveTo(x - R * w * .4, y - R * h * (.85 + .1 * Math.sin(fl)), x + R * .08 * Math.sin(fl * .7), y - R * h);
+          ctx.quadraticCurveTo(x + R * w * .4, y - R * h * (.8 + .1 * Math.cos(fl)), x + R * w, y - R * .1); ctx.closePath(); ctx.fill(); };
+        tongue(.7, 1.65, `rgba(255,${100 + 30 * Math.sin(fl)},30,.75)`); tongue(.38, 1.15, 'rgba(255,226,120,.85)');
       }
       if (b.latch) { // the Lamprey's latched stone: a turning ring of teeth, brighter with more bites left
         ctx.save(); ctx.translate(x, y); ctx.rotate(performance.now() / 500 + b.pos * .05);
