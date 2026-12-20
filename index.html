@@ -494,7 +494,7 @@
   // Corrosion: an Acid stone etches the nearest stone within ACID_REACH of it each heartbeat, up to ACID_MAX; an etched
   // stone gives its break ×ETCH_X Shards, and the Etch Chant ETCH_SHARDS for each one, per level.
   const ACID_REACH = 2, ACID_MAX = 3, ETCH_X = 2, ETCH_SHARDS = 15;
-  // Ichor: a Blister sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
+  // Ichor: a Bleeding stone sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
   // Font turns every FONT_EVERY-th tribute stone crossing it to your last break's mineral. Change: a Flux stone turns
   // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
   const SPRAY_REACH = 2, SLUICE = 1, FONT_EVERY = 2, FLUX_REACH = 3, CHANT_FAVOR = 2;
@@ -507,8 +507,8 @@
     gilded:    { name: 'Votive',    colored: true,  cost: 3, desc: `Earn ${FAV}1 when it breaks.` },
     steel:     { name: 'Dense',     colored: true,  cost: 3, desc: '+30 Shards when it breaks.' },
     glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Favor when it breaks. 1 in 4 chance it shatters for good.' },
-    // reworked in wave 2 (20.12.2026; was Bleeding, which stained the stones beside it as it landed)
-    painter:   { name: 'Blister',   colored: true,  cost: 5, desc: `When it breaks, it sprays its mineral onto the ${SPRAY_REACH} stones on each side of the gap, so the gap closes on them as a combo.` },
+    // reworked in wave 2 (20.12.2026; it used to stain the stones beside it as it landed)
+    painter:   { name: 'Bleeding',  colored: true,  cost: 5, desc: `When it breaks, it sprays its mineral onto the ${SPRAY_REACH} stones on each side of the gap, so the gap closes on them as a combo.` },
     lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favor, 1 in 6 chance of +${FAV}2.` },
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
@@ -730,7 +730,7 @@
     verdigris:  { cost: 4, name: 'Verdigris',     desc: 'Obsidian cracks through at one break beside it, not two.' },
     aqua:       { cost: 5, name: 'Aqua Regia',    desc: 'A stone an Acid stone etches etches the nearest stone beyond it too, once.' },
     coldstore:  { cost: 5, name: 'Cold Store',    desc: 'Frozen stones bank all the Shards of the breaks beside them, not half.' },
-    sluice:     { cost: 5, name: 'Sluice',        desc: 'A Blister sprays one stone further on each side.' },
+    sluice:     { cost: 5, name: 'Sluice',        desc: 'A Bleeding stone sprays one stone further on each side.' },
     anvil:      { cost: 5, name: 'Anvil',         desc: `+${ANVIL_SHARDS} Shards on every break for each Dense stone you hold.` },
   };
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
@@ -1826,13 +1826,13 @@
     const fromGap = (nb, side, deep, f) => { let i = nb ? balls.indexOf(nb) : -1;
       for (let d = 0; d < deep && i >= 0 && i < balls.length && balls[i].pos >= 0; d++) { f(balls[i], d); const ni = i + side; if (ni < 0 || ni >= balls.length || !touching(Math.min(i, ni), Math.max(i, ni))) break; i = ni; } };
     const sprayable = b => b.color != null && b.kind !== 'obsidian' && b.kind !== 'hollow';
-    // Ichor (wave 2): a Blister sprays its mineral onto the stones on each side of the gap, so the gap closes on them
-    const blister = grp.find(b => b.kind === 'painter' && b.color != null);
-    if (blister) {
+    // Ichor (wave 2): a Bleeding stone sprays its mineral onto the stones on each side of the gap, so the gap closes on them
+    const bleeder = grp.find(b => b.kind === 'painter' && b.color != null);
+    if (bleeder) {
       const deep = SPRAY_REACH + (has('sluice') ? SLUICE : 0); let k = 0;
-      for (const [side, nb] of [[-1, gapL], [1, gapR]]) fromGap(nb, side, deep, (b, d) => { if (!sprayable(b)) return; b.color = blister.color; b.spray = d >= SPRAY_REACH ? 'i:sluice' : 's:painter'; k++;
-        if (!DRY) rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: COLORS[blister.color].light, r0: 5, r1: 18 }); });
-      if (k) { notes.push(['SPRAY · ' + k, '#b08cff']); if (deep > SPRAY_REACH) fired.add('sluice'); if (!DRY) burst(blister.x, blister.y, COLORS[blister.color].fill, 14); }
+      for (const [side, nb] of [[-1, gapL], [1, gapR]]) fromGap(nb, side, deep, (b, d) => { if (!sprayable(b)) return; b.color = bleeder.color; b.spray = d >= SPRAY_REACH ? 'i:sluice' : 's:painter'; k++;
+        if (!DRY) rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: COLORS[bleeder.color].light, r0: 5, r1: 18 }); });
+      if (k) { notes.push(['SPRAY · ' + k, '#b08cff']); if (deep > SPRAY_REACH) fired.add('sluice'); if (!DRY) burst(bleeder.x, bleeder.y, COLORS[bleeder.color].fill, 14); }
     }
     // Change (wave 2): a Flux stone turns the stones on each side of the gap a random mineral, one for each side; a group that makes breaks at once
     if (!DRY && grp.some(b => b.kind === 'flux')) { // chance is not foretold
