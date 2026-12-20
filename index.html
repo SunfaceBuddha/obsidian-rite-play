@@ -2541,7 +2541,7 @@
   }
 
   // ---------- Round flow ----------
-  function newRun(gift) { // gift: a piece the bot's impact runs give for free (see grant)
+  function newRun(gift) { // gift: a piece, or a list of pieces, the bot's impact runs give for free (see grant)
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     round = 1; money = 4; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
     runSeed = nextSeed || newSeed(); nextSeed = null; streams = {}; flow = flowNew();
@@ -2549,7 +2549,7 @@
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
     levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
-    if (gift && !grant(gift)) throw new Error('cannot grant ' + JSON.stringify(gift));
+    for (const x of [].concat(gift || [])) if (!grant(x)) throw new Error('cannot grant ' + JSON.stringify(x));
     startRound();
   }
   // A piece for free at the start of a run (20.12.2026), for the bot's impact runs: an instrument, a glyph (at socket, a
