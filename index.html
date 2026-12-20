@@ -4472,7 +4472,7 @@
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
-    sell, get runOverseers() { return runOverseers; },
+    sell, get runOverseers() { return runOverseers; }, godFam: id => GODS[id] ? GODS[id].fam : null,
     // the content tables with their in-game text, for tools/content.js (the README's content list)
     tables: () => ({
       minerals: COLORS.map(c => c.name),
@@ -4480,14 +4480,16 @@
         holds: [['kind', KINDS], ['charm', CHARMS], ['glyph', GLYPHS]].flatMap(([t, T]) => Object.keys(GOD_OF[t]).filter(x => GOD_OF[t][x] === k).map(x => typeof T[x].name === 'function' ? T[x].name(0).replace(COLORS[0].name + ' ', '') : T[x].name))
           })),
       god: (t, k) => { const g = godOf(t, k); return g ? GODS[g].name : ''; },
-      engines: SHOOTERS.map(s => ({ name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
-      stones: Object.entries(KINDS).map(([k, v]) => ({ god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
-      instruments: Object.keys(CHARMS).map(k => ({ god: godOf('charm', k) ? GODS[godOf('charm', k)].name : '', name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
+      engines: SHOOTERS.map(s => ({ key: s.id, name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      stones: Object.entries(KINDS).map(([k, v]) => ({ key: k, god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
+      instruments: Object.keys(CHARMS).map(k => ({ key: k, god: godOf('charm', k) ? GODS[godOf('charm', k)].name : '', name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost,
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
-      glyphs: Object.entries(GLYPHS).map(([k, g]) => ({ god: godOf('glyph', k) ? GODS[godOf('glyph', k)].name : '', name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
+      glyphs: Object.entries(GLYPHS).map(([k, g]) => ({ key: k, god: godOf('glyph', k) ? GODS[godOf('glyph', k)].name : '', name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
       offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
         desc: OFFERINGS[k].gdesc || offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
       covenants: Object.values(COVENANTS).map(c => ({ name: c.name, desc: c.desc })),
+      manners: Object.entries(MANNERS).map(([k, m]) => ({ key: k, name: m.name + ' Chant', god: m.god ? GODS[m.god].name : '', what: m.what, bonus: m.bonus })),
+      fam: Object.fromEntries(Object.values(GODS).map(g => [g.name, g.fam])),
       overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
     }),
   };
