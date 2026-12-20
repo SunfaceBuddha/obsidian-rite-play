@@ -640,7 +640,7 @@
     glyph: { name: 'Glyph bundle',      short: 'Glyphs',      w: 1.2, n: 2, desc: 'Choose 1 of 2 glyphs and set it in a socket.' },
   };
   const SHAPE_TYPES = { enhance: 3, stain: 1, cleave: 1, seal: 1, twin: 1 }, HYMN_TYPES = { devote: 1, chant: 1 };
-  const pickW = w => { let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(w)) { if (r < v) return k; r -= v; } return Object.keys(w)[0]; };
+  const pickW = (w, key) => { let r = rng(key) * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(w)) { if (r < v) return k; r -= v; } return Object.keys(w)[0]; };
   const offType = k => OFFERINGS[k].type || k;
   const offName = o => OFFERINGS[o.key].name(o), offDesc = o => OFFERINGS[o.key].desc(o);
 
@@ -1291,7 +1291,7 @@
   // The Pit Cannon's Flare (seconds left) and the Brood Sac's buds this rite.
   let flareT = 0, buds = 0, budN = 0; // budN: the stones the Brood Sac has cast this rite (every BUD_EVERY-th buds)
   // The Lamprey: Favor waiting for the next break, from the stones its latched stones have eaten.
-  let fed = 0, writs = 0; // the Lamprey's meal for the next break; the Writ Press's writs this rite
+  let fed = 0, fedF = 0, writs = 0; // the Lamprey's meal for the next break (fedF: the Feast Chant's part); the Writ Press's writs this rite
   // Wave 1 (19.12.2026): the stones devoured this rite (for the Gullet), and the fires walking the tribute
   let eatenR = 0, fires = [];
   // The Prayer Wheel: seconds of reload left, and the load being cast (its id, whether it was a full six, how many of
@@ -1321,10 +1321,10 @@
   // The Unbinder's law: only two instruments work at a time, drawn again with each cast. awake lists their indices (null: all work).
   let awake = null;
   const off = i => !!awake && !awake.includes(i);
-  const wake = () => law('unbinder') && charms.length > 2 ? shuffle([...charms.keys()]).slice(0, 2) : null;
+  const wake = () => law('unbinder') && charms.length > 2 ? shuffle([...charms.keys()], rk('unbinder')).slice(0, 2) : null;
   const has = k => charms.some((c, i) => c.key === k && !off(i));
   const law = id => !!curOverseer && curOverseer.id === id;
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const shuffle = (a, key) => { for (let i = a.length - 1; i > 0; i--) { const j = rng(key) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
   // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the instruments see further. Any stone you
   // can see ahead can be loaded in place of the loaded one.
@@ -1341,7 +1341,57 @@
   let asides = 0, held = new Map(), reserve = [], riteSize = 0;
   const asidesLeft = () => ASIDES - asides;
   const tempStone = r => ({ kind: r.kind, color: r.color, temp: true });
-  const rand = a => a[Math.random() * a.length | 0];
+  const rand = (a, key) => a[rng(key) * a.length | 0];
+  const pickU = (a, u) => a[u * a.length | 0];
+
+  // ---------- Seeds (20.12.2026) ----------
+  // Every random draw that shapes play comes from a stream named for what it decides (a rite's tribute, an Antechamber's
+  // wares, regrowth, ...), seeded from the run's seed and the stream's name, as Balatro's keyed streams are. A run can
+  // then be played again, and two runs on one seed meet the same overseers, tributes and wares for as long as their play
+  // allows, since what one stream draws never shifts another. A step that may use several draws always takes the same
+  // number (Rk). Streams named for a rite (rk) are dropped once it is over. Effects on screen still use Math.random.
+  const SEED_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let runSeed = '', streams = {}, nextSeed = null;
+  const newSeed = () => Array.from({ length: 8 }, () => SEED_CHARS[Math.random() * SEED_CHARS.length | 0]).join('');
+  function seedHash(t) {
+    let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
+    h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return h >>> 0;
+  }
+  // the next draw, in [0, 1), from the stream named key (mulberry32; R is the stone radius)
+  function rng(key) {
+    const st = ((streams[key] ?? seedHash(runSeed + '/' + key)) + 0x6D2B79F5) >>> 0; streams[key] = st;
+    let t = Math.imul(st ^ st >>> 15, st | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  const Rk = (key, k) => Array.from({ length: k }, () => rng(key));
+  const rk = name => name + ':' + round;
+
+  // ---------- The flow record (20.12.2026) ----------
+  // Who caused what in a run, for the bot and the system graph (tools/graph.js); not saved, and never shown in play.
+  //   breaks: score and count by what broke the stones: a cast, a combo (a gap closing), a blast, a burn or a bud.
+  //   src: for each source (a piece, by the graph's ids, or a base rule), the score each break would have lost without
+  //     it: a source of Shards or of added Favor its share of the break's score, a multiplier score × (1 − 1/m).
+  //     These overlap (a break with Kiln and the Gaze would lose half without either), so they do not add up to the score.
+  //   trig: what set off what, as "cause>effect": the count set off (n, where it is one event), the breaks that followed
+  //     (b) and their score (gain).
+  //   lots: Lots earned and spent, by source and by ware.
+  let flow = null, flowBy = null;
+  const flowNew = () => ({ breaks: {}, src: {}, trig: {}, lots: { in: {}, out: {} } });
+  const flowTrig = (k, n, gain, b = 0) => { if (!flow) return; const t = flow.trig[k] ||= { n: 0, b: 0, gain: 0 }; t.n += n; t.b += b; t.gain += gain; };
+  const flowLots = (dir, k, v) => { if (flow && v) flow.lots[dir][k] = (flow.lots[dir][k] || 0) + v; };
+  function flowBreak(lg, gain, cause, by) {
+    if (!flow) return;
+    const b = flow.breaks[cause] ||= { n: 0, gain: 0 }; b.n++; b.gain += gain;
+    if (by) flowTrig(by + '>' + cause, 0, gain, 1);
+    const add = (k, v) => { if (v) flow.src[k] = (flow.src[k] || 0) + v; };
+    const S = Object.values(lg.s).reduce((a, v) => a + v, 0), A = Object.values(lg.f).reduce((a, v) => a + v, 0);
+    if (S) for (const k in lg.s) add(k, gain * lg.s[k] / S);
+    if (A) for (const k in lg.f) add(k, gain * lg.f[k] / A);
+    for (const k in lg.x) add(k, gain * (1 - 1 / lg.x[k]));
+    if (S && lg.arc) flowTrig(cause + '>arc', lg.struck, gain * lg.arc / S);
+    for (const k in lg.c) flowLots('in', k, lg.c[k]);
+  }
+  // a bud's break: by is what made the bud (a Spore, the Brood Sac)
+  function budBreak(k, by) { const was = flowBy; flowBy = by; checkMatch(k); flowBy = was; }
 
   // A1 finite reliquary (10.12.2026): the reliquary is the rite's budget. You start with 8 raw stones of each mineral
   // (the Vessel 6, plus 3 specials), each rite you can cast each stone once, and a rite whose stones run out is lost.
@@ -1372,13 +1422,14 @@
   const pct = v => (v * 100 < 1 ? (v * 100).toFixed(2) : (v * 100).toFixed(1)).replace(/\.?0+$/, '') + '%';
   const COLORED_SPECIALS = SHOP_KINDS.filter(k => KINDS[k].colored), FREE_SPECIALS = SHOP_KINDS.filter(k => !KINDS[k].colored);
   function mutate(m) {
+    const u = Rk(rk('regrow'), 4); // drawn for every stone, so the next stone's draws never shift
     if (m.sealed || m.kind === 'obsidian') return null;
     const p = mutChance();
-    if (!p || Math.random() >= p) return null;
+    if (!p || u[0] >= p) return null;
     const from = marbleLabel(m.kind, m.color);
-    if (Math.random() < obsShare(p)) { m.kind = 'obsidian'; m.color = null; }
-    else if (m.color != null && Math.random() < .8) m.kind = rand(COLORED_SPECIALS.filter(k => k !== m.kind));
-    else { m.kind = rand(FREE_SPECIALS.filter(k => k !== m.kind)); m.color = KINDS[m.kind].colored ? m.color : null; }
+    if (u[1] < obsShare(p)) { m.kind = 'obsidian'; m.color = null; }
+    else if (m.color != null && u[2] < .8) m.kind = pickU(COLORED_SPECIALS.filter(k => k !== m.kind), u[3]);
+    else { m.kind = pickU(FREE_SPECIALS.filter(k => k !== m.kind), u[3]); m.color = KINDS[m.kind].colored ? m.color : null; }
     m.everMut = true; m.fresh = true;
     stats.mutations = (stats.mutations || 0) + 1;
     return { from, to: marbleLabel(m.kind, m.color), obs: m.kind === 'obsidian' };
@@ -1402,16 +1453,16 @@
   // A1: no reshuffle within a rite. When the draw pile is empty, the reliquary is spent.
   function drawOne() {
     if (!drawPile.length) return null;
-    const m = drawPile.pop();
+    const m = drawPile.pop(), u = Rk(rk('draw'), 2);
     const kept = held.get(m); if (kept) { held.delete(m); return kept; }
     drawCount++;
     const it = { m, kind: m.kind, color: m.color };
     if (m.fresh) { it.note = 'Mutated as it regrew.'; it.mut = true; m.fresh = false; }
     if (has('mill') && drawCount % 6 === 0) { it.kind = 'prism'; it.color = null; it.note = 'Made by Prism Loom.'; }
-    else if (has('fork') && it.kind === 'plain' && Math.random() < 1 / 3) {
+    else if (has('fork') && it.kind === 'plain' && u[0] < 1 / 3) {
       const hc = headColor(); if (hc != null && hc !== it.color) { it.color = hc; it.note = 'Attuned by Lodestone.'; }
     }
-    if (it.kind === 'chameleon') { it.seed = Math.random() * 4 | 0; it.color = chainColors[it.seed % chainColors.length]; }
+    if (it.kind === 'chameleon') { it.seed = u[1] * 4 | 0; it.color = chainColors[it.seed % chainColors.length]; }
     return it;
   }
   function fillQueue() {
@@ -1427,7 +1478,7 @@
     turnRes++; if (broke) turnBroke++;
     if (turnFull && turnRes === WHEEL_N && isOf('wheel')) {
       const v = turnBroke >= WHEEL_N ? TURN_PAY_ALL : TURN_PAY;
-      money += v; hud();
+      money += v; flowLots('in', 'e:wheel', v); hud();
       banners.push({ text: 'A FULL TURN', sub: `${FAV}${v}` + (v === TURN_PAY_ALL ? ': every stone broke a group' : ''), color: '#f3dc94', t: 0, life: 1.2 });
     }
   }
@@ -1443,7 +1494,7 @@
     if (!m || !(bag.includes(m) || m.temp)) return;
     const i = discardPile.indexOf(m); if (i >= 0) discardPile.splice(i, 1);
     if (drawPile.includes(m) || queue.some(q => q.m === m)) return;
-    drawPile.splice(Math.random() * (drawPile.length + 1) | 0, 0, m);
+    drawPile.splice(rng(rk('return')) * (drawPile.length + 1) | 0, 0, m);
     if (state === 'play') fillQueue();
   }
   function removeFromBag(m) {
@@ -1464,20 +1515,20 @@
   const OBS_TRIBUTE = .01;
   function newChainBall(pos) {
     let color;
-    const c0 = Math.min(CYCLES, cycleOf(round)) - 1;
-    if (balls[0] && balls[0].kind !== 'obsidian' && Math.random() < OBS_TRIBUTE * c0) {
+    const c0 = Math.min(CYCLES, cycleOf(round)) - 1, u = Rk(rk('tribute'), 6);
+    if (balls[0] && balls[0].kind !== 'obsidian' && u[0] < OBS_TRIBUTE * c0) {
       const [x, y] = pp(pos); return { color: null, kind: 'obsidian', cr: 0, pos, dp: pos, x, y, ref: null };
     }
     const tb = balls.filter(q => q.kind !== 'obsidian').slice(0, 2);
     const a = tb[0], b = tb[1];
     if (a && b && a.color === b.color) {
       const opts = chainColors.filter(c => c !== a.color);
-      color = rand(opts);
-    } else if (a && Math.random() < .42) color = a.color;
-    else color = rand(chainColors);
-    const kind = has('gildtide') && Math.random() < 1 / 8 ? 'gilded' : has('tinder') && Math.random() < 1 / TINDER ? 'ember' : 'plain';
+      color = pickU(opts, u[1]);
+    } else if (a && u[2] < .42) color = a.color;
+    else color = pickU(chainColors, u[1]);
+    const kind = has('gildtide') && u[3] < 1 / 8 ? 'gilded' : has('tinder') && u[4] < 1 / TINDER ? 'ember' : 'plain';
     const [x, y] = pp(pos);
-    return { color, kind, pos, dp: pos, x, y, ref: null, ...(isOf('prospector') && Math.random() < VEIN_CHANCE ? { vein: true } : {}) };
+    return { color, kind, pos, dp: pos, x, y, ref: null, ...(isOf('prospector') && u[5] < VEIN_CHANCE ? { vein: true } : {}) };
   }
   // Batch 1 (06.12.2026), B4 Heartbeat: the tribute moves in pulses, surges on the beat and slack between,
   // at the same average pace as before. The beat follows a real heart rate (Alex, 06.12.2026): 90 beats a minute,
@@ -1563,14 +1614,16 @@
     for (let i = lo; i <= hi; i++) if (balls[i].kind === 'maw') { eatL++; eatR++; }
     const canL = () => lo > 0 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo) && balls[lo - 1].kind !== 'obsidian';
     const canR = () => hi < balls.length - 1 && touching(hi, hi + 1) && balls[hi + 1].kind !== 'obsidian';
-    while (eatL > 0 && canL()) { lo--; eatL--; eaten++; if (balls[lo].kind === 'maw') eatL++; }
-    while (eatR > 0 && canR()) { hi++; eatR--; eaten++; if (balls[hi].kind === 'maw') eatR++; }
+    // (dev: for the flow record, what dragged the stone in: the Avalanche's one a side first, then Maws)
+    const av = has('avalanche') ? 1 : 0, dev = (b, n) => { if (!DRY) b.dev = n < av ? 'i:avalanche' : 's:maw'; };
+    for (let n = 0; eatL > 0 && canL(); n++) { lo--; eatL--; eaten++; dev(balls[lo], n); if (balls[lo].kind === 'maw') eatL++; }
+    for (let n = 0; eatR > 0 && canR(); n++) { hi++; eatR--; eaten++; dev(balls[hi], n); if (balls[hi].kind === 'maw') eatR++; }
     // Sapper's Mark (wave 1): a break that touches its stretch blasts one more stone on each side
     if (!law('effacer')) for (const gl of glyphs) if (gl.key === 'sapper') {
       const sp = sockS(gl.socket);
       let on = false; for (let i = g.lo; i <= g.hi; i++) if (Math.abs(balls[i].pos - sp) <= STRETCH) { on = true; break; }
       if (!on) continue;
-      if (canL()) { lo--; sapped++; } if (canR()) { hi++; sapped++; }
+      if (canL()) { lo--; sapped++; if (!DRY) balls[lo].dev = 'g:sapper'; } if (canR()) { hi++; sapped++; if (!DRY) balls[hi].dev = 'g:sapper'; }
       if (!DRY) gl.flare = 1;
     }
     pop(lo, hi, { col: g.col, extra: eaten + sapped, eaten, sapped });
@@ -1599,6 +1652,11 @@
     const n = grp.length, core = n - (opts.extra || 0);
     let shards = 0, mult = opts.bomb ? 2 : Math.max(1, core - 2), cash = 0, xmult = 1;
     const fired = new Set(), notes = [];
+    // this break's flow ledger: Shards (s), added Favor (f), multipliers (x) and Lots (c) by source (see flowBreak)
+    const lg = { s: {}, f: {}, x: {}, c: {}, arc: 0, struck: 0 }, cause = burn ? 'burn' : opts.bomb ? 'blast' : flowBy ? 'bud' : cascade > 1 ? 'combo' : 'cast';
+    const lS = (k, v) => { if (v) lg.s[k] = (lg.s[k] || 0) + v; }, lF = (k, v) => { if (v) lg.f[k] = (lg.f[k] || 0) + v; };
+    const lX = (k, m) => { if (m !== 1) lg.x[k] = (lg.x[k] || 1) * m; }, lC = (k, v) => { if (v) lg.c[k] = (lg.c[k] || 0) + v; };
+    lF('size', mult);
     const echoes = grp.filter(b => b.kind === 'echo').length;
     // the Prospector: a veined stone gives VEIN_X times its Shards, any other VEIN_DULL of them
     const prosp = isOf('prospector'), veins = prosp ? grp.filter(b => b.vein).length : 0;
@@ -1607,35 +1665,43 @@
       for (const b of grp) {
         if (b.kind === 'obsidian' || b.kind === 'hollow') continue;
         let sv = 10;
-        if (b.color != null && levels[b.color] > 1 && !law('leveller')) sv += LEVEL_SHARDS * (levels[b.color] - 1);
+        const lv = b.color != null && levels[b.color] > 1 && !law('leveller') ? LEVEL_SHARDS * (levels[b.color] - 1) : 0;
+        sv += lv;
         if (b.kind === 'steel') sv += 30;
-        shards += prosp ? sv * (b.vein ? VEIN_X : VEIN_DULL) : sv;
-        if (b.kind === 'gilded') { cash += 1; if (has('goldstd')) { mult += 2; fired.add('goldstd'); } }
-        else if (b.kind === 'glass') xmult *= 1.5;
+        const pf = prosp ? (b.vein ? VEIN_X : VEIN_DULL) : 1;
+        shards += sv * pf;
+        // (the flow record: a stone's second and later turns are the Resonant stone's doing)
+        if (rep) lS('s:echo', sv * pf); else { lS(b.dev || 'base', 10); lS('levels', lv); if (b.kind === 'steel') lS('s:steel', 30); lS('e:prospector', sv * (pf - 1)); }
+        const by = rep ? 's:echo' : null;
+        if (b.kind === 'gilded') { cash += 1; lC(by || 's:gilded', 1); if (has('goldstd')) { mult += 2; lF(by || 'i:goldstd', 2); fired.add('goldstd'); } }
+        else if (b.kind === 'glass') { xmult *= 1.5; lX(by || 's:glass', 1.5); }
         else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
-          const k = has('fourleaf') ? 2 : 1;
-          if (Math.random() < k / 3) { mult += 8; notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
-          if (Math.random() < k / 6) { cash += 2; notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
+          const k = has('fourleaf') ? 2 : 1, u = Rk(rk('omen'), 2);
+          if (u[0] < k / 3) { mult += 8; lF(by || 's:lucky', 8); notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
+          if (u[1] < k / 6) { cash += 2; lC(by || 's:lucky', 2); notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
         }
       }
     }
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
     if (veins) notes.push([(veins > 1 ? veins + ' VEINS' : 'VEIN') + ' ×' + VEIN_X, '#ffd56b']);
     if (glass && !DRY) stats.glass = (stats.glass || 0) + glass;
-    if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
+    if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; lS('s:obsidian', OBS_SHARDS * glass); lF('s:obsidian', OBS_MULT * glass); notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
     // once-only effects
     let shattered = 0, seeds = 0, midas = false, welled = 0, back = 0;
-    const arcs = []; // the lightning this break sends out: the Shards each arc carries
+    const arcs = [], arcSrc = []; // the lightning this break sends out: the Shards each arc carries, and its source
     for (const b of grp) {
-      if (b.kind === 'lance' && b.laps) xmult *= 1.5 ** b.laps;
+      if (b.kind === 'lance' && b.laps) { xmult *= 1.5 ** b.laps; lX('s:lance', 1.5 ** b.laps); }
       // a Charged stone arcs to 2 stones (4 with the Storm Rod), each arc carrying the charge it stored
-      if (b.kind === 'shock') { for (let z = has('conductor') ? 4 : 2; z > 0; z--) arcs.push(Math.round(b.zap || ARC0)); if (has('conductor') && !DRY) fired.add('conductor'); }
+      if (b.kind === 'shock') {
+        for (let z = has('conductor') ? 4 : 2; z > 0; z--) { arcs.push(Math.round(b.zap || ARC0)); arcSrc.push(z > 2 ? 'i:conductor' : 's:shock'); }
+        if (has('conductor') && !DRY) fired.add('conductor');
+      }
       if (b.kind === 'boomerang' && b.ref && !DRY && (bag.includes(b.ref) || b.ref.temp)) { returnStone(b.ref); back++; }
       if (DRY) { if (b.kind === 'midas') midas = true; continue; }
       // (only if the stone it came from is still Brittle: it may have regrown and mutated since it was cast)
-      if (b.kind === 'glass' && b.ref && b.ref.kind === 'glass' && Math.random() < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
+      if (b.kind === 'glass' && b.ref && b.ref.kind === 'glass' && rng(rk('glass')) < .25 && bag.includes(b.ref)) { removeFromBag(b.ref); shattered++; }
       if (b.kind === 'seed') {
         const k = has('greenhouse') ? 2 : 1; if (k > 1) fired.add('greenhouse');
         for (let i = 0; i < k; i++) { const m = { kind: 'plain', color: b.color }; bag.push(m); returnStone(m); seeds++; }
@@ -1643,7 +1709,7 @@
       if (b.kind === 'midas') midas = true;
     }
     for (const g of touched) {
-      if (g.key === 'cond' && !nogrp) { arcs.push(ARC0, ARC0); g.flare = 1; }
+      if (g.key === 'cond' && !nogrp) { arcs.push(ARC0, ARC0); arcSrc.push('g:cond', 'g:cond'); g.flare = 1; }
       else if (g.key === 'well' && !DRY) {
         for (const b of grp) if (b.ref && b.kind !== 'obsidian' && discardPile.includes(b.ref)) { returnStone(b.ref); welled++; }
         if (welled) g.flare = 1;
@@ -1665,14 +1731,14 @@
       // Chain lightning (191226-04): each arc strikes a stone of the break's mineral, a Charged one if there is any, and a
       // Charged stone struck sends out its own arcs. Which plain stone is struck is chance: a preview takes the first
       // and leaves the stones in place, since the Shards are the same.
-      const col = opts.col, sb = 15 * mlv('storm'), gone = new Set(), q = arcs.map(v => ({ v, from: mid }));
+      const col = opts.col, sb = 15 * mlv('storm'), gone = new Set(), q = arcs.map((v, z) => ({ v, from: mid, src: arcSrc[z] }));
       for (let guard = 0; q.length && guard < 300; guard++) {
         const a = q.shift(), cands = [], charged = [];
         balls.forEach((b, i) => { if (b.pos >= 0 && b.color === col && !gone.has(b)) { cands.push(i); if (b.kind === 'shock') charged.push(i); } });
         if (!cands.length) break;
-        const pool = charged.length ? charged : cands, i = DRY ? pool[0] : rand(pool), b = balls[i];
-        shards += a.v + sb; struck++;
-        if (b.kind === 'shock') { chained++; for (let z = has('conductor') ? 4 : 2; z > 0; z--) q.push({ v: Math.round(b.zap || ARC0), from: b }); }
+        const pool = charged.length ? charged : cands, i = DRY ? pool[0] : rand(pool, rk('arc')), b = balls[i];
+        shards += a.v + sb; struck++; lS(a.src, a.v); lS('c:storm', sb); lg.arc += a.v + sb; lg.struck++;
+        if (b.kind === 'shock') { chained++; for (let z = has('conductor') ? 4 : 2; z > 0; z--) q.push({ v: Math.round(b.zap || ARC0), from: b, src: z > 2 ? 'i:conductor' : 's:shock' }); }
         if (DRY) { gone.add(b); continue; }
         bolts.push({ x1: a.from.x, y1: a.from.y, x2: b.x, y2: b.y, t: 0, life: .35 + .05 * Math.min(6, chained), seed: Math.random() * 1000 });
         popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
@@ -1681,7 +1747,7 @@
         if ((b.kind === 'ember' || b.kind === 'primed') && !b.fired) {
           b.fired = true;
           const l = i > 0 && touching(i - 1, i) ? balls[i - 1] : null, r = i < balls.length - 1 && touching(i, i + 1) ? balls[i + 1] : null;
-          trig.push(b.kind === 'ember' ? { kind: 'ember', heat: b.heat || HEAT0, col: b.color, l, r, x: b.x, y: b.y } : { kind: 'primed', reach: primeReach(b), l, r, x: b.x, y: b.y });
+          trig.push(b.kind === 'ember' ? { kind: 'ember', heat: b.heat || HEAT0, col: b.color, l, r, x: b.x, y: b.y, by: 'arc' } : { kind: 'primed', reach: primeReach(b), l, r, x: b.x, y: b.y, by: 'arc' });
         }
         balls.splice(i, 1);
       }
@@ -1691,11 +1757,11 @@
     // Embers in the break light, and Primed stones go off (inside a blast only with a Blasting Cap); a break that is
     // not a blast lights an Ember beside it and sets off a Primed stone beside it.
     for (const b of grp) if (!b.fired) {
-      if (b.kind === 'ember') { b.fired = true; trig.push({ kind: 'ember', heat: b.heat || HEAT0, col: b.color, l: gapL, r: gapR, x: b.x, y: b.y }); }
-      else if (b.kind === 'primed' && (!opts.bomb || has('blastcap'))) { b.fired = true; trig.push({ kind: 'primed', reach: primeReach(b), l: gapL, r: gapR, x: b.x, y: b.y }); if (opts.bomb && !DRY) fired.add('blastcap'); }
+      if (b.kind === 'ember') { b.fired = true; trig.push({ kind: 'ember', heat: b.heat || HEAT0, col: b.color, l: gapL, r: gapR, x: b.x, y: b.y, by: cause }); }
+      else if (b.kind === 'primed' && (!opts.bomb || has('blastcap'))) { b.fired = true; trig.push({ kind: 'primed', reach: primeReach(b), l: gapL, r: gapR, x: b.x, y: b.y, by: opts.bomb ? 'i:blastcap' : cause }); if (opts.bomb && !DRY) fired.add('blastcap'); }
     }
     // (an Ember is marked only when it burns, since its own burn is what starts its fire)
-    if (!opts.bomb) for (const b of [gapL, gapR]) if (b && !b.fired && (b.kind === 'ember' || b.kind === 'primed')) { if (b.kind === 'primed') b.fired = true; trig.push({ kind: b.kind, self: b }); }
+    if (!opts.bomb) for (const b of [gapL, gapR]) if (b && !b.fired && (b.kind === 'ember' || b.kind === 'primed')) { if (b.kind === 'primed') b.fired = true; trig.push({ kind: b.kind, self: b, by: cause }); }
     // Spore (wave 1): the stones on each side of the gap each bud a raw stone of their own mineral into it
     if (grp.some(b => b.kind === 'spore')) {
       const room = gapL && gapR ? gapR.pos - gapL.pos - D : 9 * D;
@@ -1705,60 +1771,61 @@
         const pos = nb.pos - side * D, [bx, by] = pp(pos);
         const bud = { color: nb.color, kind: 'plain', pos, dp: pos, x: bx, y: by, ref: null, ins: { x: bx, y: by, t: 0 }, squash: 1, cr: 0, bud: true };
         balls.splice(balls.indexOf(nb) + (side < 0 ? 1 : 0), 0, bud); k++;
-        trig.push({ kind: 'bud', self: bud });
+        trig.push({ kind: 'bud', self: bud, by: 's:spore' });
         if (!DRY) { buds++; stats.buds = (stats.buds || 0) + 1; rings.push({ x: bx, y: by, t: 0, life: .4, color: '#c8f2a0', r0: 6, r1: 22 }); }
       }
       if (k) notes.push(['SPORE · ' + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']);
     }
-    if (has('pockets')) { shards += bag.length; fired.add('pockets'); }
+    if (has('pockets')) { shards += bag.length; lS('i:pockets', bag.length); fired.add('pockets'); }
     const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && !burn && core < 4 && cascade < 2));
     if (!law('effacer')) for (const g of glyphs) if (g.key === 'hunger') {
       if (!willReject && core >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
-      if (g.n) mult += g.n;
+      if (g.n) { mult += g.n; lF('g:hunger', g.n); }
     }
     if (cascade > 1 && !burn) {
-      mult += cascade - 1;
+      mult += cascade - 1; lF('combo', cascade - 1);
       // the Cascade Chant: a break in a combo gets +5 Shards a stone and +2 Favor a step of the combo, per level
       const cl = mlv('cascade');
-      if (cl) { shards += CHANT_SHARDS * cl * n; mult += 2 * (cascade - 1) * cl; notes.push(['CASCADE · LV ' + manners.cascade, '#e9c46a']); }
+      if (cl) { shards += CHANT_SHARDS * cl * n; mult += 2 * (cascade - 1) * cl; lS('c:cascade', CHANT_SHARDS * cl * n); lF('c:cascade', 2 * (cascade - 1) * cl); notes.push(['CASCADE · LV ' + manners.cascade, '#e9c46a']); }
     }
     // the Ruin Chant: a blast gets +10 Shards a stone per level
-    if (opts.bomb && mlv('ruin')) { shards += 10 * mlv('ruin') * n; notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
+    if (opts.bomb && mlv('ruin')) { shards += 10 * mlv('ruin') * n; lS('c:ruin', 10 * mlv('ruin') * n); notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
     // the Ruin Chant counts the stones a Sapper's Mark blasts too
-    if (opts.sapped) { if (mlv('ruin')) shards += 10 * mlv('ruin') * opts.sapped; notes.push(['SAPPED +' + opts.sapped, GLYPHS.sapper.color]); }
+    if (opts.sapped) { if (mlv('ruin')) { shards += 10 * mlv('ruin') * opts.sapped; lS('c:ruin', 10 * mlv('ruin') * opts.sapped); } if (!DRY) flowTrig('g:sapper>blast', opts.sapped, 0); notes.push(['SAPPED +' + opts.sapped, GLYPHS.sapper.color]); }
     // the Feast Chant: +2 Favor for each stone devoured (by a Maw or an Avalanche here), per level
     const eaten = opts.eaten || 0;
-    if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
+    if (eaten && !DRY) flowTrig(cause + '>devour', eaten, 0);
+    if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; lF('c:feast', 2 * mlv('feast') * eaten); notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
     else if (eaten && grp.some(b => b.kind === 'maw')) notes.push(['DEVOURED ' + eaten, '#f0d68a']);
     // the Gullet: +1 Favor for every stone devoured this rite, this break's included
-    if (has('gullet') && eatenR + eaten) { mult += eatenR + eaten; fired.add('gullet'); }
+    if (has('gullet') && eatenR + eaten) { mult += eatenR + eaten; lF('i:gullet', eatenR + eaten); fired.add('gullet'); }
     // a fire's burn: each stone pays the fire's heat as Shards, and the Pyre Chant +10 more per level
-    if (burn) { shards += (opts.fire + 10 * mlv('pyre')) * n; notes.push(['BURNT' + (mlv('pyre') ? ' · PYRE ' + manners.pyre : ''), '#ff9a3c']); }
+    if (burn) { shards += (opts.fire + 10 * mlv('pyre')) * n; lS('s:ember', opts.fire * n); lS('c:pyre', 10 * mlv('pyre') * n); notes.push(['BURNT' + (mlv('pyre') ? ' · PYRE ' + manners.pyre : ''), '#ff9a3c']); }
     // buds: the Bloom Chant gives +2 Favor for each bud in the break, per level; the Blossom +1 for every bud this rite
     const budsIn = grp.filter(b => b.bud).length;
-    if (budsIn && mlv('bloom')) { mult += 2 * mlv('bloom') * budsIn; notes.push(['BLOOM +' + 2 * mlv('bloom') * budsIn, '#c8f2a0']); }
-    if (has('blossom') && buds) { mult += buds; fired.add('blossom'); }
+    if (budsIn && mlv('bloom')) { mult += 2 * mlv('bloom') * budsIn; lF('c:bloom', 2 * mlv('bloom') * budsIn); notes.push(['BLOOM +' + 2 * mlv('bloom') * budsIn, '#c8f2a0']); }
+    if (has('blossom') && buds) { mult += buds; lF('i:blossom', buds); fired.add('blossom'); }
     const col = opts.bomb ? null : opts.col;
-    if (col != null && levels[col] > 1 && !law('leveller')) mult += LEVEL_MULT * (levels[col] - 1);
+    if (col != null && levels[col] > 1 && !law('leveller')) { mult += LEVEL_MULT * (levels[col] - 1); lF('levels', LEVEL_MULT * (levels[col] - 1)); }
     const csz = nogrp ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
-    if (clv > 1) { shards += CHANT_SHARDS * (clv - 1) * core; mult += CHANT_MULT[csz] * (clv - 1); }
+    if (clv > 1) { shards += CHANT_SHARDS * (clv - 1) * core; mult += CHANT_MULT[csz] * (clv - 1); lS('chants', CHANT_SHARDS * (clv - 1) * core); lF('chants', CHANT_MULT[csz] * (clv - 1)); }
     if (csz >= 2 && (csz !== 3 || clv > 1)) notes.push([CHANT_NAMES[csz].toUpperCase() + (clv > 1 ? ' · LV ' + clv : ''), '#e9c46a']);
-    charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; fired.add('lens' + i); } });
-    if (has('haul') && !opts.bomb && core > 3) { mult += 2 * (core - 3); fired.add('haul'); }
-    if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); fired.add('hoarder'); }
-    if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; fired.add('collector'); } }
-    if (has('chimera') && stats.mutations) { mult += stats.mutations; fired.add('chimera'); }
-    if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 8); if (pure) { mult += pure; fired.add('pure'); } }
+    charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; lF('i:lens', 4); fired.add('lens' + i); } });
+    if (has('haul') && !opts.bomb && core > 3) { mult += 2 * (core - 3); lF('i:haul', 2 * (core - 3)); fired.add('haul'); }
+    if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); lF('i:hoarder', Math.floor(money / 5)); fired.add('hoarder'); }
+    if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; lF('i:collector', sp); fired.add('collector'); } }
+    if (has('chimera') && stats.mutations) { mult += stats.mutations; lF('i:chimera', stats.mutations); fired.add('chimera'); }
+    if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 8); if (pure) { mult += pure; lF('i:pure', pure); fired.add('pure'); } }
     // the Brood Sac: each bud born this rite adds +1 Favor to every break, up to BUD_CAP
-    if (isOf('brood') && buds) { const v = Math.min(BUD_CAP, buds); mult += v; notes.push(['BROOD +' + v, '#f6d2c8']); }
+    if (isOf('brood') && buds) { const v = Math.min(BUD_CAP, buds); mult += v; lF('e:brood', v); notes.push(['BROOD +' + v, '#f6d2c8']); }
     // the Bone Mortar's Plunging fire: a break with a lobbed stone in it pays for each lap the lob flew over
-    if (isOf('mortar')) { const pl = Math.max(0, ...grp.map(b => b.plunge || 0)); if (pl) { shards += PLUNGE_SHARDS * pl * n; notes.push(['PLUNGE ×' + pl, '#efe6d6']); } }
+    if (isOf('mortar')) { const pl = Math.max(0, ...grp.map(b => b.plunge || 0)); if (pl) { shards += PLUNGE_SHARDS * pl * n; lS('e:mortar', PLUNGE_SHARDS * pl * n); notes.push(['PLUNGE ×' + pl, '#efe6d6']); } }
     // the Lamprey: the stones its latched stones ate pay on the next break
-    if (isOf('lamprey') && fed) { mult += fed; notes.push(['FED +' + fed, '#f0d68a']); if (!DRY) fed = 0; }
+    if (isOf('lamprey') && fed) { mult += fed; lF('e:lamprey', fed - fedF); lF('c:feast', fedF); notes.push(['FED +' + fed, '#f0d68a']); if (!DRY) fed = fedF = 0; }
     mult *= xmult;
     for (const g of touched) {
-      if (g.key === 'kiln') { mult *= 2; g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
-      else if (g.key === 'tithe') { cash += 1; g.flare = 1; }
+      if (g.key === 'kiln') { mult *= 2; lX('g:kiln', 2); g.flare = 1; notes.push(['KILN ×2', GLYPHS.kiln.color]); }
+      else if (g.key === 'tithe') { cash += 1; lC('g:tithe', 1); g.flare = 1; }
     }
     let gazed = false; // whether the Gaze falls on this break (the Writ Press's writs need it)
     // the Gaze: every break, by how near the altar it is; a Lens on whose stretch it falls, or a Lure, raises it
@@ -1767,21 +1834,24 @@
       const x = gazeAt(flareT > 0 ? 1 : mid.pos / L, !!lens, !!lure); // a Flare: as if at the altar
       gazed = x > 1;
       if (x >= 1.05) {
-        mult *= x; if (!DRY) for (const g of [lens, lure]) if (g) g.flare = 1;
+        mult *= x;
+        // the flow record: the Gaze where the break is, the Flare's part (as if at the altar), and the Lens's or Lure's
+        const x0 = gazeAt(mid.pos / L, false, false), x1 = flareT > 0 ? gazeAt(1, false, false) : x0;
+        lX('b:gaze', x0); lX('e:pit', x1 / x0); lX(lens ? 'g:eye' : 'g:lure', x / x1); if (!DRY) for (const g of [lens, lure]) if (g) g.flare = 1;
         notes.push(['GAZE ×' + x.toFixed(1), lens ? GLYPHS.eye.color : lure ? GLYPHS.lure.color : ACC]);
       }
     }
-    if (has('domino') && cascade >= 2 && !burn) { mult *= 2; fired.add('domino'); }
-    if (has('cannon')) { mult *= 2; fired.add('cannon'); }
-    if (has('laststand') && headFrac() > .8) { mult *= 3; fired.add('laststand'); }
-    if (opts.bomb && has('bigbang')) { mult *= 2; fired.add('bigbang'); }
-    if (has('piggy') && core >= 5) { cash += 1; fired.add('piggy'); }
+    if (has('domino') && cascade >= 2 && !burn) { mult *= 2; lX('i:domino', 2); fired.add('domino'); }
+    if (has('cannon')) { mult *= 2; lX('i:cannon', 2); fired.add('cannon'); }
+    if (has('laststand') && headFrac() > .8) { mult *= 3; lX('i:laststand', 3); fired.add('laststand'); }
+    if (opts.bomb && has('bigbang')) { mult *= 2; lX('i:bigbang', 2); fired.add('bigbang'); }
+    if (has('piggy') && core >= 5) { cash += 1; lC('i:piggy', 1); fired.add('piggy'); }
     // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
-    if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
+    if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; lC('e:press', 1); if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
     // the Dynamo: ×2 Shards on a break with a Charged stone in it
-    if (has('dynamo') && grp.some(b => b.kind === 'shock')) { shards *= 2; fired.add('dynamo'); }
+    if (has('dynamo') && grp.some(b => b.kind === 'shock')) { shards *= 2; lX('i:dynamo', 2); fired.add('dynamo'); }
     // overseers' laws
-    if (law('fracture')) mult *= .25;
+    if (law('fracture')) { mult *= .25; lX('law', .25); }
     let rejected = null;
     if (law('forbid') && !opts.bomb && opts.col === curOverseer.color) rejected = 'FORBIDDEN';
     else if (law('exact') && !nogrp && core < 4 && cascade < 2) rejected = 'REJECTED';
@@ -1799,6 +1869,8 @@
       return;
     }
     score += gain; money += cash; eatenR += eaten;
+    if (!cash) lg.c = {}; // a rejected break, or the Miser's law
+    flowBreak(lg, gain, cause, opts.by || flowBy);
     if (csz >= 2 && !rejected) { (stats.sizes ||= [0, 0, 0, 0, 0])[csz - 2]++; }
     stats.pops++; stats.biggest = Math.max(stats.biggest, gain); stats.bestCombo = Math.max(stats.bestCombo, cascade);
     const ci = Math.min(CYCLES, cycleOf(round)) - 1; stats.best[ci] = Math.max(stats.best[ci], gain); // best break per cycle (P-M3-02)
@@ -1837,7 +1909,8 @@
   // t.self: a stone still in the tribute; otherwise t.l and t.r are the stones on each side of where it was
   function setOff(trig) {
     for (const t of trig) {
-      if (t.kind === 'bud') { const j = balls.indexOf(t.self); if (j >= 0) checkMatch(j); }
+      if (!DRY) flowTrig(t.by + '>' + (t.kind === 'bud' ? 'bud' : t.kind === 'primed' ? 'blast' : 'burn'), 1, 0);
+      if (t.kind === 'bud') { const j = balls.indexOf(t.self); if (j >= 0) budBreak(j, t.by); }
       else if (t.kind === 'primed') detonate(t);
       else if (t.kind === 'ember' && !DRY) light(t); // fire burns over heartbeats, so a preview leaves it out
     }
@@ -1857,18 +1930,18 @@
       stats.dets = (stats.dets || 0) + 1;
       burst(c.x, c.y, '#ffcf4a', 26, true); rings.push({ x: c.x, y: c.y, t: 0, life: .5, color: '#ffcf4a', r0: 10, r1: 50 + 20 * r }); flash = Math.max(flash, .25);
     }
-    pop(lo, hi, { bomb: true });
+    pop(lo, hi, { bomb: true, by: t.by });
   }
   // An Ember lights: one still in the tribute burns at once (and its burn starts the fire); one already gone starts a
   // fire from where it was, whose path is fixed as it lights: FIRE_REACH stones each way over touching stones.
   function light(t) {
-    if (t.self) { const j = balls.indexOf(t.self); if (j >= 0) pop(j, j, { fire: Math.round(t.self.heat || HEAT0), col: t.self.color }); return; }
+    if (t.self) { const j = balls.indexOf(t.self); if (j >= 0) pop(j, j, { fire: Math.round(t.self.heat || HEAT0), col: t.self.color, by: t.by }); return; }
     const reach = FIRE_REACH + (has('bellows') ? BELLOWS : 0), path = (from, d) => {
       const out = []; let i = from ? balls.indexOf(from) : -1;
       while (i >= 0 && i < balls.length && balls[i].pos >= 0 && out.length < reach) { out.push(balls[i]); const j = i + d; if (j < 0 || j >= balls.length || !(d > 0 ? touching(i, j) : touching(j, i))) break; i = j; }
       return out;
     };
-    const f = { col: t.col, heat: Math.round(t.heat), L: path(t.l, -1), R: path(t.r, 1) };
+    const f = { col: t.col, heat: Math.round(t.heat), L: path(t.l, -1), R: path(t.r, 1), by: t.by };
     for (const b of [...f.L, ...f.R]) b.onFire = (b.onFire || 0) + 1;
     fires.push(f); stats.fires = (stats.fires || 0) + 1;
     if (has('bellows')) pulseCharms(new Set(['bellows']));
@@ -1883,8 +1956,8 @@
         b.onFire = Math.max(0, (b.onFire || 1) - 1);
         const i = balls.indexOf(b); if (i < 0 || b.pos < 0) continue;
         burst(b.x, b.y, '#ff9a3c', 6);
-        if (b.kind === 'ember' && !b.fired) pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color }); // it burns, and its fire starts
-        else if (b.color === f.col && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col }); }
+        if (b.kind === 'ember' && !b.fired) { flowTrig('burn>burn', 1, 0); pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color, by: 'burn' }); } // it burns, and its fire starts
+        else if (b.color === f.col && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col, by: f.by }); }
       }
       if (!f.L.length && !f.R.length) fires.splice(fires.indexOf(f), 1);
     }
@@ -2166,7 +2239,7 @@
     for (let e = idx.length - 1; e >= 0;) {
       let st = e;
       while (st > 0 && idx[st - 1] === idx[st] - 1 && touching(idx[st - 1], idx[st])) st--;
-      pop(idx[st], idx[e], { bomb: true });
+      pop(idx[st], idx[e], { bomb: true, by: 'e:mortar' });
       e = st - 1;
     }
     return idx.length > 0;
@@ -2268,7 +2341,7 @@
       } else {
         const tg = balls.filter(b => b.pos >= 0 && b.color === col && b.kind !== 'obsidian'), born = [];
         for (const b of tg) { const bud = budBeside(b); if (bud) born.push(bud); }
-        for (const bud of born) { const k = balls.indexOf(bud); if (k >= 0) checkMatch(k); }
+        for (const bud of born) { const k = balls.indexOf(bud); if (k >= 0) budBreak(k, 'e:brood'); }
         banners.push({ text: 'CLUTCH', sub: `${born.length} bud${born.length === 1 ? '' : 's'}`, color: '#f6d2c8', t: 0, life: 1.1 });
       }
     } else if (id === 'mortar') {
@@ -2284,7 +2357,7 @@
       wheelT = 0; fillQueue();
       banners.push({ text: 'SPIN', sub: 'The wheel reloads', color: '#f3dc94', t: 0, life: 1 });
     } else if (id === 'press') {
-      money -= lotsCost(pw); stats.reprieves = (stats.reprieves || 0) + 1; rewindT = Math.max(rewindT, REPRIEVE_T); hud();
+      flowLots('out', 'e:press', lotsCost(pw)); money -= lotsCost(pw); stats.reprieves = (stats.reprieves || 0) + 1; rewindT = Math.max(rewindT, REPRIEVE_T); hud();
       banners.push({ text: 'REPRIEVE', sub: `The tribute is driven back. Next one: ${FAV}${lotsCost(pw)}`, color: '#efe3c6', t: 0, life: 1.2 });
     }
     if (!pw.lots) charge = 0;
@@ -2329,7 +2402,7 @@
         if (!both) { b.latch--; break; }
       }
     }
-    if (ate) { destroyed(ate); eatenR += ate; fed += ate * (FED_FAVOR + 2 * mlv('feast')); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
+    if (ate) { destroyed(ate); eatenR += ate; fed += ate * (FED_FAVOR + 2 * mlv('feast')); fedF += ate * 2 * mlv('feast'); flowTrig('e:lamprey>devour', ate, 0); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
     return ate;
   }
   // The Brood Sac: a raw stone of b's mineral buds behind it, so everything from b on moves up a stone.
@@ -2370,14 +2443,14 @@
     burst(hb.x, hb.y, '#ffcf4a', 30, true);
     rings.push({ x: hb.x, y: hb.y, t: 0, life: .5, color: '#ffcf4a', r0: 10, r1: 90 });
     if (!DRY) flash = Math.max(flash, .3);
-    pop(lo, hi, { bomb: true });
+    pop(lo, hi, { bomb: true, by: 's:bomb' });
   }
   // A cast stone joins the tribute beside the stone it hit (shared by real casts and the combo preview).
   function land(it, j, after, x, y, laps, plunge) {
     const hb = balls[j];
     const takesHit = it.kind === 'prism' || it.kind === 'twin';
     let color = takesHit ? hb.color : it.color;
-    if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors); }
+    if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors, rk('land')); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
     const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(plunge ? { plunge } : {}) });
     let k = insertAt(j, after, mk());
@@ -2408,7 +2481,7 @@
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge, shell: shellArmed,
       bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, manners, covenants, covOffer, maxGlyphs,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
-      runOverseers, ovBag, stats };
+      runOverseers, ovBag, stats, seed: runSeed, streams };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
       bundleBt, placeFree: placing && placing.free ? placing.free : null,
       shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML });
@@ -2433,6 +2506,7 @@
     if (d.rite && !OFFERINGS[d.rite.key]) d.rite = null;
     bag = d.bag; reserve = d.reserve; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; manners = { ...MANNER_START(), ...(d.manners || {}) }; covenants = d.covenants; covOffer = d.covOffer; maxGlyphs = d.maxGlyphs;
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
+    runSeed = d.seed || newSeed(); streams = d.streams || {}; // a save from before seeds (20.12.2026) gets a new one
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
@@ -2467,27 +2541,44 @@
   }
 
   // ---------- Round flow ----------
-  function newRun() {
+  function newRun(gift) { // gift: a piece the bot's impact runs give for free (see grant)
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     round = 1; money = 4; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
+    runSeed = nextSeed || newSeed(); nextSeed = null; streams = {}; flow = flowNew();
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; maxGlyphs = MAX_GLYPHS;
     levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; covenants = []; covOffer = null; discardPile = []; drawPile = []; reserve = [];
+    if (gift && !grant(gift)) throw new Error('cannot grant ' + JSON.stringify(gift));
     startRound();
+  }
+  // A piece for free at the start of a run (20.12.2026), for the bot's impact runs: an instrument, a glyph (at socket, a
+  // number or a function asked once the run is set up), a covenant, or n Raw stones of different minerals made the kind.
+  function grant({ t, key, color = 0, n = 3, socket }) {
+    if (t === 'charm' && CHARMS[key]) charms.push({ key, color: key === 'lens' ? color : null, cost: CHARMS[key].cost });
+    else if (t === 'stone' && KINDS[key]) { // n Raw stones of different minerals become the kind, as an enhancing offering does
+      for (let i = 0; i < n; i++) { const m = bag.find(x => x.kind === 'plain' && x.color === (color + i) % 4) || bag.find(x => x.kind === 'plain'); if (!m) break;
+        m.kind = key; if (!KINDS[key].colored) m.color = null; }
+    }
+    else if (t === 'glyph' && GLYPHS[key]) {
+      const free = SOCKETS.findIndex((_, si) => !glyphs.some(g => g.socket === si)); if (free < 0) return false;
+      glyphs.push({ ...glyphOf(key, 'grant'), cost: GLYPHS[key].cost, socket: typeof socket === 'function' ? socket() : socket ?? free, n: 0, flare: 0 });
+    } else if (t === 'covenant' && COVENANTS[key]) { covenants.push(key); if (key === 'spine') maxGlyphs++; }
+    else return false;
+    return true;
   }
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
   // overseers are drawn from all of them without repeats until all have presided, then reshuffled.
   function seedOverseers() {
-    runOverseers = [...shuffle([...OV_REGULAR]).slice(0, CYCLES - 1), rand(OV_FINAL)].map(id => ({ id, color: Math.random() * 4 | 0 }));
+    runOverseers = [...shuffle([...OV_REGULAR], 'overseers').slice(0, CYCLES - 1), rand(OV_FINAL, 'overseers')].map(id => ({ id, color: rng('overseers') * 4 | 0 }));
   }
   function nextOverseer() {
     if (!ovBag.length) {
-      ovBag = shuffle(Object.keys(OVERSEERS));
+      ovBag = shuffle(Object.keys(OVERSEERS), 'endless');
       const last = runOverseers[runOverseers.length - 1];
       if (last && ovBag[ovBag.length - 1] === last.id) ovBag.reverse();
     }
-    return { id: ovBag.pop(), color: Math.random() * 4 | 0 };
+    return { id: ovBag.pop(), color: rng('endless') * 4 | 0 };
   }
   function overseerOfCycle(c) { while (runOverseers.length < c) runOverseers.push(nextOverseer()); return runOverseers[c - 1]; }
   const overseerFor = r => slotOf(r) === 2 ? overseerOfCycle(cycleOf(r)) : null;
@@ -2507,7 +2598,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
-    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = [];
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = [];
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -2516,8 +2607,9 @@
       let minC = 0; counts.forEach((c, i) => { if (c < counts[minC]) minC = i; });
       chainColors = chainColors.filter(c => c !== minC);
     }
+    for (const k of Object.keys(streams)) { const r = +k.split(':')[1]; if (r && r < round) delete streams[k]; } // the streams of rites gone by
     const muts = ripen(discardPile.filter(m => bag.includes(m)));
-    drawPile = shuffle([...bag, ...reserve.map(tempStone)]); discardPile = []; queue = [];
+    drawPile = shuffle([...bag, ...reserve.map(tempStone)], rk('deal')); discardPile = []; queue = [];
     asides = 0; held = new Map(); riteSize = drawPile.length;
     fillQueue();
     showOverlay(null);
@@ -2562,15 +2654,15 @@
     const disc = Math.min(5, Math.floor(stonesLeft() / 4));
     const unspent = [...drawPile.map(m => ({ kind: m.kind, color: m.color })), ...queue.map(it => it.m ? { kind: it.m.kind, color: it.m.color } : { kind: it.kind, color: it.color })]
       .filter(r => r.kind !== 'obsidian');
-    reserve = shuffle(unspent).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
-    money += base + interest + disc;
+    reserve = shuffle(unspent, rk('reserve')).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
+    money += base + interest + disc; flowLots('in', 'rite', base); flowLots('in', 'hoard', interest); flowLots('in', 'unspent', disc);
     $('shop-title').textContent = `${riteName(round)} accepted` + (curOverseer ? `: ${OVERSEERS[curOverseer.id].name} appeased` : '');
     $('shop-reward').innerHTML = `<b>+${FAV}${base + interest + disc}</b>: rite ${FAV}${base}, hoard ${FAV}${interest}, unspent stones ${FAV}${disc}`
       + (reserve.length ? ` · ${reserve.length} in reserve` : '');
     setNext(round + 1);
     if (curOverseer) {
       const pool = Object.keys(COVENANTS).filter(k => !cov(k) && !(isWheel() && k === 'sight'));
-      covOffer = pool.length ? { key: rand(pool), by: curOverseer.id, cost: COVENANT_COST, sold: false } : null;
+      covOffer = pool.length ? { key: rand(pool, rk('boon')), by: curOverseer.id, cost: COVENANT_COST, sold: false } : null;
     }
     curOverseer = null; awake = null; renderCharms();
     rerollCost = cov('thrift') ? 1 : 2;
@@ -2601,9 +2693,9 @@
   const ownsCharm = c => charms.some(o => o.key === c.key && o.color === c.color);
   const charmKeys = () => Object.keys(CHARMS).filter(k => !(isWheel() && k === 'foresight'));
   // An instrument you do not own and that is not among `taken` (wares on offer, or a bundle's other choices).
-  function charmPick(taken) {
+  function charmPick(taken, sk) {
     for (let guard = 0; guard < 100; guard++) {
-      const key = rand(charmKeys()), c = { key, color: key === 'lens' ? Math.random() * 4 | 0 : null };
+      const key = rand(charmKeys(), sk), c = { key, color: key === 'lens' ? rng(sk) * 4 | 0 : null };
       if (!ownsCharm(c) && !taken.some(o => o.key === c.key && o.color === c.color)) return c;
     }
     return null;
@@ -2611,10 +2703,10 @@
   function genOffers(keepBundles) {
     const kept = keepBundles ? offers.filter(o => o.type === 'bundle') : null;
     offers = [];
-    let guard = 0;
+    let guard = 0; const sk = rk('shop');
     while (offers.length < 2 + (cov('plenty') ? 1 : 0) && guard++ < 200) {
-      if (Math.random() < GLYPH_CHANCE) { const go = glyphOffer(); if (go) { offers.push(go); continue; } }
-      const c = charmPick(offers.filter(o => o.type === 'charm'));
+      if (rng(sk) < GLYPH_CHANCE) { const go = glyphOffer(sk); if (go) { offers.push(go); continue; } }
+      const c = charmPick(offers.filter(o => o.type === 'charm'), sk);
       if (c) offers.push({ type: 'charm', ...c, cost: CHARMS[c.key].cost, sold: false });
     }
     if (kept) offers.push(...kept);
@@ -2624,24 +2716,24 @@
   // a glyph can still be set and two you have not set exist.
   function newBundle() {
     const ok = t => t === 'charm' ? charms.length < 5 : t === 'glyph' ? glyphs.length < maxGlyphs && glyphPool([]).length >= 2 : true;
-    const bt = pickW(Object.fromEntries(Object.keys(BUNDLES).filter(ok).map(t => [t, BUNDLES[t].w])));
+    const bt = pickW(Object.fromEntries(Object.keys(BUNDLES).filter(ok).map(t => [t, BUNDLES[t].w])), rk('shop'));
     return { type: 'bundle', bt, cost: BUNDLE_COST - (cov('thrift') ? 1 : 0), sold: false };
   }
   // A bundle's choices, drawn when it is opened: stones, instruments, glyphs, or offerings (no two the same).
   function sealBundle(bt) {
-    const out = [], n = BUNDLES[bt] ? BUNDLES[bt].n : BUNDLE_SIZE;
+    const out = [], n = BUNDLES[bt] ? BUNDLES[bt].n : BUNDLE_SIZE, sk = rk('bundle');
     for (let guard = 0; out.length < n && guard < 100; guard++) {
       let o;
       if (bt === 'stone') {
-        const kind = rand(SHOP_KINDS); o = { t: 'stone', kind, color: KINDS[kind].colored ? Math.random() * 4 | 0 : null };
+        const kind = rand(SHOP_KINDS, sk); o = { t: 'stone', kind, color: KINDS[kind].colored ? rng(sk) * 4 | 0 : null };
         if (out.some(x => x.kind === o.kind && x.color === o.color)) continue;
-      } else if (bt === 'charm') { const c = charmPick(out); if (!c) break; o = { t: 'charm', ...c }; }
-      else if (bt === 'glyph') { const pool = glyphPool(out); if (!pool.length) break; o = { t: 'glyph', ...glyphOf(rand(pool)) }; }
+      } else if (bt === 'charm') { const c = charmPick(out, sk); if (!c) break; o = { t: 'charm', ...c }; }
+      else if (bt === 'glyph') { const pool = glyphPool(out); if (!pool.length) break; o = { t: 'glyph', ...glyphOf(rand(pool, sk), sk) }; }
       else {
-        const type = pickW(bt === 'hymn' ? HYMN_TYPES : SHAPE_TYPES);
+        const type = pickW(bt === 'hymn' ? HYMN_TYPES : SHAPE_TYPES, sk);
         const pool = Object.keys(OFFERINGS).filter(k => offType(k) === type && (!OFFERINGS[k].avail || OFFERINGS[k].avail()));
         if (!pool.length) continue;
-        const key = rand(pool); o = { key, color: OFFERINGS[key].colored ? Math.random() * 4 | 0 : null };
+        const key = rand(pool, sk); o = { key, color: OFFERINGS[key].colored ? rng(sk) * 4 | 0 : null };
         if (out.some(x => x.key === o.key && x.color === o.color)) continue;
       }
       out.push(o);
@@ -2653,7 +2745,7 @@
     if (state !== 'shop' || !o || o.type !== 'bundle' || o.sold || money < o.cost) return null;
     if (o.bt === 'charm' && charms.length >= 5) return null;
     if (o.bt === 'glyph' && glyphs.length >= maxGlyphs) return null;
-    money -= o.cost; o.sold = true; justBought = i; shopSel = null;
+    money -= o.cost; o.sold = true; justBought = i; shopSel = null; flowLots('out', 'bundle:' + (o.bt || 'shape'), o.cost);
     bundleBt = o.bt || 'shape'; bundle = sealBundle(bundleBt); rite = null;
     renderShop(); hud(); bumpEl('money');
     openBag('bundle');
@@ -2691,16 +2783,16 @@
   let justBought = -1;
   // The glyph cap (10.12.2026, review item): the Antechamber never offers a glyph you have set or one already on offer.
   const glyphPool = taken => Object.keys(GLYPHS).filter(k => !glyphs.some(g => g.key === k) && !offers.some(o => o.type === 'glyph' && o.key === k) && !taken.some(o => o.key === k));
-  function glyphOf(key) {
+  function glyphOf(key, sk) {
     let pair = null;
-    if (key === 'trans') { const a = Math.random() * 4 | 0; pair = [a, (a + 1 + (Math.random() * 3 | 0)) % 4]; }
+    if (key === 'trans') { const a = rng(sk) * 4 | 0; pair = [a, (a + 1 + (rng(sk) * 3 | 0)) % 4]; }
     return { key, pair };
   }
-  function glyphOffer() {
+  function glyphOffer(sk) {
     const pool = glyphPool([]);
     if (!pool.length) return null;
-    const key = rand(pool);
-    return { type: 'glyph', ...glyphOf(key), cost: GLYPHS[key].cost, sold: false };
+    const key = rand(pool, sk);
+    return { type: 'glyph', ...glyphOf(key, sk), cost: GLYPHS[key].cost, sold: false };
   }
   // Placing a glyph: the Antechamber steps aside and the board shows the sockets. Buying completes when a socket is chosen.
   // Placing a glyph (141226-04): the Antechamber's strip of sockets lights the ones it can go to; a tap or a drop
@@ -2723,7 +2815,7 @@
     else {
       const o = offers[placing.offer];
       if (!o || o.sold || money < o.cost) { endPlacing(); return false; }
-      money -= o.cost; o.sold = true; justBought = placing.offer;
+      money -= o.cost; o.sold = true; justBought = placing.offer; flowLots('out', 'glyph', o.cost);
       glyphs.push({ key: o.key, pair: o.pair, cost: o.cost, socket: si, n: 0, flare: 1 });
     }
     endPlacing();
@@ -2732,7 +2824,7 @@
   function swear() {
     const o = covOffer;
     if (state !== 'shop' || !o || o.sold || money < o.cost) return false;
-    money -= o.cost; o.sold = true; covenants.push(o.key); shopSel = null;
+    money -= o.cost; o.sold = true; covenants.push(o.key); shopSel = null; flowLots('out', 'covenant', o.cost);
     if (o.key === 'spine') maxGlyphs++;
     renderShop(); hud(); bumpEl('money');
     setInfo(`<b>${esc(COVENANTS[o.key].name)}</b> is yours: ${esc(COVENANTS[o.key].desc)}`);
@@ -2740,7 +2832,7 @@
   }
   function sellGlyph(i) {
     const g = glyphs[i]; if (!g) return; shopSel = null;
-    money += Math.floor(g.cost / 2); glyphs.splice(i, 1);
+    money += Math.floor(g.cost / 2); flowLots('in', 'sold', Math.floor(g.cost / 2)); glyphs.splice(i, 1);
     renderShop(); hud(); bumpEl('money');
   }
   function buy(i) {
@@ -2756,7 +2848,7 @@
       if (charms.length >= 5) return;
       charms.push({ key: o.key, color: o.color, cost: o.cost });
     } else bag.push({ kind: o.kind, color: o.color });
-    money -= o.cost; o.sold = true; justBought = i;
+    money -= o.cost; o.sold = true; justBought = i; flowLots('out', o.type === 'charm' ? 'instrument' : 'stone', o.cost);
     renderShop(); renderCharms(); hud(); bumpEl('money');
   }
   const socketPct = si => Math.round(SOCKETS[si] * 100);
@@ -2769,13 +2861,13 @@
   }
   function sell(i) {
     const c = charms[i]; if (!c) return; shopSel = null;
-    money += Math.floor(c.cost / 2);
+    money += Math.floor(c.cost / 2); flowLots('in', 'sold', Math.floor(c.cost / 2));
     charms.splice(i, 1);
     renderShop(); renderCharms(); hud(); bumpEl('money');
   }
   function reroll() {
     if (money < rerollCost) return;
-    money -= rerollCost; rerollCost++; shopSel = null;
+    money -= rerollCost; flowLots('out', 'reroll', rerollCost); rerollCost++; shopSel = null;
     genOffers(true); renderShop(); hud();
   }
   function nextRound() { round++; startRound(); }
@@ -3175,7 +3267,7 @@
     // the Brood Sac: a stone it cast buds once its time comes (one a frame)
     if (isOf('brood')) for (const b of balls) if (b.budAt && roundT >= b.budAt) {
       b.budAt = 0;
-      const bud = budBeside(b); if (bud) { const k = balls.indexOf(bud); if (k >= 0) checkMatch(k); }
+      const bud = budBeside(b); if (bud) { const k = balls.indexOf(bud); if (k >= 0) budBreak(k, 'e:brood'); }
       break;
     }
 
@@ -4473,6 +4565,15 @@
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k), get covenants() { return covenants; },
     sell, get runOverseers() { return runOverseers; }, godFam: id => GODS[id] ? GODS[id].fam : null,
+    // seeds (20.12.2026): seed(s) makes the next new run use seed s; newRun(gift) starts one with a piece for free (see grant)
+    seed(s) { nextSeed = s == null ? null : String(s); }, get runSeed() { return runSeed; },
+    moveGlyph(i, si) { const g = glyphs[i]; if (!g || si < 0 || si >= SOCKETS.length) return false; const t = glyphs.find(x => x.socket === si); if (t && t !== g) t.socket = g.socket; g.socket = si; return true; },
+    // the flow record (see flowNew), rounded
+    get flow() {
+      if (!flow) return null;
+      const r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : r(v)]));
+      return r(flow);
+    },
     // the content tables with their in-game text, for tools/content.js (the README's content list)
     tables: () => ({
       minerals: COLORS.map(c => c.name),
