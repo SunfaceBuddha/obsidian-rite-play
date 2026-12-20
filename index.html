@@ -488,12 +488,27 @@
   // Ignition: an Ember's heat starts at HEAT0 Shards and gains HEAT_BEAT a heartbeat, up to HEAT_MAX; its fire walks
   // FIRE_REACH stones each way (BELLOWS more with the Bellows); Tinder makes 1 tribute stone in TINDER an Ember.
   const HEAT0 = 10, HEAT_BEAT = 3, HEAT_MAX = 120, FIRE_REACH = 3, BELLOWS = 2, TINDER = 10;
+  // Wave 2 (20.12.2026). Metal: the metal stones (Dense, Ballast, Lance); the Anvil gives ANVIL_SHARDS on every break for
+  // each Dense stone held, and the Forge Chant FORGE_SHARDS a stone, per level, to breaks with a metal stone in them.
+  const METAL = ['steel', 'anchor', 'lance'], ANVIL_SHARDS = 10, FORGE_SHARDS = 10;
+  // Corrosion: an Acid stone etches the nearest stone within ACID_REACH of it each heartbeat, up to ACID_MAX; an etched
+  // stone gives its break ×ETCH_X Shards, and the Etch Chant ETCH_SHARDS for each one, per level.
+  const ACID_REACH = 2, ACID_MAX = 3, ETCH_X = 2, ETCH_SHARDS = 15;
+  // Ichor: a Blister sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
+  // Font turns every FONT_EVERY-th tribute stone crossing it to your last break's mineral. Change: a Flux stone turns
+  // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
+  const SPRAY_REACH = 2, SLUICE = 1, FONT_EVERY = 2, FLUX_REACH = 3, CHANT_FAVOR = 2;
+  // Cooling: a Rime stone freezes a stone touching it each heartbeat, up to RIME_MAX. A frozen stone banks RIME0 Shards,
+  // and RIME_SHARE of the Shards of every break beside it (twice that with the Cold Store); it pays its bank when it
+  // breaks, and a cast of another mineral that lands on it shatters its whole frozen block. The Rime Chant: RIME_SHARDS per frozen stone broken.
+  const RIME_MAX = 2, RIME0 = 10, RIME_SHARE = .5, RIME_SHARDS = 15;
   const KINDS = {
     plain:     { name: 'Raw',       colored: true,  desc: 'A raw tribute stone.' },
     gilded:    { name: 'Votive',    colored: true,  cost: 3, desc: `Earn ${FAV}1 when it breaks.` },
     steel:     { name: 'Dense',     colored: true,  cost: 3, desc: '+30 Shards when it breaks.' },
     glass:     { name: 'Brittle',   colored: true,  cost: 4, desc: '×1.5 Favor when it breaks. 1 in 4 chance it shatters for good.' },
-    painter:   { name: 'Bleeding',  colored: true,  cost: 5, desc: 'Stains the stones on both sides its own mineral.' },
+    // reworked in wave 2 (20.12.2026; was Bleeding, which stained the stones beside it as it landed)
+    painter:   { name: 'Blister',   colored: true,  cost: 5, desc: `When it breaks, it sprays its mineral onto the ${SPRAY_REACH} stones on each side of the gap, so the gap closes on them as a combo.` },
     lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favor, 1 in 6 chance of +${FAV}2.` },
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
@@ -520,6 +535,10 @@
     primed:    { name: 'Primed',    colored: true,  cost: 5, desc: `While it sits in the tribute its blast grows: 1 stone on each side, 1 more every ${PRIME_BEATS} heartbeats, up to ${PRIME_MAX}. When it breaks, or a break touches it, it blows apart the stones around it.` },
     maw:       { name: 'Maw',       colored: true,  cost: 5, desc: 'When it breaks, its group devours the stone on each side, of any mineral; a Maw devoured devours on.' },
     spore:     { name: 'Spore',     colored: true,  cost: 5, desc: 'When it breaks, the stones on each side of the gap bud a raw stone of their own mineral into it, which can make new groups.' },
+    // Wave 2 of the gods (20.12.2026)
+    rime:      { name: 'Rime',      colored: true,  cost: 5, desc: `While it sits in the tribute it freezes a stone touching it each heartbeat, up to ${RIME_MAX}. A frozen stone banks ${RIME0} Shards, and half the Shards of every break beside it, paid when it breaks. A cast of another mineral that lands on a frozen stone shatters its whole frozen block.` },
+    flux:      { name: 'Flux',      colored: true,  cost: 5, desc: `When it breaks, the ${FLUX_REACH} stones on each side of the gap turn a random mineral, one for each side, and any group that makes breaks at once.` },
+    acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `While it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. Each etched stone gives the break it is in ×${ETCH_X} Shards.` },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
     obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favor on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
@@ -549,7 +568,8 @@
     ['weep', 'painter', 'Weeping'], ['foretell', 'lucky', 'Foretelling'], ['tune', 'echo', 'Tuning'], ['fade', 'ghost', 'Fading'],
     ['quicken', 'seed', 'Quickening'], ['galvanize', 'shock', 'Galvanizing'], ['anoint', 'midas', 'Anointing'],
     ['burden', 'anchor', 'Burdening'], ['hone', 'lance', 'Honing'], ['tether', 'boomerang', 'Tethering'],
-    ['kindle', 'ember', 'Kindling'], ['prime', 'primed', 'Priming'], ['starve', 'maw', 'Starving'], ['sow', 'spore', 'Seeding']];
+    ['kindle', 'ember', 'Kindling'], ['prime', 'primed', 'Priming'], ['starve', 'maw', 'Starving'], ['sow', 'spore', 'Seeding'],
+    ['sour', 'acid', 'Souring'], ['unsettle', 'flux', 'Unsettling'], ['chill', 'rime', 'Chilling']];
   for (const [key, kind, name] of ENHANCE) {
     const max = KINDS[kind].cost <= 3 ? 2 : 1;
     OFFERINGS[key] = { max, type: 'enhance', kind, name: () => name,
@@ -582,8 +602,14 @@
     // wave 1 (19.12.2026)
     pyre:    { name: 'Pyre', god: 'fire', what: 'Burning rises', bonus: '+10 Shards for each stone fire burns', ok: () => holdsGod('fire') },
     bloom:   { name: 'Bloom', god: 'growth', what: 'Budding rises', bonus: '+2 Favor for each bud in a break', ok: () => holdsGod('growth') || shooter.id === 'brood' },
+    // wave 2 (20.12.2026)
+    rime:    { name: 'Rime', god: 'cool', what: 'Frozen stones rise', bonus: `+${RIME_SHARDS} Shards for each frozen stone that breaks`, ok: () => holdsGod('cool') },
+    seep:    { name: 'Seep', god: 'ichor', what: 'Sprayed stones rise', bonus: `+${CHANT_FAVOR} Favor for each sprayed stone in a break`, ok: () => holdsGod('ichor') },
+    flux:    { name: 'Flux', god: 'change', what: 'Stones Flux turns rise', bonus: `+${CHANT_FAVOR} Favor for each one in a break`, ok: () => holdsGod('change') },
+    etch:    { name: 'Etch', god: 'acid', what: 'Etched stones rise', bonus: `+${ETCH_SHARDS} Shards for each etched stone in a break`, ok: () => holdsGod('acid') },
+    forge:   { name: 'Forge', god: 'metal', what: 'Breaks with a metal stone (Dense, Ballast or Lance) in them rise', bonus: `+${FORGE_SHARDS} Shards per stone`, ok: () => holdsGod('metal') },
   };
-  const MANNER_START = () => ({ cascade: 1, storm: 1, ruin: 1, feast: 1, pyre: 1, bloom: 1 });
+  const MANNER_START = () => ({ cascade: 1, storm: 1, ruin: 1, feast: 1, pyre: 1, bloom: 1, forge: 1, etch: 1, seep: 1, flux: 1, rime: 1 });
   const mlv = k => (manners[k] || 1) - 1; // levels above the first
   for (const [k, m] of Object.entries(MANNERS)) OFFERINGS['chant_' + k] = { max: 0, type: 'chant', manner: k, name: () => `${m.name} Chant`,
     desc: () => `${m.what} to level ${(manners[k] || 1) + 1}: ${m.bonus}, per level.`,
@@ -613,11 +639,12 @@
   const GOD_OF = {
     kind: { shock: 'elec', bomb: 'blast', frost: 'cool', rewind: 'cool', glass: 'acid', steel: 'metal', anchor: 'metal', lance: 'metal',
             seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change',
-            ember: 'fire', primed: 'blast', maw: 'hunger', spore: 'growth' },
+            ember: 'fire', primed: 'blast', maw: 'hunger', spore: 'growth', acid: 'acid', flux: 'change', rime: 'cool' },
     charm: { conductor: 'elec', bigbang: 'blast', molasses: 'cool', haul: 'metal', pockets: 'metal', avalanche: 'hunger',
              greenhouse: 'growth', cannon: 'ichor', graft: 'change', chimera: 'change', mill: 'change', domino: 'sinew',
-             capacitor: 'elec', dynamo: 'elec', blastcap: 'blast', bellows: 'fire', tinder: 'fire', gullet: 'hunger', blossom: 'growth' },
-    glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change', sapper: 'blast' },
+             capacitor: 'elec', dynamo: 'elec', blastcap: 'blast', bellows: 'fire', tinder: 'fire', gullet: 'hunger', blossom: 'growth',
+             anvil: 'metal', verdigris: 'acid', aqua: 'acid', sluice: 'ichor', coldstore: 'cool' },
+    glyph: { cond: 'elec', kiln: 'fire', ward: 'cool', crucible: 'acid', hunger: 'hunger', well: 'growth', trans: 'change', sapper: 'blast', forge: 'metal', font: 'ichor' },
   };
   const godOf = (t, k) => (GOD_OF[t] || {})[k] || null;
   // whether you hold anything of god g: a stone in your reliquary, an instrument or a glyph
@@ -671,7 +698,7 @@
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
     steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 misses in each rite come back to your reliquary.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
-    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Favor on every break, but the tribute moves 20% faster.' },
+    cannon:     { cost: 6, name: 'Ichor Pact',    desc: '×2 Favor on every break, but the tribute moves 20% faster.' },
     hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Favor for every ${FAV}5 you hold.` },
     kaleido:    { cost: 8, name: 'Narrow Vein',   desc: 'The conduit carries only 3 minerals. It drops the one you own fewest of.' },
     gildtide:   { cost: 5, name: 'Votive Tide',   desc: `1 in 8 tribute stones is Votive. Breaking one earns ${FAV}1.` },
@@ -682,7 +709,7 @@
     greenhouse: { cost: 4, name: 'Fertile Seam',  desc: 'Geodes add 2 raw stones instead of 1.' },
     conductor:  { cost: 5, name: 'Storm Rod',     desc: 'Charged lightning arcs to 4 stones instead of 2.' },
     goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favor for every Votive stone in a broken group.' },
-    collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every special (non-raw) stone you hold.' },
+    collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every 3 special (non-raw) stones you hold.' },
     bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×2 Favor.' },
     // Batch 2: the mutation dial, high and zero.
     graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
@@ -699,6 +726,12 @@
     tinder:     { cost: 6, name: 'Tinder',        desc: `1 in ${TINDER} tribute stones is an Ember.` },
     gullet:     { cost: 6, name: 'Gullet',        desc: '+1 Favor for every stone devoured this rite.' },
     blossom:    { cost: 5, name: 'Blossom',       desc: '+1 Favor for every bud this rite.' },
+    // Wave 2 (20.12.2026)
+    verdigris:  { cost: 4, name: 'Verdigris',     desc: 'Obsidian cracks through at one break beside it, not two.' },
+    aqua:       { cost: 5, name: 'Aqua Regia',    desc: 'A stone an Acid stone etches etches the nearest stone beyond it too, once.' },
+    coldstore:  { cost: 5, name: 'Cold Store',    desc: 'Frozen stones bank all the Shards of the breaks beside them, not half.' },
+    sluice:     { cost: 5, name: 'Sluice',        desc: 'A Blister sprays one stone further on each side.' },
+    anvil:      { cost: 5, name: 'Anvil',         desc: `+${ANVIL_SHARDS} Shards on every break for each Dense stone you hold.` },
   };
   const charmName = c => typeof CHARMS[c.key].name === 'function' ? CHARMS[c.key].name(c.color) : CHARMS[c.key].name;
   const charmDesc = c => typeof CHARMS[c.key].desc === 'function' ? CHARMS[c.key].desc(c.color) : CHARMS[c.key].desc;
@@ -809,7 +842,11 @@
   // Wave 1 of the gods (19.12.2026) put more pieces in the offers, so the strong old ones came up less: at 240 the bots won
   // 56% and 23% (the same with the bot ignoring every wave 1 piece, so the pieces are neutral and the cause is dilution).
   // BASE1 went from 240 to 225: 65% and 25%.
-  const BASE1 = 225, GROWTH0 = 2.83, GROWTH_STEP = .2;
+  // The Collector trim (20.12.2026, 201226-02) took the Architect, Madman and Newcomer from 46%, 47% and 25% to 29%, 38% and
+  // 15%. With wave 2 of the gods, 224 runs a bot: base 200 29/36/19%, base 185 31/38/20% (the base hardly matters; the late
+  // growth does), growth 2.72 34/43/19%, base 215 and growth 2.62 53/56/36%. Set to base 215, growth 2.67 (×1.47 into
+  // cycle 8; quotas up to 47,000, were 76,000): 48/54/33% on the lifted wave 2 build.
+  const BASE1 = 215, GROWTH0 = 2.67, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -880,6 +917,9 @@
     cond:   { name: 'Conductor', cost: 5, color: '#fff36b', scoring: true,
       desc: 'Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+15 Shards each).' },
     sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast one more stone on each side, of any mineral.' },
+    font:   { name: 'Font', cost: 5, color: '#b08cff',
+      desc: () => `Every ${['', '', 'second', 'third', 'fourth'][FONT_EVERY]} tribute stone of another mineral that crosses it takes the mineral of your last break` + (lastCol != null ? ` (${COLORS[lastCol].name}).` : '.') },
+    forge:  { name: 'Forge Mark', cost: 5, color: '#b8c4d0', scoring: true, desc: 'Breaks that touch its stretch get ×2 Shards.' },
     crucible: { name: 'Crucible', cost: 4, color: '#ff7a45',
       desc: 'Obsidian that crosses it is scorched: the next break beside it, on either side, shatters it.' },
     eye:    { name: 'Lens', cost: 6, color: '#f2a6ff', scoring: true,
@@ -1245,6 +1285,21 @@
         }
         break;
       }
+      case 'rime': // a six-armed frost star
+        keyed(() => { x.beginPath(); for (let a = 0; a < 3; a++) { const c = Math.cos(a * Math.PI / 3), sn = Math.sin(a * Math.PI / 3);
+          x.moveTo(o - c * r * .55, o - sn * r * .55); x.lineTo(o + c * r * .55, o + sn * r * .55); } }, 1.6, 'rgba(236,248,255,.97)');
+        break;
+      case 'flux': // a spiral that will not settle
+        keyed(() => { x.beginPath(); for (let t = 0; t <= 3 * Math.PI; t += .25) { const rr = r * (.06 + .05 * t); const px = o + Math.cos(t) * rr, py = o + Math.sin(t) * rr; t ? x.lineTo(px, py) : x.moveTo(px, py); } }, 1.6, 'rgba(232,222,255,.95)');
+        break;
+      case 'acid': { // a pitted stone with a wisp of fume
+        for (const [dx, dy, rr] of [[-.22, .12, .2], [.24, .2, .14], [.02, -.18, .12], [-.1, .44, .09]]) {
+          x.fillStyle = 'rgba(18,22,8,.85)'; x.beginPath(); x.arc(o + dx * r, o + dy * r, rr * r, 0, TAU); x.fill();
+          x.strokeStyle = 'rgba(214,240,150,.9)'; x.lineWidth = 1; x.beginPath(); x.arc(o + dx * r, o + dy * r, rr * r, .2, Math.PI - .2); x.stroke();
+        }
+        keyed(() => { x.beginPath(); x.moveTo(o + r * .1, o - r * .35); x.quadraticCurveTo(o + r * .4, o - r * .5, o + r * .2, o - r * .7); }, 1.4, 'rgba(214,240,150,.95)');
+        break;
+      }
       case 'spore': // a budding cluster of pale cells
         x.strokeStyle = KEY; x.lineWidth = 1.4; x.fillStyle = 'rgba(232,248,214,.95)';
         for (const [dx, dy, rr] of [[-.18, .12, .3], [.32, -.22, .2], [.3, .38, .15], [-.42, -.38, .12]]) {
@@ -1375,6 +1430,7 @@
   //     (b) and their score (gain).
   //   lots: Lots earned and spent, by source and by ware.
   let flow = null, flowBy = null;
+  let lastCol = null; // the mineral of your last break, for the Font
   const flowNew = () => ({ breaks: {}, src: {}, trig: {}, lots: { in: {}, out: {} } });
   const flowTrig = (k, n, gain, b = 0) => { if (!flow) return; const t = flow.trig[k] ||= { n: 0, b: 0, gain: 0 }; t.n += n; t.b += b; t.gain += gain; };
   const flowLots = (dir, k, v) => { if (flow && v) flow.lots[dir][k] = (flow.lots[dir][k] || 0) + v; };
@@ -1636,11 +1692,12 @@
     if (lo > 0 && balls[lo - 1].kind === 'obsidian' && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) nb.push([balls[lo - 1], 2]);
     if (hi < balls.length - 1 && balls[hi + 1].kind === 'obsidian' && touching(hi, hi + 1)) nb.push([balls[hi + 1], 1]);
     const grp = balls.splice(lo, hi - lo + 1);
-    let glass = grp.filter(b => b.kind === 'obsidian').length;
+    let glass = grp.filter(b => b.kind === 'obsidian').length, vdg = 0;
     for (const [o, side] of nb) {
       if (o.cr & side) continue;
       o.cr |= side; o.squash = 1;
       if (o.cruc) o.cr = 3; // scorched by a Crucible: one crack shatters it
+      else if (has('verdigris')) { o.cr = 3; vdg++; } // the Verdigris: so does any
       rings.push({ x: o.x, y: o.y, t: 0, life: .3, color: '#b9a7d6', r0: 6, r1: 22 });
       if (o.cr === 3) { const i = balls.indexOf(o); if (i >= 0) { balls.splice(i, 1); grp.push(o); glass++; } }
     }
@@ -1653,7 +1710,7 @@
     let shards = 0, mult = opts.bomb ? 2 : Math.max(1, core - 2), cash = 0, xmult = 1;
     const fired = new Set(), notes = [];
     // this break's flow ledger: Shards (s), added Favor (f), multipliers (x) and Lots (c) by source (see flowBreak)
-    const lg = { s: {}, f: {}, x: {}, c: {}, arc: 0, struck: 0 }, cause = burn ? 'burn' : opts.bomb ? 'blast' : flowBy ? 'bud' : cascade > 1 ? 'combo' : 'cast';
+    const lg = { s: {}, f: {}, x: {}, c: {}, arc: 0, struck: 0 }, cause = burn ? 'burn' : opts.shatter ? 'shatter' : opts.bomb ? 'blast' : flowBy ? (flowBy === 's:flux' ? 'flux' : 'bud') : cascade > 1 ? 'combo' : 'cast';
     const lS = (k, v) => { if (v) lg.s[k] = (lg.s[k] || 0) + v; }, lF = (k, v) => { if (v) lg.f[k] = (lg.f[k] || 0) + v; };
     const lX = (k, m) => { if (m !== 1) lg.x[k] = (lg.x[k] || 1) * m; }, lC = (k, v) => { if (v) lg.c[k] = (lg.c[k] || 0) + v; };
     lF('size', mult);
@@ -1673,6 +1730,8 @@
         // (the flow record: a stone's second and later turns are the Resonant stone's doing)
         if (rep) lS('s:echo', sv * pf); else { lS(b.dev || 'base', 10); lS('levels', lv); if (b.kind === 'steel') lS('s:steel', 30); lS('e:prospector', sv * (pf - 1)); }
         const by = rep ? 's:echo' : null;
+        // a frozen stone pays its bank (the Cold Store's part is its own), and the Rime Chant RIME_SHARDS a level
+        if (b.frozen != null) { const fz = b.frozen + RIME_SHARDS * mlv('rime'); shards += fz; lS(by || 's:rime', b.frozen - (b.coldB || 0)); lS(by || 'i:coldstore', b.coldB || 0); lS(by || 'c:rime', RIME_SHARDS * mlv('rime')); }
         if (b.kind === 'gilded') { cash += 1; lC(by || 's:gilded', 1); if (has('goldstd')) { mult += 2; lF(by || 'i:goldstd', 2); fired.add('goldstd'); } }
         else if (b.kind === 'glass') { xmult *= 1.5; lX(by || 's:glass', 1.5); }
         else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
@@ -1685,6 +1744,7 @@
     if (echoes) notes.push(['RESONANCE ×' + (echoes + 1), '#e6f0ff']);
     if (veins) notes.push([(veins > 1 ? veins + ' VEINS' : 'VEIN') + ' ×' + VEIN_X, '#ffd56b']);
     if (glass && !DRY) stats.glass = (stats.glass || 0) + glass;
+    if (vdg) fired.add('verdigris');
     if (glass) { shards += OBS_SHARDS * glass; mult += OBS_MULT * glass; lS('s:obsidian', OBS_SHARDS * glass); lF('s:obsidian', OBS_MULT * glass); notes.push([glass > 1 ? `OBSIDIAN SHATTERED ×${glass}` : 'OBSIDIAN SHATTERED', '#d6c8f0']); }
     // glyphs whose stretch the broken group touches
     const touched = law('effacer') ? [] : glyphs.filter(g => grp.some(b => Math.abs(b.pos - sockS(g.socket)) <= STRETCH));
@@ -1762,6 +1822,25 @@
     }
     // (an Ember is marked only when it burns, since its own burn is what starts its fire)
     if (!opts.bomb) for (const b of [gapL, gapR]) if (b && !b.fired && (b.kind === 'ember' || b.kind === 'primed')) { if (b.kind === 'primed') b.fired = true; trig.push({ kind: b.kind, self: b, by: cause }); }
+    // walk out from the gap: up to `deep` stones on the side of `nb`, over stones that touch, calling f on each
+    const fromGap = (nb, side, deep, f) => { let i = nb ? balls.indexOf(nb) : -1;
+      for (let d = 0; d < deep && i >= 0 && i < balls.length && balls[i].pos >= 0; d++) { f(balls[i], d); const ni = i + side; if (ni < 0 || ni >= balls.length || !touching(Math.min(i, ni), Math.max(i, ni))) break; i = ni; } };
+    const sprayable = b => b.color != null && b.kind !== 'obsidian' && b.kind !== 'hollow';
+    // Ichor (wave 2): a Blister sprays its mineral onto the stones on each side of the gap, so the gap closes on them
+    const blister = grp.find(b => b.kind === 'painter' && b.color != null);
+    if (blister) {
+      const deep = SPRAY_REACH + (has('sluice') ? SLUICE : 0); let k = 0;
+      for (const [side, nb] of [[-1, gapL], [1, gapR]]) fromGap(nb, side, deep, (b, d) => { if (!sprayable(b)) return; b.color = blister.color; b.spray = d >= SPRAY_REACH ? 'i:sluice' : 's:painter'; k++;
+        if (!DRY) rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: COLORS[blister.color].light, r0: 5, r1: 18 }); });
+      if (k) { notes.push(['SPRAY · ' + k, '#b08cff']); if (deep > SPRAY_REACH) fired.add('sluice'); if (!DRY) burst(blister.x, blister.y, COLORS[blister.color].fill, 14); }
+    }
+    // Change (wave 2): a Flux stone turns the stones on each side of the gap a random mineral, one for each side; a group that makes breaks at once
+    if (!DRY && grp.some(b => b.kind === 'flux')) { // chance is not foretold
+      let k = 0;
+      for (const [side, nb] of [[-1, gapL], [1, gapR]]) { const c = rand(chainColors, rk('flux')); fromGap(nb, side, FLUX_REACH, b => { if (!sprayable(b)) return; b.color = c; b.flux = true; k++;
+        trig.push({ kind: 'flux', self: b, by: 's:flux' }); rings.push({ x: b.x, y: b.y, t: 0, life: .4, color: '#d8c8ff', r0: 5, r1: 20 }); }); }
+      if (k) notes.push(['FLUX · ' + k, '#d8c8ff']);
+    }
     // Spore (wave 1): the stones on each side of the gap each bud a raw stone of their own mineral into it
     if (grp.some(b => b.kind === 'spore')) {
       const room = gapL && gapR ? gapR.pos - gapL.pos - D : 9 * D;
@@ -1777,6 +1856,13 @@
       if (k) notes.push(['SPORE · ' + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']);
     }
     if (has('pockets')) { shards += bag.length; lS('i:pockets', bag.length); fired.add('pockets'); }
+    // the Anvil: +ANVIL_SHARDS Shards on every break for each Dense stone you hold
+    if (has('anvil')) { const d = bag.filter(m => m.kind === 'steel').length * ANVIL_SHARDS; if (d) { shards += d; lS('i:anvil', d); fired.add('anvil'); } }
+    // etched stones (Corrosion): the Etch Chant gives ETCH_SHARDS for each, per level; their ×ETCH_X comes with the Dynamo
+    const etched = grp.filter(b => b.etch);
+    if (etched.length && mlv('etch')) { const v = ETCH_SHARDS * mlv('etch') * etched.length; shards += v; lS('c:etch', v); notes.push(['ETCH · LV ' + manners.etch, '#c9e88a']); }
+    // the Forge Chant: a break with a metal stone in it gets +FORGE_SHARDS Shards a stone per level
+    if (!nogrp && mlv('forge') && grp.some(b => METAL.includes(b.kind))) { const v = FORGE_SHARDS * mlv('forge') * n; shards += v; lS('c:forge', v); notes.push(['FORGE · LV ' + manners.forge, '#b8c4d0']); }
     const willReject = !!curOverseer && !opts.bomb && ((law('forbid') && opts.col === curOverseer.color) || (law('exact') && !burn && core < 4 && cascade < 2));
     if (!law('effacer')) for (const g of glyphs) if (g.key === 'hunger') {
       if (!willReject && core >= 5 && touched.includes(g)) { g.n = (g.n || 0) + 1; g.flare = 1; notes.push(['HUNGER GROWS', GLYPHS.hunger.color]); }
@@ -1789,7 +1875,7 @@
       if (cl) { shards += CHANT_SHARDS * cl * n; mult += 2 * (cascade - 1) * cl; lS('c:cascade', CHANT_SHARDS * cl * n); lF('c:cascade', 2 * (cascade - 1) * cl); notes.push(['CASCADE · LV ' + manners.cascade, '#e9c46a']); }
     }
     // the Ruin Chant: a blast gets +10 Shards a stone per level
-    if (opts.bomb && mlv('ruin')) { shards += 10 * mlv('ruin') * n; lS('c:ruin', 10 * mlv('ruin') * n); notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
+    if (opts.bomb && !opts.shatter && mlv('ruin')) { shards += 10 * mlv('ruin') * n; lS('c:ruin', 10 * mlv('ruin') * n); notes.push(['RUIN · LV ' + manners.ruin, '#ffcf4a']); }
     // the Ruin Chant counts the stones a Sapper's Mark blasts too
     if (opts.sapped) { if (mlv('ruin')) { shards += 10 * mlv('ruin') * opts.sapped; lS('c:ruin', 10 * mlv('ruin') * opts.sapped); } if (!DRY) flowTrig('g:sapper>blast', opts.sapped, 0); notes.push(['SAPPED +' + opts.sapped, GLYPHS.sapper.color]); }
     // the Feast Chant: +2 Favor for each stone devoured (by a Maw or an Avalanche here), per level
@@ -1805,6 +1891,9 @@
     const budsIn = grp.filter(b => b.bud).length;
     if (budsIn && mlv('bloom')) { mult += 2 * mlv('bloom') * budsIn; lF('c:bloom', 2 * mlv('bloom') * budsIn); notes.push(['BLOOM +' + 2 * mlv('bloom') * budsIn, '#c8f2a0']); }
     if (has('blossom') && buds) { mult += buds; lF('i:blossom', buds); fired.add('blossom'); }
+    // the Seep and Flux Chants (wave 2): +CHANT_FAVOR for each sprayed stone, and each stone Flux turned, in the break, per level
+    for (const [ck, mark] of [['seep', 'spray'], ['flux', 'flux']]) { const c = grp.filter(b => b[mark]).length * CHANT_FAVOR * mlv(ck);
+      if (c) { mult += c; lF('c:' + ck, c); notes.push([MANNERS[ck].name.toUpperCase() + ' +' + c, ck === 'seep' ? '#b08cff' : '#d8c8ff']); } }
     const col = opts.bomb ? null : opts.col;
     if (col != null && levels[col] > 1 && !law('leveller')) { mult += LEVEL_MULT * (levels[col] - 1); lF('levels', LEVEL_MULT * (levels[col] - 1)); }
     const csz = nogrp ? 0 : chantSize(core), clv = csz >= 2 ? chants[csz - 2] : 1;
@@ -1813,7 +1902,8 @@
     charms.forEach((c, i) => { if (c.key === 'lens' && c.color === col && !off(i)) { mult += 4; lF('i:lens', 4); fired.add('lens' + i); } });
     if (has('haul') && !opts.bomb && core > 3) { mult += 2 * (core - 3); lF('i:haul', 2 * (core - 3)); fired.add('haul'); }
     if (has('hoarder') && money >= 5) { mult += Math.floor(money / 5); lF('i:hoarder', Math.floor(money / 5)); fired.add('hoarder'); }
-    if (has('collector')) { const sp = bag.filter(m => m.kind !== 'plain').length; if (sp) { mult += sp; lF('i:collector', sp); fired.add('collector'); } }
+    // the Collector: +1 Favor per 3 special stones held (per stone until 20.12.2026, 201226-02)
+    if (has('collector')) { const sp = Math.floor(bag.filter(m => m.kind !== 'plain').length / 3); if (sp) { mult += sp; lF('i:collector', sp); fired.add('collector'); } }
     if (has('chimera') && stats.mutations) { mult += stats.mutations; lF('i:chimera', stats.mutations); fired.add('chimera'); }
     if (has('pure')) { const pure = Math.floor(bag.filter(m => !m.everMut).length / 8); if (pure) { mult += pure; lF('i:pure', pure); fired.add('pure'); } }
     // the Brood Sac: each bud born this rite adds +1 Favor to every break, up to BUD_CAP
@@ -1844,12 +1934,15 @@
     if (has('domino') && cascade >= 2 && !burn) { mult *= 2; lX('i:domino', 2); fired.add('domino'); }
     if (has('cannon')) { mult *= 2; lX('i:cannon', 2); fired.add('cannon'); }
     if (has('laststand') && headFrac() > .8) { mult *= 3; lX('i:laststand', 3); fired.add('laststand'); }
-    if (opts.bomb && has('bigbang')) { mult *= 2; lX('i:bigbang', 2); fired.add('bigbang'); }
+    if (opts.bomb && !opts.shatter && has('bigbang')) { mult *= 2; lX('i:bigbang', 2); fired.add('bigbang'); }
     if (has('piggy') && core >= 5) { cash += 1; lC('i:piggy', 1); fired.add('piggy'); }
     // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
     if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; lC('e:press', 1); if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
     // the Dynamo: ×2 Shards on a break with a Charged stone in it
     if (has('dynamo') && grp.some(b => b.kind === 'shock')) { shards *= 2; lX('i:dynamo', 2); fired.add('dynamo'); }
+    // the Forge Mark: ×2 Shards on breaks that touch its stretch
+    if (etched.length) { shards *= ETCH_X ** etched.length; for (const b of etched) lX(b.etch, ETCH_X); notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + +(ETCH_X ** etched.length).toFixed(1), '#c9e88a']); }
+    for (const g of touched) if (g.key === 'forge') { shards *= 2; lX('g:forge', 2); g.flare = 1; notes.push(['FORGE ×2', GLYPHS.forge.color]); }
     // overseers' laws
     if (law('fracture')) { mult *= .25; lX('law', .25); }
     let rejected = null;
@@ -1859,6 +1952,10 @@
     if (law('miser')) cash = 0;
     mult = Math.round(mult * 10) / 10;
     const gain = rejected ? 0 : Math.round(shards * mult);
+    // Cooling: a frozen stone beside the break banks RIME_SHARE of its Shards (twice that with the Cold Store)
+    if (!DRY && !rejected) for (const b of [gapL, gapR]) if (b && b.frozen != null && balls.includes(b)) {
+      const v = Math.round(shards * RIME_SHARE); b.frozen += v * (has('coldstore') ? 2 : 1); if (has('coldstore')) { b.coldB = (b.coldB || 0) + v; fired.add('coldstore'); }
+    }
     if (DRY) { // a preview: tally the break and stop before anything is paid, shown or kept
       DRY.pops++; DRY.gain += gain; DRY.broken += n; DRY.combo = Math.max(DRY.combo, cascade); DRY.cash += cash;
       for (const b of grp) if (b.src) DRY.marks.push(b.src, cascade);
@@ -1869,6 +1966,7 @@
       return;
     }
     score += gain; money += cash; eatenR += eaten;
+    if (!nogrp && opts.col != null) lastCol = opts.col;
     if (!cash) lg.c = {}; // a rejected break, or the Miser's law
     flowBreak(lg, gain, cause, opts.by || flowBy);
     if (csz >= 2 && !rejected) { (stats.sizes ||= [0, 0, 0, 0, 0])[csz - 2]++; }
@@ -1909,8 +2007,8 @@
   // t.self: a stone still in the tribute; otherwise t.l and t.r are the stones on each side of where it was
   function setOff(trig) {
     for (const t of trig) {
-      if (!DRY) flowTrig(t.by + '>' + (t.kind === 'bud' ? 'bud' : t.kind === 'primed' ? 'blast' : 'burn'), 1, 0);
-      if (t.kind === 'bud') { const j = balls.indexOf(t.self); if (j >= 0) budBreak(j, t.by); }
+      if (!DRY) flowTrig(t.by + '>' + (t.kind === 'bud' || t.kind === 'flux' ? t.kind : t.kind === 'primed' ? 'blast' : 'burn'), 1, 0);
+      if (t.kind === 'bud' || t.kind === 'flux') { const j = balls.indexOf(t.self); if (j >= 0) budBreak(j, t.by); }
       else if (t.kind === 'primed') detonate(t);
       else if (t.kind === 'ember' && !DRY) light(t); // fire burns over heartbeats, so a preview leaves it out
     }
@@ -1964,12 +2062,35 @@
   }
   // Machine stones charge while they wait (191226-02): on each heartbeat Charged stones store charge, Embers heat up and
   // Primed stones' blasts grow.
+  // the nearest stone within `reach` of balls[i] that passes `can`, along stones that touch (not on the side of `not`)
+  function nearest(i, reach, can, not = -1) {
+    for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) {
+      const j = i + s * d; if (j < 0 || j >= balls.length || (not >= 0 && Math.sign(j - i) === Math.sign(not - i))) continue;
+      let ok = true; for (let k = Math.min(i, j); k < Math.max(i, j); k++) if (!touching(k, k + 1)) { ok = false; break; }
+      if (ok && balls[j].pos >= 0 && can(balls[j])) return balls[j];
+    }
+    return null;
+  }
+  const etchFrom = (i, not) => nearest(i, ACID_REACH, t => !t.etch && t.kind !== 'obsidian' && t.kind !== 'acid', not);
   function beatTick() {
     const cap = has('capacitor') ? 2 : 1;
     for (const b of balls) if (b.pos >= 0) {
       if (b.kind === 'shock') b.zap = Math.min(ARC_MAX, (b.zap || ARC0) + ARC_BEAT * cap);
       else if (b.kind === 'ember' && !b.fired) b.heat = Math.min(HEAT_MAX, (b.heat || HEAT0) + HEAT_BEAT);
       else if (b.kind === 'primed') b.beats = (b.beats || 0) + 1;
+    }
+    // Cooling: each Rime stone freezes a stone touching it
+    for (let i = 0; i < balls.length; i++) { const b = balls[i];
+      if (b.kind !== 'rime' || b.pos < 0 || (b.froze || 0) >= RIME_MAX) continue;
+      const t = nearest(i, 1, t => t.frozen == null && t.kind !== 'obsidian' && t.kind !== 'rime'); if (!t) continue;
+      t.frozen = RIME0; b.froze = (b.froze || 0) + 1; rings.push({ x: t.x, y: t.y, t: 0, life: .4, color: '#e8f6ff', r0: 5, r1: 18 });
+    }
+    // Corrosion: each Acid stone etches the nearest stone around it, and with Aqua Regia that stone the next one beyond
+    for (let i = 0; i < balls.length; i++) { const b = balls[i];
+      if (b.kind !== 'acid' || b.pos < 0 || (b.etched || 0) >= ACID_MAX) continue;
+      const t = etchFrom(i); if (!t) continue;
+      t.etch = 's:acid'; b.etched = (b.etched || 0) + 1; rings.push({ x: t.x, y: t.y, t: 0, life: .35, color: '#c9e88a', r0: 5, r1: 16 });
+      if (has('aqua')) { const u = etchFrom(balls.indexOf(t), i); if (u) { u.etch = 'i:aqua'; rings.push({ x: u.x, y: u.y, t: 0, life: .35, color: '#e8d36a', r0: 5, r1: 16 }); } }
     }
     if (fires.length) stepFires();
   }
@@ -2013,6 +2134,12 @@
         for (const b of balls) if (b.lp !== undefined && b.lp < sp && b.pos >= sp && b.color === g.pair[0]) {
           b.color = g.pair[1]; g.flare = Math.max(g.flare || 0, .6);
           rings.push({ x: b.x, y: b.y, t: 0, life: .3, color: COLORS[g.pair[1]].light, r0: 6, r1: 20 });
+        }
+      } else if (g.key === 'font') {
+        if (lastCol != null) for (const b of balls) if (b.lp !== undefined && b.lp < sp && b.pos >= sp && b.color != null && b.color !== lastCol && b.kind !== 'obsidian' && b.kind !== 'hollow'
+          && (g.k = (g.k || 0) + 1) % FONT_EVERY === 0) {
+          b.color = lastCol; g.flare = Math.max(g.flare || 0, .6);
+          rings.push({ x: b.x, y: b.y, t: 0, life: .3, color: COLORS[lastCol].light, r0: 6, r1: 20 });
         }
       } else if (g.key === 'crucible') {
         for (const b of balls) if (b.lp !== undefined && b.lp < sp && b.pos >= sp && b.kind === 'obsidian' && !b.cruc) {
@@ -2459,11 +2586,15 @@
     // the Lamprey: its stones latch where they land
     if (!DRY && isOf('lamprey')) balls[k].latch = LATCH_BITES;
     if (it.kind === 'twin') { const b2 = mk(); b2.ref = null; insertAt(k, true, b2); }
-    if (it.kind === 'painter') {
-      const stain = b => b.kind !== 'obsidian' && b.kind !== 'hollow';
-      if (k > 0 && balls[k - 1].pos >= 0 && touching(k - 1, k) && stain(balls[k - 1])) balls[k - 1].color = color;
-      if (k < balls.length - 1 && touching(k, k + 1) && stain(balls[k + 1])) balls[k + 1].color = color;
-      burst(x, y, COLORS[color].fill, 14);
+    // Cooling (wave 2): a cast of another mineral that lands on a frozen stone shatters its whole frozen block, which pays
+    // what it banked; a cast of its own mineral breaks it with its group as usual
+    if (hb.frozen != null && hb.color !== color && balls.includes(hb)) {
+      const me = balls[k]; let lo = balls.indexOf(hb), hi = lo;
+      while (lo > 0 && balls[lo - 1].frozen != null && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) lo--;
+      while (hi < balls.length - 1 && balls[hi + 1].frozen != null && touching(hi, hi + 1)) hi++;
+      if (!DRY) { burst(hb.x, hb.y, '#e8f6ff', 22, true); rings.push({ x: hb.x, y: hb.y, t: 0, life: .45, color: '#e8f6ff', r0: 8, r1: 40 + 12 * (hi - lo) }); }
+      pop(lo, hi, { bomb: true, shatter: true, by: 's:rime' });
+      k = balls.indexOf(me); if (k < 0) return true;
     }
     rings.push({ x, y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 });
     return checkMatch(k);
@@ -2598,7 +2729,7 @@
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
-    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = [];
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = []; lastCol = null;
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar';
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -3420,6 +3551,17 @@
       ctx.restore();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (g.key === 'kiln') outlinedText('×2', k.sx, k.sy + 1, 10, col, 3);
+      else if (g.key === 'font') { // a drop of the last break's mineral
+        ctx.beginPath(); ctx.moveTo(k.sx, k.sy - r * .55); ctx.bezierCurveTo(k.sx + r * .45, k.sy - r * .05, k.sx + r * .4, k.sy + r * .45, k.sx, k.sy + r * .45);
+        ctx.bezierCurveTo(k.sx - r * .4, k.sy + r * .45, k.sx - r * .45, k.sy - r * .05, k.sx, k.sy - r * .55);
+        ctx.fillStyle = lastCol != null ? COLORS[lastCol].fill : col; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = col; ctx.stroke();
+      }
+      else if (g.key === 'forge') { // an anvil
+        ctx.beginPath(); ctx.moveTo(k.sx - r * .55, k.sy - r * .32); ctx.lineTo(k.sx + r * .55, k.sy - r * .32); ctx.lineTo(k.sx + r * .3, k.sy - r * .05);
+        ctx.lineTo(k.sx + r * .15, k.sy - r * .05); ctx.lineTo(k.sx + r * .15, k.sy + r * .22); ctx.lineTo(k.sx + r * .4, k.sy + r * .45);
+        ctx.lineTo(k.sx - r * .4, k.sy + r * .45); ctx.lineTo(k.sx - r * .15, k.sy + r * .22); ctx.lineTo(k.sx - r * .15, k.sy - r * .05);
+        ctx.lineTo(k.sx - r * .4, k.sy - r * .05); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      }
       else if (g.key === 'tithe') outlinedText(FAV, k.sx, k.sy + 1, 11, col, 3);
       else if (g.key === 'hunger') outlinedText('+' + (g.n || 0), k.sx, k.sy + 1, 10, col, 3);
       else if (g.key === 'trans') {
@@ -3552,6 +3694,20 @@
       if (b.kind === 'ember' && !b.fired) { // heat: a glow that deepens
         const k = clamp01(((b.heat || HEAT0) - HEAT0) / (HEAT_MAX - HEAT0)), fl = .75 + .25 * Math.sin(performance.now() / 210 + b.pos);
         ctx.beginPath(); ctx.arc(x, y, R + 1.5 + 2.5 * k, 0, TAU); ctx.lineWidth = 1.5 + 2 * k; ctx.strokeStyle = `rgba(255,140,50,${(.2 + .6 * k) * fl})`; ctx.stroke();
+      }
+      if (b.frozen != null) { // frozen: a frost rind, thicker as its bank grows
+        const k = clamp01((b.frozen - RIME0) / 150);
+        ctx.beginPath(); ctx.arc(x, y, R + 1, 0, TAU); ctx.lineWidth = 2 + 2.5 * k; ctx.strokeStyle = `rgba(232,246,255,${.55 + .4 * k})`; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, R * .9, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.22)'; ctx.fill();
+        ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, r1 = R + 1, r2 = R + 4 + 2 * k + (i % 2) * 2;
+          ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.stroke(); // frost spikes
+      }
+      if (b.etch) { // etched by acid: pits eaten into it
+        for (const [dx, dy, rr] of [[-.35, -.25, .13], [.3, -.05, .1], [-.05, .38, .11]]) {
+          ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, rr * R, 0, TAU); ctx.fillStyle = 'rgba(16,20,6,.8)'; ctx.fill();
+          ctx.lineWidth = 1; ctx.strokeStyle = b.etch === 'i:aqua' ? 'rgba(232,211,106,.9)' : 'rgba(201,232,138,.9)'; ctx.stroke();
+        }
       }
       if (b.kind === 'primed') { // its blast's reach: a dashed ring that widens
         const rc = primeReach(b);
