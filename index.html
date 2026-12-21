@@ -731,18 +731,18 @@
     elec:   { power: 'Charged stones store charge twice as fast, and each one arcs to one more stone.', cost: 'The tribute flows 15% faster.', leg: 'thunder' },
     fire:   { power: 'Embers heat twice as fast, fire walks two stones a heartbeat, and the Kiln gives ×3 Favor, not ×2.', cost: 'Every 12th stone you cast in a rite burns up in flight.', leg: 'pyreheart' },
     blast:  { power: 'Every blast reaches one stone further on each side (Ruptures, Bombs and the Sapper’s Mark), and Bombs grow twice as fast.', cost: '1 tribute stone in 20 hides a charge, marked by a fuse: a break with one in it yields nothing.', leg: 'grand' },
-    cool:   { power: 'Stasis holds the tribute 10 seconds, not 5; a Ward drives it back twice a rite; frozen stones bank twice as much.', cost: 'Your engine’s power charges half as fast.', leg: 'rimecrown' },
+    cool:   { power: 'Stasis holds the tribute 10 seconds, not 5; a Ward drives it back twice a rite; frozen stones bank twice as much.', cost: 'Your engine’s power charges a quarter slower.', leg: 'rimecrown' },
     acid:   { power: 'Etched stones give ×3 Shards, not ×2, and Brittle stones never shatter for good.', cost: 'Your glyphs are dark in every Lesser rite.', leg: 'fortis' },
     metal:  { power: 'Dense stones give +60 Shards, not +30; Ballast slows the tribute 40%, not 25%; Great Tithe and Full Reliquary count double.', cost: 'Every miss burns 1 more stone from your reliquary.', leg: 'throne' },
     hunger: { power: 'Every stone devoured gives +2 Favor to its break, and the Hunger glyph grows twice as fast.', cost: `Hunger eats ${FAV}1 of every rite’s pay.`, leg: 'feast' },
-    growth: { power: 'What grows grows twice: a Geode gives twice the stones, a Twin lands as 3, a Spore buds twice on each side.', cost: 'Raw stones sprout in the tribute, one every 10th heartbeat.', leg: 'hive' },
-    ichor:  { power: 'Sprays reach one stone further, a Stain takes up to 4 stones, and the Blood Pact no longer quickens the tribute.', cost: 'One mineral, drawn when you swear, is taboo for the run: its breaks give half.', leg: 'wellhead' },
+    growth: { power: 'What grows grows twice: a Geode gives twice the stones, a Twin lands as 3, a Spore buds twice on each side.', cost: 'Raw stones sprout in the tribute, one every 10th heartbeat; a sprout never breaks a group by itself.', leg: 'hive' },
+    ichor:  { power: 'Sprays reach one stone further, a Stain takes up to 4 stones, and the Blood Pact no longer quickens the tribute.', cost: 'One mineral, drawn when you swear, is taboo for the run: its breaks give three quarters.', leg: 'wellhead' },
     change: { power: 'Your stones mutate twice as often and never into Obsidian, and the Chimera counts every mutation twice.', cost: 'A veil hides the tribute along the first third of the conduit.', leg: 'chimthrone' },
     heart:  { power: 'The pulse gives twice the Favor, and a frenzy lasts twice as long.', cost: 'The Gaze climbs half as steeply: ×1.5 at the altar, not ×2.', leg: 'secondheart' },
     sinew:  { power: 'Landslide gives ×3 Favor on combos, not ×2, and the Cascade Chant counts double.', cost: 'Mineral levels count three quarters.', leg: 'greattendon' },
   };
   // the Boons in a save from before 21.12.2026 become the instruments they turned into
-  const OLD_BOONS = { hand: 'hand', plenty: 'plenty', spine: 'spine', thrift: 'thrift', tithe: 'deeptithe', fervor: 'fervor', sight: 'sight' };
+  const OLD_BOONS = { hand: 'hand', plenty: 'plenty', spine: 'spine', thrift: 'thrift', tithe: 'deeptithe', sight: 'sight' }; // Fervor retired (211226-04)
 
   // ---------- Instruments ----------
   const CHARMS = {
@@ -799,7 +799,6 @@
     spine:      { cost: 3, name: 'Deep Spine',    desc: 'You can set a fourth glyph.' },
     thrift:     { cost: 2, name: 'Thrift',        desc: `Rerolls and bundles cost ${FAV}1 less.` },
     deeptithe:  { cost: 2, name: 'Deep Tithe',    desc: `Hoard interest goes up to ${FAV}10.` },
-    fervor:     { cost: 2, name: 'Fervor',        desc: 'Your engine’s power charges 25% faster.' },
     sight:      { cost: 2, name: 'Second Sight',  desc: 'See one more stone ahead. Tap it to load it.' },
     // Legendaries (21.12.2026): one for each god, offered only once a run won sworn to its Covenant has unlocked it,
     // and then seldom (LEG_RARE).
@@ -892,7 +891,7 @@
       eyes: [[-15, -5, 5, 8, -.25], [15, -5, 5, 8, .25]], ribs: 6, sweep: .45 },
     sapper:   { name: 'The Sapper',    color: '#ffcf4a', law: '1 tribute stone in 8 hides a charge, marked by a fuse: a break with one in it yields nothing.',
       eyes: [[-14, -4, 7, 2.6, 0], [14, -4, 7, 2.6, 0], [0, 6, 4, 3, 0]], ribs: 8, sweep: .1 },
-    overgrown:{ name: 'The Overgrown', color: '#9ad87a', law: 'Raw stones sprout in the tribute, one every second heartbeat.',
+    overgrown:{ name: 'The Overgrown', color: '#9ad87a', law: 'Raw stones sprout in the tribute, one every second heartbeat; a sprout never breaks a group by itself.',
       eyes: [[-18, -6, 4, 4, 0], [-6, -9, 5, 5, 0], [7, -7, 4, 4, 0], [18, -3, 5, 5, 0]], ribs: 5, sweep: .3 },
     averted:  { name: 'The Averted',   color: '#8fa3b8', law: 'The gods look away: no Gaze in this rite.',
       eyes: [[-16, -3, 8, 1.2, .15], [16, -3, 8, 1.2, -.15]], ribs: 6, sweep: .05 },
@@ -2100,8 +2099,8 @@
     // overseers' laws
     if (frenzy > 0) { mult *= 2; lX('frenzy', 2); notes.push(['FRENZY ×2', '#ff6b8a']); }
     if (law('fracture')) { mult *= .25; lX('law', .25); }
-    // Ichor's Covenant: the taboo mineral's breaks give half
-    if (cov('ichor') && taboo != null && !opts.bomb && opts.col === taboo) { mult *= .5; lX('v:ichor', .5); notes.push(['TABOO ×0.5', '#b08cff']); }
+    // Ichor's Covenant: the taboo mineral's breaks give three quarters (211226-04; was half)
+    if (cov('ichor') && taboo != null && !opts.bomb && opts.col === taboo) { mult *= .75; lX('v:ichor', .75); notes.push(['TABOO ×0.75', '#b08cff']); }
     let rejected = null;
     if (law('forbid') && !opts.bomb && opts.col === curOverseer.color) rejected = 'FORBIDDEN';
     else if (law('exact') && !nogrp && core < 4 && cascade < 2) rejected = 'REJECTED';
@@ -2298,7 +2297,7 @@
     insertAt(balls.indexOf(b), false, bud);
     rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#9ad87a', r0: 6, r1: 20 });
     stats.sprouts = (stats.sprouts || 0) + 1;
-    const k = balls.indexOf(bud); if (k >= 0) budBreak(k, 'law');
+    // a sprout never breaks a group by itself (211226-04): it waits for a cast or a closing gap
   }
   function spreadWells() {
     for (const w of wells.slice()) {
@@ -2734,7 +2733,7 @@
     if (DRY || !k) return;
     toll += k; tollShow = toll; tollT = 0;
     stats.bestToll = Math.max(stats.bestToll || 0, toll);
-    if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + k * (has('fervor') ? 1.25 : 1) * (cov('cool') ? .5 : 1));
+    if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + k * (cov('cool') ? .75 : 1)); // Cooling's Covenant: three quarters (211226-04)
   }
   // The Lamprey: on each heartbeat every latched stone eats the stone touching it, toward the altar if it can, else
   // behind it, using a bite; a Gorge eats on both sides at once, free. Latched stones and Obsidian are not eaten.
@@ -2870,7 +2869,7 @@
     d.bag = d.bag.map(known); d.reserve = (d.reserve || []).map(known);
     if (d.bundle) { d.bundle = d.bundle.filter(keep); if (!d.bundle.length) d.bundle = null; }
     if (d.rite && !OFFERINGS[d.rite.key]) d.rite = null;
-    bag = d.bag; reserve = d.reserve; charms = d.charms; levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; manners = { ...MANNER_START(), ...(d.manners || {}) }; sworn = d.sworn || null; taboo = d.taboo ?? null; covOffer = d.covOffer && d.covOffer.god ? d.covOffer : null; ash = d.ash || 0;
+    bag = d.bag; reserve = d.reserve; charms = d.charms.filter(c => CHARMS[c.key]); levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; manners = { ...MANNER_START(), ...(d.manners || {}) }; sworn = d.sworn || null; taboo = d.taboo ?? null; covOffer = d.covOffer && d.covOffer.god ? d.covOffer : null; ash = d.ash || 0;
     // a save from before 21.12.2026: its Boons become instruments (beyond the five, for that run), Slow Tide is gone
     for (const k of d.covenants || []) { const key = OLD_BOONS[k]; if (key && !charms.some(c => c.key === key)) charms.push({ key, color: null, cost: CHARMS[key].cost }); }
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
@@ -3240,7 +3239,7 @@
     if (flow) flow.covenant = g;
   }
   // a Covenant's text: its power, its cost (with the taboo mineral once sworn), and the legendary a win unlocks
-  const covCost = g => g === 'ichor' && cov('ichor') && taboo != null ? `${COLORS[taboo].name} is taboo for the run: its breaks give half.` : COVS[g].cost;
+  const covCost = g => g === 'ichor' && cov('ichor') && taboo != null ? `${COLORS[taboo].name} is taboo for the run: its breaks give three quarters.` : COVS[g].cost;
   const covDesc = g => `Power: ${COVS[g].power} Cost: ${covCost(g)} Win the harvest sworn and the ${CHARMS[COVS[g].leg].name} (${CHARMS[COVS[g].leg].desc.replace(/\.$/, '').toLowerCase()}) joins the instruments of later harvests` + (seededRun ? ' (not in a seeded harvest).' : profile.legends.includes(COVS[g].leg) ? ' (already yours).' : '.');
   function sellGlyph(i) {
     const g = glyphs[i]; if (!g) return; shopSel = null;
