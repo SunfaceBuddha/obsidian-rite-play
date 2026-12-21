@@ -754,7 +754,7 @@
     mill:       { cost: 6, name: 'Prism Loom',    desc: 'Every 6th stone you draw becomes a Prism.' },
     steady:     { cost: 3, name: 'Steady Hands',  desc: 'The first 2 misses in each rite come back to your reliquary.' },
     undertow:   { cost: 5, name: 'Undertow',      desc: 'Every break drags the tribute back a little.' },
-    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×2 Favor on every break, but the tribute moves 20% faster.' },
+    cannon:     { cost: 6, name: 'Blood Pact',    desc: '×1.5 Favor on every break, but the tribute moves 20% faster.' },
     hoarder:    { cost: 5, name: 'Hoard',         desc: `+1 Favor for every ${FAV}5 you hold.` },
     kaleido:    { cost: 8, name: 'Narrow Vein',   desc: 'The conduit carries only 3 minerals. It drops the one you own fewest of.' },
     gildtide:   { cost: 5, name: 'Votive Tide',   desc: `1 in 8 tribute stones is Votive. Breaking one earns ${FAV}1.` },
@@ -772,7 +772,7 @@
     chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favor for every mutation this harvest.' },
     pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Favor for every 8 stones in your reliquary that never have.' },
     // Rule-breakers (11.12.2026)
-    seam:       { cost: 6, name: 'Fault Seam',    desc: 'A single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
+    seam:       { cost: 6, name: 'Fault Seam',    desc: 'Once a cast, a single stone of another mineral no longer splits a group: X Y X X breaks as one group, Y with it.' },
     avalanche:  { cost: 6, name: 'Avalanche',     desc: 'When a group breaks, the stone on each side of it breaks too and scores.' },
     // Wave 1 of the gods (19.12.2026, the Pantheon draft)
     capacitor:  { cost: 5, name: 'Capacitor',     desc: 'Charged stones store charge twice as fast.' },
@@ -1477,7 +1477,7 @@
   let castN = 0, beatN = 0, wells = [];
   // Heart: the pulse, the heartbeats of frenzy left, whether this heartbeat had a break, empty heartbeats in a row.
   // Sinew: combo steps made this rite (the Ratchet), steps owed to the next break (a Tendon), a Knot closing a gap now.
-  let pulse = 0, frenzy = 0, beatBroke = false, idleBeats = 0, steps = 0, stepBonus = 0, knotNow = false;
+  let seamLeft = 1, pulse = 0, frenzy = 0, beatBroke = false, idleBeats = 0, steps = 0, stepBonus = 0, knotNow = false;
   // stones burnt for good on the Pyre this run (the Immolation offering): every break gets +PYRE_SHARDS Shards for each
   let ash = 0;
   let stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0) };
@@ -1747,7 +1747,7 @@
   }
 
   // ---------- Matching ----------
-  // Rule-breakers (11.12.2026): a Hollow stone is wild, matching every mineral; under Fault Seam a single stone of
+  // Rule-breakers (11.12.2026): a Hollow stone is wild, matching every mineral; under Fault Seam (once a cast, 211226-03) a single stone of
   // another mineral no longer splits a group, and breaks with it. (The Keystone, whose group broke at 2, is gone.)
   const wild = b => b.kind === 'hollow';
   // can these two stones meet across a gap and pull together?
@@ -1755,21 +1755,21 @@
   function runOf(k, c) {
     const ok = b => b.pos >= 0 && (wild(b) || b.color === c);
     const odd = b => b.pos >= 0 && !wild(b) && b.color != null && b.color !== c; // a stone of another mineral
-    const seam = has('seam');
+    const seam = has('seam') && (DRY ? !DRY.seamUsed : seamLeft > 0); let br = 0; // the Fault Seam bridges once a cast (211226-03)
     let lo = k, hi = k;
     for (;;) {
       if (lo > 0 && touching(lo - 1, lo) && ok(balls[lo - 1])) lo--;
-      else if (seam && lo > 1 && touching(lo - 1, lo) && touching(lo - 2, lo - 1) && odd(balls[lo - 1]) && ok(balls[lo - 2])) lo -= 2;
+      else if (seam && !br && lo > 1 && touching(lo - 1, lo) && touching(lo - 2, lo - 1) && odd(balls[lo - 1]) && ok(balls[lo - 2])) { lo -= 2; br++; }
       else break;
     }
     for (;;) {
       if (hi < balls.length - 1 && touching(hi, hi + 1) && ok(balls[hi + 1])) hi++;
-      else if (seam && hi < balls.length - 2 && touching(hi, hi + 1) && touching(hi + 1, hi + 2) && odd(balls[hi + 1]) && ok(balls[hi + 2])) hi += 2;
+      else if (seam && !br && hi < balls.length - 2 && touching(hi, hi + 1) && touching(hi + 1, hi + 2) && odd(balls[hi + 1]) && ok(balls[hi + 2])) { hi += 2; br++; }
       else break;
     }
     let count = 0;
     for (let i = lo; i <= hi; i++) if (ok(balls[i])) count++;
-    return { lo, hi, col: c, count, need: 3 };
+    return { lo, hi, col: c, count, need: 3, br };
   }
   // The group the stone at k belongs to. A Hollow takes whichever mineral beside it makes the bigger group.
   function runBounds(k) {
@@ -1789,6 +1789,7 @@
     const g = runBounds(k);
     if (DRY && DRY.first == null) DRY.first = g.col == null ? 0 : g.count;
     if (g.col == null || g.count < g.need) return false;
+    if (g.br) { if (DRY) DRY.seamUsed = true; else seamLeft = 0; } // the Fault Seam's bridge is spent for this cast
     let { lo, hi } = g, eaten = 0, sapped = 0;
     // Devouring: the stone on each side of the group breaks with it, once for an Avalanche and once more for each Carrion stone
     // in the group; Carrion devoured draws Hunger on, on its side (wave 1). Obsidian only cracks, as ever.
@@ -2084,7 +2085,7 @@
       }
     }
     if (has('domino') && cascade >= 2 && !burn) { const dx = cov('sinew') ? 3 : 2; mult *= dx; lX('i:domino', 2); lX('v:sinew', dx / 2); fired.add('domino'); }
-    if (has('cannon')) { mult *= 2; lX('i:cannon', 2); fired.add('cannon'); }
+    if (has('cannon')) { mult *= 1.5; lX('i:cannon', 1.5); fired.add('cannon'); }
     if (has('laststand') && headFrac() > .8) { mult *= 3; lX('i:laststand', 3); fired.add('laststand'); }
     if (opts.bomb && !opts.shatter && has('bigbang')) { mult *= 2; lX('i:bigbang', 2); fired.add('bigbang'); }
     if (has('piggy') && core >= 5) { cash += 1; lC('i:piggy', 1); fired.add('piggy'); }
@@ -2607,7 +2608,7 @@
     const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     if (burnEvery && ++castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
     shots.push(shot);
-    cascade = 0; toll = 0;
+    cascade = 0; toll = 0; seamLeft = 1;
     cool = .16;
     rigFireFx();
     if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
