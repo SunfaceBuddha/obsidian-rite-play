@@ -727,7 +727,7 @@
   const COV_UNTIL = 4;
   const COVS = {
     elec:   { power: 'Charged stones store charge twice as fast, and each one arcs to one more stone.', cost: 'The tribute flows 15% faster.', leg: 'thunder' },
-    fire:   { power: 'Embers heat twice as fast, fire walks two stones a heartbeat, and the Kiln gives ×3 Favor, not ×2.', cost: 'Every 8th stone you cast in a rite burns up in flight.', leg: 'pyreheart' },
+    fire:   { power: 'Embers heat twice as fast, fire walks two stones a heartbeat, and the Kiln gives ×3 Favor, not ×2.', cost: 'Every 12th stone you cast in a rite burns up in flight.', leg: 'pyreheart' },
     blast:  { power: 'Every blast reaches one stone further on each side (Ruptures, Bombs and the Sapper’s Mark), and Bombs grow twice as fast.', cost: '1 tribute stone in 20 hides a charge, marked by a fuse: a break with one in it yields nothing.', leg: 'grand' },
     cool:   { power: 'Stasis holds the tribute 10 seconds, not 5; a Ward drives it back twice a rite; frozen stones bank twice as much.', cost: 'Your engine’s power charges half as fast.', leg: 'rimecrown' },
     acid:   { power: 'Etched stones give ×3 Shards, not ×2, and Brittle stones never shatter for good.', cost: 'Your glyphs are dark in every Lesser rite.', leg: 'fortis' },
@@ -735,9 +735,9 @@
     hunger: { power: 'Every stone devoured gives +2 Favor to its break, and the Hunger glyph grows twice as fast.', cost: `Hunger eats ${FAV}1 of every rite’s pay.`, leg: 'feast' },
     growth: { power: 'What grows grows twice: a Geode gives twice the stones, a Twin lands as 3, a Spore buds twice on each side.', cost: 'Raw stones sprout in the tribute, one every 10th heartbeat.', leg: 'hive' },
     ichor:  { power: 'Sprays reach one stone further, a Stain takes up to 4 stones, and the Blood Pact no longer quickens the tribute.', cost: 'One mineral, drawn when you swear, is taboo for the run: its breaks give half.', leg: 'wellhead' },
-    change: { power: 'Your stones mutate twice as often and never into Obsidian, and the Chimera counts every mutation twice.', cost: 'A veil hides the tribute along the first fifth of the conduit.', leg: 'chimthrone' },
+    change: { power: 'Your stones mutate twice as often and never into Obsidian, and the Chimera counts every mutation twice.', cost: 'A veil hides the tribute along the first third of the conduit.', leg: 'chimthrone' },
     heart:  { power: 'The pulse gives twice the Favor, and a frenzy lasts twice as long.', cost: 'The Gaze climbs half as steeply: ×1.5 at the altar, not ×2.', leg: 'secondheart' },
-    sinew:  { power: 'Landslide gives ×3 Favor on combos, not ×2, and the Cascade Chant counts double.', cost: 'Mineral levels count half.', leg: 'greattendon' },
+    sinew:  { power: 'Landslide gives ×3 Favor on combos, not ×2, and the Cascade Chant counts double.', cost: 'Mineral levels count three quarters.', leg: 'greattendon' },
   };
   // the Boons in a save from before 21.12.2026 become the instruments they turned into
   const OLD_BOONS = { hand: 'hand', plenty: 'plenty', spine: 'spine', thrift: 'thrift', tithe: 'deeptithe', fervor: 'fervor', sight: 'sight' };
@@ -1497,8 +1497,8 @@
   // laws and their light forms, the Covenants' costs: glyphs dark (the Effacer; Corrosion's in Lesser rites), the veil
   // (the Veiled's quarter; Change's fifth), how much mineral levels count (the Leveler: nothing; Sinew's: half)
   const dark = () => law('effacer') || (cov('acid') && slotOf(round) === 0);
-  const veilEnd = () => law('veil') ? L * VEIL : cov('change') ? L * .2 : 0;
-  const lvlK = () => law('leveller') ? 0 : cov('sinew') ? .5 : 1;
+  const veilEnd = () => law('veil') ? L * VEIL : cov('change') ? L / 3 : 0;
+  const lvlK = () => law('leveller') ? 0 : cov('sinew') ? .75 : 1;
   const shuffle = (a, key) => { for (let i = a.length - 1; i > 0; i--) { const j = rng(key) * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
   // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the instruments see further. Any stone you
@@ -2603,7 +2603,7 @@
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
     if (isWheel()) shot.turn = turnId;
-    const burnEvery = law('kindler') ? 4 : cov('fire') ? 8 : 0;
+    const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     if (burnEvery && ++castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
     shots.push(shot);
     cascade = 0; toll = 0;
