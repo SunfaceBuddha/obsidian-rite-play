@@ -89,7 +89,21 @@
   .title-ov .sdetail b { color: var(--ink); }
   .title-ov .start-row { justify-content: center; }
   .title-ov .savedesc { font-size: 12px; color: var(--dim); margin: 6px 0 0; text-align: center; }
+  /* Seeded harvests (211226-03): a small fold under the start buttons. */
+  .seedbox { font-size: 12px; color: var(--dim); align-self: center; text-align: center; }
+  .seedbox summary { cursor: pointer; padding: 4px 8px; }
+  .seedbox[open] summary { color: var(--ink); }
+  .seedbox .seed-row { margin-top: 6px; }
+  .seedbox input { font: 700 16px var(--body); letter-spacing: .12em; text-transform: uppercase; width: 13ch; padding: 8px 10px; box-sizing: border-box; color: var(--ink);
+    background: rgba(0,0,0,.35); border: 1px solid var(--dim); border-radius: 8px; text-align: center; }
+  .seedbox input:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+  .seedbox .seednote { font-size: 12px; margin: 6px auto 0; max-width: 40ch; }
+  .seedtag { font-size: 12px; }
+  .seedtag b { color: var(--ink); letter-spacing: .08em; user-select: text; -webkit-user-select: text; }
   @media (orientation: landscape) {
+    .title-ov .seedbox { align-self: flex-start; text-align: left; }
+    .title-ov .seedbox .seednote { margin-left: 0; }
+    .title-ov .seedbox .seed-row { justify-content: flex-start; }
     #ov-title .ov.title-ov {
       max-width: 1040px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
       gap: clamp(16px, 4vw, 48px); align-items: center; text-align: left;
@@ -386,6 +400,14 @@
           <button id="btn-full" hidden>Play full screen</button>
         </div>
         <p class="savedesc" id="save-desc" hidden></p>
+        <details class="seedbox" id="seedbox">
+          <summary>Play a seed</summary>
+          <div class="row seed-row">
+            <input id="seed-in" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SEED" aria-label="Seed">
+            <button id="btn-seeded" disabled>Begin seeded</button>
+          </div>
+          <p class="seednote">Every harvest shows its seed in the pause menu and at its end. The same seed and engine bring the same tribute, overseers and wares for as long as your play allows. A seeded harvest offers no legendaries and unlocks none.</p>
+        </details>
         </div>
       </div>
     </div>
@@ -556,7 +578,7 @@
   // ---------- Offerings (rule M4-01) ----------
   // One-use rites bought at the Antechamber in sealed bundles: open one, see three, perform one at once.
   // Mineral levels (P-M3-01): each level above 1 adds +5 Shards per stone of that mineral and +1 Favor to its breaks.
-  const BUNDLE_COST = 4, BUNDLE_SIZE = 3, LEVEL_SHARDS = 5, LEVEL_MULT = 1, PYRE_SHARDS = 10;
+  const BUNDLE_COST = 4, BUNDLE_SIZE = 3, LEVEL_SHARDS = 5, LEVEL_MULT = 1, PYRE_SHARDS = 5;
   const mname = c => COLORS[c].name;
   const OFFERINGS = {
     stain:  { max: 3, colored: true, name: o => `Stain of ${mname(o.color)}`, desc: o => `Up to 3 chosen stones take ${mname(o.color)}.`,
@@ -770,13 +792,13 @@
     adrenal:    { cost: 5, name: 'Adrenal',       desc: 'A frenzy lasts twice as long.' },
     ratchet:    { cost: 6, name: 'Ratchet',       desc: '+1 Favor on every break for each step of a combo made in this rite.' },
     // The Boons, instruments since 21.12.2026 (211226-01), when Covenants took their place after the Overseen rites
-    hand:       { cost: 3, name: 'Open Hand',     desc: 'The first miss in each rite comes back to your reliquary.' },
-    plenty:     { cost: 6, name: 'Plenty',        desc: '+1 ware in every Antechamber.' },
-    spine:      { cost: 6, name: 'Deep Spine',    desc: 'You can set a fourth glyph.' },
-    thrift:     { cost: 4, name: 'Thrift',        desc: `Rerolls and bundles cost ${FAV}1 less.` },
-    deeptithe:  { cost: 5, name: 'Deep Tithe',    desc: `Hoard interest goes up to ${FAV}10.` },
-    fervor:     { cost: 5, name: 'Fervor',        desc: 'Your engine’s power charges 25% faster.' },
-    sight:      { cost: 4, name: 'Second Sight',  desc: 'See one more stone ahead. Tap it to load it.' },
+    hand:       { cost: 2, name: 'Open Hand',     desc: 'The first miss in each rite comes back to your reliquary.' },
+    plenty:     { cost: 3, name: 'Plenty',        desc: '+1 ware in every Antechamber.' },
+    spine:      { cost: 3, name: 'Deep Spine',    desc: 'You can set a fourth glyph.' },
+    thrift:     { cost: 2, name: 'Thrift',        desc: `Rerolls and bundles cost ${FAV}1 less.` },
+    deeptithe:  { cost: 2, name: 'Deep Tithe',    desc: `Hoard interest goes up to ${FAV}10.` },
+    fervor:     { cost: 2, name: 'Fervor',        desc: 'Your engine’s power charges 25% faster.' },
+    sight:      { cost: 2, name: 'Second Sight',  desc: 'See one more stone ahead. Tap it to load it.' },
     // Legendaries (21.12.2026): one for each god, offered only once a run won sworn to its Covenant has unlocked it,
     // and then seldom (LEG_RARE).
     thunder:    { cost: 8, leg: 'elec',   name: 'Thunderhead',    desc: 'Lightning leaps across minerals: an arc strikes a stone of any mineral, Charged ones first.' },
@@ -829,7 +851,7 @@
       power: { name: 'Clutch', charge: 18, desc: 'Every stone of your loaded stone’s mineral in the tribute buds at once.' },
       text: `A swollen sac in a brass cradle, held shut by nails stamped with glyphs. Passive: ${['every stone', 'every second stone', 'every third stone', 'every fourth stone'][BUD_EVERY - 1] || `one stone in ${BUD_EVERY}`} it casts, if it has not broken ${BUD_DELAY} seconds after it lands, buds a raw stone of its mineral beside it, once; each bud this rite adds +1 Favor to every break (up to +${BUD_CAP}). Buds make the tribute longer. Power: every stone of your loaded stone’s mineral in the tribute buds at once.` },
     { id: 'lamprey', name: 'Lamprey', family: 'Biological', body: ['#f0d68a', '#8a4a44', '#2a0e0c'],
-      power: { name: 'Frenzy', charge: 20, desc: 'Every latched stone eats at once, on both sides.' },
+      power: { name: 'Gorge', charge: 20, desc: 'Every latched stone eats at once, on both sides.' },
       text: `A ring of rasping teeth on a muscular stalk, sheathed in hammered gold and hung with prayer beads. Passive: its stones latch where they land, and on each heartbeat a latched stone swallows a stone beside it (the one toward the altar if it can), up to ${LATCH_BITES}; the gaps it leaves can close into combos. Each stone eaten adds +${FED_FAVOR} Favor to your next break. It eats what you built too, though never Obsidian. Power: every latched stone eats at once, on both sides.` },
     { id: 'press', name: 'Writ Press', family: 'Ritual', body: ['#efe3c6', '#8a7350', '#2a2014'],
       power: { name: 'Reprieve', lots: 4, desc: 'Drives the tribute back.' },
@@ -1505,6 +1527,9 @@
   // number (Rk). Streams named for a rite (rk) are dropped once it is over. Effects on screen still use Math.random.
   const SEED_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let runSeed = '', streams = {}, nextSeed = null;
+  // A seeded harvest (211226-03): started from a typed seed, it plays without unlocked legendaries and unlocks none, so
+  // a seed plays the same on every device.
+  let seededRun = false, nextSeeded = false;
   const newSeed = () => Array.from({ length: 8 }, () => SEED_CHARS[Math.random() * SEED_CHARS.length | 0]).join('');
   function seedHash(t) {
     let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
@@ -2709,7 +2734,7 @@
     if (shooter.power && shooter.power.charge && !law('muzzle')) charge = Math.min(shooter.power.charge, charge + k * (has('fervor') ? 1.25 : 1) * (cov('cool') ? .5 : 1));
   }
   // The Lamprey: on each heartbeat every latched stone eats the stone touching it, toward the altar if it can, else
-  // behind it, using a bite; a Frenzy eats on both sides at once, free. Latched stones and Obsidian are not eaten.
+  // behind it, using a bite; a Gorge eats on both sides at once, free. Latched stones and Obsidian are not eaten.
   function feed(both) {
     let ate = 0;
     for (const b of balls.filter(x => x.latch > 0 && x.pos >= 0)) {
@@ -2819,7 +2844,7 @@
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, endless, charge, shell: shellArmed,
       bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, levels, chants, manners, sworn, taboo, covOffer, ash,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0 })),
-      runOverseers, ovBag, stats, seed: runSeed, streams };
+      runOverseers, ovBag, stats, seed: runSeed, streams, ...(seededRun ? { seeded: true } : {}) };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
       bundleBt, placeFree: placing && placing.free ? placing.free : null,
       shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML });
@@ -2846,7 +2871,7 @@
     // a save from before 21.12.2026: its Boons become instruments (beyond the five, for that run), Slow Tide is gone
     for (const k of d.covenants || []) { const key = OLD_BOONS[k]; if (key && !charms.some(c => c.key === key)) charms.push({ key, color: null, cost: CHARMS[key].cost }); }
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
-    runSeed = d.seed || newSeed(); streams = d.streams || {}; // a save from before seeds (20.12.2026) gets a new one
+    runSeed = d.seed || newSeed(); streams = d.streams || {}; seededRun = !!d.seeded; // a save from before seeds (20.12.2026) gets a new one
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
@@ -2863,6 +2888,7 @@
     $('btn-continue').hidden = !d; $('save-desc').hidden = !d;
     $('btn-start').classList.toggle('primary', !d);
     $('btn-start').textContent = d ? 'Begin a new harvest' : 'Begin the rite';
+    $('btn-seeded').textContent = 'Begin seeded';
     abandonArmed = 0;
     if (d) {
       const sh = SHOOTERS.find(s => s.id === d.shooter);
@@ -2879,12 +2905,24 @@
     }
     clearSave(); newRun();
   }
+  // A seeded harvest (211226-03): the typed seed, kept to the seed's letters, starts a run with unlocks off.
+  const typedSeed = () => $('seed-in').value.toUpperCase().split('').filter(c => SEED_CHARS.includes(c)).join('').slice(0, 8);
+  function beginSeeded() {
+    const s = typedSeed(); if (!s) return;
+    if (readSave() && Date.now() - abandonArmed > 4000) {
+      abandonArmed = Date.now();
+      $('btn-seeded').textContent = 'Tap again to abandon the saved harvest';
+      setTimeout(() => { if (abandonArmed && Date.now() - abandonArmed >= 4000 && state === 'title') renderSaveRow(); }, 4100);
+      return;
+    }
+    clearSave(); nextSeed = s; nextSeeded = true; newRun();
+  }
 
   // ---------- Round flow ----------
   function newRun(gift) { // gift: a piece, or a list of pieces, the bot's impact runs give for free (see grant)
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     round = 1; money = 4; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
-    runSeed = nextSeed || newSeed(); nextSeed = null; streams = {}; flow = flowNew();
+    runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; streams = {}; flow = flowNew();
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; ash = 0;
@@ -2980,10 +3018,10 @@
     if (round === FINAL && !endless) {
       state = 'over'; runWon = true; clearSave();
       $('over-title').textContent = 'The harvest is complete';
-      const leg = sworn && !external ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
+      const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
         `${shooter.name} completed all ${CYCLES} cycles. The gods are sated, for now. Biggest single break: ${stats.biggest.toLocaleString()}. Longest combo: ×${stats.bestCombo}.`
-        + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '');
+        + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '') + seedNote();
       $('btn-endless').hidden = false;
       showOverlay('ov-over');
       return;
@@ -3024,12 +3062,14 @@
     for (const s of shots) toDiscard(s.it);
     shots = [];
   }
+  // the end of a harvest names its seed, to play again or share (211226-03)
+  const seedNote = () => ` Seed ${runSeed} (${shooter.name})${seededRun ? ', seeded' : ''}.`;
   function showGameOver() {
     state = 'over';
     $('over-title').textContent = 'Offered';
     $('over-text').textContent = (loseWhy === 'empty'
       ? `Your reliquary ran dry in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
-      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.`;
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.` + seedNote();
     $('btn-endless').hidden = true;
     showOverlay('ov-over');
   }
@@ -3038,12 +3078,15 @@
   // The wares (141226-04): 2 single wares (3 with Plenty), each an instrument you do not own or, GLYPH_CHANCE of the
   // time, a glyph you have not set; then 2 bundles. A reroll (keepBundles) replaces only the single wares.
   const ownsCharm = c => charms.some(o => o.key === c.key && o.color === c.color);
-  const charmKeys = () => Object.keys(CHARMS).filter(k => !(isWheel() && (k === 'foresight' || k === 'sight')) && (!CHARMS[k].leg || profile.legends.includes(k)));
+  // Legendaries stay in the pool whether unlocked or not, and a locked one drawn is passed over like a rare one, so the
+  // unlocks never shift a seed's draws: a seed plays alike, unlocks or none, until a legendary is offered.
+  const charmKeys = () => Object.keys(CHARMS).filter(k => !(isWheel() && (k === 'foresight' || k === 'sight')));
+  const legendOn = k => !seededRun && profile.legends.includes(k);
   // An instrument you do not own and that is not among `taken` (wares on offer, or a bundle's other choices).
   function charmPick(taken, sk) {
     for (let guard = 0; guard < 100; guard++) {
       const key = rand(charmKeys(), sk), c = { key, color: key === 'lens' ? rng(sk) * 4 | 0 : null };
-      if (CHARMS[key].leg && rng(sk) < LEG_RARE) continue; // legendaries come seldom
+      if (CHARMS[key].leg && (rng(sk) < LEG_RARE || !legendOn(key))) continue; // legendaries come seldom, and only once unlocked
       if (!ownsCharm(c) && !taken.some(o => o.key === c.key && o.color === c.color)) return c;
     }
     return null;
@@ -3195,7 +3238,7 @@
   }
   // a Covenant's text: its power, its cost (with the taboo mineral once sworn), and the legendary a win unlocks
   const covCost = g => g === 'ichor' && cov('ichor') && taboo != null ? `${COLORS[taboo].name} is taboo for the run: its breaks give half.` : COVS[g].cost;
-  const covDesc = g => `Power: ${COVS[g].power} Cost: ${covCost(g)} Win the harvest sworn and the ${CHARMS[COVS[g].leg].name} (${CHARMS[COVS[g].leg].desc.replace(/\.$/, '').toLowerCase()}) joins the instruments of later harvests` + (profile.legends.includes(COVS[g].leg) ? ' (already yours).' : '.');
+  const covDesc = g => `Power: ${COVS[g].power} Cost: ${covCost(g)} Win the harvest sworn and the ${CHARMS[COVS[g].leg].name} (${CHARMS[COVS[g].leg].desc.replace(/\.$/, '').toLowerCase()}) joins the instruments of later harvests` + (seededRun ? ' (not in a seeded harvest).' : profile.legends.includes(COVS[g].leg) ? ' (already yours).' : '.');
   function sellGlyph(i) {
     const g = glyphs[i]; if (!g) return; shopSel = null;
     money += Math.floor(g.cost / 2); flowLots('in', 'sold', Math.floor(g.cost / 2)); glyphs.splice(i, 1);
@@ -3495,7 +3538,8 @@
   function renderPause() {
     const ov = curOverseer && OVERSEERS[curOverseer.id];
     $('pause-where').innerHTML = `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. ` +
-      `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${bag.length} stones left.`;
+      `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${bag.length} stones left.` +
+      `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}</span>`;
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div>${r}</div>`).join('') : '';
     $('pause-list').innerHTML =
       (ov ? sec('Overseer', [`<b>${esc(ov.name)}</b>: ${esc(lawText(curOverseer))}`]) : '') +
@@ -4432,7 +4476,7 @@
       g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fillStyle = f >= 1 ? `rgba(255,214,107,${.8 + .2 * Math.sin(t * 8)})` : `rgba(201,138,74,${.3 + .6 * f})`; g.fill();
     },
     // Lamprey: a muscular stalk sheathed in hammered gold, hung with prayer beads, ending in a ring of rasping teeth
-    // that turns as it waits and quickens as Frenzy charges.
+    // that turns as it waits and quickens as Gorge charges.
     lamprey(g, a, t, f, st) {
       disc(g, 40, metal(g, 40, '#6e3a34', '#3a1614', '#140606'), '#0a0303', 2);
       for (let i = 0; i < 18; i++) { const an = i * TAU / 18 + t * .2; disc2(g, Math.cos(an) * 35, Math.sin(an) * 35, 2.6, i % 6 ? '#c9a24a' : '#9c3a2c', '#3a1c08'); }
@@ -4811,6 +4855,9 @@
   }
 
   $('btn-start').addEventListener('click', beginNew);
+  $('btn-seeded').addEventListener('click', beginSeeded);
+  $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
+  $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
   $('btn-continue').addEventListener('click', resumeRun);
   $('btn-again').addEventListener('click', () => { $('btn-endless').hidden = true; state = 'title'; curOverseer = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderPower(); defaultInfo(); });
   $('btn-endless').addEventListener('click', () => {
@@ -4997,7 +5044,9 @@
     glyphCap: () => glyphCap(), legendary: k => !!(CHARMS[k] && CHARMS[k].leg), unlock: k => unlockLegend(k), get legends() { return profile.legends; },
     sell, get runOverseers() { return runOverseers; }, godFam: id => GODS[id] ? GODS[id].fam : null,
     // seeds (20.12.2026): seed(s) makes the next new run use seed s; newRun(gift) starts one with a piece for free (see grant)
-    seed(s) { nextSeed = s == null ? null : String(s); }, get runSeed() { return runSeed; },
+    seed(s, seeded) { nextSeed = s == null ? null : String(s); nextSeeded = !!seeded; }, get runSeed() { return runSeed; }, get seededRun() { return seededRun; },
+    // a seeded harvest as a player starts one from the title screen (211226-03): typed seed, unlocks off
+    beginSeeded(s) { $('seed-in').value = s; beginSeeded(); },
     moveGlyph(i, si) { const g = glyphs[i]; if (!g || si < 0 || si >= SOCKETS.length) return false; const t = glyphs.find(x => x.socket === si); if (t && t !== g) t.socket = g.socket; g.socket = si; return true; },
     // the flow record (see flowNew), rounded
     get flow() {
