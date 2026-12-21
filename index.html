@@ -619,7 +619,8 @@
   // Heart's pulse (211226-01): while you hold a piece of Heart, a heartbeat with a break raises it 1 and one without lowers
   // it 1; every break gets +1 Favor per point. At PULSE_MAX the heart frenzies: ×2 Favor for FRENZY_BEATS heartbeats,
   // and then the pulse starts again from 0.
-  const PULSE_MAX = 8, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
+  // A frenzy at 6, not 8 (211226-03): at 8 the Madman frenzied 1.7 times a run with Heartstones; at 6, 4.4.
+  const PULSE_MAX = 6, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
   const CHANT_SIZES = [3, 4, 5, 6], CHANT_NAMES = { 3: 'Triad', 4: 'Tetrad', 5: 'Pentad', 6: 'Throng' };
   const CHANT_SHARDS = 5, CHANT_MULT = { 3: 1, 4: 2, 5: 3, 6: 4 };
   const chantSize = core => Math.max(3, Math.min(6, core));
@@ -5030,7 +5031,7 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: veilEnd(), cool, offers, charge, shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
+    get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: veilEnd(), cool, offers, charge, pulse, frenzy, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; },
     step(dt) { update(dt); },
