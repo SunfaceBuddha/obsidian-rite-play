@@ -521,7 +521,16 @@
   // Ichor: a Bleeding stone sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
   // Font turns every FONT_EVERY-th tribute stone crossing it to your last break's mineral. Change: a Flux stone turns
   // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
-  const SPRAY_REACH = 2, SLUICE = 1, FONT_EVERY = 1, FLUX_REACH = 3, CHANT_FAVOR = 2;
+  // sprays 3 deep and the Sluice 2 more, not 2 and 1 (211226-04): Ichor's kit +2.5 rites → +4.3
+  const SPRAY_REACH = 3, SLUICE = 2, FONT_EVERY = 1, FLUX_REACH = 3, CHANT_FAVOR = 2;
+  // Hunger: the Gullet gives +1 Favor for every GULLET_PER stones devoured this rite (4, not 1, since 211226-04: Hunger's
+  // kit +11.1 rites → +7.2).
+  const GULLET_PER = 4;
+  // Growth: a Geode yields its stone only in a break of GEODE_MIN or more.
+  const GEODE_MIN = 4;
+  // Change: a stone mutates as it regrows with chance MUT_BASE, MUT_GRAFT times that with the Wild Graft (×3, not ×5,
+  // since 211226-04: Change's kit +9.3 rites → +6.4).
+  const MUT_BASE = .02, MUT_GRAFT = 3;
   // Cooling: a Rime stone freezes a stone touching it each heartbeat, up to RIME_MAX. A frozen stone banks RIME0 Shards,
   // and RIME_SHARE of the Shards of every break beside it (twice that with the Cold Store); it pays its bank when it
   // breaks, and a cast of another mineral that lands on it shatters its whole frozen block. The Rime Chant: RIME_SHARDS per frozen stone broken.
@@ -536,7 +545,7 @@
     lucky:     { name: 'Omen',      colored: true,  cost: 4, desc: `When it breaks: 1 in 3 chance of +8 Favor, 1 in 6 chance of +${FAV}2.` },
     echo:      { name: 'Resonant',  colored: true,  cost: 6, desc: 'Its whole group scores twice, every stone effect included.' },
     ghost:     { name: 'Phase',     colored: true,  cost: 4, desc: 'Phases through the first lap of the conduit it touches and lands on the next.' },
-    seed:      { name: 'Geode',     colored: true,  cost: 4, desc: 'When it breaks, a raw stone of its mineral joins your reliquary for this rite, ready to cast.' },
+    seed:      { name: 'Geode',     colored: true,  cost: 4, desc: `When it breaks in a group of ${GEODE_MIN} or more, a raw stone of its mineral joins your reliquary for this rite, ready to cast.` },
     // Reworked in wave 1 (191226-02 and 04): it stores charge while it waits, and its lightning seeks Charged stones of its
     // mineral first, each discharging in turn (chain lightning). Jumping across minerals is electricity's legendary.
     shock:     { name: 'Charged',   colored: true,  cost: 5, desc: `While it sits in the tribute it stores charge, +${ARC_BEAT} a heartbeat (from ${ARC0}, up to ${ARC_MAX}). When it breaks, lightning arcs to ${ARCS} stones of its mineral, Charged ones first, each struck stone paying the charge as Shards; a Charged stone struck discharges in turn.` },
@@ -568,7 +577,7 @@
     heartstone:{ name: 'Heartstone', colored: true, cost: 4, desc: 'When it breaks, Heart’s pulse rises 2.' },
     tendon:    { name: 'Tendon',    colored: true,  cost: 5, desc: 'When it breaks, its gap snaps shut at once, whatever the minerals on each side, and the next break counts one more step of the combo.' },
     flux:      { name: 'Flux',      colored: true,  cost: 5, desc: `When it breaks, the ${FLUX_REACH} stones on each side of the gap turn a random mineral, one for each side, and any group that makes breaks at once.` },
-    acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `While it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. Each etched stone gives the break it is in ×${ETCH_X} Shards.` },
+    acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `It is etched itself, and while it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. Each etched stone gives the break it is in ×${ETCH_X} Shards.` },
     // Batch 2 (06.12.2026, Brainstorm B2 and R1a): the gods' black glass. Never sold: it comes in the tribute,
     // more of it each cycle, and into your reliquary by mutation.
     obsidian:  { name: 'Obsidian',  colored: false, desc: 'Black glass that matches nothing. A break beside it cracks it; a break on its other side too shatters it, for +50 Shards and +3 Favor on that break. Cast from your reliquary, it spends a stone for nothing; one of yours that shatters leaves your reliquary for good.' },
@@ -618,10 +627,11 @@
   // made pairs break since the Keystone left (141226-05), so the Triad is the smallest size, and a break of fewer than 3
   // stones, should one ever happen, counts as a Triad. (chants keeps its five places, the first unused, so saves load.)
   // Heart's pulse (211226-01): while you hold a piece of Heart, a heartbeat with a break raises it 1 and one without lowers
-  // it 1; every break gets +1 Favor per point. At PULSE_MAX the heart frenzies: ×2 Favor for FRENZY_BEATS heartbeats,
+  // it 1; every break gets PULSE_FAVOR per point. At PULSE_MAX the heart frenzies: ×2 Favor for FRENZY_BEATS heartbeats,
   // and then the pulse starts again from 0.
   // A frenzy at 6, not 8 (211226-03): at 8 the Madman frenzied 1.7 times a run with Heartstones; at 6, 4.4.
-  const PULSE_MAX = 6, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
+  // +2 Favor a point, not +1 (211226-04): Heart's kit +3.0 rites → +5.4.
+  const PULSE_MAX = 6, PULSE_FAVOR = 2, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
   const CHANT_SIZES = [3, 4, 5, 6], CHANT_NAMES = { 3: 'Triad', 4: 'Tetrad', 5: 'Pentad', 6: 'Throng' };
   const CHANT_SHARDS = 5, CHANT_MULT = { 3: 1, 4: 2, 5: 3, 6: 4 };
   const chantSize = core => Math.max(3, Math.min(6, core));
@@ -769,7 +779,7 @@
     collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every 3 special (non-raw) stones you hold.' },
     bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×2 Favor.' },
     // Batch 2: the mutation dial, high and zero.
-    graft:      { cost: 4, name: 'Wild Graft',    desc: 'Your stones mutate 5 times as often as they regrow. The risk of Obsidian rises with it.' },
+    graft:      { cost: 4, name: 'Wild Graft',    desc: `Your stones mutate ${MUT_GRAFT} times as often as they regrow. The risk of Obsidian rises with it.` },
     chimera:    { cost: 6, name: 'Chimera',       desc: '+1 Favor for every mutation this harvest.' },
     pure:       { cost: 5, name: 'Pure Line',     desc: 'Your stones never mutate. +1 Favor for every 8 stones in your reliquary that never have.' },
     // Rule-breakers (11.12.2026)
@@ -781,13 +791,13 @@
     blastcap:   { cost: 5, name: 'Blasting Cap',  desc: 'A blast that reaches a Bomb sets it off too.' },
     bellows:    { cost: 5, name: 'Bellows',       desc: `Fire walks ${BELLOWS} stones further each way.` },
     tinder:     { cost: 6, name: 'Tinder',        desc: `1 in ${TINDER} tribute stones is an Ember.` },
-    gullet:     { cost: 6, name: 'Gullet',        desc: '+1 Favor for every stone devoured this rite.' },
+    gullet:     { cost: 6, name: 'Gullet',        desc: `+1 Favor for every ${GULLET_PER} stones devoured this rite.` },
     blossom:    { cost: 5, name: 'Blossom',       desc: '+1 Favor for every bud this rite.' },
     // Wave 2 (20.12.2026)
     verdigris:  { cost: 4, name: 'Verdigris',     desc: 'Obsidian cracks through at one break beside it, not two.' },
     aqua:       { cost: 5, name: 'Aqua Regia',    desc: 'A stone an Acid stone etches etches the nearest stone beyond it too, once.' },
     coldstore:  { cost: 5, name: 'Cold Store',    desc: 'Frozen stones bank all the Shards of the breaks beside them, not half.' },
-    sluice:     { cost: 5, name: 'Sluice',        desc: 'A Bleeding stone sprays one stone further on each side.' },
+    sluice:     { cost: 5, name: 'Sluice',        desc: `A Bleeding stone sprays ${SLUICE} stones further on each side.` },
     anvil:      { cost: 5, name: 'Anvil',         desc: `+${ANVIL_SHARDS} Shards on every break for each Dense stone you hold.` },
     // Heart and Sinew (21.12.2026, 211226-01)
     pacemaker:  { cost: 5, name: 'Pacemaker',     desc: 'Heart’s pulse falls only on every second heartbeat with no break.' },
@@ -942,7 +952,9 @@
   // 15%. With wave 2 of the gods, 224 runs a bot: base 200 29/36/19%, base 185 31/38/20% (the base hardly matters; the late
   // growth does), growth 2.72 34/43/19%, base 215 and growth 2.62 53/56/36%. Set to base 215, growth 2.67 (×1.47 into
   // cycle 8; quotas up to 47,000, were 76,000): 48/54/33% on the lifted wave 2 build.
-  const BASE1 = 215, GROWTH0 = 2.67, GROWTH_STEP = .2;
+  // The retune sprint (21.12.2026, 211226-03 and 04), 224 runs a bot: growth 2.67 before the kit band 41/45/28%; after it
+  // 2.65 50/47/31%, 2.66 50/48/28% (the braver bot 30%). Set to 2.66 (×1.46 into cycle 8; quotas up to 46,000).
+  const BASE1 = 215, GROWTH0 = 2.66, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -1596,7 +1608,6 @@
   // a risk that grows with the chance: about 1 mutation in 12 at the base, 2 in 5 under Wild Graft. Sealed stones and
   // Obsidian never mutate; under Pure Line nothing does. The base chance went from 0.4% to 1% with A1, since fewer
   // stones are cast in a run; then to 2% once the retuned rites turned out shorter (about 4 mutations a run).
-  const MUT_BASE = .02, MUT_GRAFT = 5;
   const mutChance = () => has('pure') ? 0 : MUT_BASE * (has('graft') ? MUT_GRAFT : 1) * (cov('change') ? 2 : 1);
   const obsShare = p => Math.min(.5, .08 * p / MUT_BASE);
   const pct = v => (v * 100 < 1 ? (v * 100).toFixed(2) : (v * 100).toFixed(1)).replace(/\.?0+$/, '') + '%';
@@ -1898,7 +1909,8 @@
         // trimmed 21.12.2026 (211226-01): its stone joins for this rite only, and for good only with the Fertile Seam (it
         // joined for good, and the Fertile Seam doubled it, so the reliquary grew every rite: the kit was worth +10.4 rites
         // to the bot, a good piece +2 to +3; now about +4.9). Growth's Covenant doubles it.
-        const k = cov('growth') ? 2 : 1, keep = has('greenhouse'); if (keep) fired.add('greenhouse');
+        // and only in a break of GEODE_MIN or more (211226-04: Growth's kit +10.3 rites → +7.4)
+        const k = core < GEODE_MIN ? 0 : cov('growth') ? 2 : 1, keep = has('greenhouse') && k > 0; if (keep) fired.add('greenhouse');
         for (let i = 0; i < k; i++) { const m = keep ? { kind: 'plain', color: b.color } : { kind: 'plain', color: b.color, temp: true }; if (keep) bag.push(m); returnStone(m); seeds++; }
       }
       if (b.kind === 'midas') midas = true;
@@ -1996,7 +2008,7 @@
     // the Anvil: +ANVIL_SHARDS Shards on every break for each Dense stone you hold
     if (has('anvil')) { const d = bag.filter(m => m.kind === 'steel').length * ANVIL_SHARDS; if (d) { shards += d; lS('i:anvil', d); fired.add('anvil'); } }
     // etched stones (Corrosion): the Etch Chant gives ETCH_SHARDS for each, per level; their ×ETCH_X comes with the Dynamo
-    const etched = grp.filter(b => b.etch);
+    const etched = grp.filter(b => b.etch || b.kind === 'acid'); // an Acid stone is etched itself (211226-04: the kit +1.9 rites → +3.5)
     if (etched.length && mlv('etch')) { const v = ETCH_SHARDS * mlv('etch') * etched.length; shards += v; lS('c:etch', v); notes.push(['ETCH · LV ' + manners.etch, '#c9e88a']); }
     // Immolation: +PYRE_SHARDS Shards on every break for each stone burnt on the pyre this harvest
     if (ash && !nogrp) { shards += PYRE_SHARDS * ash; lS('pyre', PYRE_SHARDS * ash); }
@@ -2032,12 +2044,12 @@
     if (eaten && cov('hunger')) { mult += 2 * eaten; lF('v:hunger', 2 * eaten); }
     if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; lF('c:feast', 2 * mlv('feast') * eaten); notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
     else if (eaten && grp.some(b => b.kind === 'maw')) notes.push(['DEVOURED ' + eaten, '#f0d68a']);
-    // the Gullet: +1 Favor for every stone devoured this rite, this break's included
-    // Heart's pulse: +1 Favor per point, ×2 sworn to Heart; the Frenzy Chant; Sinew's Ratchet
-    if (pulse > 0 && holdsGod('heart')) { const v = pulse * (cov('heart') ? 2 : 1); mult += v; lF('pulse', pulse); if (v > pulse) lF('v:heart', v - pulse); }
+    // the Gullet: +1 Favor for every GULLET_PER stones devoured this rite, this break's included
+    // Heart's pulse: PULSE_FAVOR per point, ×2 sworn to Heart; the Frenzy Chant; Sinew's Ratchet
+    if (pulse > 0 && holdsGod('heart')) { const p = PULSE_FAVOR * pulse, v = p * (cov('heart') ? 2 : 1); mult += v; lF('pulse', p); if (v > p) lF('v:heart', v - p); }
     if (frenzy > 0 && mlv('frenzy')) { mult += FRENZY_FAVOR * mlv('frenzy'); lF('c:frenzy', FRENZY_FAVOR * mlv('frenzy')); notes.push(['FRENZY · LV ' + manners.frenzy, '#ff6b8a']); }
     if (has('ratchet') && steps) { mult += steps; lF('i:ratchet', steps); fired.add('ratchet'); }
-    if (has('gullet') && eatenR + eaten) { mult += eatenR + eaten; lF('i:gullet', eatenR + eaten); fired.add('gullet'); }
+    if (has('gullet') && eatenR + eaten >= GULLET_PER) { const v = (eatenR + eaten) / GULLET_PER | 0; mult += v; lF('i:gullet', v); fired.add('gullet'); }
     // a fire's burn: each stone pays the fire's heat as Shards, and the Pyre Chant +10 more per level
     if (burn) { shards += (opts.fire + 10 * mlv('pyre')) * n; lS('s:ember', opts.fire * n); lS('c:pyre', 10 * mlv('pyre') * n); notes.push(['BURNT' + (mlv('pyre') ? ' · PYRE ' + manners.pyre : ''), '#ff9a3c']); }
     // buds: the Bloom Chant gives +2 Favor for each bud in the break, per level; the Blossom +1 for every bud this rite
@@ -2094,7 +2106,7 @@
     // the Dynamo: ×2 Shards on a break with a Charged stone in it
     if (has('dynamo') && grp.some(b => b.kind === 'shock')) { shards *= 2; lX('i:dynamo', 2); fired.add('dynamo'); }
     // the Forge Mark: ×2 Shards on breaks that touch its stretch
-    if (etched.length) { const ex = cov('acid') ? 3 : ETCH_X; shards *= ex ** etched.length; for (const b of etched) { lX(b.etch, ETCH_X); lX('v:acid', ex / ETCH_X); } notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + +(ex ** etched.length).toFixed(1), '#c9e88a']); }
+    if (etched.length) { const ex = cov('acid') ? 3 : ETCH_X; shards *= ex ** etched.length; for (const b of etched) { lX(b.etch || 's:acid', ETCH_X); lX('v:acid', ex / ETCH_X); } notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + +(ex ** etched.length).toFixed(1), '#c9e88a']); }
     for (const g of touched) if (g.key === 'forge') { shards *= 2; lX('g:forge', 2); g.flare = 1; notes.push(['FORGE ×2', GLYPHS.forge.color]); }
     // overseers' laws
     if (frenzy > 0) { mult *= 2; lX('frenzy', 2); notes.push(['FRENZY ×2', '#ff6b8a']); }
