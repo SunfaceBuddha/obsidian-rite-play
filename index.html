@@ -505,22 +505,23 @@
   // Wave 1 of the gods (19.12.2026; the Pantheon draft, Alex: "Yep, let's do wave 1"). Machine stones charge while they
   // wait in the tribute; flesh stones spread when they break (191226-02). Every number here is a first guess to tune.
   // Electricity: a Charged stone's arcs start at ARC0 Shards and gain ARC_BEAT a heartbeat while it waits, up to ARC_MAX.
-  const ARC0 = 15, ARC_BEAT = 3, ARC_MAX = 120;
+  // The machine lift (211226-03): Charged from 15/+3/120 arcing to 2, Bombs every 5 beats up to 4, Embers from 10/+3/120.
+  const ARC0 = 25, ARC_BEAT = 5, ARC_MAX = 200, ARCS = 3;
   // Explosivity: a Bomb's blast (key primed) reaches 1 stone on each side, and 1 more every PRIME_BEATS heartbeats, up to PRIME_MAX.
-  const PRIME_BEATS = 5, PRIME_MAX = 4;
+  const PRIME_BEATS = 3, PRIME_MAX = 5;
   // Ignition: an Ember's heat starts at HEAT0 Shards and gains HEAT_BEAT a heartbeat, up to HEAT_MAX; its fire walks
   // FIRE_REACH stones each way (BELLOWS more with the Bellows); Tinder makes 1 tribute stone in TINDER an Ember.
-  const HEAT0 = 10, HEAT_BEAT = 3, HEAT_MAX = 120, FIRE_REACH = 3, BELLOWS = 2, TINDER = 10;
+  const HEAT0 = 20, HEAT_BEAT = 5, HEAT_MAX = 200, FIRE_REACH = 3, BELLOWS = 2, TINDER = 10;
   // Wave 2 (20.12.2026). Metal: the metal stones (Dense, Ballast, Lance); the Anvil gives ANVIL_SHARDS on every break for
   // each Dense stone held, and the Forge Chant FORGE_SHARDS a stone, per level, to breaks with a metal stone in them.
   const METAL = ['steel', 'anchor', 'lance'], ANVIL_SHARDS = 10, FORGE_SHARDS = 10;
   // Corrosion: an Acid stone etches the nearest stone within ACID_REACH of it each heartbeat, up to ACID_MAX; an etched
   // stone gives its break ×ETCH_X Shards, and the Etch Chant ETCH_SHARDS for each one, per level.
-  const ACID_REACH = 2, ACID_MAX = 3, ETCH_X = 2, ETCH_SHARDS = 15;
+  const ACID_REACH = 3, ACID_MAX = 5, ETCH_X = 2, ETCH_SHARDS = 15;
   // Ichor: a Bleeding stone sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
   // Font turns every FONT_EVERY-th tribute stone crossing it to your last break's mineral. Change: a Flux stone turns
   // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
-  const SPRAY_REACH = 2, SLUICE = 1, FONT_EVERY = 2, FLUX_REACH = 3, CHANT_FAVOR = 2;
+  const SPRAY_REACH = 2, SLUICE = 1, FONT_EVERY = 1, FLUX_REACH = 3, CHANT_FAVOR = 2;
   // Cooling: a Rime stone freezes a stone touching it each heartbeat, up to RIME_MAX. A frozen stone banks RIME0 Shards,
   // and RIME_SHARE of the Shards of every break beside it (twice that with the Cold Store); it pays its bank when it
   // breaks, and a cast of another mineral that lands on it shatters its whole frozen block. The Rime Chant: RIME_SHARDS per frozen stone broken.
@@ -538,7 +539,7 @@
     seed:      { name: 'Geode',     colored: true,  cost: 4, desc: 'When it breaks, a raw stone of its mineral joins your reliquary for this rite, ready to cast.' },
     // Reworked in wave 1 (191226-02 and 04): it stores charge while it waits, and its lightning seeks Charged stones of its
     // mineral first, each discharging in turn (chain lightning). Jumping across minerals is electricity's legendary.
-    shock:     { name: 'Charged',   colored: true,  cost: 5, desc: `While it sits in the tribute it stores charge, +${ARC_BEAT} a heartbeat (from ${ARC0}, up to ${ARC_MAX}). When it breaks, lightning arcs to 2 stones of its mineral, Charged ones first, each struck stone paying the charge as Shards; a Charged stone struck discharges in turn.` },
+    shock:     { name: 'Charged',   colored: true,  cost: 5, desc: `While it sits in the tribute it stores charge, +${ARC_BEAT} a heartbeat (from ${ARC0}, up to ${ARC_MAX}). When it breaks, lightning arcs to ${ARCS} stones of its mineral, Charged ones first, each struck stone paying the charge as Shards; a Charged stone struck discharges in turn.` },
     midas:     { name: 'Anointed',  colored: true,  cost: 5, desc: 'When it breaks, the stones on both sides of the gap turn Votive.' },
     anchor:    { name: 'Ballast',   colored: true,  cost: 4, desc: 'While it sits in the conduit, the tribute moves 25% slower.' },
     prism:     { name: 'Prism',     colored: false, cost: 4, desc: 'Takes the mineral of the stone it hits.' },
@@ -763,7 +764,7 @@
     pockets:    { cost: 4, name: 'Full Reliquary', desc: '+1 Shard per stone you hold, on every break.' },
     fourleaf:   { cost: 5, name: 'Augury',        desc: 'Omen stones hit twice as often.' },
     greenhouse: { cost: 4, name: 'Fertile Seam',  desc: 'A Geode’s stone joins your reliquary for good, not only for the rite.' },
-    conductor:  { cost: 5, name: 'Storm Rod',     desc: 'Charged lightning arcs to 4 stones instead of 2.' },
+    conductor:  { cost: 5, name: 'Storm Rod',     desc: `Charged lightning arcs to ${ARCS + 2} stones instead of ${ARCS}.` },
     goldstd:    { cost: 5, name: 'Votive Law',    desc: '+2 Favor for every Votive stone in a broken group.' },
     collector:  { cost: 6, name: 'Collector',     desc: '+1 Favor for every 3 special (non-raw) stones you hold.' },
     bigbang:    { cost: 5, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×2 Favor.' },
@@ -1015,7 +1016,7 @@
       desc: 'Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+15 Shards each).' },
     sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast one more stone on each side, of any mineral.' },
     font:   { name: 'Font', cost: 5, color: '#b08cff',
-      desc: () => `Every ${['', '', 'second', 'third', 'fourth'][FONT_EVERY]} tribute stone of another mineral that crosses it takes the mineral of your last break` + (lastCol != null ? ` (${COLORS[lastCol].name}).` : '.') },
+      desc: () => `Every ${['', '', 'second ', 'third ', 'fourth '][FONT_EVERY]}tribute stone of another mineral that crosses it takes the mineral of your last break` + (lastCol != null ? ` (${COLORS[lastCol].name}).` : '.') },
     forge:  { name: 'Forge Mark', cost: 5, color: '#b8c4d0', scoring: true, desc: 'Breaks that touch its stretch get ×2 Shards.' },
     crucible: { name: 'Crucible', cost: 4, color: '#ff7a45',
       desc: 'Obsidian that crosses it is scorched: the next break beside it, on either side, shatters it.' },
@@ -1885,7 +1886,7 @@
     const arcs = [], arcSrc = []; // the lightning this break sends out: the Shards each arc carries, and its source
     for (const b of grp) {
       if (b.kind === 'lance' && b.laps) { xmult *= 1.5 ** b.laps; lX('s:lance', 1.5 ** b.laps); }
-      // a Charged stone arcs to 2 stones (4 with the Storm Rod), each arc carrying the charge it stored
+      // a Charged stone arcs to ARCS stones (2 more with the Storm Rod), each arc carrying the charge it stored
       if (b.kind === 'shock') {
         for (let z = arcN(); z > 0; z--) { arcs.push(Math.round(b.zap || ARC0)); arcSrc.push(arcSrcOf(z)); }
         if (has('conductor') && !DRY) fired.add('conductor');
@@ -2160,8 +2161,8 @@
     setOff(trig);
   }
   // a Charged stone's arcs: 2, 4 with the Storm Rod, one more under Electricity's Covenant; which source each is credited to
-  const arcN = () => (has('conductor') ? 4 : 2) + (cov('elec') ? 1 : 0);
-  const arcSrcOf = z => z > 2 + (cov('elec') ? 1 : 0) ? 'i:conductor' : z > 2 ? 'v:elec' : 's:shock';
+  const arcN = () => ARCS + (has('conductor') ? 2 : 0) + (cov('elec') ? 1 : 0);
+  const arcSrcOf = z => z > ARCS + (cov('elec') ? 1 : 0) ? 'i:conductor' : z > ARCS ? 'v:elec' : 's:shock';
   // ---------- Wave 1: what a break sets off (19.12.2026) ----------
   const primeReach = b => Math.min(PRIME_MAX, 1 + Math.floor((b.beats || 0) / PRIME_BEATS)) + (cov('blast') ? 1 : 0);
   // t.self: a stone still in the tribute; otherwise t.l and t.r are the stones on each side of where it was
