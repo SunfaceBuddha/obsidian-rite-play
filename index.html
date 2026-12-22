@@ -816,7 +816,7 @@
     pyreheart:  { cost: 8, leg: 'fire',   name: 'Pyre-Heart',     desc: 'Fire burns stones of every mineral, not only its own.' },
     grand:      { cost: 8, leg: 'blast',  name: 'Grand Charge',   desc: 'When a Bomb goes off, every Bomb in the tribute goes off.' },
     rimecrown:  { cost: 8, leg: 'cool',   name: 'Rime-Crown',     desc: 'A frozen block that shatters freezes the stone on each side of it.' },
-    fortis:     { cost: 8, leg: 'acid',   name: 'Aqua Fortis',    desc: 'Acid stones etch without end, not only 3 stones.' },
+    fortis:     { cost: 8, leg: 'acid',   name: 'Aqua Fortis',    desc: `Acid stones etch without end, not only ${ACID_MAX} stones.` },
     throne:     { cost: 8, leg: 'metal',  name: 'Anvil Throne',   desc: 'A Dense stone counts twice toward the size of its break, for Favor and Chants.' },
     feast:      { cost: 8, leg: 'hunger', name: 'Endless Feast',  desc: 'Hunger devours twice as deep: Carrion and the Avalanche take 2 stones on each side, not 1.' },
     hive:       { cost: 8, leg: 'growth', name: 'Hive',           desc: 'Buds bud: a bud that breaks buds into its gap as a Spore does.' },
@@ -1024,7 +1024,7 @@
     well:   { name: 'Wellspring', cost: 6, color: '#7fd4ff', scoring: true,
       desc: 'Your own stones in a break that touches its stretch come back to your reliquary, to be cast again in this rite.' },
     cond:   { name: 'Conductor', cost: 5, color: '#fff36b', scoring: true,
-      desc: 'Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+15 Shards each).' },
+      desc: `Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+${ARC0} Shards each).` },
     sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast one more stone on each side, of any mineral.' },
     font:   { name: 'Font', cost: 5, color: '#b08cff',
       desc: () => `Every ${['', '', 'second ', 'third ', 'fourth '][FONT_EVERY]}tribute stone of another mineral that crosses it takes the mineral of your last break` + (lastCol != null ? ` (${COLORS[lastCol].name}).` : '.') },
@@ -2044,11 +2044,11 @@
     if (eaten && cov('hunger')) { mult += 2 * eaten; lF('v:hunger', 2 * eaten); }
     if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; lF('c:feast', 2 * mlv('feast') * eaten); notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
     else if (eaten && grp.some(b => b.kind === 'maw')) notes.push(['DEVOURED ' + eaten, '#f0d68a']);
-    // the Gullet: +1 Favor for every GULLET_PER stones devoured this rite, this break's included
     // Heart's pulse: PULSE_FAVOR per point, ×2 sworn to Heart; the Frenzy Chant; Sinew's Ratchet
     if (pulse > 0 && holdsGod('heart')) { const p = PULSE_FAVOR * pulse, v = p * (cov('heart') ? 2 : 1); mult += v; lF('pulse', p); if (v > p) lF('v:heart', v - p); }
     if (frenzy > 0 && mlv('frenzy')) { mult += FRENZY_FAVOR * mlv('frenzy'); lF('c:frenzy', FRENZY_FAVOR * mlv('frenzy')); notes.push(['FRENZY · LV ' + manners.frenzy, '#ff6b8a']); }
     if (has('ratchet') && steps) { mult += steps; lF('i:ratchet', steps); fired.add('ratchet'); }
+    // the Gullet: +1 Favor for every GULLET_PER stones devoured this rite, this break's included
     if (has('gullet') && eatenR + eaten >= GULLET_PER) { const v = (eatenR + eaten) / GULLET_PER | 0; mult += v; lF('i:gullet', v); fired.add('gullet'); }
     // a fire's burn: each stone pays the fire's heat as Shards, and the Pyre Chant +10 more per level
     if (burn) { shards += (opts.fire + 10 * mlv('pyre')) * n; lS('s:ember', opts.fire * n); lS('c:pyre', 10 * mlv('pyre') * n); notes.push(['BURNT' + (mlv('pyre') ? ' · PYRE ' + manners.pyre : ''), '#ff9a3c']); }
@@ -2877,7 +2877,9 @@
     // A save from before a stone kind or offering was retired (the Keystone, 14.12.2026): its stones turn plain, and
     // its offerings drop out of an open bundle or rite.
     const known = m => KINDS[m.kind] ? m : { ...m, kind: 'plain', color: m.color ?? 0 };
-    const keep = o => o.t === 'stone' ? !!KINDS[o.kind] : o.t ? true : !!OFFERINGS[o.key];
+    const keep = o => o.t === 'stone' ? !!KINDS[o.kind] : o.t === 'charm' ? !!CHARMS[o.key] : o.t === 'glyph' ? !!GLYPHS[o.key] : !!OFFERINGS[o.key];
+    // nor may a ware on the shelf be an instrument or a glyph retired since (Fervor, 21.12.2026): the Antechamber could not open
+    if (d.offers) d.offers = d.offers.filter(o => o.type === 'charm' ? !!CHARMS[o.key] : o.type === 'glyph' ? !!GLYPHS[o.key] : true);
     d.bag = d.bag.map(known); d.reserve = (d.reserve || []).map(known);
     if (d.bundle) { d.bundle = d.bundle.filter(keep); if (!d.bundle.length) d.bundle = null; }
     if (d.rite && !OFFERINGS[d.rite.key]) d.rite = null;
