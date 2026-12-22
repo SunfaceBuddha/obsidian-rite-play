@@ -1,7 +1,9 @@
 // Offline support for the hosted build. tools/deploy.sh stamps VERSION on every deploy,
 // so each new build gets a fresh cache and the old one is dropped.
-const VERSION = '7cab00c-202612221602';
+const VERSION = 'f9b93b0-202612221706';
 const CACHE = 'obsidian-rite-' + VERSION;
+// The drawn art (some 5 MB) has a cache of its own, named by its fingerprint, so that a new build of the game does not fetch it again.
+const ART = 'obsidian-rite-art-50eb522fb3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +12,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('obsidian-rite-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('obsidian-rite-') && k !== CACHE && k !== ART).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -21,6 +23,14 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put('index.html', c)); return r; })
       .catch(() => caches.match('index.html')));
+    return;
+  }
+  // The art: saved as the game asks for it, and kept until a picture changes. The game carries on with its simple drawings where it is missing.
+  if (url.origin === location.origin && url.pathname.includes('/art/')) {
+    e.respondWith(caches.open(ART).then(k => k.match(req).then(hit => hit || fetch(req, { cache: 'no-cache' }).then(r => {
+      if (r.ok) k.put(req, r.clone()).catch(() => {});
+      return r;
+    }))));
     return;
   }
   // Fonts and the app's own files: cache first, fill the cache on first use.

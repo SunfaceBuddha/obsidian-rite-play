@@ -90,6 +90,7 @@
   .over-build { border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink); }
   .over-build .lbl { margin-right: 4px; } .over-build .dimn { color: var(--dim); }
   canvas { width: 100%; height: 100%; display: block; border-radius: 14px; touch-action: none; cursor: crosshair; background: #0c0a0b; }
+  #under { position: absolute; inset: 0; } #c.over { position: relative; background: none; } /* the ground and the living belt, under the board (the Art section) */
   .overlay {
     position: absolute; inset: 0; display: flex; overflow: auto; border-radius: 14px;
     background: rgba(12, 9, 11, .93); padding: 18px; box-sizing: border-box;
@@ -334,6 +335,7 @@
   .sock.full { flex-flow: row wrap; column-gap: 5px; row-gap: 1px; align-content: center; }
   .sock.full .gn > span { order: 3; flex: 0 0 100%; text-align: center; letter-spacing: -.01em; }
   .sock .gn i { width: clamp(7px, 2.3cqmin, 11px); height: clamp(7px, 2.3cqmin, 11px); }
+  .sock .gn img { width: clamp(13px, 4.4cqmin, 24px); height: clamp(13px, 4.4cqmin, 24px); margin: -3px 0; }
   .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
   .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
@@ -419,6 +421,7 @@
 
   <div class="stage">
     <div class="toast" id="toast" role="status" hidden></div>
+    <canvas id="under" aria-hidden="true" hidden></canvas>
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
 
     <div class="overlay" id="ov-title">
@@ -1092,21 +1095,13 @@
     lure:   { name: 'Lure', cost: 5, color: '#c6ff8a',
       desc: `The gods' Gaze starts ${LURE_FROM * 100}% of the way along, not ${GAZE_FROM * 100}%, and rises to ×${LURE_TOP} Favor at the altar, not ×${GAZE_TOP}.` },
   };
-  // Socket geometry: where each socket sits on the conduit, and where its sign sits beside it, on whichever side
-  // has more room between the loops (and keeps clear of the dais and the board's edge).
+  // Socket geometry: where each socket sits on the conduit, and where its sign sits beside it: outside the first three, inside the
+  // rest, where the loops leave room (and where the drawn board has a frame for each).
   const sockS = i => SOCKETS[i] * L;
   const SOCK = SOCKETS.map((f, i) => {
-    const s = f * L, [x, y] = pp(s), [x0, y0] = pp(s - 2), [x1, y1] = pp(s + 2);
+    const s = f * L, [x, y] = pp(s), [x0, y0] = pp(s - 2), [x1, y1] = pp(s + 2), side = i < 3 ? -37 : 37;
     let nx = -(y1 - y0), ny = x1 - x0; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
-    let best = null;
-    for (const side of [1, -1]) {
-      const sx = x + nx * side * 37, sy = y + ny * side * 37;
-      let room = 1e9;
-      for (let t = 0; t <= L; t += 6) if (Math.abs(t - s) > 70) { const [cx, cy] = pp(t); room = Math.min(room, Math.hypot(cx - sx, cy - sy)); }
-      if (Math.hypot(sx - CX, sy - CY) < 82 || sx < 18 || sy < 18 || sx > W - 18 || sy > H - 18) room -= 100;
-      if (!best || room > best.room) best = { sx, sy, room };
-    }
-    return { s, x, y, nx, ny, sx: best.sx, sy: best.sy };
+    return { s, x, y, nx, ny, sx: x + nx * side, sy: y + ny * side };
   });
   const glyphName = g => g.key === 'trans' ? `Transmutation (${COLORS[g.pair[0]].name} → ${COLORS[g.pair[1]].name})` : GLYPHS[g.key].name;
   const glyphDesc = g => { const d = GLYPHS[g.key].desc; return typeof d === 'function' ? d(g) : d; };
@@ -1132,6 +1127,7 @@
     bg.width = cv.width; bg.height = cv.height;
     const b = bg.getContext('2d');
     b.setTransform(K, 0, 0, K, 0, 0);
+    if (ART.board(b)) return; // the drawn board, or nothing here because the living belt has its own canvas
     // basalt floor
     const g = b.createRadialGradient(CX, CY, 40, CX, CY, 450);
     g.addColorStop(0, '#231e20'); g.addColorStop(.6, '#141113'); g.addColorStop(1, '#070506');
@@ -1489,23 +1485,364 @@
     return c;
   }
   const urlCache = new Map();
-  const spriteURL = (color, kind) => {
-    const k = color + '|' + kind;
+  // of: the thing that is this stone (a ball, or a stone in the queue), so that its drawn look stays its own (see Art)
+  const spriteURL = (color, kind, of) => {
+    const k = color + '|' + kind + '|' + ART.look(of);
     if (!urlCache.has(k)) {
-      const [c, x] = newSpriteCanvas(); x.setTransform(1, 0, 0, 1, 0, 0);
-      x.drawImage(sprite(color, kind), 0, 0); x.drawImage(HL, 0, 0);
-      urlCache.set(k, c.toDataURL());
+      let u = ART.stoneURL(color, kind, ART.look(of));
+      if (!u) { const [c, x] = newSpriteCanvas(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(sprite(color, kind), 0, 0); x.drawImage(HL, 0, 0); u = c.toDataURL(); }
+      urlCache.set(k, u);
     }
     return urlCache.get(k);
   };
-  const drawMarble = (x, y, color, kind, scale = 1, alpha = 1, rot = 0) => {
-    const s = sprite(color, kind), sz = SPR * scale;
+  const drawMarble = (x, y, color, kind, scale = 1, alpha = 1, rot = 0, of = null) => {
     if (alpha !== 1) ctx.globalAlpha = alpha;
-    if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(s, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
-    else ctx.drawImage(s, x - sz / 2, y - sz / 2, sz, sz);
-    ctx.drawImage(HL, x - sz / 2, y - sz / 2, sz, sz);
+    if (!ART.stone(x, y, color, kind, scale, ART.look(of))) { // (a drawn stone does not turn: its light stays where it is, and the belt carries it)
+      const s = sprite(color, kind), sz = SPR * scale;
+      if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(s, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
+      else ctx.drawImage(s, x - sz / 2, y - sz / 2, sz, sz);
+      ctx.drawImage(HL, x - sz / 2, y - sz / 2, sz, sz);
+    }
     if (alpha !== 1) ctx.globalAlpha = 1;
   };
+
+  // ---------- Art ----------
+  // The drawn art (22.12.2026; tools/art bakes it, tools/art/game.py packs it): pictures in the art folder beside this file, fetched
+  // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
+  // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
+  // it only reads the game. Add #plain to the address to play without it (the test bots do).
+  const ART_V = '50eb522fb3'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART = (() => {
+    const A = { on: false, waiting: location.hash !== '#plain', miss: 0 }, I = {}, asked = {}, under = document.getElementById('under');
+    let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
+    const url = n => `art/${n}.webp${ART_V && '?v=' + ART_V}`, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+    const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+    // A picture counts as there once it is decoded, so that the first time it is drawn does not stall a frame. It gets one more try if it fails.
+    const get = n => asked[n] ||= new Promise((ok, no) => {
+      const go = left => {
+        const i = new Image();
+        i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { I[n] = i; ok(i); });
+        i.onerror = () => left ? setTimeout(go, 1500, left - 1) : no(Error('missing ' + n));
+        i.src = url(n);
+      };
+      go(1);
+    });
+    const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
+    A.want = n => { if (D) want(n); };
+
+    A.start = async () => {
+      if (!A.waiting) return;
+      const late = setTimeout(() => { A.waiting = false; A.changed(); }, 5000); // a slow line: show the old pictures meanwhile
+      try {
+        await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = () => no(Error('no art folder')); s.src = 'art/art.js' + (ART_V && '?v=' + ART_V); document.head.append(s); });
+        D = window.RITE_ART;
+        // the graphics chip may only read pictures that are data of our own, whatever address the page is served from
+        const own = n => fetch(url(n)).then(r => { if (!r.ok) throw Error('missing ' + n); return r.blob(); }).then(b => createImageBitmap(b)).catch(() => get(n));
+        const ground = async () => {
+          try { belt = window.makeBelt(under, ...await Promise.all([own('board'), own('bed')])); } catch (e) { belt = null; }
+          if (!belt) await get('board');
+        };
+        await Promise.all([ground(), get('eng-' + pickedShooter).catch(() => {}), ...['altar', 'stones', 'minions', 'glyphs', 'rigs'].map(get)]);
+        A.on = true;
+      } catch (e) { belt = null; }
+      clearTimeout(late); A.waiting = false; A.changed(); if (A.on) A.keep();
+    };
+    // Everything drawn once and kept is drawn again when the art arrives.
+    A.changed = () => {
+      urlCache.clear(); rigPreviewCache.clear(); buildBg(); renderShooters();
+      if (queue.length) renderQueue();
+      if (state === 'shop') renderShop();
+    };
+    // The installed app fetches the rest of the set while nothing else is loading, so that it is there offline (web/sw.js keeps it).
+    A.keep = async () => {
+      if (!(navigator.serviceWorker && navigator.serviceWorker.controller) || (navigator.connection && navigator.connection.saveData)) return;
+      for (const n of [...Object.keys(D.overseers).map(k => 'ov-' + k), ...Object.keys(D.engines).map(k => 'eng-' + k), 'board'])
+        if (!asked[n]) { await new Promise(r => setTimeout(r, 400)); try { await fetch(url(n), { priority: 'low' }); } catch (e) { return; } }
+    };
+
+    // drawing helpers. put: draw in a thing's own units, placed, turned and scaled on the board
+    const TEAL = '70,214,194', rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join();
+    const put = (x, y, z, a, fn) => { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (z !== 1) ctx.scale(z, z); fn(); ctx.restore(); };
+    const part = (im, r, x, y, w, h) => ctx.drawImage(im, r[0], r[1], r[2], r[3], x, y, w, h);
+    const glow = (x, y, r, rgb, a) => {
+      if (a < .01) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${Math.min(1, a)})`); g.addColorStop(.35, `rgba(${rgb},${Math.min(1, a) * .4})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    const lit = fn => { const o = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; fn(); ctx.globalCompositeOperation = o; };
+    let BLOB = null; // a soft dark spot
+    const blob = (x, y, r, a) => {
+      if (!BLOB) { BLOB = document.createElement('canvas'); BLOB.width = BLOB.height = 96; const b = BLOB.getContext('2d'), q = b.createRadialGradient(48, 48, 4, 48, 48, 48);
+        q.addColorStop(0, 'rgba(4,3,5,1)'); q.addColorStop(.55, 'rgba(4,3,5,.55)'); q.addColorStop(1, 'rgba(4,3,5,0)'); b.fillStyle = q; b.fillRect(0, 0, 96, 96); }
+      ctx.globalAlpha = a; ctx.drawImage(BLOB, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
+    };
+
+    // ---- the ground and the belt. They lie on a canvas of their own under the board's. Each heartbeat throws the belt's
+    // contractions forward, and they creep on between beats; the tribute rides on them
+    const THROW = 112; let T = 0, last = 0, front = 0, amp = .8, sharp = 1, drawn = '';
+    const squeeze = p => { const f = (q, a) => q < 0 ? 0 : a * Math.min(1, q / .05) * Math.exp(-Math.max(0, q - .05) * 9); return f(p, 1) + f(p - dubAt(), .55); };
+    const live = () => A.on && belt && !belt.lost;
+    A.lift = s => live() ? belt.lift(s, front, amp) : 0; // how far a contraction raises what lies at s
+    A.board = b => { if (!A.on || live()) return A.on; const im = want('board'); if (im) b.drawImage(im, 0, 0, W, H); return !!im; }; // the still board, for buildBg
+    let wasLive = false;
+    A.ground = () => { // draws the belt; false when the still board is to be drawn instead
+      const on = live();
+      if (on !== wasLive) { wasLive = on; under.hidden = !on; cv.classList.toggle('over', on); drawn = ''; if (!on) { want('board'); get('board').then(buildBg, () => {}); } }
+      if (!on) return false;
+      const w = Math.round(cv.width * sharp), now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
+      if (under.width !== w) under.width = under.height = w;
+      if (now !== drawn) { belt.draw(front, amp); drawn = now; } // (a rite at rest is not drawn over and over)
+      under.style.transform = shX || shY ? `translate(${shX / 6}%,${shY / 6}%)` : '';
+      return true;
+    };
+    A.peek = (g, x, y, r, px) => { if (live()) { const k = under.width / W; g.drawImage(under, (x - r) * k, (y - r) * k, r * 2 * k, r * 2 * k, 0, 0, px, px); } }; // for the scrying glass
+    // A device that cannot keep up gets the belt at half the resolution; if even that is slow, the belt lies still. One that shows 30
+    // frames a second whatever it is asked, as a phone saving power does, gains nothing from that and keeps it sharp.
+    let n = 0, since = 0, slow = 0, before = 0, settled = false;
+    const pace = (now, gap) => {
+      if (settled || !live() || state !== 'play' || external || gap > 1.5) { n = 0; since = now; slow = 0; return; }
+      n++; if (now - since < 2500) return;
+      const fps = n / (now - since) * 1000; n = 0; since = now; A.fps = Math.round(fps);
+      if (!before) { slow = fps < 24 ? 2 : fps < 44 ? slow + 1 : 0; if (slow > 1) { before = fps; sharp = .5; slow = 0; } return; }
+      if (++slow < 2) return;
+      if (fps > before * 1.15) { if (fps < 32) belt = null; } else if (before > 27) sharp = 1; else belt = null;
+      settled = true;
+    };
+    // Called once a frame, before anything is drawn.
+    A.step = () => {
+      const now = performance.now(), gap = (now - last) / 1000, dt = Math.min(.05, gap); last = now;
+      if (!A.on) return;
+      pace(now, gap);
+      if (state === 'paused') return;
+      T += dt; A.miss = Math.max(0, A.miss - dt / 1.7);
+      if (!reduceMotion) {
+        const go = state !== 'play' ? .5 : rewindT > 0 ? -1.6 : freezeT > 0 ? 0 : rushDone ? beatFactor() : 1.6;
+        front += THROW * go * dt * (hitStop > 0 ? .15 : 1) * bpm() / 60;
+        const near = smooth(.7, 1, headFrac()), to = freezeT > 0 && state === 'play' ? .3 : .78 + (state === 'play' ? .3 * squeeze(beatPh) : 0) + .1 * near;
+        amp += (to - amp) * Math.min(1, dt * (freezeT > 0 ? 6 : 40));
+        rigSpin += (rigSpun - rigSpin) * Math.min(1, dt * 8); throat += dt * (.5 + 1.6 * powerFrac());
+      }
+      watch(dt);
+    };
+    // the Gaze on flesh: a light that catches the belt's two edges and only just tints what lies between
+    A.gaze = (from, k) => {
+      const run = (s0, s1, d) => { ctx.beginPath(); for (let s = s0; ; s += 6) { const e = Math.min(s, s1), [x, y] = pp(e), [x0, y0] = pp(e - 1), [x1, y1] = pp(Math.min(L, e + 1)), l = Math.hypot(x1 - x0, y1 - y0) || 1; ctx.lineTo(x + (y1 - y0) / l * d, y - (x1 - x0) / l * d); if (e >= s1) break; } };
+      for (let s = from; s < L - 1; s += 24) {
+        const f = (s - from) / (L - from), e = Math.min(L, s + 24.6);
+        run(s, e, 0); ctx.lineWidth = D + 6; ctx.strokeStyle = `rgba(110,236,216,${.03 + k * .42 * f})`; ctx.stroke();
+        for (const d of [-19.5, 19.5]) { run(s, e, d); ctx.lineWidth = 5; ctx.strokeStyle = `rgba(110,236,216,${.05 + k * .55 * f})`; ctx.stroke(); ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(190,255,244,${.1 + k * 2 * f})`; ctx.stroke(); }
+      }
+    };
+    A.altar = hf => { // over the tribute, which goes in under its rim
+      const a = D.altar; ctx.drawImage(I.altar, a.x0, a.y0, a.w / 2, a.h / 2);
+      const [x, y] = pp(L), near = smooth(.7, 1, hf);
+      lit(() => glow(x, y, 32, '190,40,16', (state === 'play' ? beatFx : 0) * (.25 + .5 * near) * (reduceMotion ? .5 : 1) + .25 * near));
+    };
+
+    // ---- the stones. Each keeps one of four shapes and four coats of dirt for as long as it is about, through its cast and its landing
+    const LOOKS = new WeakMap();
+    A.look = o => { if (!o) return 5; let v = LOOKS.get(o); if (v == null) LOOKS.set(o, v = Math.random() * 16 | 0); return v; };
+    A.same = (o, as) => { if (as) LOOKS.set(o, A.look(as)); return o; };
+    const cell = (color, kind, look) => {
+      const x = D.stones.idx, m = color == null ? 0 : color;
+      return x[kind === 'plain' ? `${m}|plain|${look & 3}|1|${look >> 2}` : kind === 'obsidian' ? `0|obsidian|${look % 3}|0` : kind === 'frozen' || kind === 'etched' ? `0|${kind}|${look & 1}|0` : `${m}|${kind}|1|0`];
+    };
+    const stone = (g, c, x, y, r) => { const w = D.stones.cell; g.drawImage(I.stones, c[0] * w, c[1] * w, w, w, x - r, y - r, r * 2, r * 2); };
+    A.stone = (x, y, color, kind, scale, look) => {
+      const c = A.on && cell(color, kind, look); if (!c) return false;
+      if (scale < .7) ctx.imageSmoothingQuality = 'high';
+      stone(ctx, c, x, y, 20 * scale);
+      if (scale < .7) ctx.imageSmoothingQuality = 'low';
+      return true;
+    };
+    // a stone's picture for the menus, or null where the old one is to be used (a page opened from a file may not read its own pictures)
+    A.stoneURL = (color, kind, look) => {
+      const c = A.on && cell(color, kind, look); if (!c) return null;
+      const o = document.createElement('canvas'), w = D.stones.cell, e = 4; o.width = o.height = w - 2 * e;
+      o.getContext('2d').drawImage(I.stones, c[0] * w + e, c[1] * w + e, w - 2 * e, w - 2 * e, 0, 0, w - 2 * e, w - 2 * e);
+      try { return o.toDataURL(); } catch (e) { return null; }
+    };
+
+    // ---- the overseer: its eyes first, then the mask with the holes for them, then whatever burns or hangs. What is alight on it tells
+    // its law's state: the Kindler's flames count your casts, the Unbinder's lamps are the instruments that work
+    const OX = 536.5, OY = 65, OZ = 1.05, hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997; let gazeX = 0, gazeY = 0;
+    const flame = (x, y, h, t, a) => {
+      glow(x, y - h * .4, h * 1.7, '255,110,30', .5 * a);
+      for (const [w, l, c] of [[.42, 1, '255,84,20'], [.28, .72, '255,170,70'], [.14, .44, '255,240,200']]) {
+        const len = h * l * (1 + .13 * Math.sin(t * 11 + x) + .09 * Math.sin(t * 23 + x * 2)), s = h * .16 * Math.sin(t * 7 + x), wd = h * w;
+        ctx.beginPath(); ctx.moveTo(x, y + h * .12);
+        ctx.bezierCurveTo(x - wd * 1.3, y - len * .1, x - wd * .4 + s * .4, y - len * .55, x + s, y - len);
+        ctx.bezierCurveTo(x + wd * .5 + s * .4, y - len * .5, x + wd * 1.3, y - len * .1, x, y + h * .12);
+        ctx.fillStyle = `rgba(${c},${.55 * a})`; ctx.fill();
+      }
+    };
+    A.overseer = look => {
+      const id = curOverseer.id, O = D.overseers[id], im = want('ov-' + id); if (!im) return true; // (it arrives in a moment)
+      const t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, id === 'averted' ? 0 : A.miss), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
+      // a miss: it looks at you
+      const tx = A.miss > .25 ? 0 : (look[0] - OX) / OZ, ty = A.miss > .25 ? 0 : (look[1] - OY) / OZ; gazeX += (tx - gazeX) * .16; gazeY += (ty - gazeY) * .16;
+      lit(() => glow(OX, OY, 120, rgb, .06 + .22 * mad));
+      put(OX, OY, OZ, 0, () => {
+        O.eyes.forEach((e, i) => {
+          const dx = gazeX - e.x, dy = gazeY - e.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 40);
+          part(im, O.at['e' + i], e.x + dx / d * m * Math.max(1.2, e.rx * .42) - e.R, e.y + dy / d * m * Math.max(.8, e.ry * .34) - e.R, e.R * 2, e.R * 2);
+        });
+        part(im, O.at.body, -64, -64, 128, 150);
+        if (O.at.shut && (t * (.17 + .07 * h) + h * 5) % 1 > .972 && mad < .2 && !reduceMotion) part(im, O.at.shut, ...O.shut);
+        else lit(() => { for (const e of O.eyes) glow(e.x, e.y, Math.max(6, Math.min(15, e.rx * 1.5)), rgb, .3 + .08 * Math.sin(t * 1.7 + e.x) + .5 * mad); });
+        if (O.at.veil) put(1.1 * Math.sin(t * 1.1), 0, 1, .012 * Math.sin(t * .8), () => part(im, O.at.veil, -64, -64, 128, 150));
+        lit(() => {
+          if (O.at.veil) for (const e of O.eyes) glow(e.x, e.y, 9, rgb, .16 + .4 * mad);
+          if (O.flames) { const q = castN % 4; O.flames.forEach(([x, y, r], i) => flame(x, y, r, t, i < q ? 1 : i === 3 ? (q === 3 ? .8 : .1) : .22)); } // one more alight for each cast; at three the censer waits for the fourth
+          if (O.spark) { // the Sapper's fuse
+            const S = O.spark, p = t * .32 % 1.25, d = S.slice(1).map((q, i) => Math.hypot(q[0] - S[i][0], q[1] - S[i][1]));
+            if (p < 1) { let l = p * d.reduce((a, b) => a + b), i = 0; while (l > d[i]) l -= d[i++]; const x = mix(S[i][0], S[i + 1][0], l / d[i]), y = mix(S[i][1], S[i + 1][1], l / d[i]);
+              glow(x, y, 9, '255,180,70', .9); ctx.fillStyle = 'rgba(255,240,200,.9)';
+              for (let j = 0; j < 4; j++) { const a = t * 37 + j * 2.4, r = 1 + 3.4 * ((t * 9 + j * .37) % 1); ctx.fillRect(x + r * Math.cos(a) - .3, y + r * Math.sin(a) - .3, .6, .6); } }
+          }
+          if (O.lamps) O.lamps.forEach(([x, y], i) => { if (i < charms.length && !off(i)) { glow(x, y, 11, rgb, .85); glow(x, y, 4, '255,220,235', .6); } });
+        });
+      });
+      return true;
+    };
+
+    // ---- the lesser overseers, in the corners and, as the tribute nears the altar, rising at the foot of the board. They do not follow a
+    // finger or a stone in flight: on a phone that would be a twitch with every tap. They stand still and turn one at a time, all the way,
+    // to something that matters: the front of the tribute, the altar, the engine, or you. A stone that lands is worth a look to the
+    // nearest one now and then. Only a miss moves them all, at once, and then they let you go one by one
+    const WATCH = [{ kind: 'tall', x: 46, y: 540, z: 1.06, body: 1, yaw: .7, wit: 1, lag: .2 }, { kind: 'broad', x: 553, y: 545, z: 1.06, body: 1, yaw: -.7, wit: .8, lag: .8 },
+      ...[['broad', 146, .7, 1.2, .5], ['tall', 462, .72, .9, 1], ['tall', 232, .7, .7, 0], ['broad', 316, .68, 1.1, .65]].map(([kind, x, z, wit, lag], i) => ({ kind, x, y: 660, z, hands: 1, yaw: 0, wit, lag, i }))];
+    const facing = (m, x) => clamp(Math.atan2(x - m.x, 130), -1.35, 1.35); let nextLook = 2, landed = 0;
+    const turn = (m, yaw, dur) => {
+      const to = (Math.round((yaw / Math.PI + .5) * 24) / 24 - .5) * Math.PI;
+      if (Math.abs(to - (m.to ?? m.yaw)) < (dur ? .1 : .36)) return;
+      m.from = m.yaw; m.to = to; m.t0 = T; m.dur = dur ?? .5 + .35 * Math.abs(to - m.yaw);
+    };
+    const mind = (m, mad, away) => {
+      const at = { front: () => pp(clamp(headFrac()) * L)[0], altar: () => pp(L)[0], engine: () => CX, you: () => m.x };
+      if (away) turn(m, m.x < 300 ? -1.2 : 1.2, 1.6);
+      else if (mad) { if (!m.mad && A.miss < .97 - .08 * m.wit) { m.mad = true; m.to = null; turn(m, 0, .2); } }
+      else if (m.mad) { if (T > (m.free ||= T + .3 + 1.6 * m.lag)) { m.mad = false; m.free = 0; m.busy = T + .5; } }
+      else if (T > (m.busy || 0) && T > (m.t0 || 0) + (m.dur || 0) + 3) {
+        if (m.see && T > m.see.at) { if (T < m.see.at + 1) turn(m, facing(m, m.see.x)); m.busy = T + 2.4; m.see = null; }
+        else if (!m.see) turn(m, facing(m, at[headFrac() > .82 ? 'front' : m.mindful || 'front']()));
+      }
+      if (m.t0 != null) m.yaw = mix(m.from, m.to ?? m.yaw, smooth(0, 1, (T - m.t0) / m.dur));
+    };
+    const up = m => !m.hands || m.grip > .6;
+    function watch() {
+      const away = law('averted'), mad = A.miss > .25 && !away, f = clamp(headFrac());
+      for (const m of WATCH) {
+        const r = m.hands ? smooth(.52 + .1 * m.i, .66 + .1 * m.i, state === 'play' || state === 'lose' ? f : 0) : 1;
+        if (m.hands) { m.grip = clamp(r * 2.2); m.y = mix(668, 590, clamp(r * 1.7 - .7)); }
+        m.lit = (away ? .25 : 1) * (.62 + .38 * r) * (1 + .9 * (mad ? A.miss : 0));
+        if (!reduceMotion) mind(m, mad, away);
+      }
+      if (!away && !mad && T > nextLook) { const l = WATCH.filter(up), m = l[Math.random() * l.length | 0]; m.mindful = ['front', 'front', 'altar', 'engine', 'you'][Math.random() * 5 | 0]; nextLook = T + 4 + Math.random() * 5; }
+    }
+    A.noticed = (x, y) => { // a stone has landed
+      if (!A.on || T < landed) return; landed = T + 5 + Math.random() * 4;
+      const m = WATCH.filter(up).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; m.see = { x, at: T + .35 };
+    };
+    // One of them: its head is one of 25 baked turns, and mid-turn one fades into the next; its eyes are lit here
+    const minion = m => {
+      const im = I.minions, S = D.minionsAt, q = clamp(m.yaw / Math.PI + .5) * 24, i = Math.min(23, Math.floor(q)), u = q - i, r = S[m.kind], breath = reduceMotion ? 0 : .5 * Math.sin(T * .85 + m.x);
+      if (m.hands) for (const k of [-1, 1]) put(m.x + k * 27 * m.z, 600 + mix(44, -7, m.grip), m.z, 0, () => { if (k * (m.kind === 'tall' ? 1 : -1) < 0) ctx.scale(-1, 1); part(im, S[m.kind + '-hand'], -22, -26, 44, 56); });
+      if (m.hands && m.y > 655) return;
+      const head = i => ctx.drawImage(im, r[0] + i % 5 * 160 + 1, r[1] + (i / 5 | 0) * 176 + 1, 158, 174, -39.5, -45.5, 79, 87);
+      put(m.x, m.y + breath * .5, m.z, 0, () => { if (u < .97) head(i); if (u > .03) { ctx.globalAlpha = u < .97 ? u : 1; head(i + 1); ctx.globalAlpha = 1; } });
+      if (m.body) put(m.x, m.y, m.z, 0, () => part(im, S[m.kind + '-body'], -72, 26 + breath, 144, 64));
+      m.eyes = () => put(m.x, m.y + breath * .5, m.z, 0, () => D.minions[m.kind][i].forEach((a, j) => {
+        const [x, y, v] = a.map((p, z) => mix(p, D.minions[m.kind][i + 1][j][z], u)); if (v < .05) return;
+        const tallTop = m.kind === 'tall' && j === 2;
+        glow(x, y, 9, TEAL, .42 * v * m.lit); ctx.fillStyle = `rgba(150,255,236,${Math.min(1, .5 * v * m.lit)})`;
+        ctx.beginPath(); ctx.ellipse(x, y, tallTop ? .8 : 2.1 * v, tallTop ? 2.3 : .75, 0, 0, TAU); ctx.fill();
+      }));
+    };
+    A.crowd = () => { // a dark they bring with them, then they, then the dark again up to their chins, then their eyes
+      for (const m of WATCH) { const a = m.hands ? (m.grip || 0) * .8 : .85; if (a > .02) blob(m.x, m.hands ? 608 : m.y + 8, 92 * m.z, a); }
+      for (const m of [...WATCH].reverse()) { m.eyes = null; if (!m.hands || m.grip > .02) minion(m); }
+      const q = ctx.createLinearGradient(0, H - 56, 0, H); q.addColorStop(0, 'rgba(4,3,5,0)'); q.addColorStop(1, 'rgba(4,3,5,.82)'); ctx.fillStyle = q; ctx.fillRect(0, H - 56, W, 56);
+      lit(() => { for (const m of WATCH) if (m.eyes) m.eyes(); });
+    };
+
+    // ---- the engine, turned to the aim: one of 24 baked angles and the few degrees left over. Three of them have a piece that moves.
+    // Its lamps kindle as the power charges and throb when it is ready
+    let rigSpin = 0, rigSpun = 0, throat = 0; const TURN = { lamprey: TAU / 14, press: Math.PI, wheel: -TAU / 6 };
+    const LAMPS = { pit: [[-4, -10, 10], [-4, 10, 10]], prospector: [[-4, 0, 13]], mortar: [[-20, 0, 15]], brood: [[-7, 0, 24]], lamprey: [[30, 0, 24]], press: [[0, 0, 13]], wheel: [[0, 0, 13]] };
+    const LAMP = { pit: '255,150,50', prospector: '255,214,107', mortar: '255,120,60', brood: '255,140,110', lamprey: '255,90,70', press: '255,214,107', wheel: '255,214,107' };
+    A.cast = () => { rigSpun++; };
+    A.chambers = () => (rigSpun - rigSpin) * TAU / 6; // the wheel: how far its drum still has to turn after a cast
+    A.engine = (id, st) => {
+      const im = A.on && want('eng-' + id); if (!im) return false;
+      const E = D.engines[id], i = Math.round(aim / TAU * 24), j = (i % 24 + 24) % 24, w = E.half * 4, P = E.part, t = reduceMotion ? 1 : performance.now() / 1000;
+      const swell = id === 'brood' ? 1 + Math.min(8, st.buds || 0) * .009 + (reduceMotion ? 0 : .012 * Math.sin(t * 2)) : 1;
+      put(-3 * st.recoil * Math.cos(aim), -3 * st.recoil * Math.sin(aim), swell, 0, () => {
+        const piece = () => {
+          const step = TURN[id], a = aim + (id === 'lamprey' ? throat : rigSpin * step + (st.spin || 0) * TAU), per = Math.abs(step), b = P.half * 4, q = Math.floor(((a / per % 1 + 1) % 1) * P.n + .5) % P.n;
+          ctx.drawImage(im, E.at.part[0] + q % 6 * b, E.at.part[1] + (q / 6 | 0) * b, b, b, P.at * Math.cos(aim) - P.half, P.at * Math.sin(aim) - P.half, P.half * 2, P.half * 2);
+        };
+        if (P && !P.top) piece();
+        put(0, 0, 1, aim - i / 24 * TAU, () => ctx.drawImage(im, E.at.main[0] + j % 6 * w, E.at.main[1] + (j / 6 | 0) * w, w, w, -E.half, -E.half, E.half * 2, E.half * 2));
+        if (P && P.top) piece();
+        put(0, 0, 1, aim, () => lit(() => {
+          const f = st.power; for (const [x, y, r] of LAMPS[id]) glow(x, y, r, LAMP[id], f >= 1 ? .6 + .2 * Math.sin(t * 8) : .4 * f);
+          if (st.flare) { glow(30, 0, 44, '255,150,60', .9); put(34, 0, 1, Math.PI / 2, () => { flame(-9, 0, 30, t, .8); flame(9, 0, 30, t + 1, .8); flame(0, -4, 40, t + 2, 1); }); } // the votive flare burns at its mouth
+          if (st.shell) { const p = .5 + .5 * Math.sin(t * 8); glow(30, 0, 34, '255,190,60', .7 + .3 * p); ctx.beginPath(); ctx.arc(30, 0, 19.5 + 1.5 * p, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,214,100,${.6 + .4 * p})`; ctx.stroke(); }
+        }));
+      });
+      return true;
+    };
+    // an engine's picture for the title screen, with a stone loaded; null: use the old one
+    A.engineURL = id => {
+      if (!A.on) return null;
+      const i = Object.keys(D.engines).indexOf(id), o = document.createElement('canvas'), g = o.getContext('2d'), a = 22 / 24 * TAU; o.width = o.height = 180;
+      g.drawImage(I.rigs, i * 180, 0, 180, 180, 0, 0, 180, 180); stone(g, cell(i % 4, 'plain', 5), 90 + 31 * 1.8 * Math.cos(a), 90 + 31 * 1.8 * Math.sin(a), 18 * 1.8);
+      try { return o.toDataURL(); } catch (e) { return null; }
+    };
+
+    // ---- a glyph's sign: carved, with a light in it that flares when the glyph acts
+    const SIGNS = 104, signAt = key => Object.keys(D.glyphs).indexOf(key) * SIGNS;
+    A.sign = (key, x, y, z, flare, dim) => {
+      const u = signAt(key), r = 13 * z; ctx.drawImage(I.glyphs, u, 0, SIGNS, SIGNS, x - r, y - r, r * 2, r * 2);
+      if (flare > .01) { ctx.globalAlpha = Math.min(1, flare); ctx.drawImage(I.glyphs, u, SIGNS, SIGNS, SIGNS, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; lit(() => glow(x, y, r * (1 + flare), rgbOf(D.glyphs[key]), .45 * flare)); }
+      if (dim) { ctx.fillStyle = 'rgba(8,5,8,.66)'; ctx.beginPath(); ctx.arc(x, y, r * .82, 0, TAU); ctx.fill(); }
+    };
+    // A socket beside the belt: empty, a dark hole with a rim of bone; else the glyph's implant, with what it has to tell on it
+    A.socket = (k, g, i, placing, hint) => {
+      const z = Math.min(uiK, 1.35), x = k.sx, y = k.sy;
+      if (!g) {
+        const r = (placing ? 11 : 6.5) * z; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+        const q = ctx.createRadialGradient(x, y + r * .25, r * .1, x, y, r); q.addColorStop(0, placing ? '#2fae9c' : '#050304'); q.addColorStop(1, placing ? '#0f4a42' : '#1c1412'); ctx.fillStyle = q; ctx.fill();
+        ctx.lineWidth = 2 * z; ctx.strokeStyle = '#1a1210'; ctx.stroke(); ctx.lineWidth = 1.2 * z; ctx.strokeStyle = placing ? '#a3f3e6' : '#8f7f69'; ctx.stroke();
+        if (placing) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(String(i + 1), x, y + 1, 13, '#e6fffb', 3); }
+        return;
+      }
+      const spent = g.key === 'ward' && (g.used || 0) >= (cov('cool') ? 2 : 1);
+      if (hint != null && GLYPHS[g.key].scoring && Math.abs(hint - k.s) <= STRETCH + D) {
+        const p = 1 + .1 * Math.sin(performance.now() / 90);
+        ctx.beginPath(); ctx.arc(x, y, 15 * z * p, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.9)'; ctx.stroke();
+      }
+      A.sign(g.key, x, y, z, dark() ? 0 : g.flare || 0, dark() || spent);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (g.key === 'hunger') outlinedText('+' + (g.n || 0), x, y + .5, 9.5, '#f6e2cf', 3);
+      else if (g.key === 'trans') { stone(ctx, cell(g.pair[0], 'plain', 5), x - 2.9 * z, y - 2.6 * z, 4.6 * z); stone(ctx, cell(g.pair[1], 'plain', 5), x + 2.9 * z, y + 2.6 * z, 4.6 * z); }
+      else if (g.key === 'font' && lastCol != null) { // a drop of the last break's mineral over its bowl
+        put(x, y - 4.6 * z, z * 1.15, 0, () => {
+          ctx.beginPath(); ctx.moveTo(0, -4.4); ctx.bezierCurveTo(.6, -2, 2.6, -.8, 2.6, 1.2); ctx.arc(0, 1.2, 2.6, 0, Math.PI); ctx.bezierCurveTo(-2.6, -.8, -.6, -2, 0, -4.4);
+          ctx.fillStyle = COLORS[lastCol].fill; ctx.fill(); ctx.lineWidth = .6; ctx.strokeStyle = '#0a0608'; ctx.stroke();
+        });
+      }
+    };
+    const SIGN_URL = {}; // a sign for the menus, or null where the old mark is to be used
+    A.signURL = key => A.on ? SIGN_URL[key] ??= signPic(key) : null;
+    const signPic = key => {
+      const o = document.createElement('canvas'), e = 5; o.width = o.height = SIGNS - 2 * e; o.getContext('2d').drawImage(I.glyphs, signAt(key) + e, e, SIGNS - 2 * e, SIGNS - 2 * e, 0, 0, SIGNS - 2 * e, SIGNS - 2 * e);
+      try { return o.toDataURL(); } catch (e) { return null; }
+    };
+    return A;
+  })();
 
   // ---------- Run state ----------
   let state = 'title', shooter = SHOOTERS[0], pickedShooter = 'pit';
@@ -2042,7 +2379,7 @@
         if (b.kind === 'shock') { chained++; for (let z = arcN(); z > 0; z--) q.push({ v: Math.round(b.zap || ARC0), from: b, src: arcSrcOf(z) }); }
         if (DRY) { gone.add(b); continue; }
         bolts.push({ x1: a.from.x, y1: a.from.y, x2: b.x, y2: b.y, t: 0, life: .35 + .05 * Math.min(6, chained), seed: Math.random() * 1000 });
-        popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
+        popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2, of: b });
         burst(b.x, b.y, '#fff36b', 10); hitX.push(b.x);
         // lightning lights an Ember and sets off a Bomb it strikes
         if ((b.kind === 'ember' || b.kind === 'primed') && !b.fired) {
@@ -2240,7 +2577,7 @@
 
     // ---- effects ----
     for (const b of grp) {
-      popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
+      popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2, of: b });
       burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : b.kind === 'obsidian' ? '#6b6080' : '#ccc', b.kind === 'obsidian' ? 16 : 9, true);
     }
     rings.push({ x: mid.x, y: mid.y, t: 0, life: .45, color: 'rgba(255,255,255,.8)', r0: 10, r1: 30 + n * 8 });
@@ -2776,7 +3113,7 @@
   function waste(s) {
     const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
-    wastes++; stats.wastes = (stats.wastes || 0) + 1; sfx('miss', { x });
+    wastes++; stats.wastes = (stats.wastes || 0) + 1; sfx('miss', { x }); ART.miss = 1;
     if (s.turn) turnDone(s.turn, false);
     if (back) { returnStone(s.it.m); label(x, y, 'RETURNED', '#a3f3e6', 13, 1.1, true); }
     else label(x, y, 'MISS', '#ff8a6a', 13, 1, true);
@@ -2908,7 +3245,7 @@
         const o = balls[j];
         if (o.pos < 0 || o.kind === 'obsidian' || o.latch || !(dir > 0 ? touching(k, j) : touching(j, k))) continue;
         balls.splice(j, 1); ate++;
-        popFx.push({ x: o.x, y: o.y, color: o.color, kind: o.kind, t: 0, life: .2 });
+        popFx.push({ x: o.x, y: o.y, color: o.color, kind: o.kind, t: 0, life: .2, of: o });
         burst(o.x, o.y, '#8a4a44', 8); b.squash = 1; sfx('bite', { x: o.x });
         if (!both) { b.latch--; break; }
       }
@@ -2967,6 +3304,7 @@
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
     const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(plunge ? { plunge } : {}) });
     let k = insertAt(j, after, mk());
+    if (!DRY) { ART.same(balls[k], it); ART.noticed(x, y); }
     // the Brood Sac: a stone it cast buds once, BUD_DELAY seconds after it lands, if it has not broken by then
     if (!DRY && isOf('brood') && color != null && ++budN % BUD_EVERY === 0) balls[k].budAt = roundT + BUD_DELAY;
     // the Lamprey: its stones latch where they land
@@ -3514,7 +3852,7 @@
     q.classList.toggle('wheel', isWheel() && queue.length > 0);
     if (isWheel() && !queue.length && wheelT > 0) { q.innerHTML = '<span class="lbl">Reloading</span>'; hud(); return; }
     q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? `<span class="lbl">${isWheel() ? 'Chambers' : 'Ahead'}</span>` : '') +
-      `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}${it.mut ? ' mut' : ''}" data-i="${i}" aria-label="${esc(marbleLabel(it.kind, it.color))}${it.mut ? ' (mutated)' : ''}${i === 0 ? ' (loaded)' : ''}"><img src="${spriteURL(it.color, it.kind)}" alt="">${it.color != null && levels[it.color] > 1 ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
+      `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}${it.mut ? ' mut' : ''}" data-i="${i}" aria-label="${esc(marbleLabel(it.kind, it.color))}${it.mut ? ' (mutated)' : ''}${i === 0 ? ' (loaded)' : ''}"><img src="${spriteURL(it.color, it.kind, it)}" alt="">${it.color != null && levels[it.color] > 1 ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
     ).join('');
     hud();
   }
@@ -3541,7 +3879,7 @@
   // you hold), 'g<i>' (a glyph you set), 'v' (your Covenant) or 'n' (the next rite); null shows the default.
   const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#3cc9b5', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff' };
   function wareIcon(o) {
-    if (o.type === 'glyph') return `<span class="ico"><i class="gl" style="background:${GLYPHS[o.key].color}"></i>${godMark(godOf('glyph', o.key))}</span>`;
+    if (o.type === 'glyph') return `<span class="ico">${ART.signURL(o.key) ? `<img src="${ART.signURL(o.key)}" alt="">` : `<i class="gl" style="background:${GLYPHS[o.key].color}"></i>`}${godMark(godOf('glyph', o.key))}</span>`;
     if (o.type === 'charm') return `<span class="ico"><i class="ins" style="${o.color != null ? 'border-color:' + COLORS[o.color].fill : ''}"><b style="${o.color != null ? 'background:' + COLORS[o.color].fill : ''}"></b></i>${godMark(godOf('charm', o.key))}</span>`;
     if (o.type === 'bundle') return o.bt === 'stone' ? `<span class="ico"><img src="${spriteURL(2, 'plain')}" alt=""></span>`
       : `<span class="ico" style="color:${BUNDLE_HUE[o.bt] || ACC}"><i class="bun"></i></span>`;
@@ -3604,7 +3942,7 @@
       const gi = glyphs.findIndex(x => x.socket === si), g = glyphs[gi];
       const can = pl && (placing.glyph ? glyphs[gi] !== placing.glyph : !g);
       return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
-        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn"><i style="background:${GLYPHS[g.key].color}"></i><span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${esc(GLYPHS[g.key].name)}</span></span>`
+        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn">${ART.signURL(g.key) ? `<img src="${ART.signURL(g.key)}" alt="">` : `<i style="background:${GLYPHS[g.key].color}"></i>`}<span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${esc(GLYPHS[g.key].name)}</span></span>`
         : ''}<span class="pct">${socketPct(si)}%</span></button>`;
     }).join('');
     $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
@@ -3616,6 +3954,7 @@
     saveShop();
   }
   function renderShooters() {
+    ART.want('eng-' + pickedShooter);
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
@@ -4104,7 +4443,7 @@
       phaseT += dt; popTimer -= dt;
       while (popTimer <= 0 && balls.length) {
         const b = balls.pop();
-        if (b.pos >= 0) { burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : '#6b6080', 5, true); popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .15 }); sfx('tick', { x: b.x, v: .7, r: .75 + .5 * Math.min(1, balls.length / 40) }); }
+        if (b.pos >= 0) { burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : '#6b6080', 5, true); popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .15, of: b }); sfx('tick', { x: b.x, v: .7, r: .75 + .5 * Math.min(1, balls.length / 40) }); }
         popTimer += .028;
       }
       if (!balls.length && phaseT > 1 && !tallies.length) endRound();
@@ -4280,10 +4619,12 @@
   // The Gaze: the gods' teal light on the conduit floor, from where it starts to the altar, brighter toward the altar
   // and brighter still with a Lure (a Lens shows on its own band).
   function drawGaze() {
+    if (law('averted')) return; // the gods look away (22.12.2026: the light used to stay on)
     const lure = !dark() && glyphs.some(g => g.key === 'lure');
     const from = (lure ? LURE_FROM : GAZE_FROM) * L, step = 10, k = lure ? .3 : .24;
     const pulse = reduceMotion ? 1 : .85 + .15 * Math.sin(performance.now() / 700);
     ctx.save(); ctx.lineCap = 'butt';
+    if (ART.on) { ART.gaze(from, k * pulse); ctx.restore(); return; }
     for (let s = from; s < L; s += step) {
       const f = (s - from) / (L - from), [x0, y0] = pp(s), [x1, y1] = pp(Math.min(L, s + step + 1));
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
@@ -4324,6 +4665,7 @@
     SOCK.forEach((k, i) => {
       const g = glyphs.find(g => g.socket === i);
       const r = 12 * Math.min(uiK, 1.5);
+      if (ART.on) { ART.socket(k, g, i, placingNow, hint); return; }
       if (!g) {
         // an empty socket: a bone knob on the spine
         ctx.beginPath(); ctx.arc(k.sx, k.sy, r * (placingNow ? .85 : .55), 0, TAU);
@@ -4431,20 +4773,20 @@
 
   let shX = 0, shY = 0, aimEv = null;
   function draw() {
+    ART.step();
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.save();
     shX = shY = 0;
-    if (shake > 0 && !reduceMotion) {
-      shX = (Math.random() - .5) * shake; shY = (Math.random() - .5) * shake;
-      ctx.translate(shX, shY);
-      ctx.drawImage(bg, -20, -20, W + 40, H + 40);
-    }
-    ctx.drawImage(bg, 0, 0, W, H);
+    if (shake > 0 && !reduceMotion) { shX = (Math.random() - .5) * shake; shY = (Math.random() - .5) * shake; }
+    const belt = ART.ground();
+    if (belt) ctx.clearRect(0, 0, W, H); // the living belt shows from under this canvas
+    if (shX || shY) ctx.translate(shX, shY);
+    if (!belt) { if (shX || shY) ctx.drawImage(bg, -20, -20, W + 40, H + 40); ctx.drawImage(bg, 0, 0, W, H); }
 
     const hf = headFrac();
     const [ex, ey] = pp(L);
     // Heartbeat: the altar throbs on every beat, harder as the head comes near
-    if (state === 'play' && beatFx > 0) {
+    if (state === 'play' && beatFx > 0 && !ART.on) {
       const k = beatFx * (.3 + .7 * Math.min(1, hf)) * (reduceMotion ? .5 : 1), rr = 34 + 26 * (1 - beatFx);
       const g = ctx.createRadialGradient(ex, ey, 3, ex, ey, rr);
       g.addColorStop(0, `rgba(255,60,40,${.5 * k})`); g.addColorStop(1, 'rgba(255,60,40,0)');
@@ -4460,7 +4802,8 @@
     // the watchers, and the overseer if one presides; their eyes follow the shot or the aim
     if (state !== 'title') {
       const look = shots.length ? [shots[0].x, shots[0].y] : [CX + Math.cos(aim) * 220, CY + Math.sin(aim) * 220];
-      drawWatchers(look); drawOverseer(look);
+      if (ART.on) { ART.crowd(); if (curOverseer) ART.overseer(look); }
+      else { drawWatchers(look); drawOverseer(look); }
     }
     drawGaze(); drawGlyphBands();
 
@@ -4477,11 +4820,12 @@
     // tribute (stones roll: rotation follows distance traveled)
     for (const b of balls) {
       if (b.dp >= L || b.dp < -330) continue;
-      if (b.dp < veilTo) { const [vx, vy] = pp(b.dp); drawMarble(vx, vy, null, 'veiled', 1, b.pos < 0 ? .55 : 1); continue; }
+      if (b.dp < veilTo) { const [vx, vy] = pp(b.dp); drawMarble(vx, vy, null, 'veiled', 1, b.pos < 0 ? (ART.on ? .85 : .55) : 1); continue; }
       let [x, y] = pp(b.dp);
       if (b.ins) { const f = b.ins.t / .1; x = b.ins.x + (x - b.ins.x) * f; y = b.ins.y + (y - b.ins.y) * f; }
-      const sc = 1 + (b.squash || 0) * .18;
-      drawMarble(x, y, b.color, b.kind === 'obsidian' && b.cr ? 'obsidianc' : b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R);
+      let sc = 1 + (b.squash || 0) * .18;
+      if (ART.on) sc *= Math.min(1, (L + 10 - b.dp) / 26) * (1 + .07 * ART.lift(b.dp)); // the belt lifts it as a contraction passes, and the altar swallows it
+      drawMarble(x, y, b.color, b.kind === 'obsidian' && b.cr ? 'obsidianc' : b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R, b);
       if (b.cruc) { // scorched by a Crucible: an ember rim
         ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 2.5;
         ctx.strokeStyle = `rgba(255,122,69,${.6 + .3 * Math.sin(performance.now() / 160 + b.pos)})`; ctx.stroke();
@@ -4509,14 +4853,17 @@
       }
       if (b.frozen != null) { // frozen: a frost rind, thicker as its bank grows
         const k = clamp01((b.frozen - RIME0) / 150);
-        ctx.beginPath(); ctx.arc(x, y, R + 1, 0, TAU); ctx.lineWidth = 2 + 2.5 * k; ctx.strokeStyle = `rgba(232,246,255,${.55 + .4 * k})`; ctx.stroke();
+        if (ART.on) ART.stone(x, y, null, 'frozen', 1, ART.look(b));
+        ctx.beginPath(); ctx.arc(x, y, R + 1, 0, TAU); ctx.lineWidth = 2 + 2.5 * k; ctx.strokeStyle = `rgba(232,246,255,${(ART.on ? .1 : .55) + .4 * k})`; ctx.stroke();
+        if (!ART.on) { // (the drawn rind has its own spikes)
         ctx.beginPath(); ctx.arc(x, y, R * .9, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.22)'; ctx.fill();
         ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, r1 = R + 1, r2 = R + 4 + 2 * k + (i % 2) * 2;
           ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
-        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.stroke(); // frost spikes
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.stroke(); } // frost spikes
       }
-      if (b.etch) { // etched by acid: pits eaten into it
-        for (const [dx, dy, rr] of [[-.35, -.25, .13], [.3, -.05, .1], [-.05, .38, .11]]) {
+      if (b.etch) { // etched by acid: pits eaten into it (rimmed with gold when Aqua Regia carried it on)
+        if (ART.on) ART.stone(x, y, null, 'etched', 1, ART.look(b));
+        if (!ART.on || b.etch === 'i:aqua') for (const [dx, dy, rr] of [[-.35, -.25, .13], [.3, -.05, .1], [-.05, .38, .11]]) {
           ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, rr * R, 0, TAU); ctx.fillStyle = 'rgba(16,20,6,.8)'; ctx.fill();
           ctx.lineWidth = 1; ctx.strokeStyle = b.etch === 'i:aqua' ? 'rgba(232,211,106,.9)' : 'rgba(201,232,138,.9)'; ctx.stroke();
         }
@@ -4551,12 +4898,14 @@
       }
     }
 
+    if (ART.on) ART.altar(hf); // over the tribute, which goes in under its rim
+
     // pop flashes
     for (const p of popFx) {
       const k = p.t / p.life;
       // (22.12.2026: a flash in the stone's own light color that stays its size; it was a solid white disc growing to
       // twice the stone, which hid the tribute whenever many broke at once)
-      if (p.color != null || p.kind) drawMarble(p.x, p.y, p.color, p.kind, 1 + k * .35, 1 - k);
+      if (p.color != null || p.kind) drawMarble(p.x, p.y, p.color, p.kind, 1 + k * .35, 1 - k, 0, p.of);
       ctx.globalAlpha = (1 - k) * (1 - k) * .7; ctx.fillStyle = p.color != null ? COLORS[p.color].light : '#f3ead8';
       ctx.beginPath(); ctx.arc(p.x, p.y, R * (.8 + k * .5), 0, TAU); ctx.fill();
       ctx.globalAlpha = (1 - k) * .8; ctx.lineWidth = 2.5 * (1 - k) + .5; ctx.strokeStyle = ctx.fillStyle;
@@ -4631,7 +4980,7 @@
         const f = Math.min(1, s.lob.t / LOB_T), h = 70 * Math.sin(Math.PI * f);
         ctx.beginPath(); ctx.ellipse(s.x, s.y, R * (.9 - .3 * h / 70), R * (.5 - .15 * h / 70), 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
         ctx.beginPath(); ctx.arc(s.lob.tx, s.lob.ty, s.shell ? SHELL_R : R + 3, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = s.shell ? 'rgba(255,207,74,.7)' : 'rgba(239,230,214,.5)'; ctx.stroke();
-        drawMarble(s.x, s.y - h, s.it.color, s.it.kind, 1 + .45 * h / 70);
+        drawMarble(s.x, s.y - h, s.it.color, s.it.kind, 1 + .45 * h / 70, 1, 0, s.it);
         continue;
       }
       const col = s.it.color != null ? COLORS[s.it.color].fill : '#e9e2d0';
@@ -4640,7 +4989,7 @@
         ctx.beginPath(); ctx.arc(x, y, R * (.4 + .5 * (i + 1) / s.trail.length), 0, TAU); ctx.fill();
       });
       ctx.globalAlpha = 1;
-      drawMarble(s.x, s.y, s.it.color, s.it.kind, 1, s.ghost === 2 ? .45 : 1);
+      drawMarble(s.x, s.y, s.it.color, s.it.kind, 1, s.ghost === 2 ? .45 : 1, 0, s.it);
     }
 
     drawGlyphSigns();
@@ -4719,7 +5068,7 @@
     t.lens = bi;
     const [lx, ly] = cs[bi], px = Math.ceil(LENS_SRC * 2 * K);
     if (lensC.width !== px) lensC.width = lensC.height = px;
-    lensX.clearRect(0, 0, px, px);
+    lensX.clearRect(0, 0, px, px); ART.peek(lensX, ev.x, ev.y, LENS_SRC, px);
     lensX.drawImage(cv, (ev.x + shX - LENS_SRC) * K, (ev.y + shY - LENS_SRC) * K, LENS_SRC * 2 * K, LENS_SRC * 2 * K, 0, 0, px, px);
     const z = LENS_R / LENS_SRC, good = ev.good;
     ctx.save();
@@ -4727,7 +5076,7 @@
     ctx.save(); ctx.clip();
     ctx.drawImage(lensC, lx - LENS_R, ly - LENS_R, LENS_R * 2, LENS_R * 2);
     const it = resolveMirror(ev.it);
-    drawMarble(lx, ly, it.kind === 'prism' || it.kind === 'twin' ? null : it.color, it.kind, z, .6);
+    drawMarble(lx, ly, it.kind === 'prism' || it.kind === 'twin' ? null : it.color, it.kind, z, .6, 0, ev.it);
     ctx.restore();
     ctx.beginPath(); ctx.arc(lx, ly, LENS_R, 0, TAU); ctx.lineWidth = 3;
     ctx.strokeStyle = good ? 'rgba(163,243,230,.95)' : 'rgba(236,227,210,.55)'; ctx.stroke();
@@ -5078,7 +5427,8 @@
       ctx.restore();
     }
     ctx.save(); ctx.translate(CX, CY);
-    RIGS[shooter.id](ctx, aim, t, f, { recoil, flare: flareT > 0 && state === 'play', buds, spin: wheelT > 0 ? 1 - wheelT / WHEEL_RELOAD : 0, shell: shellArmed });
+    const rig = { recoil, flare: flareT > 0 && state === 'play', buds, spin: wheelT > 0 ? 1 - wheelT / WHEEL_RELOAD : 0, shell: shellArmed, power: law('muzzle') ? 0 : f };
+    if (!ART.engine(shooter.id, rig)) RIGS[shooter.id](ctx, aim, t, f, rig);
     ctx.restore();
     // the label over the engine, drawn over the rig so the barrel never hides it
     // (22.12.2026: a burning Flare counts down there, and a power just used says what it did)
@@ -5100,7 +5450,7 @@
     const tx = CX + Math.cos(aim) * tr, ty = CY + Math.sin(aim) * tr;
     if (queue[0]) {
       const it = resolveMirror(queue[0]);
-      drawMarble(tx, ty, it.color, it.kind);
+      drawMarble(tx, ty, it.color, it.kind, 1, 1, 0, queue[0]);
     }
     // A1: the stones left to cast in this rite, under the dais. Red from 5 down.
     if (state === 'play' || state === 'paused' || state === 'lose') {
@@ -5127,7 +5477,7 @@
     // The Prayer Wheel: the other stones of the load wait in its chambers, around the drum.
     if (isWheel()) {
       const spin = wheelT > 0 ? (1 - wheelT / WHEEL_RELOAD) * TAU : 0;
-      for (let i = 1; i < WHEEL_N; i++) if (queue[i]) { const an = aim + i * TAU / WHEEL_N + spin; drawMarble(CX + Math.cos(an) * 30, CY + Math.sin(an) * 30, queue[i].color, queue[i].kind, .5); }
+      for (let i = 1; i < WHEEL_N; i++) if (queue[i]) { const an = aim + i * TAU / WHEEL_N + spin + (ART.on ? ART.chambers() : 0), d = ART.on ? 31 : 30; drawMarble(CX + Math.cos(an) * d, CY + Math.sin(an) * d, queue[i].color, queue[i].kind, ART.on ? .6 : .5, 1, 0, queue[i]); }
     }
     // With sight bought, the next stone waits in a flesh socket at the engine's back, opposite its aim.
     else if (ahead() > 0 && queue[1]) {
@@ -5135,12 +5485,12 @@
       ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, TAU); ctx.fillStyle = '#5a1d1a'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#c98a7a'; ctx.stroke();
       ctx.beginPath(); ctx.arc(bx, by, 8.2, 0, TAU); ctx.fillStyle = '#120808'; ctx.fill();
-      drawMarble(bx, by, queue[1].color, queue[1].kind, .62);
+      drawMarble(bx, by, queue[1].color, queue[1].kind, .62, 1, 0, queue[1]);
     }
   }
   // Per-engine burst when a stone leaves it.
   function rigFireFx() {
-    recoil = 1;
+    recoil = 1; ART.cast();
     if (reduceMotion) return;
     const ca = Math.cos(aim), sa = Math.sin(aim), mx = CX + ca * 48, my = CY + sa * 48;
     const P = o => parts.push(Object.assign({ x: mx, y: my, vx: 0, vy: 0, life: .5, t: 0, color: '#fff', r: 2, g: 0, shard: false, rot: Math.random() * TAU, vr: 0 }, o));
@@ -5173,6 +5523,8 @@
   const rigPreviewCache = new Map();
   function rigPreview(id) {
     if (rigPreviewCache.has(id)) return rigPreviewCache.get(id);
+    if (ART.waiting) return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // (nothing, for the moment until the art is here)
+    { const u = ART.engineURL(id); if (u) { rigPreviewCache.set(id, u); return u; } }
     const c = document.createElement('canvas'); c.width = c.height = 192;
     const g = c.getContext('2d');
     g.scale(192 / 116, 192 / 116); g.translate(58, 58);
@@ -5553,12 +5905,13 @@
   bag = starterBag();
   renderShooters(); renderSaveRow(); renderCharms(); renderQueue(); renderPower(); hud(); defaultInfo(); renderSound();
   requestAnimationFrame(frame);
+  ART.start();
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
     get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, veilTo: veilEnd(), cool, offers, charge, pulse, frenzy, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
-    takeOver() { external = true; }, snd: SND,
+    takeOver() { external = true; }, snd: SND, art: ART,
     step(dt) { update(dt); },
     pick(id) { pickedShooter = id; },
     setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => engineTap(),
