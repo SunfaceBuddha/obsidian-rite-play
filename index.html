@@ -298,13 +298,13 @@
   .ware { position: relative; min-width: 0; height: clamp(40px, 13.5cqmin, 92px); padding: 0 clamp(4px, 1.5cqmin, 10px); border-radius: 10px;
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(4px, 1.5cqmin, 10px); align-items: center; text-align: left;
     font-size: clamp(10px, 3.2cqmin, 17px); font-weight: 700; touch-action: none; }
-  .ware.bund, .ware.boon, .ware.envoy { grid-row: 2; }
+  .ware.bund, .ware.cov, .ware.envoy { grid-row: 2; }
   .ware .wt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
   .ware .wk { font-size: .72em; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
   .ware .wn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ware .wp { color: var(--accent-hi); font-family: var(--display); font-size: .95em; }
   .ware.sold { opacity: .3; }
-  .ware.boon { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
+  .ware.cov { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
   .ware.envoy { border-color: var(--accent); border-style: dashed; }
   .ware.justbought { animation: bought .35s ease-out; }
   .ico { width: clamp(16px, 5.5cqmin, 38px); height: clamp(16px, 5.5cqmin, 38px); display: flex; align-items: center; justify-content: center; flex: none; }
@@ -718,7 +718,7 @@
   const BUNDLES = {
     stone: { name: 'Stone bundle',      short: 'Stones',      w: 4,   n: 3, desc: 'Choose 1 of 3 stones for your reliquary.' },
     shape: { name: 'Shaping bundle',    short: 'Shaping',     w: 4,   n: 3, desc: 'Choose 1 of 3 offerings that change your stones, and perform it at once.' },
-    hymn:  { name: 'Hymn bundle',       short: 'Hymns',       w: 3,   n: 3, desc: 'Choose 1 of 3 offerings that raise a level: a Devotion raises a mineral, a Chant a break size.' },
+    hymn:  { name: 'Hymn bundle',       short: 'Hymns',       w: 3,   n: 3, desc: 'Choose 1 of 3 offerings that raise a level: a Devotion raises a mineral, a Chant a size or a manner of break.' },
     charm: { name: 'Instrument bundle', short: 'Instruments', w: 1.2, n: 2, desc: 'Choose 1 of 2 instruments.' },
     glyph: { name: 'Glyph bundle',      short: 'Glyphs',      w: 1.2, n: 2, desc: 'Choose 1 of 2 glyphs and set it in a socket.' },
   };
@@ -873,7 +873,7 @@
   ];
 
   // ---------- Overseers ----------
-  // Three of six preside over rites 3, 6 and 8 (then every third rite in endless). Each imposes one law.
+  // One presides over each cycle's Overseen rite and imposes its law: 12 regular, each a god's envoy, and 3 finals.
   const OVERSEERS = {
     haste:    { name: 'The Hastener',  color: '#ff8a4a', law: 'The tribute flows 25% faster.',
       eyes: [[-17, -4, 9, 4, -.35], [17, -4, 9, 4, .35]], ribs: 7, sweep: .5 },
@@ -1508,7 +1508,7 @@
   const has = k => charms.some((c, i) => c.key === k && !off(i));
   const law = id => !!curOverseer && curOverseer.id === id;
   // laws and their light forms, the Covenants' costs: glyphs dark (the Effacer; Corrosion's in Lesser rites), the veil
-  // (the Veiled's quarter; Change's fifth), how much mineral levels count (the Leveler: nothing; Sinew's: half)
+  // (the Veiled's quarter; Change's third), how much mineral levels count (the Leveler: nothing; Sinew's: three quarters)
   const dark = () => law('effacer') || (cov('acid') && slotOf(round) === 0);
   const veilEnd = () => law('veil') ? L * VEIL : cov('change') ? L / 3 : 0;
   const lvlK = () => law('leveller') ? 0 : cov('sinew') ? .75 : 1;
@@ -1605,7 +1605,7 @@
   // returns and regrows (the pile once called discards). A1 (10.12.2026): it regrows between rites, not within one,
   // so a rite has only the stones you start it with. R1a The mutation dial: a stone may come back changed as it
   // ripens, mostly into a special of its own mineral, sometimes into a mineral-free one, and at times into Obsidian,
-  // a risk that grows with the chance: about 1 mutation in 12 at the base, 2 in 5 under Wild Graft. Sealed stones and
+  // a risk that grows with the chance: about 1 mutation in 12 at the base, 1 in 4 under Wild Graft. Sealed stones and
   // Obsidian never mutate; under Pure Line nothing does. The base chance went from 0.4% to 1% with A1, since fewer
   // stones are cast in a run; then to 2% once the retuned rites turned out shorter (about 4 mutations a run).
   const mutChance = () => has('pure') ? 0 : MUT_BASE * (has('graft') ? MUT_GRAFT : 1) * (cov('change') ? 2 : 1);
@@ -2171,7 +2171,7 @@
     if (score >= target && state === 'play') startClear();
     setOff(trig);
   }
-  // a Charged stone's arcs: 2, 4 with the Storm Rod, one more under Electricity's Covenant; which source each is credited to
+  // a Charged stone's arcs: ARCS, 2 more with the Storm Rod, one more under Electricity's Covenant; which source each is credited to
   const arcN = () => ARCS + (has('conductor') ? 2 : 0) + (cov('elec') ? 1 : 0);
   const arcSrcOf = z => z > ARCS + (cov('elec') ? 1 : 0) ? 'i:conductor' : z > ARCS ? 'v:elec' : 's:shock';
   // ---------- Wave 1: what a break sets off (19.12.2026) ----------
@@ -3369,8 +3369,8 @@
       clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('fired'), 260);
     }
   }
-  // What the Antechamber's panel reads: shopSel is 'w<i>' (a ware), 'wb' (the boon on offer), 'c<i>' (an instrument
-  // you hold), 'g<i>' (a glyph you set), 'v<key>' (a boon you hold) or 'n' (the next rite); null shows the default.
+  // What the Antechamber's panel reads: shopSel is 'w<i>' (a ware), 'wb' (the Covenant on offer), 'c<i>' (an instrument
+  // you hold), 'g<i>' (a glyph you set), 'v' (your Covenant) or 'n' (the next rite); null shows the default.
   const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#3cc9b5', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff' };
   function wareIcon(o) {
     if (o.type === 'glyph') return `<span class="ico"><i class="gl" style="background:${GLYPHS[o.key].color}"></i>${godMark(godOf('glyph', o.key))}</span>`;
@@ -3402,7 +3402,7 @@
       const o = wareOf(k); if (!o) { shopSel = null; return shopDetail(); }
       if (o.type === 'covenant') return `<span class="dk">Covenant · ${godMark(o.god, 'gmi')}${GODS[o.god].name}</span><br><b>Covenant of ${esc(GODS[o.god].name)}</b>, offered through ${esc(OVERSEERS[covOffer.by].name)}, its envoy. ${esc(covDesc(o.god))}
         <div class="acts"><button data-act="buy">${Date.now() - swearAt < 4000 ? 'Tap again to swear' : 'Swear'}</button><span class="hint">It costs nothing and lasts the harvest; you can hold one, and it cannot be renounced.</span></div>`;
-      const why = wareBlock(o), verb = o.type === 'bundle' ? 'Open' : o.type === 'boon' ? 'Accept' : o.type === 'glyph' ? 'Buy and set' : 'Buy';
+      const why = wareBlock(o), verb = o.type === 'bundle' ? 'Open' : o.type === 'glyph' ? 'Buy and set' : 'Buy';
       const desc = o.type === 'glyph' ? glyphDesc(o) : o.type === 'charm' ? charmDesc(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).desc
         : '';
       const where = o.type === 'charm' ? 'to your instruments' : o.type === 'glyph' ? 'to a socket' : 'up onto the Antechamber';
@@ -3421,13 +3421,13 @@
   function renderShop() {
     const sel = k => shopSel === k ? ' sel' : '';
     const ware = (o, i) => {
-      const k = o === 'boon' ? 'wb' : 'w' + i, w = o === 'boon' ? wareOf('wb') : o;
-      const cls = w.type === 'bundle' ? ' bund' : w.type === 'covenant' ? ' boon' : w.envoy ? ' envoy' : '';
+      const k = o === 'cov' ? 'wb' : 'w' + i, w = o === 'cov' ? wareOf('wb') : o;
+      const cls = w.type === 'bundle' ? ' bund' : w.type === 'covenant' ? ' cov' : w.envoy ? ' envoy' : '';
       return `<button class="ware${cls}${o.sold ? ' sold' : ''}${i === justBought ? ' justbought' : ''}${sel(k)}" data-ware="${k}" ${o.sold ? 'disabled' : ''}
         aria-label="${esc(wareKind(w) + ': ' + wareName(w) + ', ' + FAV + w.cost)}">${wareIcon(w)}<span class="wt"><span class="wk">${wareKind(w)}</span>
         <span class="wn">${esc(wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : w.type === 'covenant' ? 'Swear' : FAV + w.cost}</span></span></button>`;
     };
-    $('offers').innerHTML = offers.map(ware).join('') + (wareOf('wb') ? ware('boon') : '');
+    $('offers').innerHTML = offers.map(ware).join('') + (wareOf('wb') ? ware('cov') : '');
     justBought = -1;
     const pl = state === 'place' && placing;
     $('spine').innerHTML = SOCKETS.map((f, si) => {
@@ -4930,14 +4930,14 @@
     if (e.target.closest('#shop-next')) return selectShop('n');
   });
   // Drag to buy (141226-04): a ware dropped where it goes is bought there: an instrument on your instruments, a glyph
-  // on an empty socket, a bundle or the boon up on the Antechamber's head. A glyph you set drags to another socket.
+  // on an empty socket, a bundle or a Covenant up on the Antechamber's head. A glyph you set drags to another socket.
   let drag = null;
   const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? { sock: el.closest('#spine .sock'), charms: el.closest('#charms'), up: el.closest('#shop-drop') } : {}; };
   document.addEventListener('pointerdown', e => {
     if (state !== 'shop' || (e.button || 0) > 0) return;
     const el = e.target.closest('#offers .ware:not([disabled]), #spine .sock.full'); if (!el) return;
     let what = 'ownglyph';
-    if (el.dataset.ware) { const o = wareOf(el.dataset.ware); if (!o || wareBlock(o)) return; what = o.type === 'bundle' || o.type === 'boon' ? 'up' : o.type; }
+    if (el.dataset.ware) { const o = wareOf(el.dataset.ware); if (!o || wareBlock(o)) return; what = o.type === 'bundle' || o.type === 'covenant' ? 'up' : o.type; }
     drag = { el, what, x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, ghost: null };
   });
   addEventListener('pointermove', e => {
