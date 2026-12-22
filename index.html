@@ -3858,10 +3858,10 @@
     const FAR = ['voices', 'bowl', 'stir', 'drip', 'drip', 'voices'];
 
     // ---- drawing the book into buffers, one sound at a time
-    const bank = {}; let baking = null;
+    const bank = {}, failed = []; let baking = null;
     async function bake() {
       const h = new OAC(1, 1, SR).createBuffer(1, SR * 2, SR), hd = h.getChannelData(0); for (let i = 0; i < hd.length; i++) hd[i] = Math.random() * 2 - 1; hiss = h;
-      for (const name in BOOK) {
+      for (const name in BOOK) try {
         const [n, secs, , , , drawIt] = BOOK[name], len = Math.ceil(secs * SR), c = new OAC(1, len * n, SR);
         for (let i = 0; i < n; i++) drawIt(c, c.destination, i * secs + .001, i);
         const all = (await c.startRendering()).getChannelData(0);
@@ -3876,14 +3876,14 @@
           for (let j = 0; j < a.length; j++) d[j] = a[j] * g * Math.min(1, (a.length - j) / fade);
           bank[name].push(b);
         }
-      }
+      } catch (e) { delete bank[name]; failed.push(name + ': ' + e.message); }
     }
     const prepare = () => { if (!AC || !OAC || external) return; baking ||= bake().catch(() => {}); };
 
     // ---- playing
     let ac = null, sBus, sWet, aBus, comp, drone = null, live = 0, farAt = 0, ticked = 0, trace = null; const lastAt = {};
     function chamber(c) { // the echo of a stone hall: noise that dies away, darker as it goes
-      const n = SR * 2.4 | 0, b = c.createBuffer(2, n, SR);
+      const n = c.sampleRate * 2.4 | 0, b = c.createBuffer(2, n, c.sampleRate); // at the device's own rate: an echo at another is refused
       for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const u = i / n, k = .5 - .44 * Math.sqrt(u); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * (1 - u) ** 3.2 * (i < 700 ? i / 700 : 1); } }
       return b;
     }
@@ -3901,16 +3901,18 @@
       let o = g; if (c.createStereoPanner && x) { o = c.createStereoPanner(); o.pan.value = Math.max(-.7, Math.min(.7, x)); g.connect(o); }
       s.connect(g); o.connect(far ? d.aBus : d.sBus); o.connect(w); w.connect(far ? d.aWet : d.sWet); s.start(when + at); return s;
     }
-    let dk = null;
+    let dk = null, broken = null;
+    // sound is an extra: if it fails on some device it goes quiet for good, and never stops the game
+    function broke(e) { broken = String(e && e.message || e); try { if (ac) ac.close(); } catch (_) {} ac = dk = null; }
     // play a sound: v louder or softer, r higher or lower, x where on the board (in board units), at seconds from now
     function play(name, o = {}) {
       if (DRY || (external && !trace)) return;
       if (o.x != null) o = { ...o, x: (o.x - CX) / CX * .6 };
       if (trace) { trace.push([clockT, name, o]); return; }
-      if (!ac || ac.state !== 'running' || set.off || !set.s || !bank[name]) return;
+      if (!ac || !dk || ac.state !== 'running' || set.off || !set.s || !bank[name]) return;
       const now = ac.currentTime, due = now + (o.at || 0);
       if (Math.abs(due - (lastAt[name] ?? -9)) < BOOK[name][4] || live > 26) return;
-      lastAt[name] = due; live++; voice(ac, dk, name, o, now).onended = () => { live--; };
+      try { const s = voice(ac, dk, name, o, now); lastAt[name] = due; live++; s.onended = () => { live--; }; } catch (e) { broke(e); }
     }
     // the drone: a low open fifth, breath behind it, and under an overseer a note that does not belong
     function startDrone() {
@@ -3927,11 +3929,10 @@
       dk.sBus.gain.setTargetAtTime(s, t, .02); dk.sWet.gain.setTargetAtTime(s, t, .02); dk.aBus.gain.setTargetAtTime(a, t, .05); dk.aWet.gain.setTargetAtTime(a, t, .05); };
     // browsers let a page sound only after a tap or a key
     function wake() {
-      if (!AC || external || trace) return; prepare();
+      if (!AC || external || trace || broken) return; prepare();
       if (!ac) {
         try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} // on an iPhone: mix with the player's own music, and keep to the silent switch
-        try { ac = new AC({ latencyHint: 'interactive' }); } catch (e) { return; }
-        dk = desk(ac); vols();
+        try { ac = new AC({ latencyHint: 'interactive' }); dk = desk(ac); vols(); } catch (e) { broke(e); return; }
       }
       if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
     }
@@ -3939,7 +3940,10 @@
     document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
     // four times a second: the ambience follows where you are and how near the tribute is to the altar
     function tick(now) {
-      if (!ac || ac.state !== 'running' || now - ticked < 250) return; ticked = now;
+      if (!ac || !dk || ac.state !== 'running' || now - ticked < 250) return; ticked = now;
+      try { ambience(); } catch (e) { broke(e); }
+    }
+    function ambience() {
       if (!drone) { if (!hiss) return; startDrone(); farAt = ac.currentTime + 4; }
       const t = ac.currentTime, rite = state === 'play' || state === 'clear', hf = rite ? Math.min(1, headFrac()) : 0, seen = rite && curOverseer;
       drone.bed.gain.setTargetAtTime(state === 'paused' ? .12 : rite ? .55 + .3 * hf : .38, t, 1.2);
@@ -3949,7 +3953,7 @@
     }
     const save = () => { try { if (store) store.setItem(KEY, JSON.stringify(set)); } catch (e) {} vols(); };
     setTimeout(prepare, 700);
-    return { play, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return ac && ac.state; } };
+    return { play, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed, get rate() { return ac && ac.sampleRate; } };
   })();
   const sfx = SND.play;
   // a combo climbs a scale: one note for each step, up two octaves
