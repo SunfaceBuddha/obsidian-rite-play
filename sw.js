@@ -1,6 +1,6 @@
 // Offline support for the hosted build. tools/deploy.sh stamps VERSION on every deploy,
 // so each new build gets a fresh cache and the old one is dropped.
-const VERSION = 'b0dbcdf-202612221315';
+const VERSION = '7cab00c-202612221602';
 const CACHE = 'obsidian-rite-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 

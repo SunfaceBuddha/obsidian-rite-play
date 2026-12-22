@@ -1927,7 +1927,7 @@
     let glass = grp.filter(b => b.kind === 'obsidian').length, vdg = 0;
     for (const [o, side] of nb) {
       if (o.cr & side) continue;
-      o.cr |= side; o.squash = 1; sfx('crack', { x: o.x });
+      o.cr |= side; o.squash = 1; sfx('crack', { x: o.x, r: side === 1 ? 1.12 : 1 });
       if (o.cruc) o.cr = 3; // scorched by a Crucible: one crack shatters it
       else if (has('verdigris')) { o.cr = 3; vdg++; } // the Verdigris: so does any
       rings.push({ x: o.x, y: o.y, t: 0, life: .3, color: '#b9a7d6', r0: 6, r1: 22 });
@@ -1944,7 +1944,7 @@
     // n counts every stone broken; core leaves out the ones an Avalanche dragged along, for the size-based bonuses
     const n = grp.length, core = n - (opts.extra || 0), coreF = core + (has('throne') && !nogrp ? grp.filter(b => b.kind === 'steel').length : 0);
     let shards = 0, mult = opts.bomb ? 2 : Math.max(1, coreF - 2), cash = 0, xmult = 1;
-    const fired = new Set(), notes = [];
+    const fired = new Set(), notes = [], stars = []; // stars: what the special stones in it sound like (SND.brk)
     // this break's flow ledger: Shards (s), added Favor (f), multipliers (x) and Lots (c) by source (see flowBreak)
     const lg = { s: {}, f: {}, x: {}, c: {}, arc: 0, struck: 0 }, cause = burn ? 'burn' : opts.shatter ? 'shatter' : opts.bomb ? 'blast' : flowBy ? (flowBy === 's:flux' ? 'flux' : 'bud') : cascade > 1 ? 'combo' : 'cast';
     const lS = (k, v) => { if (v) lg.s[k] = (lg.s[k] || 0) + v; }, lF = (k, v) => { if (v) lg.f[k] = (lg.f[k] || 0) + v; };
@@ -1953,6 +1953,7 @@
     const echoes = grp.filter(b => b.kind === 'echo').length;
     // the Prospector: a veined stone gives VEIN_X times its Shards, any other VEIN_DULL of them
     const prosp = isOf('prospector'), veins = prosp ? grp.filter(b => b.vein).length : 0;
+    let lucky = false;
     // per-marble effects; Echo marbles make the whole group trigger again
     for (let rep = 0; rep <= echoes; rep++) {
       for (const b of grp) {
@@ -1972,8 +1973,8 @@
         else if (b.kind === 'glass') { xmult *= 1.5; lX(by || 's:glass', 1.5); }
         else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
           const k = has('fourleaf') ? 2 : 1, u = Rk(rk('omen'), 2);
-          if (u[0] < k / 3) { mult += 8; lF(by || 's:lucky', 8); notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
-          if (u[1] < k / 6) { cash += 2; lC(by || 's:lucky', 2); notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
+          if (u[0] < k / 3) { mult += 8; lF(by || 's:lucky', 8); lucky = true; notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
+          if (u[1] < k / 6) { cash += 2; lC(by || 's:lucky', 2); lucky = true; notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
         }
       }
     }
@@ -2026,7 +2027,7 @@
     // Embers, Bombs and buds this break sets off, dealt with once it is scored (setOff)
     const trig = [], near = (a, b) => a && b && Math.abs(b.pos - a.pos) <= D + 2;
     const gapL = near(balls[lo - 1], grp[0]) ? balls[lo - 1] : null, gapR = near(grp[n - 1], balls[lo]) ? balls[lo] : null;
-    let struck = 0, chained = 0; // stones the arcs destroyed; Charged stones among them, each discharging in turn
+    let struck = 0, chained = 0; const hitX = []; // stones the arcs destroyed; Charged stones among them, each discharging in turn
     if (arcs.length && !nogrp) {
       // Chain lightning (191226-04): each arc strikes a stone of the break's mineral, a Charged one if there is any, and a
       // Charged stone struck sends out its own arcs. Which plain stone is struck is chance: a preview takes the first
@@ -2042,7 +2043,7 @@
         if (DRY) { gone.add(b); continue; }
         bolts.push({ x1: a.from.x, y1: a.from.y, x2: b.x, y2: b.y, t: 0, life: .35 + .05 * Math.min(6, chained), seed: Math.random() * 1000 });
         popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
-        burst(b.x, b.y, '#fff36b', 10); sfx('arc', { x: b.x, at: Math.min(.5, struck * .045), v: .8 });
+        burst(b.x, b.y, '#fff36b', 10); hitX.push(b.x);
         // lightning lights an Ember and sets off a Bomb it strikes
         if ((b.kind === 'ember' || b.kind === 'primed') && !b.fired) {
           b.fired = true;
@@ -2073,14 +2074,14 @@
       for (const [side, nb] of [[-1, gapL], [1, gapR]]) fromGap(nb, side, deep, (b, d) => { if (!sprayable(b)) return; b.color = bleeder.color; b.spray = d >= SPRAY_REACH ? 'i:sluice' : 's:painter'; k++;
         if (!DRY && has('wellhead')) { wells = wells.filter(w => w.side !== side || w.src !== bleeder); wells.push({ tip: b, side, col: bleeder.color, src: bleeder }); } // the Wellhead spreads it on
         if (!DRY) rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: COLORS[bleeder.color].light, r0: 5, r1: 18 }); });
-      if (k) { notes.push(['SPRAY · ' + k, '#b08cff']); sfx('wet', { x: bleeder.x }); if (deep > SPRAY_REACH) fired.add('sluice'); if (!DRY) burst(bleeder.x, bleeder.y, COLORS[bleeder.color].fill, 14); }
+      if (k) { notes.push(['SPRAY · ' + k, '#b08cff']); stars.push(['bleed']); if (deep > SPRAY_REACH) fired.add('sluice'); if (!DRY) burst(bleeder.x, bleeder.y, COLORS[bleeder.color].fill, 14); }
     }
     // Change (wave 2): a Flux stone turns the stones on each side of the gap a random mineral, one for each side; a group that makes breaks at once
     if (!DRY && grp.some(b => b.kind === 'flux')) { // chance is not foretold
       let k = 0;
       for (const [side, nb] of [[-1, gapL], [1, gapR]]) { const c = rand(chainColors, rk('flux')); fromGap(nb, side, FLUX_REACH, b => { if (!sprayable(b)) return; b.color = c; b.flux = true; k++;
         trig.push({ kind: 'flux', self: b, by: 's:flux' }); rings.push({ x: b.x, y: b.y, t: 0, life: .4, color: '#d8c8ff', r0: 5, r1: 20 }); }); }
-      if (k) { notes.push(['FLUX · ' + k, '#d8c8ff']); sfx('wet', { r: 1.35 }); }
+      if (k) { notes.push(['FLUX · ' + k, '#d8c8ff']); stars.push(['flux']); }
     }
     // Spore (wave 1): the stones on each side of the gap each bud a raw stone of their own mineral into it
     if (grp.some(b => b.kind === 'spore' || (b.bud && has('hive')))) { // (the Hive: a bud buds as a Spore does)
@@ -2095,7 +2096,7 @@
         trig.push({ kind: 'bud', self: bud, by: 's:spore' });
         if (!DRY) { buds++; stats.buds = (stats.buds || 0) + 1; rings.push({ x: bx, y: by, t: 0, life: .4, color: '#c8f2a0', r0: 6, r1: 22 }); }
       }
-      if (k) { notes.push(['SPORE · ' + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']); sfx('bud', { x: grp[0].x }); }
+      if (k) { notes.push(['SPORE · ' + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']); stars.push(['spore'], ['bud', k, { at: .2 }]); }
     }
     if (has('pockets')) { const v = bag.length * (cov('metal') ? 2 : 1); shards += v; lS('i:pockets', v); fired.add('pockets'); }
     // the Anvil: +ANVIL_SHARDS Shards on every break for each Dense stone you hold
@@ -2244,12 +2245,18 @@
     }
     rings.push({ x: mid.x, y: mid.y, t: 0, life: .45, color: 'rgba(255,255,255,.8)', r0: 10, r1: 30 + n * 8 });
     const big = Math.log10(Math.max(10, gain));
-    // what the break sounds like: how it broke and how many, then a note that climbs with the combo, and a bowl for a great one
-    sfx(burn ? 'fire' : opts.shatter ? 'shatter' : opts.bomb ? 'blast' : n + struck >= 8 ? 'crush3' : n + struck >= 5 ? 'crush2' : 'crush', { x: mid.x, v: burn ? .6 : 1, r: 1 - Math.min(.12, (n - 3) * .012) });
-    if (glass) sfx('shatter', { x: mid.x, v: .8 });
-    if (eaten) sfx('devour', { x: mid.x });
-    if (rejected) sfx('refuse');
-    else { if (cascade > 1 && !burn) sfx('key', { r: comboKey(cascade - 2), at: .03, v: Math.min(1.3, .85 + cascade * .06) }); if (gain >= target * .4) sfx('gong', { at: .05 }); }
+    // what the break sounds like: how it broke and how many, what its special stones did, and how far the combo has come
+    if (glass) stars.unshift(['obsidian']);
+    if (eaten) stars.unshift(['devour', Math.min(3, eaten)]);
+    for (const k in BREAK_SND) { const c = grp.filter(b => b.kind === k).length; if (c) stars.push([BREAK_SND[k], c]); }
+    const laps = Math.max(0, ...grp.map(b => b.kind === 'lance' && b.laps || 0)), thawed = opts.shatter ? 0 : grp.filter(b => b.frozen != null).length;
+    if (laps) stars.push(['lance', laps]);
+    if (seeds) stars.push(['geode']); if (back) stars.push(['whirl']); if (midas) stars.push(['anoint']);
+    if (lucky) stars.push(['fortune', 1, { at: .2 }]); if (shattered) stars.push(['shatter']);
+    if (thawed) stars.push(['thaw', thawed]); if (etched.length) stars.push(['acid']);
+    if (touched.some(g => g.key === 'kiln' || g.key === 'forge')) stars.push(['boon']);
+    SND.brk({ how: burn ? 'burn' : opts.shatter ? 'shatter' : opts.bomb ? 'blast' : 'crush', n: n + struck, step: cascade, great: gain >= target * .4, refused: !!rejected, x: mid.x, stars, heat: opts.walk, hits: hitX, chained });
+    if (!burn && !rejected) { chainN = cascade; chainT = 0; }
     shake = Math.min(14, shake + 1.5 + big * 1.6 + (cascade - 1) * 1.5);
     if (gain >= 250 || cascade >= 2) hitStop = Math.max(hitStop, Math.min(.12, .04 + cascade * .02));
     if (cascade >= 3) flash = Math.max(flash, .25);
@@ -2279,6 +2286,9 @@
     if (score >= target && state === 'play') startClear();
     setOff(trig);
   }
+  // what a special stone sounds like in every break it is in; those that sound only when something happens are in pop
+  const BREAK_SND = { gilded: 'votive', steel: 'dense', glass: 'brittle', lucky: 'omen', echo: 'resound', heartstone: 'heart', tendon: 'tendon', anchor: 'ballast' };
+  let chainN = 0, chainT = 0; // the combo under way, for the chord that answers it once it is over (sound only)
   // a Charged stone's arcs: ARCS, 2 more with the Storm Rod, one more under Electricity's Covenant; which source each is credited to
   const arcN = () => ARCS + (has('conductor') ? 2 : 0) + (cov('elec') ? 1 : 0);
   const arcSrcOf = z => z > ARCS + (cov('elec') ? 1 : 0) ? 'i:conductor' : z > ARCS ? 'v:elec' : 's:shock';
@@ -2337,13 +2347,14 @@
   // On each heartbeat every fire takes a step each way: it burns a stone of its mineral, lights an Ember, or passes over.
   function stepFires() {
     for (const f of fires.slice()) {
+      f.walk = (f.walk || 0) + 1; // how far it has walked: its crackle climbs
       for (const side of [f.L, f.R]) {
         const b = side.shift(); if (!b) continue;
         b.onFire = Math.max(0, (b.onFire || 1) - 1);
         const i = balls.indexOf(b); if (i < 0 || b.pos < 0) continue;
         burst(b.x, b.y, '#ff9a3c', 6);
-        if (b.kind === 'ember' && !b.fired) { flowTrig('burn>burn', 1, 0); pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color, by: 'burn' }); } // it burns, and its fire starts
-        else if ((b.color === f.col || (has('pyreheart') && b.color != null)) && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col, by: f.by }); }
+        if (b.kind === 'ember' && !b.fired) { flowTrig('burn>burn', 1, 0); pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color, by: 'burn', walk: f.walk }); } // it burns, and its fire starts
+        else if ((b.color === f.col || (has('pyreheart') && b.color != null)) && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col, by: f.by, walk: f.walk }); }
       }
       if (!f.L.length && !f.R.length) fires.splice(fires.indexOf(f), 1);
     }
@@ -2371,7 +2382,7 @@
     for (let i = 0; i < balls.length; i++) { const b = balls[i];
       if (b.kind !== 'rime' || b.pos < 0 || (b.froze || 0) >= RIME_MAX) continue;
       const t = nearest(i, 1, t => t.frozen == null && t.kind !== 'obsidian' && t.kind !== 'rime'); if (!t) continue;
-      t.frozen = RIME0; b.froze = (b.froze || 0) + 1; sfx('crack', { x: t.x, r: 1.5, v: .5 }); rings.push({ x: t.x, y: t.y, t: 0, life: .4, color: '#e8f6ff', r0: 5, r1: 18 });
+      t.frozen = RIME0; b.froze = (b.froze || 0) + 1; sfx('freeze', { x: t.x }); rings.push({ x: t.x, y: t.y, t: 0, life: .4, color: '#e8f6ff', r0: 5, r1: 18 });
     }
     // Corrosion: each Acid stone etches the nearest stone around it, and with Aqua Regia that stone the next one beyond
     for (let i = 0; i < balls.length; i++) { const b = balls[i];
@@ -2405,7 +2416,7 @@
     if (!frenzy && (pulse >= PULSE_MAX || (has('secondheart') && beatN % 10 === 0))) {
       frenzy = FRENZY_BEATS * (has('adrenal') ? 2 : 1) * (cov('heart') ? 2 : 1); pulse = 0;
       stats.frenzies = (stats.frenzies || 0) + 1;
-      label(CX, CY - 70, 'FRENZY', '#ff6b8a', 18, 1.2, true); sfx('power', { r: 1.25 });
+      label(CX, CY - 70, 'FRENZY', '#ff6b8a', 18, 1.2, true); sfx('frenzy');
       rings.push({ x: CX, y: CY, t: 0, life: .5, color: '#ff6b8a', r0: 40, r1: 90 });
     }
   }
@@ -2744,16 +2755,16 @@
     if (state !== 'play' || cool > 0 || shots.length >= 2) return;
     if (!queue.length) return;
     if (law('unbinder')) { awake = wake(); renderCharms(); }
-    const it = resolveMirror(queue.shift());
+    const top = queue.shift(), it = resolveMirror(top);
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
     if (isWheel()) shot.turn = turnId;
     const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     if (burnEvery && ++castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
     shots.push(shot);
-    cascade = 0; toll = 0; seamLeft = 1; castFresh = true;
+    cascade = 0; toll = 0; seamLeft = 1; castFresh = true; chainN = 0;
     cool = .16;
-    rigFireFx(); { const [snd, r] = CAST_SND[shooter.id] || CAST_SND.pit; sfx(snd, { r }); }
+    rigFireFx(); { const [snd, r] = CAST_SND[shooter.id] || CAST_SND.pit; sfx(snd, { r }); if (top.kind === 'mirror') sfx('mirror', { at: .03 }); }
     if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
     fillQueue();
   }
@@ -2898,7 +2909,7 @@
         if (o.pos < 0 || o.kind === 'obsidian' || o.latch || !(dir > 0 ? touching(k, j) : touching(j, k))) continue;
         balls.splice(j, 1); ate++;
         popFx.push({ x: o.x, y: o.y, color: o.color, kind: o.kind, t: 0, life: .2 });
-        burst(o.x, o.y, '#8a4a44', 8); b.squash = 1; sfx('devour', { x: o.x, v: .7 });
+        burst(o.x, o.y, '#8a4a44', 8); b.squash = 1; sfx('bite', { x: o.x });
         if (!both) { b.latch--; break; }
       }
     }
@@ -2945,6 +2956,8 @@
     if (!DRY) flash = Math.max(flash, .3);
     pop(lo, hi, { bomb: true, by: 's:bomb' });
   }
+  // what a special stone sounds like as it lands: [sound, loudness, only if it stays in the tribute]
+  const LAND_SND = { prism: ['prism', 1], twin: ['twin', 1], chameleon: ['shift', 1], hollow: ['hollow', 1], anchor: ['ballast', .8, 1], steel: ['dense', .4, 1], shock: ['arc', .65, 1], ember: ['burn', .6, 1], primed: ['arm', 1, 1], acid: ['fizz', .8, 1], rime: ['freeze', .7, 1], maw: ['bite', .9, 1], spore: ['bud', .7, 1] };
   // A cast stone joins the tribute beside the stone it hit (shared by real casts and the combo preview).
   function land(it, j, after, x, y, laps, plunge) {
     const hb = balls[j];
@@ -2973,7 +2986,9 @@
       k = balls.indexOf(me); if (k < 0) return true;
     }
     rings.push({ x, y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 }); sfx('land', { x });
-    return checkMatch(k);
+    const broke = checkMatch(k), ls = LAND_SND[it.kind];
+    if (ls && !(broke && ls[2])) sfx(ls[0], { x, v: ls[1], at: .02 });
+    return broke;
   }
 
   // ---------- Save and load ----------
@@ -3130,7 +3145,7 @@
     target = quotaFor(round); curOverseer = overseerFor(round);
     awake = wake();
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
-    freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; drawCount = 0; cool = 0;
+    freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; chainN = 0; drawCount = 0; cool = 0;
     flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = []; lastCol = null;
     wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar'; castN = 0; beatN = 0; wells = []; pulse = 0; frenzy = 0; beatBroke = false; idleBeats = 0; steps = 0; stepBonus = 0;
     chainColors = [0, 1, 2, 3];
@@ -3777,6 +3792,13 @@
       IRON = [[1, .8, .32], [1.59, .7, .26], [2.14, .5, .2], [2.92, .5, .14], [4.1, .3, .08]], ICE = [[1, 1, .3], [2.41, .7, .2], [3.93, .5, .12]],
       BOWL = [[1, 1, 1], [1.004, .6, .9], [2.71, .5, .55], [5.15, .22, .25], [8.43, .08, .1]], KEYS = [[1, 1, .8], [2.0, .25, .5], [3.98, .3, .16], [9.2, .12, .04]];
     const ring = (c, o, t, body, f, g, len = 1) => body.forEach(([k, l, d]) => { if (f * k < 16000) tone(c, o, t, { a: .0012, d: d * len, g: g * l, f: [f * k, f * k * .997] }); });
+    // a bell's partials, with the low third that makes one sound grave; a hall of glass; a skin drum
+    const BELL = [[.5, .45, 1.2], [1, .9, 1], [1.19, .5, .75], [1.5, .22, .5], [2, 1, .6], [2.66, .34, .32], [4.07, .24, .16]], GLASS = [[1, 1, .42], [1.006, .6, .4], [2.32, .6, .24], [4.25, .4, .12], [6.63, .2, .06]];
+    const skin = (c, o, t, f, g) => { thud(c, o, t, f * 1.9, f * .8, .16, g); tone(c, warm(c, o, 2.5), t, { d: .13, g: g * .9, w: 'triangle', f: [f * 5.6, f * 4.4] }); tone(c, o, t, { d: .07, g: g * .7, w: 'triangle', f: [f * 9.1, f * 7.2] }); air(c, o, t, { d: .02, g: g * 2.2, f: [1900], q: .7 }); };
+    // a plucked string of gut: a burst of noise sent round and round a loop as long as the note, and bent by `bend`
+    const gut = (c, o, t, f, d, g, bend = [1, 1], dull = .5) => { const n = Math.max(2, SR / f | 0), b = c.createBuffer(1, d * SR | 0, SR), a = b.getChannelData(0), keep = .001 ** (1 / (d * f));
+      for (let i = 0; i < a.length; i++) a[i] = i < n ? Math.random() * 2 - 1 : keep * (a[i - n] * (1 - dull) + a[i - n - (i > n ? 1 : 0)] * dull);
+      const s = c.createBufferSource(), e = c.createGain(); s.buffer = b; glide(s.playbackRate, t, bend, d * .6); env(e.gain, t, .001, d, g); s.connect(e); e.connect(o); s.start(t); s.stop(t + d); };
     // grit: n small grains of breaking stone over `len` seconds, thick at first
     const grit = (c, o, t, n, len, lo, hi, g) => { for (let i = 0; i < n; i++) { const u = Math.random() ** 1.7;
       air(c, o, t + u * len, { a: .001, d: rnd(.012, .05), g: g * (1 - u * .7) * rnd(.5, 1), f: [rnd(lo, hi)], q: rnd(1.5, 5) }); } };
@@ -3809,20 +3831,61 @@
       crush2: [4, .6, .7, .2, .035, (c, o, t) => { grit(c, o, t, 38, .28, 450, 3600, 3.6); air(c, o, t, { d: .1, g: 1.4, f: [1300, 420], q: .7 }); thud(c, o, t, 160, 50, .18, .5); ring(c, o, t, STONE, rnd(380, 500), .5, 1.4); ring(c, o, t + .05, STONE, rnd(560, 800), .4); }],
       crush3: [3, .9, .8, .26, .05, (c, o, t) => { grit(c, o, t, 70, .5, 380, 3400, 3.8); air(c, o, t, { d: .3, g: 1.5, f: [1200, 260], q: .6 }); thud(c, o, t, 145, 40, .3, .55); ring(c, o, t, STONE, rnd(300, 380), .5, 1.8); }],
       tick:   [4, .12, .4, .12, .02, (c, o, t) => { grit(c, o, t, 6, .04, 900, 3600, 2.4); ring(c, o, t, STONE, rnd(760, 1100), .5); }],
-      key:    [1, 1.1, .34, .4, .02, (c, o, t) => { ring(c, o, t, KEYS, 440, .6); air(c, o, t, { d: .012, g: .5, f: [2400] }); }],
-      gong:   [1, 2.6, .5, .5, .3, (c, o, t) => { ring(c, o, t, BOWL, 147, .5, 1.8); ring(c, o, t, BOWL, 220, .4, 1.6); thud(c, o, t, 100, 50, .3, .35); }],
-      crack:  [3, .3, .4, .2, .05, (c, o, t) => { ring(c, o, t, ICE, rnd(1300, 1700), .3, .4); air(c, o, t, { d: .03, g: .8, type: 'highpass', f: [2400] }); air(c, o, t + .03, { d: .05, g: .4, type: 'highpass', f: [3000] }); }],
-      shatter: [3, .7, .46, .35, .05, (c, o, t) => { air(c, o, t, { d: .07, g: .7, type: 'highpass', f: [2600] }); for (let i = 0; i < 9; i++) ring(c, o, t + Math.random() ** 1.5 * .25, ICE, rnd(1700, 4600), rnd(.1, .3), rnd(.4, .9)); thud(c, o, t, 160, 70, .08, .4); }],
-      arc:    [4, .4, .5, .2, .05, (c, o, t) => { air(c, o, t, { d: .025, g: 1.4, f: [2200], q: .6 }); let z = .01; while (z < .24) { air(c, o, t + z, { a: .001, d: rnd(.008, .03), g: rnd(.8, 2) * (1 - z * 3), f: [rnd(1100, 3600)], q: 1.2 }); z += rnd(.008, .035); }
-        tone(c, o, t, { d: .24, g: .5, w: 'sawtooth', f: [116, 98], lp: [3000, 800] }); }],
-      blast:  [3, 1.1, .85, .3, .06, (c, o, t) => { const w = warm(c, o, 3); tone(c, w, t, { d: .5, g: .5, f: [150, 38] }); air(c, w, t, { d: .45, g: 1.1, type: 'lowpass', f: [3600, 700, 220] }); air(c, o, t, { d: .09, g: 1.6, f: [1500, 600], q: .6 }); grit(c, o, t + .05, 34, .6, 400, 2800, 2.4); }],
-      fire:   [3, .9, .36, .22, .08, (c, o, t) => { air(c, o, t, { a: .07, d: .6, g: .7, f: [320, 1300, 420], q: .7 }); for (let i = 0; i < 12; i++) air(c, o, t + rnd(.05, .6), { a: .001, d: rnd(.004, .014), g: rnd(.2, .7), f: [rnd(1400, 5000)], q: 2 }); }],
-      stasis: [1, 1.5, .4, .5, .2, (c, o, t) => { air(c, o, t, { a: .02, d: .7, g: .3, type: 'highpass', f: [5200, 2600] }); for (let i = 0; i < 7; i++) ring(c, o, t + i * .035, ICE, 1100 + i * 310, .16, 2.4); thud(c, o, t, 120, 50, .25, .4); }],
-      ebb:    [1, 1.3, .5, .35, .2, (c, o, t) => { air(c, o, t, { a: .75, d: .2, g: 1.8, f: [320, 800, 2200], q: 1.4 }); tone(c, warm(c, o, 2.5), t, { a: .7, d: .25, g: .2, f: [70, 110, 190] }); }],
-      wet:    [4, .35, .36, .14, .05, (c, o, t) => { wet(c, o, t, .2, .8); tone(c, o, t, { d: .09, g: .35, f: [330, 130] }); }],
-      bud:    [3, .25, .38, .14, .04, (c, o, t) => { tone(c, o, t, { a: .004, d: .08, g: .6, f: [320, 880] }); wet(c, o, t + .01, .09, .9, 600, 1900); }],
-      devour: [3, .5, .52, .14, .06, (c, o, t) => { wet(c, o, t, .3, 1.6, 300, 1300); grit(c, o, t + .03, 14, .2, 700, 2600, 3); thud(c, o, t, 140, 64, .12, .25); }],
-      fizz:   [2, .45, .16, .1, .1, (c, o, t) => { for (let i = 0; i < 26; i++) air(c, o, t + rnd(0, .32), { a: .002, d: rnd(.01, .03), g: rnd(.2, .7), type: 'highpass', f: [rnd(3800, 7600)] }); }],
+      // combos: a drum and a struck key a step higher each time, a voice from the third step on; `pull` swells into the
+      // moment a gap closes; the end of a combo is answered by a chord on the drone's own note, longer the longer it ran
+      key:    [1, 1.3, .44, .4, .02, (c, o, t) => { ring(c, o, t, KEYS, 440, .55, 1.1); ring(c, o, t, KEYS, 220, .3, .8); ring(c, o, t + .012, GLASS, 880, .12, 1.3); air(c, o, t, { d: .014, g: .7, f: [2600] }); }],
+      drum:   [3, .4, .58, .22, .02, (c, o, t) => skin(c, o, t, rnd(76, 82), .6)],
+      ah:     [1, 1, .36, .5, .02, (c, o, t) => { choir(c, o, t, [220, 440], .05, .6, .8, [[620, 5], [1080, 7], [2600, 9]]); }],
+      pull:   [2, .5, .4, .12, .04, (c, o, t) => { air(c, o, t, { a: .46, d: .03, g: 1.5, f: [420, 900, 2600], q: 1.6 }); tone(c, warm(c, o, 2), t, { a: .46, d: .03, g: .22, w: 'triangle', f: [150, 210, 390] }); grit(c, o, t + .1, 8, .34, 700, 1500, .5); }],
+      amen:   [1, 1.9, .38, .5, .3, (c, o, t) => { [293.7, 440].forEach((f, i) => ring(c, o, t + i * .05, BOWL, f, .4, 1.2)); choir(c, o, t, [293.7, 440], .06, .9, .5); }],
+      amen2:  [1, 2.8, .46, .55, .3, (c, o, t) => { [146.8, 293.7, 440, 587.3].forEach((f, i) => ring(c, o, t + i * .045, i ? BOWL : BELL, f, .4, 1.4)); choir(c, o, t, [146.8, 220, 293.7, 349.2, 440], .08, 1.7, 1); skin(c, o, t, 62, .5); }],
+      amen3:  [1, 4.2, .95, .6, .3, (c, o, t) => { ring(c, o, t, BELL, 146.8, .5, 2.6); [293.7, 440, 587.3, 698.5].forEach((f, i) => ring(c, o, t + .06 + i * .06, BOWL, f, .34, 1.7)); choir(c, o, t, [73.4, 146.8, 220, 293.7, 349.2, 440, 587.3], .12, 2.8, 1.3); horn(c, o, t, [73.4, 110, 146.8], .06, 1.7, .6, 1500); skin(c, o, t, 56, .7); skin(c, o, t + .2, 52, .4); air(c, o, t, { a: .02, d: 1.2, g: .35, type: 'highpass', f: [6000, 2500] }); }],
+      gong:   [1, 3, .72, .5, .3, (c, o, t) => { ring(c, o, t, BOWL, 147, .5, 2); ring(c, o, t, BOWL, 220, .4, 1.8); ring(c, o, t, BELL, 293.7, .25, 1.3); thud(c, o, t, 110, 46, .4, .4); air(c, o, t, { a: .003, d: .5, g: .5, f: [3200, 900], q: .6 }); }],
+      pay:    [2, .7, .5, .24, .03, (c, o, t) => { ring(c, o, t, STONE, 420, .7, 1.8); ring(c, o, t + .004, IRON, 880, .22, .6); thud(c, o, t, 170, 74, .1, .4); ring(c, o, t + .012, BOWL, 587.3, .16, .5); }],
+      // ---- the special stones: what each does, over the crush of the break it is in. Nearly all sit above a phone's reach (350 Hz)
+      votive: [2, 1.3, .42, .45, .03, (c, o, t) => { ring(c, o, t, BELL, 587.3, .5); air(c, o, t, { d: .01, g: .9, f: [3600] }); }],
+      dense:  [2, .8, .9, .28, .03, (c, o, t) => { ring(c, o, t, IRON, rnd(505, 530), .6, 1.3); ring(c, o, t, IRON, rnd(1240, 1300), .45, .9); air(c, o, t, { d: .012, g: 1.6, f: [3000] }); thud(c, o, t, 190, 70, .12, .5); ring(c, o, t + .11, IRON, 523, .16, .7); }],
+      brittle: [3, .8, .62, .35, .04, (c, o, t) => { air(c, o, t, { d: .03, g: .9, type: 'highpass', f: [3400] }); ring(c, o, t, GLASS, rnd(1500, 1640), .5, .9); for (let i = 0; i < 9; i++) ring(c, o, t + .02 + Math.random() ** 1.4 * .22, GLASS, rnd(2200, 5200), rnd(.08, .24), rnd(.2, .5)); }],
+      bleed:  [3, .75, .6, .18, .05, (c, o, t) => { [0, .13, .25].forEach((z, i) => { const g = 1 - i * .27; air(c, o, t + z, { a: .02, d: .11, g: 1.9 * g, f: [700, 2100 - i * 300, 900], q: 1.1 }); tone(c, o, t + z, { a: .006, d: .1, g: .5 * g, f: [420 - i * 60, 190] }); }); wet(c, o, t, .5, 1.5, 500, 2300); for (let i = 0; i < 4; i++) tone(c, o, t + .38 + i * rnd(.05, .08), { d: .035, g: .4, f: [rnd(700, 1000), rnd(1300, 1900)] }); }],
+      omen:   [3, .5, .5, .24, .05, (c, o, t) => { let z = 0; for (let i = 0; i < 9; i++) { ring(c, o, t + z, BONE, rnd(900, 1700), rnd(.35, .6), .6); air(c, o, t + z, { d: .006, g: .6, f: [3400] }); z += .055 - i * .0035; } }],
+      fortune: [1, 1.8, .42, .5, .1, (c, o, t) => { [440, 587.3, 880].forEach((f, i) => ring(c, o, t + i * .085, BELL, f, .4, .9)); choir(c, o, t + .1, [440, 587.3], .12, .9, .5, [[700, 5], [1200, 7], [2700, 9]]); }],
+      resound: [1, 1.7, .47, .5, .1, (c, o, t) => { for (const [z, g] of [[0, .5], [.17, .4]]) { ring(c, o, t + z, BOWL, 392, g, 1.1); ring(c, o, t + z, BOWL, 395.5, g * .8, 1.1); ring(c, o, t + z, GLASS, 1174.7, g * .3, 1.3); air(c, o, t + z, { d: .02, g: g, f: [2400] }); } }],
+      geode:  [2, 1.3, .35, .4, .1, (c, o, t) => { ring(c, o, t, STONE, 460, .8, 1.6); grit(c, o, t, 10, .08, 1200, 4000, 2.2); [1174.7, 1396.9, 1760, 2093, 2349.3].forEach((f, i) => ring(c, o, t + .08 + i * .055, GLASS, f, .3 - i * .025, 1.2)); }],
+      arc:    [4, .4, .66, .22, .025, (c, o, t) => { air(c, o, t, { a: .0008, d: .02, g: 2.6, f: [2600], q: .5 }); let z = .012; while (z < .24) { air(c, o, t + z, { a: .0008, d: rnd(.006, .022), g: rnd(1, 2.6) * (1 - z * 3), f: [rnd(1300, 5200)], q: 1.1 }); z += rnd(.006, .026); }
+        tone(c, warm(c, o, 3), t, { d: .2, g: .5, w: 'sawtooth', f: [232, 196], lp: [5200, 900] }); tone(c, o, t, { d: .07, g: .5, w: 'square', f: [2600, 520], lp: [6000, 1200] }); }],
+      thunder: [2, 1.7, .8, .4, .2, (c, o, t) => { const w = warm(c, o, 3); air(c, o, t, { a: .001, d: .09, g: 2, f: [2400, 800], q: .5 }); air(c, w, t, { a: .01, d: 1.1, g: 1, type: 'lowpass', f: [2600, 700, 900, 300] }); tone(c, w, t, { d: .8, g: .4, f: [130, 41] }); for (let i = 0; i < 8; i++) air(c, o, t + rnd(.05, .6), { a: .001, d: rnd(.01, .03), g: rnd(.4, 1.2), f: [rnd(1500, 4500)], q: 1.2 }); }],
+      anoint: [1, 1.5, .33, .5, .1, (c, o, t) => { choir(c, o, t, [293.7, 440, 587.3], .16, .8, .8, [[720, 5], [1150, 6], [2800, 9]]); [880, 1174.7, 1396.9, 1760].forEach((f, i) => ring(c, o, t + .05 + i * .07, BELL, f / 2, .3, .6)); wet(c, o, t, .2, .5, 700, 1800); }],
+      ballast: [2, .9, .92, .24, .1, (c, o, t) => { thud(c, o, t, 210, 44, .32, .6); tone(c, warm(c, o, 3), t, { d: .16, g: .5, f: [420, 210] }); ring(c, o, t, STONE, 300, .7, 2.4); for (let i = 0; i < 6; i++) ring(c, o, t + .05 + i * rnd(.045, .06), IRON, rnd(620, 900), .22 - i * .025, .3); air(c, o, t, { d: .02, g: 1, f: [1800] }); }],
+      lance:  [2, .6, .56, .3, .03, (c, o, t) => { air(c, o, t, { a: .004, d: .16, g: 1.2, f: [2400, 6800], q: 1.4 }); ring(c, o, t, IRON, 1174.7, .5, 1.1); ring(c, o, t, IRON, 1760, .25, .8); air(c, o, t, { d: .008, g: 1.4, f: [4200] }); }],
+      whirl:  [2, .9, .85, .24, .1, (c, o, t) => { let z = 0; for (let i = 0; i < 7; i++) { const u = i / 6; air(c, o, t + z, { a: .03, d: .05, g: 1 + u, f: [600 + 500 * u, 1500 + 1100 * u, 700 + 600 * u], q: 1.6 }); z += .1 - .05 * u; } ring(c, o, t + z + .02, BONE, 620, .9, 1.2); air(c, o, t + z + .02, { d: .01, g: 1.2, f: [2600] }); }],
+      fire:   [3, 1.1, .62, .24, .08, (c, o, t) => { const w = warm(c, o, 2.5); air(c, w, t, { a: .05, d: .42, g: 1.5, type: 'lowpass', f: [500, 3400, 700] }); tone(c, w, t, { a: .03, d: .3, g: .4, f: [80, 150, 52] }); air(c, o, t, { a: .09, d: .7, g: .8, f: [700, 1900, 700], q: .7 }); for (let i = 0; i < 26; i++) air(c, o, t + .04 + Math.random() ** 1.4 * .8, { a: .0008, d: rnd(.003, .014), g: rnd(.5, 1.8), f: [rnd(1500, 5600)], q: 1.6 }); }],
+      burn:   [3, .5, .56, .2, .03, (c, o, t) => { air(c, o, t, { a: .025, d: .26, g: 1.4, f: [600, 2300, 800], q: .8 }); tone(c, warm(c, o, 2.5), t, { a: .01, d: .12, g: .35, f: [260, 130] }); for (let i = 0; i < 12; i++) air(c, o, t + rnd(0, .32), { a: .0008, d: rnd(.003, .012), g: rnd(.5, 1.8), f: [rnd(1600, 5600)], q: 1.8 }); }],
+      blast:  [3, 1.5, .95, .34, .05, (c, o, t) => { const w = warm(c, o, 3.5); air(c, o, t, { a: .0008, d: .03, g: 2.6, f: [2800, 1200], q: .5 }); tone(c, w, t, { d: .6, g: .55, f: [190, 34] }); air(c, w, t, { d: .55, g: 1.4, type: 'lowpass', f: [5200, 1100, 240] }); air(c, o, t, { d: .14, g: 2, f: [1500, 500], q: .6 }); grit(c, o, t + .06, 46, .9, 500, 3200, 2.6); }],
+      arm:    [2, .3, .5, .16, .05, (c, o, t) => { ring(c, o, t, IRON, 760, .5, .35); ring(c, o, t + .07, IRON, 1010, .5, .4); air(c, o, t, { d: .008, g: 1, f: [3200] }); air(c, o, t + .07, { d: .008, g: 1, f: [3200] }); }],
+      spore:  [2, .7, .46, .22, .05, (c, o, t) => { air(c, o, t, { a: .02, d: .17, g: 1.5, f: [1000, 2700, 900], q: .9 }); [0, 1, 2, 3].forEach(i => { const z = .1 + i * .075; tone(c, o, t + z, { a: .003, d: .06, g: .7, f: [380 + i * 90, 980 + i * 170] }); air(c, o, t + z + .05, { d: .008, g: .9, f: [2600] }); }); wet(c, o, t + .1, .3, .8, 700, 2100); }],
+      bud:    [3, .3, .42, .16, .04, (c, o, t) => { tone(c, o, t, { a: .004, d: .08, g: .7, f: [380, 1080] }); air(c, o, t + .06, { d: .008, g: 1, f: [2700] }); wet(c, o, t + .01, .1, .9, 700, 2100); }],
+      freeze: [3, .7, .25, .32, .05, (c, o, t) => { for (let i = 0; i < 16; i++) { const u = i / 16; ring(c, o, t + u * .34 + rnd(0, .015), ICE, 1500 + 2600 * u + rnd(-200, 200), .12 + .2 * u, .16); } air(c, o, t, { a: .2, d: .16, g: .8, type: 'highpass', f: [2600, 5200] }); ring(c, o, t + .36, GLASS, 2349.3, .35, .7); }],
+      thaw:   [2, .8, .5, .34, .04, (c, o, t) => { air(c, o, t, { d: .04, g: 1.1, type: 'highpass', f: [2600] }); ring(c, o, t, ICE, 880, .4, .7); [1760, 2349.3, 2793.8].forEach((f, i) => ring(c, o, t + .03 + i * .04, GLASS, f, .26, .8)); }],
+      crack:  [3, .4, .6, .24, .05, (c, o, t) => { air(c, o, t, { a: .0008, d: .02, g: 1.8, f: [3000], q: .6 }); ring(c, o, t, GLASS, rnd(980, 1150), .5, .5); for (let i = 0; i < 5; i++) air(c, o, t + .02 + i * rnd(.012, .03), { a: .0008, d: .008, g: 1.1 - i * .15, f: [rnd(3000, 6000)], q: 1.4 }); }],
+      shatter: [3, 1.2, .65, .38, .05, (c, o, t) => { air(c, o, t, { a: .0008, d: .1, g: 1.7, type: 'highpass', f: [2200] }); thud(c, o, t, 220, 66, .14, .5); for (let i = 0; i < 22; i++) ring(c, o, t + Math.random() ** 1.7 * .5, Math.random() < .5 ? ICE : GLASS, rnd(1300, 5200), rnd(.1, .34), rnd(.3, .8)); ring(c, o, t, ICE, 660, .4, 1.4); }],
+      obsidian: [2, 1.8, 1.05, .42, .1, (c, o, t) => { air(c, o, t, { a: .0008, d: .06, g: 2, f: [2600, 1400], q: .5 }); thud(c, o, t, 170, 48, .3, .55); [587.3, 622.3, 1174.7, 1661].forEach((f, i) => ring(c, o, t, GLASS, f, .4 - i * .05, 2)); for (let i = 0; i < 20; i++) ring(c, o, t + .03 + Math.random() ** 1.5 * .6, GLASS, rnd(1100, 4200), rnd(.08, .28), rnd(.3, .7)); ring(c, o, t, BELL, 146.8, .5, 1.2); }],
+      heart:  [2, .9, .8, .24, .1, (c, o, t) => { for (const [z, g, k] of [[0, 1, 1], [.17, .8, 1.25]]) { thud(c, o, t + z, 120 * k, 46 * k, .2, .7 * g); tone(c, warm(c, o, 3.5), t + z, { a: .004, d: .12, g: .8 * g, f: [430 * k, 190 * k] }); air(c, o, t + z, { a: .003, d: .06, g: 1.5 * g, f: [900 * k, 380 * k], q: .9 }); } tone(c, warm(c, o, 2), t + .16, { a: .2, d: .25, g: .16, w: 'triangle', f: [220, 293.7, 330] }); }],
+      frenzy: [1, 2.6, .62, .4, .5, (c, o, t) => { let z = 0; for (let i = 0; i < 9; i++) { skin(c, o, t + z, 70 + i * 6, .4 + i * .05); z += .19 - i * .014; } horn(c, o, t + .5, [146.8, 220, 293.7], .6, .9, .9, 2400); choir(c, o, t + .7, [293.7, 349.2, 440], .5, 1, .9); }],
+      tendon: [2, .9, .78, .24, .1, (c, o, t) => { const w = warm(c, o, 2.5); gut(c, w, t, 146.8, .5, 1, [.7, 1.5], .35); gut(c, w, t, 147.9, .5, .7, [.7, 1.5], .3); air(c, o, t + .13, { a: .0008, d: .014, g: 3, f: [3400], q: .5 }); ring(c, o, t + .14, STONE, 520, .9, 1.7); thud(c, o, t + .14, 190, 60, .16, .6); gut(c, w, t + .14, 220, .55, .8, [1.06, 1], .4); }],
+      flux:   [3, .8, .45, .28, .05, (c, o, t) => { for (const w of ['triangle', 'sawtooth']) tone(c, o, t, { a: .01, d: .5, g: w === 'triangle' ? .7 : .22, w, f: Array.from({ length: 9 }, (_, i) => (i % 2 ? rnd(700, 1500) : rnd(300, 620))), lp: [1400, 4200, 1200] }); wet(c, o, t, .5, 1.3, 600, 2600); ring(c, o, t + .5, GLASS, rnd(980, 1250), .3, .6); }],
+      fizz:   [2, .6, .34, .14, .08, (c, o, t) => { for (let i = 0; i < 40; i++) air(c, o, t + Math.random() ** 1.3 * .45, { a: .002, d: rnd(.008, .026), g: rnd(.3, 1), type: 'highpass', f: [rnd(2600, 7000)] }); air(c, o, t, { a: .05, d: .4, g: .5, f: [2400, 4800, 3000], q: .8 }); tone(c, o, t + .02, { a: .02, d: .1, g: .3, f: [500, 900] }); }],
+      acid:   [2, 1, .47, .24, .1, (c, o, t) => { air(c, o, t, { a: .008, d: .75, g: 1.5, f: [5200, 2600, 1300], q: .7 }); for (let i = 0; i < 40; i++) air(c, o, t + Math.random() * .7, { a: .001, d: rnd(.005, .02), g: rnd(.4, 1.5), f: [rnd(2200, 6500)], q: 1.4 }); for (const f of [622.3, 880]) tone(c, o, t, { a: .01, d: .5, g: .2, w: 'triangle', f: [f, f * .94] }); wet(c, o, t, .3, .9, 500, 1500); }],
+      stasis: [1, 2.6, .5, .55, .2, (c, o, t) => { tone(c, warm(c, o, 3), t, { d: .9, g: .5, f: [330, 41] }); air(c, o, t, { a: .002, d: .5, g: 1.2, f: [6000, 900], q: .7 }); [587.3, 880, 1174.7, 1396.9, 1760].forEach((f, i) => ring(c, o, t + .1 + i * .05, GLASS, f, .3, 2.6)); for (let i = 0; i < 12; i++) ring(c, o, t + .1 + i * .03, ICE, 1800 + i * 240, .1, .2); }],
+      ebb:    [1, 1.9, .68, .4, .2, (c, o, t) => { air(c, o, t, { a: .9, d: .16, g: 2.2, f: [380, 900, 3000], q: 1.2 }); tone(c, warm(c, o, 3), t, { a: .9, d: .14, g: .4, w: 'sawtooth', f: [73.4, 110, 293.7], lp: [500, 2600, 900] }); choir(c, o, t, [146.8, 293.7], .9, .16, .8); skin(c, o, t + 1.02, 60, .8); ring(c, o, t + 1.02, STONE, 330, .7, 2); }],
+      bite:   [3, .5, .36, .12, .05, (c, o, t) => { wet(c, o, t, .24, 1.4, 420, 1500); grit(c, o, t + .03, 12, .16, 700, 2600, 3); thud(c, o, t, 150, 70, .1, .25); }],
+      devour: [3, .75, .78, .16, .05, (c, o, t) => { ring(c, o, t, BONE, 330, .9, .9); air(c, o, t, { a: .0008, d: .025, g: 2.4, f: [2200, 1100], q: .6 }); grit(c, o, t + .03, 22, .2, 800, 3000, 3.4); wet(c, o, t + .04, .34, 1.9, 420, 1700); tone(c, warm(c, o, 3), t + .3, { a: .03, d: .2, g: .6, f: [330, 170, 250, 120] }); }],
+      prism:  [1, 1, .43, .4, .05, (c, o, t) => { [880, 1174.7, 1396.9, 1760].forEach((f, i) => tone(c, o, t + i * .02, { a: .04, d: .4, g: .2, f: [f * .75, f * 1.06, f] })); ring(c, o, t + .1, GLASS, 1760, .35, 1); air(c, o, t, { a: .08, d: .2, g: .5, type: 'highpass', f: [3000, 6500] }); }],
+      twin:   [2, .7, .54, .3, .05, (c, o, t) => { [[0, 587.3], [.1, 880]].forEach(([z, f]) => { ring(c, o, t + z, BONE, f, .8, 1.4); ring(c, o, t + z, GLASS, f * 2, .22, .8); air(c, o, t + z, { d: .01, g: 1.1, f: [2700] }); }); }],
+      shift:  [2, .6, .34, .28, .05, (c, o, t) => { [587.3, 698.5, 523.3, 880].forEach((f, i) => tone(c, o, t + i * .07, { a: .008, d: .11, g: .5, w: 'triangle', f: [f * .94, f] })); ring(c, o, t + .28, GLASS, 1760, .3, .6); wet(c, o, t, .25, .6, 700, 2200); }],
+      mirror: [1, 1.1, .44, .42, .05, (c, o, t) => { air(c, o, t, { a: .32, d: .02, g: .8, type: 'highpass', f: [2600, 6200] }); for (const k of [1, 2.32]) tone(c, o, t, { a: .32, d: .02, g: .4 / k, f: [1174.7 * k, 1174.7 * k] }); ring(c, o, t + .34, GLASS, 1174.7, .5, 1.2); }],
+      phase:  [2, .7, .44, .45, .05, (c, o, t) => { air(c, o, t, { a: .12, d: .34, g: 1.6, f: [900, 3200, 700], q: 2.4 }); choir(c, o, t, [440, 466.2], .12, .34, .7, [[800, 5], [1500, 7], [2900, 9]]); }],
+      hollow: [2, .9, .4, .4, .05, (c, o, t) => { air(c, o, t, { a: .05, d: .5, g: 3, f: [440, 446, 440], q: 24 }); tone(c, o, t, { a: .05, d: .5, g: .4, f: [432, 440, 436] }); tone(c, o, t, { a: .07, d: .4, g: .14, f: [880, 880] }); air(c, o, t, { a: .02, d: .4, g: .3, f: [2200, 1600], q: .8 }); }],
+      boon:   [2, 1, .5, .34, .04, (c, o, t) => { ring(c, o, t, IRON, 440, .35, 1.2); ring(c, o, t + .02, BOWL, 587.3, .4, .7); air(c, o, t, { a: .05, d: .16, g: .7, f: [900, 2800], q: 1.2 }); }],
       miss:   [2, .5, .4, .3, .05, (c, o, t) => { air(c, o, t, { a: .02, d: .24, g: 1.2, f: [1100, 320], q: 1.1 }); ring(c, o, t + .1, BONE, 220, .4, 1.4); }],
       refuse: [1, .7, .5, .2, .1, (c, o, t) => { horn(c, o, t, [138.6, 146.8, 196], .02, .42, .9, 1500); thud(c, o, t, 130, 60, .12, .3); }],
       deny:   [1, .3, .36, .08, .1, (c, o, t) => { ring(c, o, t, BONE, 330, .6); ring(c, o, t + .09, BONE, 277, .6); }],
@@ -3855,6 +3918,13 @@
       stir:   [2, 4, .3, 1, 1, (c, o, t) => { const w = warm(c, o, 3); tone(c, w, t, { a: 1.2, d: 2.2, g: .4, w: 'sawtooth', f: [62, 70, 57], lp: [200, 760, 200] }); air(c, o, t + .3, { a: 1, d: 2, g: 1.2, f: [260, 560, 340, 500, 240], q: 7 }); }],
       drip:   [3, .3, .2, 1, 1, (c, o, t) => tone(c, o, t, { a: .002, d: .05, g: .6, f: [rnd(900, 1300), rnd(1500, 1900)] })],
     };
+    // The mix (22.12.2026; Alex: the special stones' sounds "are either off or muted"). They were quieter than the crush they
+    // play in and began at the same instant, so they were masked. These come a moment after it, and the ordinary sounds step
+    // back under them (duck), which is how most games keep what matters on top.
+    const STAR = new Set('key ah amen amen2 amen3 gong votive dense brittle bleed omen fortune resound geode arc thunder anoint ballast lance whirl fire burn blast spore bud freeze thaw crack shatter obsidian heart frenzy tendon flux fizz acid stasis ebb devour prism twin shift mirror phase hollow boon arm'.split(' '));
+    const LIGHT = { key: .75, ah: .85, bud: .7, freeze: .8, fizz: .8, crack: .7, burn: .7, boon: .7, arm: .7 }; // how far the rest steps back: to .45, or less far for the small ones
+    // a combo climbs a scale: one note for each step, up two octaves
+    const COMBO_KEYS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], comboKey = n => 2 ** (COMBO_KEYS[Math.max(0, Math.min(COMBO_KEYS.length - 1, n))] / 12);
     const FAR = ['voices', 'bowl', 'stir', 'drip', 'drip', 'voices'];
 
     // ---- drawing the book into buffers, one sound at a time
@@ -3889,31 +3959,64 @@
     }
     // the mixing desk, also used by the test that mixes a play-through offline
     function desk(c) {
-      const k = c.createDynamicsCompressor(); k.threshold.value = -16; k.knee.value = 10; k.ratio.value = 5; k.attack.value = .003; k.release.value = .16;
+      const k = c.createDynamicsCompressor(); k.threshold.value = -12; k.knee.value = 10; k.ratio.value = 4.5; k.attack.value = .003; k.release.value = .16;
       const out = c.createGain(); out.gain.value = .82; k.connect(out); out.connect(c.destination);
       const rv = c.createConvolver(); rv.buffer = chamber(c); const rg = c.createGain(); rg.gain.value = .9; rv.connect(rg); rg.connect(k);
-      const g = to => { const x = c.createGain(); x.connect(to); return x; };
-      return { comp: k, sBus: g(k), sWet: g(rv), aBus: g(k), aWet: g(rv) };
+      const g = to => { const x = c.createGain(); x.connect(to); return x; }, sBus = g(k), sWet = g(rv);
+      return { comp: k, sBus, sWet, under: g(sBus), underWet: g(sWet), aBus: g(k), aWet: g(rv) };
     }
-    function voice(c, d, name, { v = 1, r = 1, x = 0, at = 0, far = false }, when) {
+    // the ordinary sounds step back under a star from the moment it starts, and return as it fades
+    function duck(d, t, name) { for (const b of [d.under, d.underWet]) { const p = b.gain; p.cancelScheduledValues(t); p.setTargetAtTime(LIGHT[name] || .45, t, .012); p.setTargetAtTime(1, t + .16, .1); } }
+    function voice(c, d, name, { v = 1, r = 1, x = 0, at = 0, far = false, skip = 0 }, when) {
       const [, , lvl, echo] = BOOK[name], takes = bank[name], s = c.createBufferSource(), g = c.createGain(), w = c.createGain();
-      s.buffer = takes[Math.random() * takes.length | 0]; s.playbackRate.value = r * (name === 'key' ? 1 : rnd(.96, 1.04)); g.gain.value = lvl * v * (far ? .35 : 1); w.gain.value = echo;
+      s.buffer = takes[Math.random() * takes.length | 0]; s.playbackRate.value = r * (TUNED.has(name) ? 1 : rnd(.96, 1.04)); g.gain.value = lvl * v * (far ? .35 : 1); w.gain.value = echo;
       let o = g; if (c.createStereoPanner && x) { o = c.createStereoPanner(); o.pan.value = Math.max(-.7, Math.min(.7, x)); g.connect(o); }
-      s.connect(g); o.connect(far ? d.aBus : d.sBus); o.connect(w); w.connect(far ? d.aWet : d.sWet); s.start(when + at); return s;
+      const star = STAR.has(name); s.connect(g); o.connect(far ? d.aBus : star ? d.sBus : d.under); o.connect(w); w.connect(far ? d.aWet : star ? d.sWet : d.underWet); s.start(when + at, skip); return s;
     }
+    const TUNED = new Set('key ah amen amen2 amen3 gong votive fortune resound geode anoint prism twin shift mirror boon'.split(' ')); // these are in key with the drone, so they never drift
     let dk = null, broken = null;
     // sound is an extra: if it fails on some device it goes quiet for good, and never stops the game
     function broke(e) { broken = String(e && e.message || e); try { if (ac) ac.close(); } catch (_) {} ac = dk = null; }
     // play a sound: v louder or softer, r higher or lower, x where on the board (in board units), at seconds from now
+    let cap = 48; // the most sounds at once (28 for the ordinary ones, so the special ones always get through)
+    let later = 0; // how much later than now what is played next is due (breaks in one instant; whole scenes on the soundboard)
     function play(name, o = {}) {
       if (DRY || (external && !trace)) return;
+      if (later) o = { ...o, at: (o.at || 0) + later };
       if (o.x != null) o = { ...o, x: (o.x - CX) / CX * .6 };
       if (trace) { trace.push([clockT, name, o]); return; }
       if (!ac || !dk || ac.state !== 'running' || set.off || !set.s || !bank[name]) return;
       const now = ac.currentTime, due = now + (o.at || 0);
-      if (Math.abs(due - (lastAt[name] ?? -9)) < BOOK[name][4] || live > 26) return;
-      try { const s = voice(ac, dk, name, o, now); lastAt[name] = due; live++; s.onended = () => { live--; }; } catch (e) { broke(e); }
+      const star = STAR.has(name);
+      if (Math.abs(due - (lastAt[name] ?? -9)) < BOOK[name][4] || live > (star ? cap : cap - 20)) return;
+      try { if (star) duck(dk, due, name); const s = voice(ac, dk, name, o, now); lastAt[name] = due; live++; s.onended = () => { live--; }; } catch (e) { broke(e); }
     }
+    // lightning: one bolt after another, each a little higher, and thunder once a Charged stone has set off others
+    function bolts(xs, chained) { const k = Math.min(12, xs.length); for (let i = 0; i < k; i++) play('arc', { x: xs[i], at: .04 + i * .065, r: 1 + .055 * i, v: 1 - .02 * i }); if (chained) play('thunder', { at: .1 + k * .065, v: Math.min(1.2, .8 + .1 * chained) }); }
+    // What one break sounds like. First its crush, deeper the more stones broke; a breath later, one after another, what its
+    // special stones did; and in a combo a drum and a key a step higher each time. `stars` is [name, how many, options].
+    //   how: 'crush', 'burn', 'blast' or 'shatter'; n stones broken; step of the combo; great: a large part of the quota
+    const UP = [1, 1.189, 1.498, 1.782, 2]; // a second and third of the same answer higher: D F A C D
+    // Breaks that come in one instant (a Bomb in a break, Flux, buds) are heard one after another, .12 s apart.
+    let brkAt = -1, brkN = 0;
+    function brk(o) { const now = clockT + later, was = later; brkN = now === brkAt ? Math.min(10, brkN + 1) : 0; brkAt = now; later += brkN * .12; brk1(o); later = was; }
+    function brk1(o) {
+      const { how = 'crush', n = 3, step = 1, great = false, refused = false, x, stars = [], heat = 0, hits = [], chained = 0 } = o, combo = step > 1 && how !== 'burn' && !refused;
+      if (how === 'burn') play('burn', { x, r: Math.min(1.7, 1 + .09 * heat) });
+      else if (how === 'blast') { play('blast', { x, r: Math.max(.78, 1.12 - .035 * n), v: Math.min(1.15, .85 + .03 * n) }); play(n >= 5 ? 'crush2' : 'crush', { x, at: .07, v: .8 }); }
+      else if (how === 'shatter') { play('shatter', { x, r: Math.max(.8, 1.1 - .04 * n) }); play('crush', { x, v: .7 }); }
+      else play(n >= 8 ? 'crush3' : n >= 5 ? 'crush2' : 'crush', { x, r: (n === 4 ? .92 : 1) - Math.min(.12, Math.max(0, n - 5) * .015) });
+      if (hits.length) bolts(hits, chained);
+      if (refused) { play('refuse', { at: .03 }); return; }
+      if (stars.some(s => s[0] === 'resound')) play(n >= 5 ? 'crush2' : 'crush', { x, at: .24, v: .8, r: .9 }); // a Resonant stone's break is heard twice, as it scores twice
+      let at = how === 'crush' ? .05 : .16;
+      for (const [name, k = 1, q = {}] of stars.slice(0, 6)) { for (let i = 0; i < Math.min(k, 5); i++) play(name, { x, ...q, at: at + (q.at || 0) + i * .08, r: (q.r || 1) * (TUNED.has(name) && !q.r ? UP[i] : 1 + .06 * i) }); at += .1 + Math.min(k - 1, 4) * .05; }
+      if (combo) { const r = comboKey(step - 2); play('drum', { x, v: Math.min(1.3, .7 + .1 * step), r: Math.min(1.5, 1 + .05 * (step - 2)) }); play('key', { r, at: .03, v: Math.min(1.3, .85 + step * .06) }); if (step > 2) play('ah', { r: r > 2 ? r / 2 : r, at: .04, v: Math.min(1.3, .5 + step * .1) }); }
+      if (great) play('gong', { at: .12 });
+    }
+    // the swell into a gap that closes in t seconds: it peaks as the stones meet
+    const pull = (t, step, x) => { if (t > .06) { const r = Math.max(.9, Math.min(1.8, .46 / t)); play('pull', { x, r, v: Math.min(1.2, .6 + .12 * step), skip: Math.max(0, .46 - t * r) }); } };
+    const amen = n => { if (n > 2) play(n > 4 ? 'amen3' : n > 3 ? 'amen2' : 'amen', { at: brkN * .12 }); };
     // the drone: a low open fifth, breath behind it, and under an overseer a note that does not belong
     function startDrone() {
       const g = (v, to) => { const x = ac.createGain(); x.gain.value = v; x.connect(to); return x; }, bed = g(0, dk.aBus), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = .7;
@@ -3953,12 +4056,9 @@
     }
     const save = () => { try { if (store) store.setItem(KEY, JSON.stringify(set)); } catch (e) {} vols(); };
     setTimeout(prepare, 700);
-    return { play, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed, get rate() { return ac && ac.sampleRate; } };
+    return { play, brk, pull, amen, STAR, duck, get later() { return later; }, set later(v) { later = v; brkAt = -1; }, set cap(v) { cap = v; }, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed, get rate() { return ac && ac.sampleRate; } };
   })();
   const sfx = SND.play;
-  // a combo climbs a scale: one note for each step, up two octaves
-  const COMBO_KEYS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
-  const comboKey = n => 2 ** (COMBO_KEYS[Math.min(COMBO_KEYS.length - 1, n)] / 12);
   // each engine's voice: which cast it makes, and how high
   const CAST_SND = { pit: ['cast', 1], prospector: ['castm', 1.15], mortar: ['castm', .72], brood: ['castb', 1.1], lamprey: ['castb', .85], press: ['castr', .85], wheel: ['castr', 1.12] };
   function renderSound() {
@@ -3984,7 +4084,7 @@
     for (const tl of tallies) {
       tl.t += dt;
       if (!tl.landed && tl.t >= TALLY_LAND) {
-        tl.landed = true; shownScore = Math.min(score, shownScore + tl.gain); hud(); bumpEl('score');
+        tl.landed = true; shownScore = Math.min(score, shownScore + tl.gain); hud(); bumpEl('score'); sfx('pay', { v: Math.min(1.3, .55 + Math.sqrt(tl.gain / target)), r: Math.min(1.5, 1 + .06 * (tl.combo - 1)) });
         burst(W / 2, 4, ACC, 8);
       }
     }
@@ -4029,7 +4129,7 @@
   function updatePlay(dt) {
     roundT += dt;
     if (cool > 0) cool -= dt;
-    if (freezeT > 0) freezeT -= dt;
+    if (freezeT > 0) { freezeT -= dt; if (freezeT <= 0) sfx('thaw', { r: .7, v: .8 }); }
     if (flareT > 0) flareT -= dt;
     if (wheelT > 0) { wheelT -= dt; if (wheelT <= 0) { wheelT = 0; fillQueue(); sfx('wheel'); } }
     // The engine tells you when its power is ready: a buzz on a phone, and its ring and label (drawShooter).
@@ -4098,13 +4198,15 @@
         while (e + 1 < balls.length && touching(e, e + 1)) e++;
         // (11.12.2026 fix: the last step closes the gap fully. A pull that stopped within 1.5 of contact left the
         // stones touching with no match, which dropped about one combo in five.)
+        if (!snap && !balls[i].pulled) { balls[i].pulled = true; SND.pull(gap / PULL, cascade, balls[i].x); }
         const mv = snap || gap - PULL * dt <= 1.5 ? gap : PULL * dt;
         for (let q = i; q <= e; q++) balls[q].pos -= mv;
-        if (mv === gap) { balls[i].squash = 1; balls[i - 1].squash = 1; balls[i].snap = false; closeGap(i); break; }
+        if (mv === gap) { balls[i].squash = 1; balls[i - 1].squash = 1; balls[i].snap = balls[i].pulled = false; closeGap(i); break; }
         i = e;
       }
     }
     if (state !== 'play') return;
+    if (chainN > 1 && !closing && (chainT += dt) > .34) { SND.amen(chainN); chainN = 0; } // the combo is over
 
     // keep marbles coming in from the chute
     let guard = 0;
@@ -4146,7 +4248,9 @@
         continue;
       }
       s.trail.push([s.x, s.y]); if (s.trail.length > 7) s.trail.shift();
-      const res = advance(s, Math.hypot(s.vx, s.vy) * dt, null);
+      const g0 = s.ghost, l0 = s.laps || 0, res = advance(s, Math.hypot(s.vx, s.vy) * dt, null);
+      if (g0 === 1 && s.ghost === 2 && !s.lance) sfx('phase', { x: s.x }); // a Phase stone slips through a lap
+      if ((s.laps || 0) > l0) sfx('lance', { x: s.x, r: 1 + .19 * l0 }); // a Lance goes through one
       if (res === 'out') { toDiscard(s.it); waste(s); }
       else if (res !== null) onHit(s, res);
       else keep.push(s);
