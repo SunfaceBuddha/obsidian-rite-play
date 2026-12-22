@@ -42,11 +42,22 @@
     display: grid; gap: 10px; justify-content: center;
     grid-template-columns: min(100%, max(300px, calc(100vh - 230px)), 900px);
     grid-template-columns: min(100%, max(300px, calc(100dvh - 230px)), 900px);
-    grid-template-areas: "hud" "stage" "controls" "charms" "info";
+    grid-template-areas: "hud" "stage" "controls" "charms" "info" "cast";
   }
+  /* What the latest scoring cast came to, and why (22.12.2026) */
+  .lastcast { grid-area: cast; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .lastcast.none, .app.shopping .lastcast { display: none; }
+  .lc-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .lc-top b { font-family: var(--display); font-size: 16px; color: var(--accent-hi); }
+  .lc-sub { float: right; }
+  .lc-eq { color: var(--ink); display: flex; align-items: center; gap: 5px; }
+  .lc-eq i { font: 700 12px/18px var(--display); color: #fff; border-radius: 4px; padding: 0 6px; }
+  .lc-eq .sh { background: #2f6fd1; } .lc-eq .fa { background: #d8402f; }
+  .lc-why { margin-top: 3px; color: var(--ink); } /* Shards blue, Favor red, as in the boxes; multipliers gold */
+  .lc-why span { white-space: nowrap; } .lc-why .s { color: #9cc0ff; } .lc-why .f { color: #ff9a80; } .lc-why .x { color: #f0c860; }
   .hud { grid-area: hud; } .stage { grid-area: stage; } .controls { grid-area: controls; } .charms { grid-area: charms; } .info { grid-area: info; }
   .hud, .controls, .charms { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+  .hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: end; }
   .lbl { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
   .val { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
   .money .val { color: var(--accent-hi); }
@@ -58,9 +69,10 @@
   .bump { animation: bump .28s ease-out; }
   @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
   .stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1; }
-  /* Pause: a small button in the board's top-right corner, which the conduit leaves empty. */
-  .pausebtn { position: absolute; top: 4px; right: 4px; z-index: 5; width: 34px; height: 34px; padding: 0; border-radius: 50%;
-    background: rgba(25, 22, 26, .55); border-color: rgba(59, 50, 54, .7); display: flex; align-items: center; justify-content: center; }
+  /* Pause: beside your Lots (22.12.2026; it sat in the board's top-right corner, on the overseer's face). Its place stays
+     while it is hidden, so nothing shifts between rites. */
+  .pausebtn { width: 44px; height: 38px; padding: 0; align-self: center; display: flex; align-items: center; justify-content: center; }
+  .pausebtn[hidden] { display: flex !important; visibility: hidden; }
   .pausebtn span { width: 10px; height: 12px; border-left: 3px solid var(--dim); border-right: 3px solid var(--dim); box-sizing: border-box; }
   /* Tap-to-read text over the board, for screens too short to show the info line. It never blocks aiming. */
   .toast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; z-index: 4;
@@ -70,6 +82,8 @@
   .pause-list { align-self: stretch; text-align: left; font-size: 13px; line-height: 1.45; color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
   .pause-list b { color: var(--ink); }
   .pause-list .lbl { margin-top: 6px; }
+  .over-build { border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink); }
+  .over-build .lbl { margin-right: 4px; } .over-build .dimn { color: var(--dim); }
   canvas { width: 100%; height: 100%; display: block; border-radius: 14px; touch-action: none; cursor: crosshair; background: #0c0a0b; }
   .overlay {
     position: absolute; inset: 0; display: flex; overflow: auto; border-radius: 14px;
@@ -128,7 +142,20 @@
     .title-ov .shooter .stype { font-size: 8.5px; letter-spacing: .08em; }
     .title-ov .sdetail { font-size: 12px; line-height: 1.35; }
     .title-ov .start-row button { min-height: 40px; padding-block: 8px; }
-    .title-ov .start-row button.primary { font-size: 15px; }
+    .title-ov .start-row { gap: 6px; }
+    .title-ov .start-row button { font-size: 13px; padding-inline: 11px; }
+    .title-ov .start-row button.primary { font-size: 14.5px; padding-inline: 16px; }
+    /* The engines and the start button fit without scrolling; the rules scroll beside them (22.12.2026: "Begin the rite"
+       was below the fold). */
+    #ov-title { overflow: hidden; }
+    #ov-title .ov.title-ov { height: 100%; align-items: stretch; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; margin: 0 auto; }
+    .title-ov .intro, .title-ov .pick { min-height: 0; overflow-y: auto; }
+    .title-ov .intro { padding-right: 8px; -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+    .title-ov .intro .rules { padding-bottom: 22px; }
+    .title-ov .shooters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .title-ov .shooter .sname { flex-direction: column; align-items: flex-start; font-size: clamp(10.5px, 1.5vw, 12px); line-height: 1.15; gap: 2px; white-space: nowrap; }
+    .title-ov .shooter .fam { display: none; }
+    .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; }
   }
   .ov { margin: auto; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
@@ -154,6 +181,8 @@
   .queue img { width: 26px; height: 26px; border-radius: 50%; display: block; }
   .queue .q { background: none; border: 0; padding: 2px; border-radius: 50%; cursor: default; }
   .queue .q.pick { cursor: pointer; }
+  /* the Prayer Wheel's six stones fill the row, without the words (22.12.2026: the last ones ran off a phone's screen) */
+  .queue.wheel { gap: 6px; } .queue.wheel .lbl { display: none; }
   .queue .q.pick:hover { outline: 2px solid var(--accent); }
   .queue .q.cur { outline: 2px solid var(--accent-hi); }
   .queue .lbl { margin-right: 2px; }
@@ -210,7 +239,7 @@
     kbd { display: none; }
   }
   @media (max-width: 560px), (max-height: 560px) {
-    #ov-bag, #ov-title, #ov-pause {
+    #ov-bag, #ov-title, #ov-pause, #ov-over {
       position: fixed; z-index: 20; border-radius: 0; background: rgba(12, 9, 11, .97);
       padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -230,13 +259,17 @@
       column-gap: 16px; align-items: start;
       grid-template-columns: min(calc(100vh - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
       grid-template-columns: min(calc(100dvh - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
-      grid-template-rows: auto auto auto 1fr;
-      grid-template-areas: "stage hud" "stage controls" "stage charms" "stage info";
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas: "stage hud" "stage controls" "stage charms" "stage cast" "stage info";
     }
-    .hud { grid-template-columns: 1fr auto; row-gap: 8px; }
+    .hud { grid-template-columns: 1fr auto auto; row-gap: 8px; }
     .hud .goal { grid-column: 1 / -1; order: 3; }
     .controls { display: grid; grid-template-columns: 1fr 1fr; }
     .controls .queue { grid-column: 1 / -1; margin-left: 0; }
+    /* Swap, Set aside and Stones in one row where they fit, which leaves room for the last cast (22.12.2026) */
+    .app:not(.shopping) .controls { display: flex; gap: 6px; }
+    .app:not(.shopping) .controls > button { flex: 1 1 auto; padding-inline: 6px; white-space: nowrap; }
+    .app:not(.shopping) .controls .queue { flex: 0 0 100%; }
     .app.shopping #btn-next { grid-column: 1 / -1; }
     .charms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -245,6 +278,9 @@
     .charm { min-height: 38px; padding: 4px; font-size: 10px; }
     .charm.empty { min-height: 26px; padding: 2px; font-size: 9px; opacity: .6; }
     .controls button { min-height: 38px; padding-block: 6px; }
+    .app:not(.shopping) .controls > button { padding-inline: 4px; font-size: clamp(11px, 1.5vw, 13px); }
+    .lastcast { padding: 5px 9px; font-size: 11px; line-height: 1.35; }
+    .lc-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   }
   /* A phone on its side (10.12.2026): thinner margins top and bottom, so the board gains about 16 pixels. */
   @media (min-aspect-ratio: 5/4) and (min-width: 600px) and (max-height: 480px) {
@@ -258,6 +294,7 @@
   /* Short landscape screens (a phone on its side): the bundle and reliquary views spread wide. */
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
     #ov-bag .ov { max-width: 900px; gap: 8px; }
+    #ov-over .ov { max-width: 700px; gap: 8px; } #ov-over h1 { font-size: 26px; } #ov-over .ov p { max-width: 80ch; font-size: 14px; line-height: 1.4; }
   }
 
   /* The Antechamber (14.12.2026, 141226-04): it fills the board, sized to it (cqmin), so it fits one screen on a phone
@@ -288,21 +325,25 @@
   .sock .pct { font-weight: 400; }
   .sock i { width: clamp(9px, 2.8cqmin, 14px); height: clamp(9px, 2.8cqmin, 14px); transform: rotate(45deg); flex: none; }
   .sock span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sock .gn { display: flex; align-items: center; gap: 4px; padding: 2px 3px; }
+  .sock .gn { display: contents; }
+  .sock.full { flex-flow: row wrap; column-gap: 5px; row-gap: 1px; align-content: center; }
+  .sock.full .gn > span { order: 3; flex: 0 0 100%; text-align: center; letter-spacing: -.01em; }
   .sock .gn i { width: clamp(7px, 2.3cqmin, 11px); height: clamp(7px, 2.3cqmin, 11px); }
   .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
   .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
   @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 10px rgba(163, 243, 230, .7); } }
   .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.4cqmin, 10px); }
+  .shelf.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* nothing in the third column (22.12.2026) */
   .ware { position: relative; min-width: 0; height: clamp(40px, 13.5cqmin, 92px); padding: 0 clamp(4px, 1.5cqmin, 10px); border-radius: 10px;
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(4px, 1.5cqmin, 10px); align-items: center; text-align: left;
     font-size: clamp(10px, 3.2cqmin, 17px); font-weight: 700; touch-action: none; }
   .ware.bund, .ware.cov, .ware.envoy { grid-row: 2; }
-  .ware .wt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-  .ware .wk { font-size: .72em; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-  .ware .wn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ware .wp { color: var(--accent-hi); font-family: var(--display); font-size: .95em; }
+  .ware .wt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; min-width: 0; line-height: 1.12; }
+  .ware .wk { font-size: .72em; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+  /* (22.12.2026: the price beside the kind, so a long name has two lines instead of an ellipsis) */
+  .ware .wn { order: 3; flex: 0 0 100%; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ware .wp { order: 2; color: var(--accent-hi); font-family: var(--display); font-size: .95em; }
   .ware.sold { opacity: .3; }
   .ware.cov { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
   .ware.envoy { border-color: var(--accent); border-style: dashed; }
@@ -368,10 +409,10 @@
       <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
     </div>
     <div class="stat money"><div class="lbl">Lots</div><div class="val" id="money">◈4</div></div>
+    <button id="btn-pause" class="pausebtn" aria-label="Pause" title="Pause (Esc)" hidden><span aria-hidden="true"></span></button>
   </div>
 
   <div class="stage">
-    <button id="btn-pause" class="pausebtn" aria-label="Pause" title="Pause (Esc)" hidden><span aria-hidden="true"></span></button>
     <div class="toast" id="toast" role="status" hidden></div>
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
 
@@ -462,6 +503,7 @@
       <div class="ov">
         <h1 id="over-title">Offered</h1>
         <p id="over-text"></p>
+        <div class="pause-list over-build" id="over-build"></div>
         <div class="row">
           <button class="primary" id="btn-again">Begin anew</button>
           <button id="btn-endless" hidden>Keep harvesting (endless)</button>
@@ -480,6 +522,7 @@
   </div>
 
   <div class="charms" id="charms"></div>
+  <div class="lastcast none" id="lastcast" aria-live="off"></div>
   <p class="info" id="info"></p>
 </div>
 
@@ -1557,7 +1600,7 @@
   const rk = name => name + ':' + round;
 
   // ---------- The flow record (20.12.2026) ----------
-  // Who caused what in a run, for the bot and the system graph (tools/graph.js); not saved, and never shown in play.
+  // Who caused what in a run, for the bot and the system graph (tools/graph.js), and since 22.12.2026 for the end screen (renderBuild); not saved.
   //   breaks: score and count by what broke the stones: a cast, a combo (a gap closing), a blast, a burn or a bud.
   //   src: for each source (a piece, by the graph's ids, or a base rule), the score each break would have lost without
   //     it: a source of Shards or of added Favor its share of the break's score, a multiplier score × (1 − 1/m).
@@ -1582,6 +1625,45 @@
     if (S && lg.arc) flowTrig(cause + '>arc', lg.struck, gain * lg.arc / S);
     for (const k in lg.c) flowLots('in', k, lg.c[k]);
   }
+  // The Last cast panel (22.12.2026): what your latest scoring cast came to and what made its best break, in the sidebar,
+  // so the reasons can be read after the labels are gone. It stays until another cast's first break.
+  let castSum = null, castFresh = true;
+  const SRC_NAMES = { 'b:gaze': 'Gaze', combo: 'Combo', levels: 'Mineral level', chants: 'Chant', pulse: 'Pulse', frenzy: 'Frenzy', pyre: 'Pyre' };
+  function srcName(k) { // a flow record source (see flowNew) by its name in the game; '' for what needs no naming
+    if (SRC_NAMES[k]) return SRC_NAMES[k];
+    if (k === 'law') return curOverseer ? OVERSEERS[curOverseer.id].name : '';
+    const [t, id] = k.split(':');
+    if (t === 'i') { const c = charms.find(c => c.key === id); return c ? charmName(c) : ''; }
+    if (t === 'g') return GLYPHS[id] ? GLYPHS[id].name : '';
+    if (t === 's') return KINDS[id] ? KINDS[id].name : '';
+    if (t === 'c') return MANNERS[id] ? MANNERS[id].name + ' Chant' : '';
+    if (t === 'v') return 'Covenant';
+    if (t === 'e') return id === 'pit' ? 'Flare' : shooter.name;
+    return '';
+  }
+  function castBreak(lg, { gain, shards, mult, n }) {
+    if (castFresh || !castSum) { castSum = { gain: 0, breaks: 0, n: 0, best: -1 }; castFresh = false; }
+    const c = castSum; c.gain += gain; c.breaks++; c.n += n;
+    if (gain > c.best) {
+      const S = Object.values(lg.s).reduce((a, v) => a + v, 0) || 1, A = Object.values(lg.f).reduce((a, v) => a + v, 0) || 1, why = new Map(), r1 = v => Math.round(v * 10) / 10;
+      const add = (k, share, txt, cl) => { const nm = srcName(k); if (nm && share > .02) { const w = why.get(nm); if (!w || w[0] < share) why.set(nm, [share, `<span>${esc(nm)} <b class="${cl}">${txt}</b></span>`]); } };
+      for (const k in lg.s) add(k, lg.s[k] / S, `+${Math.round(lg.s[k])}`, 's');
+      for (const k in lg.f) add(k, lg.f[k] / A, `+${r1(lg.f[k])}`, 'f');
+      for (const k in lg.x) add(k, Math.abs(1 - 1 / lg.x[k]), `×${r1(lg.x[k])}`, 'x');
+      Object.assign(c, { best: gain, shards, mult, why: [...why.values()].sort((a, b) => b[0] - a[0]).slice(0, 4).map(w => w[1]) });
+    }
+    renderCast();
+  }
+  function renderCast() {
+    const el = $('lastcast'), c = castSum;
+    el.classList.toggle('none', !c);
+    if (!c) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="lc-top"><span class="lbl">Last cast</span><b>+${c.gain.toLocaleString()}</b></div>
+      <div class="lc-sub">${c.breaks === 1 ? '1 break' : c.breaks + ' breaks'} · ${c.n} destroyed</div>
+      <div class="lc-eq">${c.breaks > 1 ? '<span>Best</span>' : ''}<i class="sh">${Math.round(c.shards).toLocaleString()}</i>×<i class="fa">${fmt(c.mult)}</i></div>
+      ${c.why.length ? `<div class="lc-why">${c.why.join(' · ')}</div>` : ''}`;
+  }
+
   // a bud's break: by is what made the bud (a Spore, the Brood Sac)
   function budBreak(k, by) { const was = flowBy; flowBy = by; checkMatch(k); flowBy = was; }
 
@@ -2146,7 +2228,7 @@
 
     // ---- effects ----
     for (const b of grp) {
-      popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .18 });
+      popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .2 });
       burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : b.kind === 'obsidian' ? '#6b6080' : '#ccc', b.kind === 'obsidian' ? 16 : 9, true);
     }
     rings.push({ x: mid.x, y: mid.y, t: 0, life: .45, color: 'rgba(255,255,255,.8)', r0: 10, r1: 30 + n * 8 });
@@ -2155,15 +2237,24 @@
     if (gain >= 250 || cascade >= 2) hitStop = Math.max(hitStop, Math.min(.12, .04 + cascade * .02));
     if (cascade >= 3) flash = Math.max(flash, .25);
     if (rejected) {
-      floats.push({ x: mid.x, y: mid.y - 24, text: rejected, color: curOverseer ? OVERSEERS[curOverseer.id].color : '#ffcf4a', size: 18, t: 0, life: 1.3 });
+      label(mid.x, mid.y - 24, rejected, curOverseer ? OVERSEERS[curOverseer.id].color : '#ffcf4a', 18, 1.3, true);
       overseerFlare = 1;
-    } else tallies.push({ x: Math.max(70 * uiK, Math.min(W - 70 * uiK, mid.x)), y: Math.max(60 * uiK, Math.min(H - 40 * uiK, mid.y - 34)), shards, mult, gain, combo: cascade, t: 0, landed: false });
-    let ny = mid.y + 30;
-    for (const [text, color] of notes) { floats.push({ x: mid.x, y: ny, text, color, size: 13, t: 0, life: 1.2 }); ny += 16; }
-    if (shattered) floats.push({ x: mid.x, y: ny, text: 'SHATTERED', color: '#b0d0ff', size: 12, t: 0, life: 1.3 });
-    if (seeds) floats.push({ x: mid.x, y: ny + 16, text: `+${seeds} STONE${seeds > 1 ? 'S' : ''}`, color: '#8fe36b', size: 12, t: 0, life: 1.3 });
-    if (welled) floats.push({ x: mid.x, y: ny + 32, text: `${welled} STONE${welled > 1 ? 'S' : ''} BACK`, color: GLYPHS.well.color, size: 12, t: 0, life: 1.3 });
-    if (back) floats.push({ x: mid.x, y: ny + 48, text: 'BOOMERANG BACK', color: '#ffc46b', size: 12, t: 0, life: 1.3 });
+    } else {
+      // a tally steps clear of the ones still counting; with no room left it shows its total alone (22.12.2026)
+      const tx = Math.max(70 * uiK, Math.min(W - 70 * uiK, mid.x)), y0 = Math.max(60 * uiK, Math.min(H - 40 * uiK, mid.y - 34));
+      const at = y => tallyBox({ x: tx, y, combo: cascade }), free = y => y > 40 * uiK && y < H - 30 * uiK && !tallies.some(t => t.t < .8 && boxHit(tallyBox(t), at(y)));
+      const y = [0, -1, 1, -2, 2, -3, 3].map(k => y0 + k * 24 * uiK).find(free), tl = { x: tx, y: y ?? y0, small: y == null, shards, mult, gain, combo: cascade, t: 0, landed: false };
+      if (y != null) floats = floats.filter(f => f.must || !boxHit(lblBox(f), at(y))); // and takes the place of older labels
+      tallies.push(tl);
+      castBreak(lg, { gain, shards, mult, n: n + struck });
+    }
+    const ny = mid.y + 30, step = 2 * lblH(13);
+    // what comes back to your reliquary first, since it is ammunition; then why the break scored
+    if (seeds) label(mid.x, ny, `+${seeds} STONE${seeds > 1 ? 'S' : ''}`, '#8fe36b', 12, 1.3);
+    if (welled) label(mid.x, ny, `${welled} STONE${welled > 1 ? 'S' : ''} BACK`, GLYPHS.well.color, 12, 1.3);
+    if (back) label(mid.x, ny, 'BOOMERANG BACK', '#ffc46b', 12, 1.3);
+    if (shattered) notes.push(['SHATTERED', '#b0d0ff']);
+    notes.sort((a, b) => noteRank(b[0]) - noteRank(a[0])).slice(0, NOTE_MAX).forEach(([text, color], i) => label(mid.x, ny + i * step, text, color));
     for (let i = 0; i < cash; i++) coins.push({ x: mid.x + (Math.random() - .5) * 20, y: mid.y, t: -i * .07, sx: mid.x, sy: mid.y });
     if (fired.size) pulseCharms(fired);
     if (has('undertow')) rewindT = Math.max(rewindT, .18);
@@ -2223,7 +2314,7 @@
     fires.push(f); stats.fires = (stats.fires || 0) + 1;
     if (has('bellows')) pulseCharms(new Set(['bellows']));
     rings.push({ x: t.x, y: t.y, t: 0, life: .5, color: '#ff9a3c', r0: 8, r1: 40 });
-    floats.push({ x: t.x, y: t.y - 20, text: 'ALIGHT ' + f.heat, color: '#ff9a3c', size: 13, t: 0, life: 1 });
+    label(t.x, t.y - 20, 'ALIGHT ' + f.heat, '#ff9a3c', 13, 1);
   }
   // On each heartbeat every fire takes a step each way: it burns a stone of its mineral, lights an Ember, or passes over.
   function stepFires() {
@@ -2296,7 +2387,7 @@
     if (!frenzy && (pulse >= PULSE_MAX || (has('secondheart') && beatN % 10 === 0))) {
       frenzy = FRENZY_BEATS * (has('adrenal') ? 2 : 1) * (cov('heart') ? 2 : 1); pulse = 0;
       stats.frenzies = (stats.frenzies || 0) + 1;
-      floats.push({ x: CX, y: CY - 70, text: 'FRENZY', color: '#ff6b8a', size: 18, t: 0, life: 1.2 });
+      label(CX, CY - 70, 'FRENZY', '#ff6b8a', 18, 1.2, true);
       rings.push({ x: CX, y: CY, t: 0, life: .5, color: '#ff6b8a', r0: 40, r1: 90 });
     }
   }
@@ -2323,6 +2414,28 @@
     }
   }
   let floats = [];
+  // Labels keep out of each other's way (22.12.2026, the review: with a big build up to 31 at once, overlapping): a new
+  // one takes the nearest free line above or below its place. If there is none it is dropped, unless it must be read.
+  const lblW = (t, size) => t.length * size * uiK * .33 + 5, lblH = size => size * uiK * .56 + 1;
+  const lblBox = f => [f.x, f.y - f.t / f.life * 26, lblW(f.text, f.size), lblH(f.size)]; // a box as [x, y, half width, half height]
+  const tallyBox = t => t.combo >= 2 && !t.small ? [t.x, t.y - 12 * uiK, 54 * uiK, 28 * uiK] : [t.x, t.y, 54 * uiK, 17 * uiK];
+  const boxHit = (a, b) => Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < a[3] + b[3];
+  function label(x, y, text, color, size = 13, life = 1.2, must) {
+    const w = lblW(text, size), h = lblH(size);
+    x = Math.max(w, Math.min(W - w, x));
+    const busy = floats.filter(f => f.t < f.life * .85).map(lblBox).concat(tallies.filter(t => t.t < .95).map(tallyBox));
+    if (tollShow >= TOLL_SHOW && tollT < TOLL_HOLD) busy.push([CX, CY - 94, 74 * uiK, 14 * uiK]); // the count above the dais
+    if (powerReady() || powerArmed() || flareT > 0 || powerTag) busy.push([CX, CY - 68, 54 * uiK, 10 * uiK]); // the engine's label
+    for (const k of [0, 1, -1, 2, -2, 3, -3]) {
+      const ny = y + k * h * 2;
+      if (ny < h || ny > H - h || busy.some(b => boxHit(b, [x, ny, w, h]))) continue;
+      floats.push({ x, y: ny, text, color, size, t: 0, life, must }); return;
+    }
+    if (must) floats.push({ x, y, text, color, size, t: 0, life, must });
+  }
+  // On the board a break names only its NOTE_MAX strongest reasons, the biggest multiplier first; the Last cast panel has more.
+  const NOTE_MAX = 2;
+  const noteRank = t => { const x = /×([\d.]+)/.exec(t), a = /\+(\d+)/.exec(t); return x ? +x[1] : a ? 1 + a[1] / 12 : 1.25; };
   // Playtest 12.12.2026 (Alex lost a rite to an empty reliquary without noticing): at 5 stones left and at the last
   // one, a banner names what is left and what is still to refine, and a phone buzzes. The count under the dais and
   // the Stones button turn red from 5 down.
@@ -2380,7 +2493,7 @@
         if ((g.used || 0) >= (cov('cool') ? 2 : 1) || (g.used && !g.rearm) || hp < sp) continue;
         g.used = (g.used || 0) + 1; g.rearm = false; g.flare = 1; rewindT = Math.max(rewindT, 1.1);
         const k = SOCK[g.socket];
-        floats.push({ x: k.x, y: k.y - 22, text: 'WARD', color: GLYPHS.ward.color, size: 16, t: 0, life: 1.2 });
+        label(k.x, k.y - 22, 'WARD', GLYPHS.ward.color, 16, 1.2, true);
         rings.push({ x: k.x, y: k.y, t: 0, life: .6, color: GLYPHS.ward.color, r0: 10, r1: 90 });
       }
     }
@@ -2620,7 +2733,7 @@
     const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     if (burnEvery && ++castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
     shots.push(shot);
-    cascade = 0; toll = 0; seamLeft = 1;
+    cascade = 0; toll = 0; seamLeft = 1; castFresh = true;
     cool = .16;
     rigFireFx();
     if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
@@ -2636,8 +2749,8 @@
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
     wastes++; stats.wastes = (stats.wastes || 0) + 1;
     if (s.turn) turnDone(s.turn, false);
-    if (back) { returnStone(s.it.m); floats.push({ x, y, text: 'RETURNED', color: '#a3f3e6', size: 13, t: 0, life: 1.1 }); }
-    else floats.push({ x, y, text: 'MISS', color: '#ff8a6a', size: 13, t: 0, life: 1 });
+    if (back) { returnStone(s.it.m); label(x, y, 'RETURNED', '#a3f3e6', 13, 1.1, true); }
+    else label(x, y, 'MISS', '#ff8a6a', 13, 1, true);
     const burnN = (law('stern') ? 2 : 0) + (cov('metal') ? 1 : 0); // the Stern's law, and Metal's Covenant
     if (burnN) {
       let burnt = 0;
@@ -2685,41 +2798,48 @@
     if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${lotsCost(pw)}: ${esc(pw.desc)}`);
     tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
+  // What a power did (22.12.2026): the first time on this device a banner with its rule, later a tag over the engine.
+  let powerTag = null;
+  function tellPower(sub, color, short) {
+    const name = shooter.power.name.toUpperCase(), k = 'use:' + shooter.id;
+    if (!tipSeen(k)) { seeTip(k); banners.push({ text: name, sub, color, t: 0, life: 1.8 }); }
+    else powerTag = { text: short ? name + ' · ' + short : name, color, t: 0, life: 1.3 };
+  }
   function usePower() {
     const pw = shooter.power;
     if (state !== 'play' || !powerReady()) return;
     const id = shooter.id;
     if (id === 'pit') {
       flareT = FLARE_T;
-      banners.push({ text: 'FLARE', sub: 'Every break gets the Gaze as if it were at the altar', color: '#ffcf7a', t: 0, life: 1.1 });
+      tellPower('Every break gets the Gaze as if it were at the altar', '#ffcf7a');
     } else if (id === 'prospector' || id === 'brood') {
       const col = queue[0] ? resolveMirror(queue[0]).color : null;
       if (col == null) return tell(`<b>${esc(pw.name)}</b> needs a loaded stone with a mineral.`);
       if (id === 'prospector') {
         let n = 0;
         for (const b of balls) if (b.pos >= 0 && b.color === col && !b.vein && b.kind !== 'obsidian') { b.vein = true; n++; rings.push({ x: b.x, y: b.y, t: 0, life: .4, color: '#ffd56b', r0: 6, r1: 22 }); }
-        banners.push({ text: 'ASSAY', sub: `${n} ${COLORS[col].name} stone${n === 1 ? '' : 's'} veined`, color: '#ffd56b', t: 0, life: 1.1 });
+        tellPower(`${n} ${COLORS[col].name} stone${n === 1 ? '' : 's'} veined`, '#ffd56b', `${n} VEINED`);
       } else {
         const tg = balls.filter(b => b.pos >= 0 && b.color === col && b.kind !== 'obsidian'), born = [];
         for (const b of tg) { const bud = budBeside(b); if (bud) born.push(bud); }
         for (const bud of born) { const k = balls.indexOf(bud); if (k >= 0) budBreak(k, 'e:brood'); }
-        banners.push({ text: 'CLUTCH', sub: `${born.length} bud${born.length === 1 ? '' : 's'}`, color: '#f6d2c8', t: 0, life: 1.1 });
+        tellPower(`${born.length} bud${born.length === 1 ? '' : 's'}`, '#f6d2c8', `${born.length} BUD${born.length === 1 ? '' : 'S'}`);
       }
     } else if (id === 'mortar') {
       if (shellArmed) return tell('A Shell is already armed: your next lob carries it.');
       shellArmed = true;
-      banners.push({ text: 'SHELL', sub: 'Your next lob bursts where it lands', color: '#efe6d6', t: 0, life: 1.1 });
+      tellPower('Your next lob bursts where it lands', '#efe6d6'); // (later the engine's own label says it is armed)
     } else if (id === 'lamprey') {
       const n = feed(true);
-      banners.push({ text: 'FRENZY', sub: n ? `${n} stone${n === 1 ? '' : 's'} eaten` : 'Nothing latched to eat', color: '#f0d68a', t: 0, life: 1 });
+      tellPower(n ? `${n} stone${n === 1 ? '' : 's'} eaten` : 'Nothing latched to eat', '#f0d68a', n ? n + ' EATEN' : 'NOTHING LATCHED'); // (it still read Frenzy, its name before 211226-03)
     } else if (id === 'wheel') {
       // Spin: the stones still in the wheel go to the bottom of the reliquary as they are, and it reloads at once
       for (const it of queue.splice(0)) { const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it); held.set(m, it); drawPile.unshift(m); }
       wheelT = 0; fillQueue();
-      banners.push({ text: 'SPIN', sub: 'The wheel reloads', color: '#f3dc94', t: 0, life: 1 });
+      tellPower('The wheel reloads', '#f3dc94');
     } else if (id === 'press') {
       flowLots('out', 'e:press', lotsCost(pw)); money -= lotsCost(pw); stats.reprieves = (stats.reprieves || 0) + 1; rewindT = Math.max(rewindT, REPRIEVE_T); hud();
-      banners.push({ text: 'REPRIEVE', sub: `The tribute is driven back. Next one: ${FAV}${lotsCost(pw)}`, color: '#efe3c6', t: 0, life: 1.2 });
+      tellPower(`The tribute is driven back. Next one: ${FAV}${lotsCost(pw)}`, '#efe3c6', `NEXT ${FAV}${lotsCost(pw)}`);
     }
     if (!pw.lots) charge = 0;
     rings.push({ x: CX, y: CY, t: 0, life: .5, color: shooter.body[0], r0: 30, r1: 110 });
@@ -2763,7 +2883,7 @@
         if (!both) { b.latch--; break; }
       }
     }
-    if (ate) { destroyed(ate); eatenR += ate; fed += ate * (FED_FAVOR + 2 * mlv('feast')); fedF += ate * 2 * mlv('feast'); flowTrig('e:lamprey>devour', ate, 0); floats.push({ x: CX, y: CY - 74, text: 'FED +' + fed, color: '#f0d68a', size: 13, t: 0, life: .9 }); }
+    if (ate) { destroyed(ate); eatenR += ate; fed += ate * (FED_FAVOR + 2 * mlv('feast')); fedF += ate * 2 * mlv('feast'); flowTrig('e:lamprey>devour', ate, 0); label(CX, CY - 74, 'FED +' + fed, '#f0d68a', 13, .9); }
     return ate;
   }
   // The Brood Sac: a raw stone of b's mineral buds behind it, so everything from b on moves up a stone.
@@ -2784,12 +2904,12 @@
     if (it.kind === 'frost') {
       freezeT = cov('cool') ? 10 : 5; burst(hb.x, hb.y, '#bfe9ff', 24);
       rings.push({ x: hb.x, y: hb.y, t: 0, life: .6, color: '#bfe9ff', r0: 10, r1: 140 });
-      floats.push({ x: hb.x, y: hb.y - 20, text: 'STASIS', color: '#bfe9ff', size: 16, t: 0, life: 1.2 });
+      label(hb.x, hb.y - 20, 'STASIS', '#bfe9ff', 16, 1.2, true);
       return done(false);
     }
     if (it.kind === 'rewind') {
       rewindT = 1.1; burst(hb.x, hb.y, '#c9b3ff', 24);
-      floats.push({ x: hb.x, y: hb.y - 20, text: 'EBB', color: '#d2bfff', size: 16, t: 0, life: 1.2 });
+      label(hb.x, hb.y - 20, 'EBB', '#d2bfff', 16, 1.2, true);
       return done(false);
     }
     done(land(it, j, sideAfter(j, s.x, s.y), s.x, s.y, s.laps, s.plunge));
@@ -2887,7 +3007,7 @@
     // a save from before 21.12.2026: its Boons become instruments (beyond the five, for that run), Slow Tide is gone
     for (const k of d.covenants || []) { const key = OLD_BOONS[k]; if (key && !charms.some(c => c.key === key)) charms.push({ key, color: null, cost: CHARMS[key].cost }); }
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
-    runSeed = d.seed || newSeed(); streams = d.streams || {}; seededRun = !!d.seeded; // a save from before seeds (20.12.2026) gets a new one
+    flow = null; castSum = null; renderCast(); runSeed = d.seed || newSeed(); streams = d.streams || {}; seededRun = !!d.seeded; // a save from before seeds (20.12.2026) gets a new one
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     if (d.at === 'rite') { startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
@@ -2941,7 +3061,7 @@
     runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; streams = {}; flow = flowNew();
     runOverseers = []; ovBag = []; seedOverseers();
     stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
-    glyphs = []; placing = null; ash = 0;
+    glyphs = []; placing = null; ash = 0; castSum = null; renderCast();
     levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; sworn = null; taboo = null; covOffer = null; discardPile = []; drawPile = []; reserve = [];
     for (const x of [].concat(gift || [])) if (!grant(x)) throw new Error('cannot grant ' + JSON.stringify(x));
     startRound();
@@ -3030,16 +3150,16 @@
     flash = Math.max(flash, .35);
   }
   function endRound() {
-    shownScore = score; hud();
+    shownScore = score; hud(); hideToast();
     if (round === FINAL && !endless) {
       state = 'over'; runWon = true; clearSave();
       $('over-title').textContent = 'The harvest is complete';
       const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
-        `${shooter.name} completed all ${CYCLES} cycles. The gods are sated, for now. Biggest single break: ${stats.biggest.toLocaleString()}. Longest combo: ×${stats.bestCombo}.`
+        `${shooter.name} completed all ${CYCLES} cycles. The gods are sated, for now.`
         + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '') + seedNote();
       $('btn-endless').hidden = false;
-      showOverlay('ov-over');
+      renderBuild(); showOverlay('ov-over');
       return;
     }
     const base = RITE_PAY[slotOf(round)] - (cov('hunger') ? 1 : 0); // Hunger's Covenant eats ◈1
@@ -3052,7 +3172,7 @@
       .filter(r => r.kind !== 'obsidian');
     reserve = shuffle(unspent, rk('reserve')).slice(0, Math.min(RESERVE_CAP, Math.floor(stonesLeft() / 2))).map(r => ({ kind: r.kind, color: r.color }));
     money += base + interest + disc; flowLots('in', 'rite', base); flowLots('in', 'hoard', interest); flowLots('in', 'unspent', disc);
-    $('shop-title').textContent = `${riteName(round)} accepted` + (curOverseer ? `: ${OVERSEERS[curOverseer.id].name} appeased` : '');
+    $('shop-title').textContent = curOverseer ? `${OVERSEERS[curOverseer.id].name} is appeased` : `${riteName(round)} accepted`;
     $('shop-reward').innerHTML = `<b>+${FAV}${base + interest + disc}</b>: rite ${FAV}${base}, hoard ${FAV}${interest}, unspent stones ${FAV}${disc}`
       + (reserve.length ? ` · ${reserve.length} in reserve` : '');
     setNext(round + 1);
@@ -3078,6 +3198,18 @@
     for (const s of shots) toDiscard(s.it);
     shots = [];
   }
+  // The end screen names what you held and what your score leaned on most (22.12.2026), from the flow record, which
+  // starts with a new run and is not saved, so a harvest continued from a save leaves the second line out.
+  function renderBuild() {
+    const list = (t, a) => a.length ? `<div><span class="lbl">${t}</span> ${a.join(', ')}</div>` : '';
+    const by = new Map(), all = flow ? Object.values(flow.breaks).reduce((a, b) => a + b.gain, 0) : 0;
+    if (all) for (const k in flow.src) { const nm = k === 'law' ? '' : srcName(k); if (nm) by.set(nm, Math.max(by.get(nm) || 0, flow.src[k])); }
+    const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 5).filter(x => x[1] > all * .03);
+    $('over-build').innerHTML = list('Engine', [esc(shooter.name)]) + list('Covenant', sworn ? [esc(GODS[sworn].name)] : [])
+      + list('Instruments', charms.map(c => godMark(godOf('charm', c.key), 'gmi') + esc(charmName(c)))) + list('Glyphs', glyphs.map(g => godMark(godOf('glyph', g.key), 'gmi') + esc(GLYPHS[g.key].name)))
+      + list('Leaned on most', top.length ? [top.map(([n, v]) => `<b>${esc(n)}</b> ${Math.round(v / all * 100)}%`).join(', ') + ' <span class="dimn">(of your score; the shares overlap)</span>'] : [])
+      + list('Records', [`biggest break ${stats.biggest.toLocaleString()}`, `longest combo ×${stats.bestCombo}`, ...(stats.bestToll ? [`${stats.bestToll} destroyed by one cast`] : [])]);
+  }
   // the end of a harvest names its seed, to play again or share (211226-03)
   const seedNote = () => ` Seed ${runSeed} (${shooter.name})${seededRun ? ', seeded' : ''}.`;
   function showGameOver() {
@@ -3085,9 +3217,9 @@
     $('over-title').textContent = 'Offered';
     $('over-text').textContent = (loseWhy === 'empty'
       ? `Your reliquary ran dry in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
-      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place. Biggest break: ${stats.biggest.toLocaleString()}.` + seedNote();
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.` + seedNote();
     $('btn-endless').hidden = true;
-    showOverlay('ov-over');
+    renderBuild(); showOverlay('ov-over');
   }
 
   // ---------- Shop ----------
@@ -3344,6 +3476,7 @@
     const q = $('queue');
     const pick = !law('stern');
     queueSig = queue.map(it => it.kind + it.color).join(',');
+    q.classList.toggle('wheel', isWheel() && queue.length > 0);
     if (isWheel() && !queue.length && wheelT > 0) { q.innerHTML = '<span class="lbl">Reloading</span>'; hud(); return; }
     q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? `<span class="lbl">${isWheel() ? 'Chambers' : 'Ahead'}</span>` : '') +
       `<button class="q${i === 0 ? ' cur' : ''}${pick && i > 0 ? ' pick' : ''}${it.mut ? ' mut' : ''}" data-i="${i}" aria-label="${esc(marbleLabel(it.kind, it.color))}${it.mut ? ' (mutated)' : ''}${i === 0 ? ' (loaded)' : ''}"><img src="${spriteURL(it.color, it.kind)}" alt="">${it.color != null && levels[it.color] > 1 ? `<span class="lv" title="${esc(mname(it.color))} level">${levels[it.color]}</span>` : ''}</button>`
@@ -3428,13 +3561,15 @@
         <span class="wn">${esc(wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : w.type === 'covenant' ? 'Swear' : FAV + w.cost}</span></span></button>`;
     };
     $('offers').innerHTML = offers.map(ware).join('') + (wareOf('wb') ? ware('cov') : '');
+    const low = offers.filter(o => o.type === 'bundle' || o.envoy).length + (wareOf('wb') ? 1 : 0);
+    $('offers').classList.toggle('two', low <= 2 && offers.length - low + (wareOf('wb') ? 1 : 0) <= 2);
     justBought = -1;
     const pl = state === 'place' && placing;
     $('spine').innerHTML = SOCKETS.map((f, si) => {
       const gi = glyphs.findIndex(x => x.socket === si), g = glyphs[gi];
       const can = pl && (placing.glyph ? glyphs[gi] !== placing.glyph : !g);
       return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
-        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn"><i style="background:${GLYPHS[g.key].color}"></i><span>${esc(GLYPHS[g.key].name)}</span></span>`
+        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn"><i style="background:${GLYPHS[g.key].color}"></i><span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${esc(GLYPHS[g.key].name)}</span></span>`
         : ''}<span class="pct">${socketPct(si)}%</span></button>`;
     }).join('');
     $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
@@ -3449,7 +3584,7 @@
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
-        <span class="stype">${esc(s.family)} · ${esc(s.power.name)}</span></button>`).join('');
+        <span class="stype"><span class="fam">${esc(s.family)} · </span>${esc(s.power.name)}</span></button>`).join('');
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
   }
@@ -3601,6 +3736,7 @@
     parts = parts.filter(p => p.t < p.life);
     for (const f of floats) f.t += dt;
     floats = floats.filter(f => f.t < f.life);
+    if (powerTag && (powerTag.t += dt) >= powerTag.life) powerTag = null;
     tollT += dt;
     for (const a of [popFx, rings, bolts, banners]) for (const e of a) e.t += dt;
     popFx = popFx.filter(e => e.t < e.life); rings = rings.filter(e => e.t < e.life);
@@ -3655,11 +3791,16 @@
     if (freezeT > 0) freezeT -= dt;
     if (flareT > 0) flareT -= dt;
     if (wheelT > 0) { wheelT -= dt; if (wheelT <= 0) { wheelT = 0; fillQueue(); } }
-    // The engine tells you when its power is ready: a banner, a buzz on a phone, and its ring and label (drawShooter).
+    // The engine tells you when its power is ready: a buzz on a phone, and its ring and label (drawShooter).
     const rdy = powerReady();
     if (rdy && !wasReady) {
+      // (22.12.2026: the banner only the first time for each engine on this device. It came every 16 to 20 stones, over
+      // the middle of the board, while the engine already glows with its label.)
       const pw = shooter.power;
-      banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your engine' : 'Click your engine or press Q', color: '#7ff5e4', t: 0, life: 1.4 });
+      if (!tipSeen('ready:' + shooter.id)) {
+        seeTip('ready:' + shooter.id);
+        banners.push({ text: pw.name.toUpperCase() + ' READY', sub: coarse ? 'Tap your engine' : 'Click your engine or press Q', color: '#7ff5e4', t: 0, life: 1.6 });
+      }
       if (coarse && navigator.vibrate) try { navigator.vibrate(35); } catch (e) {}
     }
     wasReady = rdy;
@@ -3733,7 +3874,8 @@
       if (o || (queue[0] && queue[0].kind === 'obsidian')) {
         seeTip('obsidian'); if (o) o.hint = 5;
         banners.push({ text: 'OBSIDIAN', sub: 'Black glass matches nothing. Break stones on both of its sides to shatter it.', color: '#c9b8ee', t: 0, life: 3.2 });
-        tell(`<b>Obsidian</b>: ${esc(KINDS.obsidian.desc)}`);
+        // (22.12.2026: the info line alone; on a phone the toast said it a second time and covered half the board)
+        setInfo(`<b>Obsidian</b>: ${esc(KINDS.obsidian.desc)}`);
       }
     }
 
@@ -3924,7 +4066,7 @@
     ctx.lineWidth = stroke * uiK; ctx.strokeStyle = 'rgba(10,6,8,.92)'; ctx.lineJoin = 'round';
     ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
-  function wrapText(text, x, y, size, maxW, color) {
+  function wrapLines(text, size, maxW) {
     ctx.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`;
     const lines = []; let line = '';
     for (const w of text.split(' ')) {
@@ -3932,7 +4074,10 @@
       if (ctx.measureText(tl).width > maxW * uiK && line) { lines.push(line); line = w; } else line = tl;
     }
     if (line) lines.push(line);
-    lines.forEach((l, i) => outlinedText(l, x, y + i * size * 1.35 * uiK, size, color, 4));
+    return lines;
+  }
+  function wrapText(text, x, y, size, maxW, color) {
+    wrapLines(text, size, maxW).forEach((l, i) => outlinedText(l, x, y + i * size * 1.35 * uiK, size, color, 4));
   }
 
   let shX = 0, shY = 0, aimEv = null;
@@ -4060,9 +4205,13 @@
     // pop flashes
     for (const p of popFx) {
       const k = p.t / p.life;
-      if (p.color != null || p.kind) drawMarble(p.x, p.y, p.color, p.kind, 1 + k * 1.1, 1 - k);
-      ctx.globalAlpha = (1 - k) * .9; ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * (1 + k * 1.1), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      // (22.12.2026: a flash in the stone's own light color that stays its size; it was a solid white disc growing to
+      // twice the stone, which hid the tribute whenever many broke at once)
+      if (p.color != null || p.kind) drawMarble(p.x, p.y, p.color, p.kind, 1 + k * .35, 1 - k);
+      ctx.globalAlpha = (1 - k) * (1 - k) * .7; ctx.fillStyle = p.color != null ? COLORS[p.color].light : '#f3ead8';
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * (.8 + k * .5), 0, TAU); ctx.fill();
+      ctx.globalAlpha = (1 - k) * .8; ctx.lineWidth = 2.5 * (1 - k) + .5; ctx.strokeStyle = ctx.fillStyle;
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * (1 + k * .75), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     }
     for (const r of rings) {
       const k = r.t / r.life;
@@ -4192,6 +4341,11 @@
       const sc = k < .2 ? easeOutBack(k / .2) : 1;
       ctx.globalAlpha = k < .75 ? 1 : 1 - (k - .75) / .25;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      // a dark band under the words, so they read over the stones (22.12.2026)
+      const rows = bn.sub ? wrapLines(bn.sub, 15, 380).length : 0, top = CY - 80 - 25 * uiK, bot = CY - 80 + (rows ? 34 + (rows - 1) * 20.25 + 15 : 25) * uiK;
+      const band = ctx.createLinearGradient(CX - 290, 0, CX + 290, 0);
+      band.addColorStop(0, 'rgba(10,6,8,0)'); band.addColorStop(.22, 'rgba(10,6,8,.8)'); band.addColorStop(.78, 'rgba(10,6,8,.8)'); band.addColorStop(1, 'rgba(10,6,8,0)');
+      ctx.save(); ctx.globalAlpha *= Math.min(1, k / .08); ctx.fillStyle = band; ctx.fillRect(CX - 290, top, 580, bot - top); ctx.restore();
       outlinedText(bn.text, CX, CY - 80, (bn.sub ? 30 : 38) * sc, bn.color, 7);
       if (bn.sub) wrapText(bn.sub, CX, CY - 80 + 34 * uiK, 15, 380, '#ece3d2');
     }
@@ -4208,9 +4362,8 @@
   function drawLoupe() {
     const t = cv._touch;
     if (!t || t.onLauncher || t.x == null || state !== 'play' || !aimEv) return;
-    // (11.12.2026 fix: the top right spot sits below the pause button, which it used to cover on a phone)
-    const ev = aimEv, m = LENS_R + 6, pb = 44 * W / (cv.clientWidth || W);
-    const cs = [[W - m, m + pb], [m, H - m], [W - m, H - m]];
+    const ev = aimEv, m = LENS_R + 6;
+    const cs = [[W - m, m], [m, H - m], [W - m, H - m]];
     const val = c => Math.hypot(c[0] - t.x, c[1] - t.y) + .6 * Math.hypot(c[0] - ev.x, c[1] - ev.y);
     let bi = t.lens != null ? t.lens : 0;
     cs.forEach((c, i) => { if (val(c) > val(cs[bi]) + 60) bi = i; });
@@ -4253,15 +4406,19 @@
   // stone and fades soon after the last.
   const TOLL_SHOW = 4, TOLL_HOLD = 1.2;
   function drawToll() {
-    if (tollShow < TOLL_SHOW || tollT > TOLL_HOLD + .4) return;
+    if (tollShow < TOLL_SHOW || tollT > TOLL_HOLD + .4 || banners.some(b => b.t >= 0)) return; // (a banner takes its place)
     const fade = tollT < TOLL_HOLD ? 1 : 1 - (tollT - TOLL_HOLD) / .4;
     const pop = tollT < .15 ? 1 + .35 * (1 - tollT / .15) : 1;
-    const size = Math.min(40, 18 + tollShow * 1.1) * pop;
+    const size = Math.min(32, 16 + tollShow * .9) * pop, ty = CY - 94; // (22.12.2026: smaller and lower, clear of the inmost lap)
     const hot = Math.min(1, (tollShow - TOLL_SHOW) / 16); // whiter as it climbs
     ctx.globalAlpha = fade;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    outlinedText(String(tollShow), CX, CY - 104, size, `hsl(${30 - hot * 20},${90 - hot * 40}%,${62 + hot * 26}%)`, 5);
-    outlinedText('DESTROYED', CX, CY - 104 + size * .62 * uiK + 6, 10, '#d9cbb3', 3);
+    // (22.12.2026: the word beside the count, not under it, where it ran into the engine's label)
+    const num = String(tollShow);
+    ctx.font = `700 ${10 * uiK}px Tektur, Impact, sans-serif`; const ww = ctx.measureText('DESTROYED').width;
+    ctx.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`; const nw = ctx.measureText(num).width, x0 = CX - (nw + 6 + ww) / 2;
+    outlinedText(num, x0 + nw / 2, ty, size, `hsl(${30 - hot * 20},${90 - hot * 40}%,${62 + hot * 26}%)`, 5);
+    outlinedText('DESTROYED', x0 + nw + 6 + ww / 2, ty + size * .14 * uiK, 10, '#d9cbb3', 3);
     ctx.globalAlpha = 1;
   }
   // Heart's pulse (211226-01): a row of PULSE_MAX beads on an arc left of the dais, lit one per point; in a frenzy
@@ -4281,7 +4438,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const tl of tallies) {
       const t = tl.t;
-      if (t < .55) {
+      if (t < .55 && !tl.small) {
         const appear = easeOutBack(clamp01(t / .18));
         const count = clamp01((t - .05) / .25);
         const join = clamp01((t - .4) / .15);
@@ -4313,7 +4470,7 @@
         ctx.globalAlpha = 1;
       } else {
         // the total pops, holds, then flies to the score
-        const k = t - .55;
+        const k = tl.small ? Math.max(t - .55, Math.min(t, .249)) : t - .55;
         const fly = clamp01((k - .25) / (TALLY_LAND - .8));
         const ease = fly * fly;
         const x = tl.x + (W / 2 - tl.x) * ease, y = tl.y + (6 - tl.y) * ease;
@@ -4575,11 +4732,13 @@
     RIGS[shooter.id](ctx, aim, t, f, { recoil, flare: flareT > 0 && state === 'play', buds, spin: wheelT > 0 ? 1 - wheelT / WHEEL_RELOAD : 0, shell: shellArmed });
     ctx.restore();
     // the label over the engine, drawn over the rig so the barrel never hides it
-    if (shooter.power && state === 'play' && (powerReady() || powerArmed())) {
-      const armed = powerArmed();
+    // (22.12.2026: a burning Flare counts down there, and a power just used says what it did)
+    const flaring = flareT > 0 && state === 'play', saying = powerTag && !powerArmed();
+    if (shooter.power && state === 'play' && (powerReady() || powerArmed() || flaring || saying)) {
+      const armed = powerArmed() || flaring || saying;
       const name = shooter.power.name.toUpperCase();
-      const txt = armed ? name + ' ARMED' : `${coarse ? 'TAP' : 'CLICK OR Q'} · ${name}`;
-      const p = reduceMotion ? 1 : 1 + .06 * Math.sin(t * 6);
+      const txt = flaring ? `${name} · ${Math.ceil(flareT)}` : saying ? powerTag.text : armed ? name + ' ARMED' : `${coarse ? 'TAP' : 'CLICK OR Q'} · ${name}`;
+      const p = reduceMotion || flaring || saying ? 1 : 1 + .06 * Math.sin(t * 6);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `700 ${10 * uiK * p}px Tektur, Impact, sans-serif`;
       const w = ctx.measureText(txt).width + 16 * uiK, h = 18 * uiK * p, y = CY - 62 - 6 * uiK;
@@ -4587,10 +4746,6 @@
       ctx.fillStyle = armed ? 'rgba(40,30,8,.92)' : 'rgba(4,32,28,.92)'; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = armed ? '#e6c25a' : '#7ff5e4'; ctx.stroke();
       ctx.fillStyle = armed ? '#ffe9a8' : '#bffcf3'; ctx.fillText(txt, CX, y + .5);
-    }
-    // ambient flourishes while a power is ready
-    if (f >= 1 && state === 'play' && !reduceMotion && Math.random() < .25) {
-      const mx = CX + Math.cos(aim) * 50, my = CY + Math.sin(aim) * 50;
     }
     const tr = tipRadius(shooter.id);
     const tx = CX + Math.cos(aim) * tr, ty = CY + Math.sin(aim) * tr;
@@ -4606,7 +4761,7 @@
       outlinedText(String(n), CX, CY + 62, 15 * pulse, low ? '#ff6a4d' : '#ece3d2', 4);
       ctx.globalAlpha = .75; outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1;
       // Playtest 12.12.2026: what is left of each mineral, as a small stone and a count
-      const by = leftByMineral(), y2 = CY + 62 + 23.5 * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = spec ? 2 : 1.5;
+      const by = leftByMineral(), y2 = CY + 62 + 23.5 * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5;
       by.forEach((v, c) => {
         const x = CX + (c - mid) * gap;
         drawMarble(x - 4.5 * uiK, y2, c, 'plain', .27 * uiK, v ? 1 : .35);
@@ -4614,9 +4769,10 @@
       });
       // and, when the rite holds any, the special stones left (any kind but Raw; those with a mineral count there too), as a star
       if (spec) {
-        const v = leftSpecial(), x = CX + 2 * gap;
-        ctx.globalAlpha = v ? 1 : .4; starMark(x - 4.5 * uiK, y2, 4.6 * uiK, '#f1e7ff');
-        outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8, '#ece3d2', 3); ctx.globalAlpha = 1;
+        // (22.12.2026: up beside the count; in the row below it ran under the sign of a glyph in the fourth socket)
+        const v = leftSpecial(), x = CX + 27 * uiK, y1 = CY + 62;
+        ctx.globalAlpha = v ? 1 : .4; starMark(x - 4.5 * uiK, y1, 4.6 * uiK, '#f1e7ff');
+        outlinedText(String(v), x + 5.5 * uiK, y1 + .5, 9, '#ece3d2', 3); ctx.globalAlpha = 1;
       }
     }
     // The Prayer Wheel: the other stones of the load wait in its chambers, around the drum.
