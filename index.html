@@ -597,7 +597,7 @@
     seal:   { max: 3, name: () => 'Sealing', desc: () => 'Up to 3 chosen stones are sealed: they never mutate.', ok: m => !m.sealed && m.kind !== 'obsidian', act: m => { m.sealed = true; } },
     // Immolation (21.12.2026, 211226-01, Alex's yes to "a Pyre offering that burns stones for a lasting gain"): stones
     // burnt for good, each worth Shards on every break for the rest of the harvest
-    pyre:   { max: 2, name: () => 'Immolation', desc: () => `Burn up to 2 chosen stones out of your reliquary for good. Every break for the rest of the harvest gets +${PYRE_SHARDS} Shards for each stone you have burnt this way` + (ash ? ` (now +${PYRE_SHARDS * ash}).` : '.'),
+    pyre:   { max: 2, name: () => 'Immolation', desc: () => `Burn up to 2 chosen stones out of your reliquary for good. Every break for the rest of the harvest, but not a blast or a burn, gets +${PYRE_SHARDS} Shards for each stone you have burnt this way` + (ash ? ` (now +${PYRE_SHARDS * ash}).` : '.'),
               ok: () => true, act: m => { removeFromBag(m); ash++; } },
     twin:   { max: 1, name: () => 'Twinning', desc: () => 'A chosen stone gains an exact twin in your reliquary.', ok: () => true, act: m => { bag.push({ kind: m.kind, color: m.color }); } },
     devote: { max: 0, colored: true, name: o => `Devotion to ${mname(o.color)}`,
