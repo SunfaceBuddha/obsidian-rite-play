@@ -216,7 +216,7 @@
   @keyframes glow { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 14px rgba(163, 243, 230, .7); } }
   .queue { display: flex; gap: 6px; align-items: center; margin-left: auto; }
   .queue img { width: 26px; height: 26px; border-radius: 50%; display: block; }
-  .queue .q { background: none; border: 0; padding: 2px; border-radius: 50%; cursor: default; }
+  .queue .q { flex: none; background: none; border: 0; padding: 2px; border-radius: 50%; cursor: default; }
   .queue .q.pick { cursor: pointer; }
   /* the Prayer Wheel's six stones fill the row, without the words (22.12.2026: the last ones ran off a phone's screen) */
   .queue.wheel { gap: 6px; } .queue.wheel .lbl { display: none; }
@@ -472,7 +472,7 @@
   body.drawn:has(.app.shopping)::before { background: linear-gradient(rgba(9, 6, 7, .36), rgba(9, 6, 7, .5)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover; }
   .drawn .app.shopping .stage canvas { visibility: hidden; }
   .drawn .title-ov .intro h1 { width: 100%; max-width: 640px; aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; margin: 0; flex: none; } /* the name, cut through a lintel; the words are still there to be read aloud */
-  .drawn #ov-shop { background: none; } .drawn .title-ov .start-row { background: linear-gradient(rgba(14, 10, 10, 0), rgba(14, 10, 10, .8) 25%); }
+  .drawn #ov-shop { background: none; }
   .drawn .ov p, .drawn .rules, .drawn .sdetail, .drawn .pause-list, .drawn .hud, .drawn .info { text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .7); }
   .drawn button:not(.q, .sock, .ware, .next, .covtag, .primary), .drawn .lastcast { background: var(--stone); border-color: transparent; border-radius: 0; border-image: var(--block); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
   .drawn button.primary { background: none; border-color: transparent; border-radius: 0; border-image: var(--hot); color: #dffcf6; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
@@ -522,7 +522,7 @@
   .dpic { display: none; } @container (min-height: 520px) { .drawn .dpic { display: block; float: left; width: clamp(96px, 22cqmin, 170px); margin: -2px 14px 4px -4px; } }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
     .drawn .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr)); } .drawn .baggrid.rites .bp img { width: 60px; height: 60px; } .drawn .baggrid.rites button.drawnpick { padding: 9px 14px 13px 11px; font-size: 11.5px; line-height: 1.3; display: block; } .drawn .drawnpick .bp { float: left; margin: 0 7px 2px 0; } .drawn .drawnpick .bt { display: block; } .drawn .drawnpick .bt > b { min-height: 22px; } .drawn #ov-bag .ov p { font-size: 13px; }
-    .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: 0; font-size: clamp(8.5px, 1.45vw, 11px); overflow-wrap: normal; }
+    .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: min-content; font-size: clamp(8.5px, 1.45vw, 11px); overflow-wrap: normal; }
     .drawn .app:not(.shopping) .cn.wl, .drawn .app:not(.shopping) .cn.wx { font-size: 9px; margin-left: -7px; position: relative; letter-spacing: -.02em; } .drawn .app:not(.shopping) .cn.wx { font-size: 8px; } /* a long word never breaks in two */
     .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(50dvh - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
   }
@@ -2005,7 +2005,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '1816415787'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '1fd63fdfe7'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2034,7 +2034,7 @@
 
     A.start = async () => {
       if (!A.waiting) return;
-      const late = setTimeout(() => { A.waiting = false; A.changed(); }, 5000); // a slow line: show the old pictures meanwhile
+      const late = setTimeout(() => { A.waiting = false; A.changed(); }, 9000); // a slow line: show the old pictures meanwhile
       try {
         await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = () => no(Error('no art folder')); s.src = 'art/art.js' + (ART_V && '?v=' + ART_V); document.head.append(s); });
         D = window.RITE_ART;
@@ -2043,7 +2043,7 @@
           if (!belt) await get('board');
         };
         const frames = [...Object.keys(D.room.skins).map(k => 'sk-' + k), 'sk-strip', 'sk-mount', 'sk-stone', 'sk-pit', 'sk-title', 'wall'];
-        get('inst').then(() => { if (A.on) { renderCharms(); if (state === 'shop') renderShop(); } }).catch(() => {}); // the instruments may come a moment later
+        get('inst').then(() => { if (A.on) { renderCharms(); if (state === 'shop') renderShop(); else if (state === 'title') renderShooters(); } }).catch(() => {}); // the instruments may come a moment later
         await Promise.all([ground(), get('eng-' + pickedShooter).catch(() => {}), ...['altar', 'stones', 'minions', 'glyphs', 'rigs', ...frames].map(get)]);
         A.on = true; for (const n of frames) document.body.style.setProperty('--' + n, `url("${new URL(url(n), document.baseURI).href}")`); document.body.classList.add('drawn'); // see Drawn rooms in the style sheet
       } catch (e) { belt = null; }
@@ -2090,16 +2090,20 @@
       if (id === hall) return;
       const n = id ? 'hall-' + id : 'board'; (belt ? own(n) : get(n)).then(set, () => {}); // (the floor stays as it is if the picture does not come)
     };
+    const dot = (x, y, r, style) => { ctx.fillStyle = style; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
     A.air = () => { // over the floor, under the tribute; nothing to steer by, so it needs no memory: where each is follows from the time
       const H = HALLS[hall]; if (!H || reduceMotion || state === 'title') return; const [, n, rgb, [vx, vy], sway, size, life, look] = H, lo = coarse ? .7 : 1;
       lit(() => { for (let i = 0; i < n * lo; i++) {
         const h = k => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, c = T / (life * (.7 + .6 * h(1))) + h(2), run = Math.floor(c), p = c - run, r = k => { const v = Math.sin((i + 1) * 12.9898 + run * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
         const age = p * life, x = r(1) * W + vx * age + sway * Math.sin(age * (.6 + r(3)) + i), y = r(2) * H_ + -vy * age + (sway ? sway * .4 * Math.cos(age * .7 + i) : 0), z = size * (.6 + .8 * r(4)); let a = Math.sin(p * Math.PI) * (.35 + .5 * r(5)), col = rgb;
-        if (look === 'ember') { a *= .6 + .4 * Math.sin(T * 13 + i * 2); glow(x, y, z * 4.4, col, a * .8); ctx.fillStyle = `rgba(255,226,170,${a})`; ctx.fillRect(x - z / 2, y - z / 2, z, z); }
+        if (look === 'ember') { a *= .6 + .4 * Math.sin(T * 13 + i * 2); glow(x, y, z * 4.4, col, a * .8); dot(x, y, z * .55, `rgba(255,226,170,${a})`); }
         else if (look === 'spark') { if (p > .3 || r(6) < .55) continue; const k = r(7) * TAU; glow(x, y, 26, col, .3); ctx.strokeStyle = `rgba(${col},.8)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); for (let j = 1; j < 5; j++) ctx.lineTo(x + Math.cos(k) * j * z * .6 + (Math.random() - .5) * 6, y + Math.sin(k) * j * z * .6 + (Math.random() - .5) * 6); ctx.stroke(); }
-        else if (look === 'drip') { ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = z; ctx.beginPath(); ctx.moveTo(x, y - 5 - 5 * p); ctx.lineTo(x, y); ctx.stroke(); }
-        else if (look === 'bubble') { ctx.strokeStyle = `rgba(${col},${a * .8})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, z * (.6 + p), 0, TAU); ctx.stroke(); }
-        else if (look === 'star') { a *= .5 + .5 * Math.sin(T * (1 + r(6)) + i); if (a > .02) { glow(x, y, z * 4, col, a * .5); ctx.fillStyle = `rgba(${col},${a})`; ctx.fillRect(x - .7, y - .7, 1.4, 1.4); } }
+        else if (look === 'drip') { // a drop, seen from above: it falls away from the eye, strikes the floor in a ring, and its wet spot fades
+          if (p < .14) { const q = p / .14; dot(x, y, z * (3.2 - 2.2 * q * q), `rgba(${col},${.35 + .5 * q})`); dot(x - z * .5, y - z * .6, z * .35, 'rgba(255,190,190,.8)'); continue; }
+          const q = (p - .14) / .86, f = Math.min(1, q * 5), k = 1 - q; glow(x, y, 6.5 * z, col, .42 * k); dot(x, y, z * (1.5 + .9 * f), `rgba(${col},${.3 * k})`);
+          if (f < 1) { ctx.strokeStyle = `rgba(255,120,120,${.6 * (1 - f)})`; ctx.lineWidth = 1.1 * (1 - f) + .2; ctx.beginPath(); ctx.arc(x, y, z * (1.5 + 5 * f), 0, TAU); ctx.stroke(); for (let j = 0; j < 5; j++) { const t = j * 1.26 + r(6) * 6; dot(x + Math.cos(t) * z * 7 * f, y + Math.sin(t) * z * 7 * f, .8 * (1 - f) + .2, `rgba(${col},${.9 * (1 - f)})`); } } }
+        else if (look === 'bubble') { const q = z * (.6 + p); ctx.strokeStyle = `rgba(${col},${a * .8})`; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.stroke(); dot(x, y, q, `rgba(${col},${a * .12})`); dot(x - q * .4, y - q * .45, q * .2, `rgba(245,230,255,${a})`); }
+        else if (look === 'star') { a *= .5 + .5 * Math.sin(T * (1 + r(6)) + i); if (a > .02) { glow(x, y, z * 4, col, a * .5); dot(x, y, .75, `rgba(${col},${a})`); } }
         else { if (!col) col = ['120,230,210', '216,140,230', '250,220,150'][i % 3]; if (look === 'pulse') a *= .35 + .9 * beatFx; glow(x, y, z * (look === 'spore' || look === 'pulse' ? 3.6 : 2), col, a * (look === 'dust' ? .5 : .75)); }
       } });
     };
@@ -2164,7 +2168,7 @@
       }
     };
     A.altar = hf => { // over the tribute, which goes in under its rim
-      const a = D.altar; ctx.drawImage(I.altar, a.x0, a.y0, a.w / 2, a.h / 2);
+      const a = D.altar; ctx.drawImage(I.altar, a.x0, a.y0, a.w / D.px.board, a.h / D.px.board);
       const [x, y] = pp(L), near = smooth(.7, 1, hf);
       lit(() => glow(x, y, 32, '190,40,16', (state === 'play' ? beatFx : 0) * (.25 + .5 * near) * (reduceMotion ? .5 : 1) + .25 * near));
     };
@@ -2245,7 +2249,7 @@
         ctx.restore();
       }
     };
-    const BK = 2.25; let film = null, cut = null;
+    const BK = 3.2; let film = null, cut = null;
     const shown = () => { const p = 1 - A.seen; return A.seen ? smooth(.06, .2, p) * (1 - smooth(.74, 1, p)) : 0; };
     const behind = (O, im, rgb, at) => {
       const B = want('behind'), o = shown(); if (!B || !o) return;
@@ -2264,6 +2268,14 @@
       ctx.save(); ctx.globalAlpha = .84 * o; ctx.drawImage(film, -64, -64, 128, 150); ctx.restore();
     };
     // an arrival: rise 0 to 1 out of the dark, then go 0 to 1 up to its corner; with its eyes shut until it is there
+    // the fuse of a hidden charge: a twist of cord, alight at its end
+    A.fuse = (x, y, id) => {
+      if (!A.on) return false; const t = reduceMotion ? 1 : T, ex = x + 14.5, ey = y - 15, f = .8 + .2 * Math.sin(t * 31 + id * 2.1) * Math.sin(t * 19 + id);
+      const cord = (w, c) => { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x + 2, y - 8); ctx.quadraticCurveTo(x + 7, y - 18, ex, ey); ctx.stroke(); };
+      ctx.save(); ctx.lineCap = 'round'; cord(4, 'rgba(10,6,4,.9)'); cord(2.4, '#a58a62'); ctx.lineCap = 'butt'; ctx.setLineDash([1, 1.5]); cord(2.4, '#4d3a24'); ctx.restore();
+      lit(() => { glow(ex, ey, 12 * f, '255,150,50', .95); glow(ex, ey, 4.5, '255,240,200', 1); for (let j = 0; j < 4; j++) { const a = t * 23 + j * 1.9 + id, r = 2 + 7 * ((t * 3.1 + j * .27) % 1); dot(ex + r * Math.cos(a), ey + r * Math.sin(a), .55, 'rgba(255,225,160,.9)'); } });
+      return true;
+    };
     let asleep = false;
     A.arrive = (rise, go, shut) => {
       const s = mix(2.32 * (.93 + .07 * rise), OZ, go) / OZ, x = mix(300, OX, go), y = mix(186 + 34 * (1 - rise), OY, go);
@@ -2354,7 +2366,7 @@
       const im = I.minions, S = D.minionsAt, q = clamp(m.yaw / Math.PI + .5) * 24, i = Math.min(23, Math.floor(q)), u = q - i, r = S[m.kind], breath = reduceMotion ? 0 : .5 * Math.sin(T * .85 + m.x);
       if (m.hands) for (const k of [-1, 1]) put(m.x + k * 27 * m.z, 600 + mix(44, -7, m.grip), m.z, 0, () => { if (k * (m.kind === 'tall' ? 1 : -1) < 0) ctx.scale(-1, 1); part(im, S[m.kind + '-hand'], -22, -26, 44, 56); });
       if (m.hands && m.y > 655) return;
-      const head = i => ctx.drawImage(im, r[0] + i % 5 * 160 + 1, r[1] + (i / 5 | 0) * 176 + 1, 158, 174, -39.5, -45.5, 79, 87);
+      const k = D.px.minions, head = i => ctx.drawImage(im, r[0] + (i % 5 * 80 + .5) * k, r[1] + ((i / 5 | 0) * 88 + .5) * k, 79 * k, 87 * k, -39.5, -45.5, 79, 87);
       put(m.x, m.y + breath * .5, m.z, 0, () => { if (u < .97) head(i); if (u > .03) { ctx.globalAlpha = u < .97 ? u : 1; head(i + 1); ctx.globalAlpha = 1; } });
       if (m.body) put(m.x, m.y, m.z, 0, () => part(im, S[m.kind + '-body'], -72, 26 + breath, 144, 64));
       m.eyes = () => put(m.x, m.y + breath * .5, m.z, 0, () => D.minions[m.kind][i].forEach((a, j) => {
@@ -2380,11 +2392,11 @@
     A.chambers = () => (rigSpun - rigSpin) * TAU / 6; // the wheel: how far its drum still has to turn after a cast
     A.engine = (id, st) => {
       const im = A.on && D.engines[id] && want('eng-' + id); if (!im) return false;
-      const E = D.engines[id], i = Math.round(aim / TAU * 24), j = (i % 24 + 24) % 24, w = E.half * 4, P = E.part, t = reduceMotion ? 1 : performance.now() / 1000;
+      const E = D.engines[id], i = Math.round(aim / TAU * 24), j = (i % 24 + 24) % 24, w = E.half * 2 * D.px.engines, P = E.part, t = reduceMotion ? 1 : performance.now() / 1000;
       const swell = id === 'brood' ? 1 + Math.min(8, st.buds || 0) * .009 + (reduceMotion ? 0 : .012 * Math.sin(t * 2)) : id === 'maw' ? .97 + Math.min(12, appetite()) * .006 + (reduceMotion ? 0 : .01 * Math.sin(t * 1.4)) : 1;
       put(-3 * st.recoil * Math.cos(aim), -3 * st.recoil * Math.sin(aim), swell, 0, () => {
         const piece = () => {
-          const step = TURN[id], a = aim + (id === 'lamprey' ? throat : rigSpin * step * (id === 'bore' ? 6 : 1) + (id === 'bore' ? throat * .5 : id === 'censer' ? throat * .12 : 0) + (st.spin || 0) * TAU), per = Math.abs(step), b = P.half * 4, q = Math.floor(((a / per % 1 + 1) % 1) * P.n + .5) % P.n;
+          const step = TURN[id], a = aim + (id === 'lamprey' ? throat : rigSpin * step * (id === 'bore' ? 6 : 1) + (id === 'bore' ? throat * .5 : id === 'censer' ? throat * .12 : 0) + (st.spin || 0) * TAU), per = Math.abs(step), b = P.half * 2 * D.px.engines, q = Math.floor(((a / per % 1 + 1) % 1) * P.n + .5) % P.n;
           ctx.drawImage(im, E.at.part[0] + q % 6 * b, E.at.part[1] + (q / 6 | 0) * b, b, b, P.at * Math.cos(aim) - P.half, P.at * Math.sin(aim) - P.half, P.half * 2, P.half * 2);
         };
         if (P && !P.top) piece();
@@ -2402,8 +2414,8 @@
     // an engine's picture for the title screen, with a stone loaded; null: use the old one
     A.engineURL = id => {
       if (!A.on || !D.engines[id]) return null;
-      const i = Object.keys(D.engines).indexOf(id), o = document.createElement('canvas'), g = o.getContext('2d'), a = 22 / 24 * TAU; o.width = o.height = 180;
-      g.drawImage(I.rigs, i * 180, 0, 180, 180, 0, 0, 180, 180); stone(g, cell(i % 4, 'plain', 5), 90 + 31 * 1.8 * Math.cos(a), 90 + 31 * 1.8 * Math.sin(a), 18 * 1.8);
+      const i = Object.keys(D.engines).indexOf(id), o = document.createElement('canvas'), g = o.getContext('2d'), a = 22 / 24 * TAU, w = D.px.rig, k = w / 108; o.width = o.height = w; // 108 units across
+      g.drawImage(I.rigs, i * w, 0, w, w, 0, 0, w, w); stone(g, cell(i % 4, 'plain', 5), w / 2 + 31 * k * Math.cos(a), w / 2 + 31 * k * Math.sin(a), 18 * k);
       try { return o.toDataURL(); } catch (e) { return null; }
     };
 
@@ -6293,7 +6305,7 @@
       ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 2.5;
       ctx.strokeStyle = `rgba(255,122,69,${.6 + .3 * Math.sin(performance.now() / 160 + b.pos)})`; ctx.stroke();
     }
-    if (b.dud) { // a hidden charge (the Sapper): a short black fuse with a spark
+    if (b.dud && !ART.fuse(x, y, b.id || 0)) { // a hidden charge (the Sapper): a short black fuse with a spark
       ctx.beginPath(); ctx.moveTo(x + R * .15, y - R * .55); ctx.quadraticCurveTo(x + R * .5, y - R * 1.05, x + R * .85, y - R * .9);
       ctx.lineWidth = 2.2; ctx.strokeStyle = '#120a06'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#ffcf4a'; ctx.stroke();
       starMark(x + R * .9, y - R * .92, R * .3 * (.7 + .3 * Math.sin(performance.now() / 90 + b.pos)), '#fff3c4');
