@@ -1511,7 +1511,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '50eb522fb3'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'af8dd37813'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -1664,8 +1664,8 @@
       try { return o.toDataURL(); } catch (e) { return null; }
     };
 
-    // ---- the overseer: its eyes first, then the mask with the holes for them, then whatever burns or hangs. What is alight on it tells
-    // its law's state: the Kindler's flames count your casts, the Unbinder's lamps are the instruments that work
+    // ---- the overseer: a carving, and first what is behind it: a black sun, larger than any gap it is seen through, that follows what you do.
+    // Its light goes round the black, never over it. Then the carving with its gaps, then whatever burns on it. What is alight tells its law's state: the Kindler's flames count your casts, the Unbinder's lamps are the instruments that work
     const OX = 536.5, OY = 65, OZ = 1.05, hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997; let gazeX = 0, gazeY = 0;
     const flame = (x, y, h, t, a) => {
       glow(x, y - h * .4, h * 1.7, '255,110,30', .5 * a);
@@ -1677,23 +1677,22 @@
         ctx.fillStyle = `rgba(${c},${.55 * a})`; ctx.fill();
       }
     };
+    const corona = (x, y, r, R, rgb, a) => { const q = ctx.createRadialGradient(x, y, r * .9, x, y, R); q.addColorStop(0, `rgba(${rgb},0)`); q.addColorStop(.12, `rgba(${rgb},${Math.min(1, a)})`); q.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = q; ctx.fillRect(x - R, y - R, R * 2, R * 2); };
     A.overseer = look => {
       const id = curOverseer.id, O = D.overseers[id], im = want('ov-' + id); if (!im) return true; // (it arrives in a moment)
       const t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, id === 'averted' ? 0 : A.miss), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
       // a miss: it looks at you
       const tx = A.miss > .25 ? 0 : (look[0] - OX) / OZ, ty = A.miss > .25 ? 0 : (look[1] - OY) / OZ; gazeX += (tx - gazeX) * .16; gazeY += (ty - gazeY) * .16;
       lit(() => glow(OX, OY, 120, rgb, .06 + .22 * mad));
-      put(OX, OY, OZ, 0, () => {
-        O.eyes.forEach((e, i) => {
-          const dx = gazeX - e.x, dy = gazeY - e.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 40);
-          part(im, O.at['e' + i], e.x + dx / d * m * Math.max(1.2, e.rx * .42) - e.R, e.y + dy / d * m * Math.max(.8, e.ry * .34) - e.R, e.R * 2, e.R * 2);
-        });
+      const beat = O.beat && !reduceMotion ? t * .9 % 1 : 1; // the Averted is a heart, and it beats
+      put(OX, OY, OZ * (1 + .022 * (Math.exp(-(((beat - .1) / .05) ** 2)) + .6 * Math.exp(-(((beat - .34) / .06) ** 2)))), 0, () => {
+        const at = O.eyes.map(e => { const dx = gazeX - e.x, dy = gazeY - e.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 40); return [e.x + dx / d * m * Math.max(1.2, e.rx * .42), e.y + dy / d * m * Math.max(.8, e.ry * .34)]; });
+        O.eyes.forEach((e, i) => part(im, O.at.t0 ? O.at['t' + curOverseer.color] : O.at['e' + i], at[i][0] - e.R, at[i][1] - e.R, e.R * 2, e.R * 2)); // the Abstainer's has one for each mineral
+        lit(() => O.eyes.forEach((e, i) => { if (e.sun) corona(...at[i], e.sun, e.R, rgb, (O.at.t0 ? .62 : .2) + .07 * Math.sin(t * .9) + .8 * mad); }));
         part(im, O.at.body, -64, -64, 128, 150);
         if (O.at.shut && (t * (.17 + .07 * h) + h * 5) % 1 > .972 && mad < .2 && !reduceMotion) part(im, O.at.shut, ...O.shut);
-        else lit(() => { for (const e of O.eyes) glow(e.x, e.y, Math.max(6, Math.min(15, e.rx * 1.5)), rgb, .3 + .08 * Math.sin(t * 1.7 + e.x) + .5 * mad); });
-        if (O.at.veil) put(1.1 * Math.sin(t * 1.1), 0, 1, .012 * Math.sin(t * .8), () => part(im, O.at.veil, -64, -64, 128, 150));
+        else lit(() => { for (const e of O.eyes) if (!e.sun) glow(e.x, e.y, Math.max(6, Math.min(15, e.rx * 1.5)), rgb, .3 + .08 * Math.sin(t * 1.7 + e.x) + .5 * mad); });
         lit(() => {
-          if (O.at.veil) for (const e of O.eyes) glow(e.x, e.y, 9, rgb, .16 + .4 * mad);
           if (O.flames) { const q = castN % 4; O.flames.forEach(([x, y, r], i) => flame(x, y, r, t, i < q ? 1 : i === 3 ? (q === 3 ? .8 : .1) : .22)); } // one more alight for each cast; at three the censer waits for the fourth
           if (O.spark) { // the Sapper's fuse
             const S = O.spark, p = t * .32 % 1.25, d = S.slice(1).map((q, i) => Math.hypot(q[0] - S[i][0], q[1] - S[i][1]));
