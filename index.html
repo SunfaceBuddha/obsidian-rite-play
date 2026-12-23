@@ -26,8 +26,6 @@
     --dim: #a39886;
     --accent: #3cc9b5;
     --accent-hi: #a3f3e6;
-    --shards: #3a6fd8;
-    --mult: #d2452f;
     --display: "Tektur", "Impact", "Arial Black", sans-serif;
     --body: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: dark;
@@ -71,8 +69,6 @@
   .bar { height: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: box-shadow .3s; }
   .bar.near { box-shadow: 0 0 12px rgba(163, 243, 230, .55); }
   .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-hi)); transition: width .15s; }
-  .bump { animation: bump .28s ease-out; }
-  @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
   .stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1; }
   /* Pause: beside your Lots (22.12.2026; it sat in the board's top-right corner, on the overseer's face). Its place stays
      while it is hidden, so nothing shifts between rites. */
@@ -114,7 +110,7 @@
   .over-build { border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink); }
   .held { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; font-size: 11px; line-height: 1.15; text-align: center; } .held span { width: 68px; } .held img { display: block; height: 52px; max-width: 100%; margin: 0 auto 2px; }
   .pr { overflow: hidden; } .ppic { float: left; width: 34px; height: 34px; margin: 1px 8px 1px 0; }
-  .over-build .lbl { margin-right: 4px; } .over-build .dimn { color: var(--dim); }
+  .over-build .lbl { margin-right: 4px; }
   canvas { width: 100%; height: 100%; display: block; border-radius: 14px; touch-action: none; cursor: crosshair; background: #0c0a0b; }
   #under { position: absolute; inset: 0; } #c.over { position: relative; background: none; } /* the ground and the living belt, under the board (the Art section) */
   .overlay {
@@ -144,8 +140,14 @@
     background: rgba(0,0,0,.35); border: 1px solid var(--dim); border-radius: 8px; text-align: center; }
   .seedbox input:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
   .seedbox .seednote { font-size: 12px; margin: 6px auto 0; max-width: 40ch; }
+  #score { transform-origin: 100% 50%; } /* (its bump stays inside the panel) */
   .seedtag { font-size: 12px; }
   .seedtag b { color: var(--ink); letter-spacing: .08em; user-select: text; -webkit-user-select: text; }
+  /* Thirteen engines (23.12.2026): the picture above the name. */
+  .title-ov .shooters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .title-ov .shooter { padding: 5px 3px 7px; }
+  .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: 12.5px; line-height: 1.15; gap: 0; }
+  .title-ov .shooter .rigimg { width: 62px; height: 62px; margin: -3px 0; } .title-ov .shooter .stype { display: none; }
   @media (orientation: landscape) {
     .title-ov .seedbox { align-self: flex-start; text-align: left; }
     .title-ov .seedbox .seednote { margin-left: 0; }
@@ -158,7 +160,7 @@
     .title-ov .intro h1 { font-size: clamp(26px, 4.4vw, 50px); }
     .title-ov .intro p { font-size: clamp(12px, 1.5vw, 16px); }
     .title-ov .rules { font-size: clamp(11.5px, 1.25vw, 14px); padding-left: 1.2em; }
-    .title-ov .shooters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .title-ov .shooters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .title-ov .pick { align-items: stretch; }
     .title-ov .start-row { justify-content: flex-start; }
   }
@@ -172,7 +174,7 @@
     .title-ov .shooter .rigimg { width: 34px; height: 34px; margin: -2px 0 -2px -2px; }
     .title-ov .shooter .sname { font-size: 12.5px; gap: 5px; }
     .title-ov .shooter .stype { font-size: 8.5px; letter-spacing: .08em; }
-    .title-ov .sdetail { font-size: 12px; line-height: 1.35; }
+    .title-ov .sdetail { font-size: clamp(11px, 1.55vw, 12px); line-height: 1.33; }
     .title-ov .start-row button { min-height: 40px; padding-block: 8px; }
     .title-ov .start-row { gap: 6px; }
     .title-ov .start-row button { font-size: 13px; padding-inline: 11px; }
@@ -184,8 +186,11 @@
     .title-ov .intro, .title-ov .pick { min-height: 0; overflow-y: auto; }
     .title-ov .intro { padding-right: 8px; -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
     .title-ov .intro .rules { padding-bottom: 22px; }
-    .title-ov .shooters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .title-ov .shooter .sname { flex-direction: column; align-items: flex-start; font-size: clamp(10.5px, 1.5vw, 12px); line-height: 1.15; gap: 2px; white-space: nowrap; }
+    .title-ov .looks { display: none; }
+    .title-ov .shooters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .title-ov .shooter { padding: 3px 5px 5px; }
+    .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, 1.2vw, 11px); line-height: 1.1; gap: 0; }
+    .title-ov .shooter .rigimg { width: 40px; height: 40px; margin: -1px 0; } .title-ov .shooter .stype { display: none; }
     .title-ov .shooter .fam { display: none; }
     .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; }
   }
@@ -330,7 +335,8 @@
   }
   /* Short landscape screens (a phone on its side): the bundle and reliquary views spread wide. */
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
-    #ov-bag .ov { max-width: 900px; gap: 8px; }
+    #ov-bag .ov { max-width: 900px; gap: 8px; } #ov-bag .ov p { max-width: 92ch; font-size: 13.5px; line-height: 1.4; }
+    #ov-bag .row { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom, 0px)); z-index: 1; padding: 8px 60px; background: radial-gradient(closest-side, rgba(8, 5, 7, .95), rgba(8, 5, 7, 0)); }
     #ov-over .ov { max-width: 700px; gap: 8px; } #ov-over h1 { font-size: 26px; } #ov-over .ov p { max-width: 80ch; font-size: 14px; line-height: 1.4; }
   }
 
@@ -429,7 +435,7 @@
   /* Drawn rooms (23.12.2026): once the art is there (body.drawn), every menu stands before the temple's wall and is cut from its stone. The frames are
      nine-slice pictures laid over the border box (border-image does not move anything), so sizes and tap targets stay those of the rules above. */
   .pick > .sdetail, .pick > .ordeal { flex: none; } .ordeal { display: flex; align-items: center; gap: 8px; width: 100%; } .ov .ordeal p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--dim); text-align: center; } .ordeal b { color: #ffcf8a; } .ordeal button { padding: 5px 12px; font-size: 17px; line-height: 1; } .ordeal span { opacity: .75; }
-  .shooter { position: relative; } .won { position: absolute; right: 7px; top: 5px; font: 700 12px/1 var(--display); color: #ffcf8a; text-shadow: 0 0 6px rgba(255, 170, 60, .8); }
+  .shooter { position: relative; } .shooter.shut .rigimg { filter: brightness(.16) contrast(.9); } .shooter.shut .sname { color: var(--dim); } .won { position: absolute; right: 7px; top: 5px; font: 700 12px/1 var(--display); color: #ffcf8a; text-shadow: 0 0 6px rgba(255, 170, 60, .8); }
   /* the end of a harvest: its cycles, and what carried it */
   .path { display: flex; justify-content: center; gap: 4px; } #over-path { align-self: stretch; }
   .cyc, .drawn button.cyc:not(.q) { flex: 1 1 40px; max-width: 74px; padding: 0; background: none; border: 0; border-image: none; border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: cyc .35s ease-out backwards; animation-delay: calc(.12s * var(--i) + .25s); }
@@ -438,7 +444,7 @@
   .cyc.shut, .cyc.shut:disabled { opacity: .42; } .cyc.shut .face { background: #0a0708; } .cyc.sel .face { box-shadow: 0 0 0 2px var(--accent); }
   .cyc span { display: flex; gap: 4px; } .bead { width: 9px; height: 9px; border-radius: 50%; background: #1b1512; box-shadow: inset 0 0 0 1px #4a4039; }
   .bead.h1 { background: #a8762e; } .bead.h2 { background: #ffc24d; box-shadow: 0 0 5px rgba(255, 190, 80, .6); } .bead.h3 { background: #d6fff7; box-shadow: 0 0 7px rgba(130, 255, 235, .95); } .bead.cut { background: #d8331f; box-shadow: 0 0 7px rgba(255, 60, 30, .9); }
-  .ov p.path-say, .ov p.told { margin: 5px 0 0; font-size: 13px; line-height: 1.35; text-align: center; color: var(--dim); max-width: none; } .path-say b, .told b { color: var(--ink); font-weight: 600; } .ov p.rec, .told b.rec { color: var(--accent-hi); }
+  .ov p.path-say, .ov p.told { margin: 5px 0 0; font-size: 13px; line-height: 1.35; text-align: center; color: var(--dim); max-width: none; } .path-say b, .told b { color: var(--ink); font-weight: 600; } .ov p.rec { color: var(--accent-hi); }
   .held em { display: block; font-style: normal; color: var(--accent-hi); margin-top: 2px; } .held em::before { content: ''; display: block; height: 3px; width: calc(100% * var(--v)); margin: 0 auto 1px; background: var(--accent); border-radius: 2px; }
   /* the Codex */
   #ov-codex { position: fixed; z-index: 45; border-radius: 0; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #0d090a; } .drawn #ov-codex { background: var(--room); }
@@ -467,7 +473,7 @@
   .drawn .title-ov .intro h1 { width: 100%; max-width: 640px; aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; margin: 0; flex: none; } /* the name, cut through a lintel; the words are still there to be read aloud */
   .drawn #ov-shop { background: none; } .drawn .title-ov .start-row { background: linear-gradient(rgba(14, 10, 10, 0), rgba(14, 10, 10, .8) 25%); }
   .drawn .ov p, .drawn .rules, .drawn .sdetail, .drawn .pause-list, .drawn .hud, .drawn .info { text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .7); }
-  .drawn button:not(.q, .sock, .ware, .next, .covtag, .primary, .linkbtn), .drawn .lastcast { background: var(--stone); border-color: transparent; border-radius: 0; border-image: var(--block); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+  .drawn button:not(.q, .sock, .ware, .next, .covtag, .primary), .drawn .lastcast { background: var(--stone); border-color: transparent; border-radius: 0; border-image: var(--block); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
   .drawn button.primary { background: none; border-color: transparent; border-radius: 0; border-image: var(--hot); color: #dffcf6; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
   .drawn button:hover:not(:disabled) { filter: brightness(1.18); } .drawn button:active:not(:disabled) { filter: brightness(.86); }
   .drawn .bar { height: 16px; box-sizing: border-box; padding: 4px 5px; background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--sk-track) 24 fill / 6px; }
@@ -536,7 +542,7 @@
   .drawn #rotate b { position: absolute; top: 13%; width: min(88%, 460px); aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; }
   @media (prefers-reduced-motion: reduce) {
     #rotate svg { animation: none; transform: rotate(-90deg); }
-    .bump, .ware.justbought { animation: none; }
+    .ware.justbought { animation: none; }
   }
 </style>
 
@@ -657,9 +663,9 @@
           <li><b>Scoring.</b> A break yields <b>Shards × Favor</b>. More stones give more of both, and each step of a combo adds Favor. Meet the quota before raw tribute reaches the altar and before your stones run out.</li>
           <li><b>The gods' Gaze</b>, the teal light, falls on the inner conduit: the nearer the altar a break, the more Favor, up to <span id="gaze-top">×2</span> at the altar itself.</li>
           <li><b>Your stones.</b> Each can be cast once a rite; all of them come back for the next. Copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5). <span class="t-only">Tap a stone under “Ahead” to load it.</span><span class="m-only">Space or a right-click swaps to the next one.</span> Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
-          <li><b>Your engine</b> has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. <span class="t-only">Tap the engine to use it.</span><span class="m-only">Click the engine or press Q to use it.</span></li>
+          <li><b>Your engine</b> has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. <span class="t-only">Tap the engine to use it.</span><span class="m-only">Click the engine or press Q to use it.</span> Six of the thirteen engines are closed until you do what each asks.</li>
           <li><b>The harvest</b> is 8 cycles of three rites: Lesser, Greater, then an Overseen rite, where an overseer imposes its law.</li>
-          <li><b>The Antechamber.</b> Between rites, spend Lots on instruments, glyphs and bundles. Every ◈5 you hold pays ◈1 after a rite, up to ◈5. Chants, from Hymn bundles, level up a size or a manner of break. An instrument in a colored frame has a finish: the same instrument, with something more.</li>
+          <li><b>The Antechamber.</b> Between rites, spend Lots on instruments, glyphs and bundles. Every ◈5 you hold pays ◈1 after a rite, up to ◈5. Chants, from Hymn bundles, level up a size or a manner of break. An instrument in a colored frame has a finish: the same instrument, with something more. Before each Greater rite it offers a <b>Vow</b>: a harder rule for that rite, and a reward for keeping it.</li>
           <li><b>Ampoules.</b> You can carry two. In a rite, <span class="t-only">tap one</span><span class="m-only">click one, or press E or R,</span> to break it open; it works once.</li>
         </ol>
         <button id="btn-hints"></button>
@@ -1234,7 +1240,7 @@
       use() { frenzy = Math.max(frenzy, FRENZY_BEATS * 2); label(CX, CY - 92, 'FRENZY', '#ff6b8a', 18, 1.2, true); sfx('frenzy'); } },
     lymph:  { name: 'Lymph',         god: 'sinew',  color: '#e9c46a', desc: 'Your next break counts 3 more steps of a combo.', use() { stepBonus += 3; sfx('snap'); } },
     refrain: { name: 'Refrain',      color: '#e6f0ff', n: 1, desc: 'Your next break scores twice more.', mul: B => B.again(2) },
-    hush:   { name: 'Hush',          color: '#b9c6d4', desc: 'The overseer’s law sleeps for 12 seconds.', can: () => !!curOverseer, why: 'NO OVERSEER HERE', use() { lawSleep = 12; renderCharms(); renderPower(); sfx('stasis', { v: .6 }); } },
+    hush:   { name: 'Hush',          color: '#b9c6d4', desc: 'The overseer’s law sleeps for 12 seconds.', can: () => !!curOverseer, why: 'NO OVERSEER HERE', use() { lawSleep = 12; renderCharms(); sfx('stasis', { v: .6 }); } },
   };
   let vials = [], charged = [], lawSleep = 0;
   const chargedBy = k => !(DRY && DRY.pops) && charged.some(q => q.key === k);
@@ -1276,15 +1282,21 @@
   // seconds to bud, its Favor ceiling and which of its stones bud (every second one); the Writ Press's quota factor,
   // how long a Reprieve drives the tribute back (an Ebb's worth), the smallest break that prints a writ and the most
   // writs a rite.
-  const FLARE_T = 6, VEIN_CHANCE = 1 / 8, VEIN_X = 3, VEIN_DULL = 1, BUD_DELAY = 3, BUD_CAP = 4, BUD_EVERY = 3, PRESS_QUOTA = 1, REPRIEVE_T = 1.1, WRIT_MIN = 3, WRIT_CAP = 5;
-  // the Prayer Wheel's chambers and reload seconds, and what a full turn pays (all cast; every one broke a group)
-  const WHEEL_N = 6, WHEEL_RELOAD = 2.5, TURN_PAY = 2, TURN_PAY_ALL = 3;
+  const FLARE_T = 6, VEIN_CHANCE = 1 / 8, VEIN_X = 3, VEIN_DULL = 1, BUD_DELAY = 3, BUD_CAP = 3, BUD_EVERY = 3, PRESS_QUOTA = 1, REPRIEVE_T = 1.1, WRIT_MIN = 3, WRIT_CAP = 5, WRIT_FAVOR = .5, WRIT_BIG = 4; // (WRIT_FAVOR: what each writ of the rite adds to every break; WRIT_BIG: a break of so many prints one outside the Gaze too)
+  // the Prayer Wheel's chambers and reload seconds, what a full turn pays (all cast; every one broke a group) and the Favor it leaves for the rite
+  const WHEEL_N = 6, WHEEL_RELOAD = 2.5, TURN_PAY = 1, TURN_PAY_ALL = 2, TURN_FAVOR = 1;
   // the Lamprey's bites per latched stone, and the Favor each stone eaten adds to the next break
   const LATCH_BITES = 3, FED_FAVOR = 3;
   // the Bone Mortar's flight seconds; how near a stone a lob must land; Plunging fire's Shards per stone a lap; the
   // Shell's reach (stone centers within this of where it lands)
   const LOB_T = .5, LAND_R = D * 1.25, PLUNGE_SHARDS = 15, SHELL_R = D * 1.4;
   const pctOf = x => Math.round(Math.abs(x) * 100) + '%';
+  // The six engines of the second wave (23.12.2026; the Engine roster, answer 35), each opened by a feat (answer 36). The Bore's Shards for a
+  // stone it has cored; the Smelter's seconds of heat, Shards a degree, most degrees and how far a cast heats; the Gilded Tongue's Favor on what
+  // it plucked; the stones the Maw eats for +1 Favor, and what it swallows at once and how often each counts; the Censer's bend (one turn of this
+  // radius), how near a path censes and the Favor and most Lots of incense; the Lotcaster's sight, stake and winnings, and the Favor while its sign holds.
+  const CORE_SHARDS = 12, HOT_T = 4, HOT_SHARDS = 12, HOT_MAX = 3, HOT_REACH = 3, TASTE_X = 1.5, MEAL = 120, SWALLOW = 5, SWALLOW_X = 3,
+    BEND = 260, CENSE_R = D * 1.4, SMOKE_R = D * 3, CENSE_FAVOR = .5, CENSE_MIN = 3, CENSE_CAP = 2, LOT_SIGHT = 2, STAKE = 2, STAKE_PAY = 8, SIGN_X = 1.3;
   const SHOOTERS = [
     { id: 'pit', name: 'Pit Cannon', family: 'Starter', body: ['#e3c48a', '#8a6634', '#2a1d10'],
       power: { name: 'Flare', charge: 16, desc: `For ${FLARE_T} seconds every break gets the Gaze as if it were at the altar.` },
@@ -1296,18 +1308,48 @@
       power: { name: 'Shell', charge: 20, desc: `Your next lob bursts where it lands, breaking every stone within ${SHELL_R / D} stones of that point, on the neighboring laps too, whatever their mineral.` },
       text: `A stubby blasting mortar on a tripod of bone, its tube banded with prayer wheels, a gland at its base sweating the propellant. It lobs: the stone flies over the tribute and lands where you point, on any lap, half a second later, so lead the moving tribute; a lob into an empty stretch is lost. Passive: a lob’s break gives +${PLUNGE_SHARDS} Shards per stone for each lap it flew over; a lobbed Lance counts those laps as pierced. Power: the next lob bursts where it lands, breaking every stone within ${SHELL_R / D} stones of that point, on the neighboring laps too, whatever their mineral.` },
     { id: 'brood', name: 'Brood Sac', family: 'Biological', body: ['#f6d2c8', '#b9645c', '#3e1614'],
-      power: { name: 'Clutch', charge: 18, desc: 'Every stone of your loaded stone’s mineral in the tribute buds at once.' },
+      power: { name: 'Clutch', charge: 24, desc: 'Every stone of your loaded stone’s mineral in the tribute buds at once.' },
       text: `A swollen sac in a brass cradle, held shut by nails stamped with glyphs. Passive: ${['every stone', 'every second stone', 'every third stone', 'every fourth stone'][BUD_EVERY - 1] || `one stone in ${BUD_EVERY}`} it casts, if it has not broken ${BUD_DELAY} seconds after it lands, buds a raw stone of its mineral beside it, once; each bud this rite adds +1 Favor to every break (up to +${BUD_CAP}). Buds make the tribute longer. Power: every stone of your loaded stone’s mineral in the tribute buds at once.` },
     { id: 'lamprey', name: 'Lamprey', family: 'Biological', body: ['#f0d68a', '#8a4a44', '#2a0e0c'],
       power: { name: 'Gorge', charge: 20, desc: 'Every latched stone eats at once, on both sides.' },
       text: `A ring of rasping teeth on a muscular stalk, sheathed in hammered gold and hung with prayer beads. Passive: its stones latch where they land, and on each heartbeat a latched stone swallows a stone beside it (the one toward the altar if it can), up to ${LATCH_BITES}; the gaps it leaves can close into combos. Each stone eaten adds +${FED_FAVOR} Favor to your next break. It eats what you built too, though never Obsidian. Power: every latched stone eats at once, on both sides.` },
     { id: 'press', name: 'Writ Press', family: 'Ritual', body: ['#efe3c6', '#8a7350', '#2a2014'],
       power: { name: 'Reprieve', lots: 4, desc: 'Drives the tribute back.' },
-      text: `A screw press of iron and bone that prints writs on vellum thin as skin. Passive: every break of ${WRIT_MIN} or more stones that the Gaze falls on prints a writ, ${FAV}1, up to ${FAV}${WRIT_CAP} a rite${PRESS_QUOTA > 1 ? `; but quotas are ${pctOf(PRESS_QUOTA - 1)} higher` : ''}. Power: spend ${FAV}4, then ${FAV}1 more each time in a run, to drive the tribute back.` },
+      text: `A screw press of iron and bone that prints writs on vellum thin as skin. Passive: every break of ${WRIT_BIG} or more stones, and every break the Gaze falls on, prints a writ, ${FAV}1, up to ${FAV}${WRIT_CAP} a rite, and each writ adds +½ Favor to every later break of the rite${PRESS_QUOTA > 1 ? `; but quotas are ${pctOf(PRESS_QUOTA - 1)} higher` : ''}. Power: spend ${FAV}4, then ${FAV}1 more each time in a run, to drive the tribute back.` },
     { id: 'wheel', name: 'Prayer Wheel', family: 'Ritual', body: ['#f3dc94', '#9a6a2a', '#2e1c0a'],
       power: { name: 'Spin', charge: 16, desc: 'The wheel reloads at once; the stones still in it go to the bottom of your reliquary.' },
-      text: `A drum of six prayer chambers on a pillar, spun by a pair of grafted hands. It loads six stones at once and you choose which to fire; once all six are spent it reloads, in ${WHEEL_RELOAD} seconds. It cannot set stones aside, and the Antechamber does not offer it Seer's Eye or Second Sight. Passive: casting all six of a load earns ${FAV}${TURN_PAY}, or ${FAV}${TURN_PAY_ALL} if every one of them broke a group. Power: reload at once; the stones still in the wheel go to the bottom of your reliquary.` },
+      text: `A drum of six prayer chambers on a pillar, spun by a pair of grafted hands. It loads six stones and you choose which to cast; once all are spent it reloads, in ${WHEEL_RELOAD} seconds. It cannot set stones aside or see further ahead. Passive: casting all six of a load earns ${FAV}${TURN_PAY}, or ${FAV}${TURN_PAY_ALL} if every one of them broke a group, and adds +${TURN_FAVOR} Favor to every break for the rest of the rite. Power: reload at once; the stones still in the wheel go to the bottom of your reliquary.` },
+    // the second wave: closed until its feat is done (lock says it; feat() opens it)
+    { id: 'bore', name: 'Bore', family: 'Mechanical', body: ['#e8d2b0', '#6e5a48', '#1c1512'], lock: 'Score 500 Shards in one break.',
+      power: { name: 'Core Sample', charge: 30, desc: 'Your next cast drills its whole line: every stone it touches breaks, on every lap, and your stone comes back.' },
+      text: `A rotary drill on a tracked mount, its bit toothed with black glass, driven by a belt of living tendon. It drills: a cast goes through stones of other minerals and lands on the first of its own; with none on its line, it lodges in the last one it drilled. (Without a mineral, it flies as usual.) Passive: every stone it drills through is cored, and gives +${CORE_SHARDS} Shards when it breaks. Power: the next cast breaks every stone on its whole line, and comes back to you.` },
+    { id: 'smelter', name: 'Smelter', family: 'Mechanical', body: ['#f0c08a', '#7a4a2c', '#24120a'], lock: 'Destroy 40 stones in one rite.',
+      power: { name: 'Quench', charge: 18, desc: 'Every hot stone in the tribute keeps its heat until it breaks.' },
+      text: `A furnace on a turret, a crucible glowing through its seams, with a priest’s iron mask for a door and a windpipe for a flue. Passive: a cast heats the ${HOT_REACH} stones on each side of where it lands for ${HOT_T} seconds; heated again they grow hotter, up to ${HOT_MAX} degrees. A stone gives +${HOT_SHARDS} Shards a degree when it breaks: keep hammering one place. Power: every hot stone keeps its heat until it breaks.` },
+    { id: 'tongue', name: 'Gilded Tongue', family: 'Biological', body: ['#f0d68a', '#a8504a', '#30100e'], lock: 'Set off a combo 4 deep.',
+      power: { name: 'Lash', charge: 13, desc: 'Your next cast is the tongue’s: it plucks the first stone on its line out of the tribute and loads it.' },
+      text: `A long barbed tongue coiled in an iron housing, gilded and inscribed, its root a pulsing throat. Power: the tongue lashes out and plucks the first stone on its line out of the tribute; the gap can close into a break, and the stone becomes your loaded one, over and above your reliquary (Obsidian it swallows). Passive: a break with a plucked stone in it gets ×${TASTE_X} Favor.` },
+    { id: 'maw', name: 'Maw', family: 'Biological', body: ['#ecd9b4', '#8c4038', '#230c0a'], lock: 'Destroy 2,000 stones, over all your harvests.',
+      power: { name: 'Swallow', charge: 24, desc: `It swallows the ${SWALLOW} stones nearest the altar. They score nothing, but each counts ${SWALLOW_X} times for its Appetite.` },
+      text: `Jaws of fused rib and iron with engraved gold teeth, and behind them a gut that swells over a harvest. Passive, Appetite: every ${MEAL} stones destroyed in the harvest add +1 Favor to every break, for the rest of it. It starts with nothing and never stops growing. Power: it swallows the ${SWALLOW} stones nearest the altar; they score nothing, but each counts ${SWALLOW_X} times.` },
+    { id: 'censer', name: 'Censer', family: 'Ritual', body: ['#f0dca0', '#7e6a3a', '#221b0c'], lock: `Earn ${FAV}15 for one rite.`,
+      power: { name: 'Fumigate', charge: 18, desc: 'Your next cast trails thick smoke, and censes every stone within three widths of its path.' },
+      text: `A great thurible slung on a chain from a bronze gibbet, its bowl a fanged face breathing resin smoke. It slings: its casts bend the way the conduit turns; the aim line shows the curve. Passive: a cast censes the stones it passes close by and the place where it lands. Each gives +½ Favor to its break, and a break with ${CENSE_MIN} of them pays ${FAV}1, up to ${FAV}${CENSE_CAP} a rite. Power: the next cast censes every stone within three widths of its path.` },
+    { id: 'lotcaster', name: 'Lotcaster', family: 'Ritual', body: ['#efe6d6', '#8a7a62', '#2a2218'], lock: 'Finish a harvest.',
+      power: { name: 'Stake', lots: STAKE, desc: `Before your third cast, stake ${FAV}${STAKE} on this rite’s sign. If it comes true, you are paid ${FAV}${STAKE_PAY}.` },
+      text: `A reed barrel hung with knucklebones under a carved oracle mask, whose bone fingers cast lots before every rite. Passive: you see ${LOT_SIGHT} more stones ahead. Every rite has a sign, a feat to be done in it (a combo 3 deep, a group of 6, no miss): once it is done, or while it still holds, every break gets ×${SIGN_X} Favor. Power: before your third cast, stake ${FAV}${STAKE} on it; if it comes true, you are paid ${FAV}${STAKE_PAY}.` },
   ];
+  // The Lotcaster's signs: what must come true, told by what has happened so far this rite (st: the rite's omens, see omens)
+  const SIGNS = {
+    // (end: judged when the quota is met, but it holds from the first cast until it is broken)
+    five:  { say: 'a group of 6 or more', tag: () => 'GROUP OF 6', ok: st => st.size >= 6 },
+    deep:  { say: 'a combo 3 deep', tag: () => 'COMBO 3 DEEP', ok: st => st.deep >= 3 },
+    heap:  { say: '12 stones destroyed with one cast', tag: () => '12 STONES IN ONE CAST', ok: st => st.toll >= 12 },
+    gaze:  { say: '4 breaks in the gods’ Gaze', tag: st => `IN THE GAZE ${Math.min(4, st.gaze)}/4`, ok: st => st.gaze >= 4 },
+    four:  { say: 'a break of every mineral', tag: st => `MINERALS ${st.cols.size}/4`, ok: st => st.cols.size >= 4 },
+    clean: { say: 'the quota met without a miss', tag: () => 'NO MISS', end: true, ok: st => !st.miss },
+    quick: { say: 'the quota met within 12 casts', tag: st => `CASTS ${st.casts}/12`, end: true, ok: st => st.casts <= 12 },
+  };
 
   // ---------- Overseers ----------
   // One presides over each cycle's Overseen rite and imposes its law: 12 regular, each a god's envoy, and 3 finals.
@@ -1355,7 +1397,7 @@
   // A run's overseers are drawn when it begins (Alex, 05.12.2026): cycles 1 to 7 from the regular pool with no repeats,
   // cycle 8 from the final pool of the harshest. Endless draws from all of them.
   const OV_REGULAR = Object.keys(OVERSEERS).filter(k => !OVERSEERS[k].final), OV_FINAL = Object.keys(OVERSEERS).filter(k => OVERSEERS[k].final);
-  const lawText = ov => { const o = OVERSEERS[ov.id], a = ov.also; return (typeof o.law === 'function' ? o.law(ov) : o.law) + (a ? ` And ${OVERSEERS[a].name.replace(/^The/, 'the')} stands behind: ${OVERSEERS[a].law}` : ''); };
+  const lawText = ov => { const o = OVERSEERS[ov.id], a = ov.also; return (typeof o.law === 'function' ? o.law(ov) : o.law) + (a ? ` And ${OVERSEERS[a].name.replace(/^The/, 'the')} stands behind: ${lawText({ ...ov, id: a, also: null })}` : ''); };
 
   // ---------- Run structure ----------
   // Rules M1-01 and M1-02 (05.12.2026): a run is 8 cycles of three rites (Lesser, Greater, Overseen),
@@ -1402,12 +1444,12 @@
     { name: 'Ordeal of Appetite', desc: 'Quotas climb faster from cycle to cycle.' },
     { name: 'Ordeal of Toll', desc: `Every ware and bundle costs ${FAV}1 more.` },
     { name: 'Ordeal of Binding', desc: 'From cycle 2 on, the vow before each Greater rite is demanded, not offered.' },
-    { name: 'Ordeal of Haste', desc: 'The tribute crawls a tenth faster.' },
+    { name: 'Ordeal of Haste', desc: 'The tribute crawls a fifth faster.' },
     { name: 'Ordeal of Conjunction', desc: 'Two envoys preside over the last rite, each with its law.' },
   ];
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
   let ordeal = 0; // this harvest's
-  const BASE1 = 215, GROWTH0 = 2.58, GROWTH_STEP = .2;
+  const BASE1 = 215, GROWTH0 = 2.66, GROWTH_STEP = .2;
   const cycleOf = r => Math.ceil(r / 3), slotOf = r => (r - 1) % 3;
   const growth = k => k >= CYCLES ? 2 : GROWTH0 + (ordeal >= 2 ? .06 : 0) - GROWTH_STEP * (k - 1);
   function baseFor(c) { let b = BASE1; for (let k = 1; k < c; k++) b *= growth(k); return b; }
@@ -1544,10 +1586,24 @@
     const css = cv.getBoundingClientRect().width || W;
     const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 2.5);
     uiK = Math.max(1, Math.min(1.7, 520 / css));
-    const px = Math.max(300, Math.min(1800, Math.round(css * dpr)));
+    const px = Math.max(300, Math.min(1500, Math.round(css * dpr))); // (the pictures hold no more detail than that)
     if (px === cv.width) return;
-    cv.width = cv.height = px; K = px / W;
+    cv.width = cv.height = px; K = px / W; KEPT.clear(); WORDS.clear(); unseen = 0;
     buildBg();
+  };
+
+  // Kept pictures (23.12.2026): what looks the same from frame to frame is drawn once on a small sheet of its own and only laid down after that.
+  // kept: the sheet for a key, made the first time it is asked for. stamp: one drawn in board units around (0, 0), `r` to each side, laid at (x, y).
+  const KEPT = new Map();
+  const kept = (key, w, h, make) => { let c = KEPT.get(key); if (!c) { c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); make(c.getContext('2d'), c); KEPT.set(key, c); } return c; };
+  const stamp = (key, r, x, y, make) => { const c = kept(key, 2 * r * K, 2 * r * K, g => { g.scale(K, K); g.translate(r, r); make(g); }); ctx.drawImage(c, x - r, y - r, c.width / K, c.height / K); };
+
+  // softLight: a round light (or shadow) kept as a picture, laid at (x, y) with radius r and strength a. `stops`: [[how far out, color], ...]
+  const FILLS = {}, fillOf = (key, make) => FILLS[key] ||= make(); // a fill worked out once (a gradient that always lies the same way)
+  const LIGHT = 128, softLight = (key, x, y, r, a, stops) => {
+    if (a < .004) return;
+    const c = kept(key, LIGHT, LIGHT, g => { const q = g.createRadialGradient(LIGHT / 2, LIGHT / 2, 0, LIGHT / 2, LIGHT / 2, LIGHT / 2); for (const [t, col] of stops) q.addColorStop(t, col); g.fillStyle = q; g.fillRect(0, 0, LIGHT, LIGHT); });
+    const o = ctx.globalAlpha; ctx.globalAlpha = o * Math.min(1, a); ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = o;
   };
 
   function buildBg() {
@@ -1948,36 +2004,41 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '6125685eef'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '1816415787'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
     const url = n => `art/${n}.webp${ART_V && '?v=' + ART_V}`, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
     const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
-    // A picture counts as there once it is decoded, so that the first time it is drawn does not stall a frame. It gets one more try if it fails.
-    const get = n => asked[n] ||= new Promise((ok, no) => {
+    // A picture counts as there once it is unpacked, so that the first time it is drawn does not stall a frame. Those cut up in code, the board's most
+    // of all, are held unpacked (bitmap): left as they came, a phone short of memory unpacks them again and again. A bitmap is also data of our own, which
+    // the graphics chip asks for whatever address the page is served from. Where the page may not fetch (opened as a file), an ordinary picture must do,
+    // with one more try if it fails.
+    const CUT = /^(altar|stones|minions|glyphs|rigs|inst|behind|eng-.*|ov-.*)$/;
+    const bitmap = n => fetch(url(n)).then(r => { if (!r.ok) throw Error('missing ' + n); return r.blob(); }).then(b => createImageBitmap(b));
+    const image = n => new Promise((ok, no) => {
       const go = left => {
         const i = new Image();
-        i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { I[n] = i; ok(i); });
+        i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i));
         i.onerror = () => left ? setTimeout(go, 1500, left - 1) : no(Error('missing ' + n));
         i.src = url(n);
       };
       go(1);
     });
+    const get = n => asked[n] ||= (CUT.test(n) ? bitmap(n).catch(() => image(n)) : image(n)).then(im => I[n] = im);
+    const own = n => bitmap(n).catch(() => get(n));
     const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
-    A.want = n => { if (D) want(n); };
+    A.want = n => { if (D) want(n); }; A.hasRig = id => !!(D && D.engines[id]);
     A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
-    let own = get; // the graphics chip may only read pictures that are data of our own, whatever address the page is served from
     A.start = async () => {
       if (!A.waiting) return;
       const late = setTimeout(() => { A.waiting = false; A.changed(); }, 5000); // a slow line: show the old pictures meanwhile
       try {
         await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = () => no(Error('no art folder')); s.src = 'art/art.js' + (ART_V && '?v=' + ART_V); document.head.append(s); });
         D = window.RITE_ART;
-        own = n => fetch(url(n)).then(r => { if (!r.ok) throw Error('missing ' + n); return r.blob(); }).then(b => createImageBitmap(b)).catch(() => get(n));
         const ground = async () => {
-          try { belt = window.makeBelt(under, ...await Promise.all([own('board'), own('bed')])); } catch (e) { belt = null; }
+          try { belt = await window.makeBelt(under, ...await Promise.all([own('board'), own('bed')])); } catch (e) { belt = null; }
           if (!belt) await get('board');
         };
         const frames = [...Object.keys(D.room.skins).map(k => 'sk-' + k), 'sk-strip', 'sk-mount', 'sk-stone', 'sk-pit', 'sk-title', 'wall'];
@@ -1989,7 +2050,7 @@
     };
     // Everything drawn once and kept is drawn again when the art arrives.
     A.changed = () => {
-      urlCache.clear(); rigPreviewCache.clear(); buildBg(); renderShooters();
+      urlCache.clear(); rigPreviewCache.clear(); KEPT.clear(); buildBg(); renderShooters();
       if (queue.length) renderQueue();
       if (state === 'shop') renderShop();
     };
@@ -2004,19 +2065,9 @@
     const TEAL = '70,214,194', rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join();
     const put = (x, y, z, a, fn) => { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); if (z !== 1) ctx.scale(z, z); fn(); ctx.restore(); };
     const part = (im, r, x, y, w, h) => ctx.drawImage(im, r[0], r[1], r[2], r[3], x, y, w, h);
-    const glow = (x, y, r, rgb, a) => {
-      if (a < .01) return;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${rgb},${Math.min(1, a)})`); g.addColorStop(.35, `rgba(${rgb},${Math.min(1, a) * .4})`); g.addColorStop(1, `rgba(${rgb},0)`);
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    };
+    const glow = (x, y, r, rgb, a) => softLight(rgb, x, y, r, a, [[0, `rgba(${rgb},1)`], [.35, `rgba(${rgb},.4)`], [1, `rgba(${rgb},0)`]]);
     const lit = fn => { const o = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; fn(); ctx.globalCompositeOperation = o; };
-    let BLOB = null; // a soft dark spot
-    const blob = (x, y, r, a) => {
-      if (!BLOB) { BLOB = document.createElement('canvas'); BLOB.width = BLOB.height = 96; const b = BLOB.getContext('2d'), q = b.createRadialGradient(48, 48, 4, 48, 48, 48);
-        q.addColorStop(0, 'rgba(4,3,5,1)'); q.addColorStop(.55, 'rgba(4,3,5,.55)'); q.addColorStop(1, 'rgba(4,3,5,0)'); b.fillStyle = q; b.fillRect(0, 0, 96, 96); }
-      ctx.globalAlpha = a; ctx.drawImage(BLOB, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
-    };
+    const blob = (x, y, r, a) => softLight('dark', x, y, r, a, [[.08, 'rgba(4,3,5,1)'], [.59, 'rgba(4,3,5,.55)'], [1, 'rgba(4,3,5,0)']]); // a soft dark spot
 
     // ---- the halls (23.12.2026): a cycle is played in the hall of the god whose envoy presides over it, the last one in a hall of its own. The
     // floor is a picture for each (tools/art/halls.js); the belt takes its light, the wall its color, and the air is full of something of it:
@@ -2029,7 +2080,7 @@
       ichor:  ['rgba(150,20,30,.32)',   8, '196,28,34',   [0, -62], 0, 1.7, 3.2, 'drip'], change: ['rgba(96,90,170,.3)', 16, null, [8, 6], 22, 1.7, 9, 'spore'],
       heart:  ['rgba(170,34,52,.3)',   14, '255,120,120', [0, 9], 12, 1.7, 8, 'pulse'],   sinew: ['rgba(150,104,64,.28)', 12, '226,204,170', [9, -4], 18, 1.2, 10, 'dust'],
       last:   ['rgba(150,110,30,.24)', 26, '255,224,150', [0, 0], 3, 1.1, 6, 'star'] };
-    let hall = null, asking = null, floorIm = null; const LIGHTS = () => (D.halls || {})[hall], inWild = { t: 0 };
+    let hall = null, asking = null, floorIm = null; const LIGHTS = () => (D.halls || {})[hall];
     A.hallWant = id => { if (D && D.halls && id) want('hall-' + id); };
     A.enter = id => { // null: the temple's own floor, as on the title screen
       if (!A.on || !D.halls) return; asking = id;
@@ -2054,7 +2105,7 @@
     const H_ = 600;
     // ---- the ground and the belt. They lie on a canvas of their own under the board's. Each heartbeat throws the belt's
     // contractions forward, and they creep on between beats; the tribute rides on them
-    const THROW = 112; let T = 0, last = 0, front = 0, amp = .8, sharp = 1, drawn = '';
+    const THROW = 112; let T = 0, last = 0, front = 0, amp = .8, drawn = '', drawnAt = 0;
     const squeeze = p => { const f = (q, a) => q < 0 ? 0 : a * Math.min(1, q / .05) * Math.exp(-Math.max(0, q - .05) * 9); return f(p, 1) + f(p - dubAt(), .55); };
     const live = () => A.on && belt && !belt.lost;
     A.lift = s => live() ? belt.lift(s, front, amp) : 0; // how far a contraction raises what lies at s
@@ -2064,25 +2115,25 @@
       const on = live();
       if (on !== wasLive) { wasLive = on; under.hidden = !on; cv.classList.toggle('over', on); drawn = ''; if (!on) { if (want('board')) buildBg(); else get('board').then(buildBg, () => {}); } }
       if (!on) return false;
-      const w = Math.round(cv.width * sharp), now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
-      if (under.width !== w) under.width = under.height = w;
-      if (now !== drawn) { belt.draw(front, amp); drawn = now; } // (a rite at rest is not drawn over and over)
+      const [every, sharp] = PACE[rung], w = Math.round(Math.min(1200, cv.width) * sharp), now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
+      if (under.width !== w) { under.width = under.height = w; drawn = ''; }
+      if (now !== drawn && (!drawn || last - drawnAt >= every)) { belt.draw(front, amp); drawn = now; drawnAt = last; } // (a rite at rest is not drawn over and over)
       under.style.transform = shX || shY ? `translate(${shX / 6}%,${shY / 6}%)` : '';
       return true;
     };
-    A.peek = (g, x, y, r, px) => { if (live()) { const k = under.width / W; g.drawImage(under, (x - r) * k, (y - r) * k, r * 2 * k, r * 2 * k, 0, 0, px, px); } }; // for the scrying glass
-    // A device that cannot keep up gets the belt at half the resolution; if even that is slow, the belt lies still. One that shows 30
-    // frames a second whatever it is asked, as a phone saving power does, gains nothing from that and keeps it sharp.
-    let n = 0, since = 0, slow = 0, before = 0, settled = false;
+    A.floor = () => A.on ? floorIm || want('board') : null; // the still board, for the scrying glass
+    // How often (at least so many milliseconds apart) and how finely the belt is drawn, a step down at a time for a device that cannot keep up: sixty times
+    // a second; thirty, where a phone starts (the wave is broad and slow: it does not show); then at three fifths of the resolution; and last it lies still.
+    // A device that shows 30 frames a second whatever it is asked, as a phone saving power does, gains nothing from a step, and takes it back.
+    const PACE = [[12, 1], [28, 1], [28, .6]]; let rung = coarse ? 1 : 0, n = 0, since = 0, slow = 0, before = 0, settled = false;
     const lieStill = () => { const f = () => { belt = null; buildBg(); }; get('board').then(f, f); }; // (only once the still board is there to take its place)
     const pace = (now, gap) => {
       if (settled || !live() || state !== 'play' || external || gap > 1.5) { n = 0; since = now; slow = 0; return; }
       n++; if (now - since < 2500) return;
       const fps = n / (now - since) * 1000; n = 0; since = now; A.fps = Math.round(fps);
-      if (!before) { slow = fps < 24 ? 2 : fps < 44 ? slow + 1 : 0; if (slow > 1) { before = fps; sharp = .5; slow = 0; } return; }
-      if (++slow < 2) return;
-      if (fps > before * 1.15) { if (fps < 32) lieStill(); } else if (before > 27) sharp = 1; else lieStill();
-      settled = true;
+      if (before && fps < before * 1.1 && before > 27) { rung--; settled = true; return; }
+      before = 0; slow = fps < 24 ? 2 : fps < 44 ? slow + 1 : 0; if (slow < 2) return;
+      slow = 0; if (rung < PACE.length - 1) { rung++; before = fps; } else { settled = true; lieStill(); }
     };
     // Called once a frame, before anything is drawn.
     A.step = () => {
@@ -2102,12 +2153,12 @@
       watch(dt);
     };
     // the Gaze on flesh: a light that catches the belt's two edges and only just tints what lies between
-    A.gaze = (from, k) => {
-      const run = (s0, s1, d) => { ctx.beginPath(); for (let s = s0; ; s += 6) { const e = Math.min(s, s1), [x, y] = pp(e), [x0, y0] = pp(e - 1), [x1, y1] = pp(Math.min(L, e + 1)), l = Math.hypot(x1 - x0, y1 - y0) || 1; ctx.lineTo(x + (y1 - y0) / l * d, y - (x1 - x0) / l * d); if (e >= s1) break; } };
+    A.gaze = (g, from, k) => {
+      const run = (s0, s1, d) => { g.beginPath(); for (let s = s0; ; s += 6) { const e = Math.min(s, s1), [x, y] = pp(e), [x0, y0] = pp(e - 1), [x1, y1] = pp(Math.min(L, e + 1)), l = Math.hypot(x1 - x0, y1 - y0) || 1; g.lineTo(x + (y1 - y0) / l * d, y - (x1 - x0) / l * d); if (e >= s1) break; } };
       for (let s = from; s < L - 1; s += 24) {
         const f = (s - from) / (L - from), e = Math.min(L, s + 24.6);
-        run(s, e, 0); ctx.lineWidth = D + 6; ctx.strokeStyle = `rgba(110,236,216,${.03 + k * .42 * f})`; ctx.stroke();
-        for (const d of [-19.5, 19.5]) { run(s, e, d); ctx.lineWidth = 5; ctx.strokeStyle = `rgba(110,236,216,${.05 + k * .55 * f})`; ctx.stroke(); ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(190,255,244,${.1 + k * 2 * f})`; ctx.stroke(); }
+        run(s, e, 0); g.lineWidth = D + 6; g.strokeStyle = `rgba(110,236,216,${.03 + k * .42 * f})`; g.stroke();
+        for (const d of [-19.5, 19.5]) { run(s, e, d); g.lineWidth = 5; g.strokeStyle = `rgba(110,236,216,${.05 + k * .55 * f})`; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = `rgba(190,255,244,${.1 + k * 2 * f})`; g.stroke(); }
       }
     };
     A.altar = hf => { // over the tribute, which goes in under its rim
@@ -2168,7 +2219,7 @@
         ctx.fillStyle = `rgba(${c},${.55 * a})`; ctx.fill();
       }
     };
-    const corona = (x, y, r, R, rgb, a) => { const q = ctx.createRadialGradient(x, y, r * .9, x, y, R); q.addColorStop(0, `rgba(${rgb},0)`); q.addColorStop(.12, `rgba(${rgb},${Math.min(1, a)})`); q.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = q; ctx.fillRect(x - R, y - R, R * 2, R * 2); };
+    const corona = (x, y, r, R, rgb, a) => { const k = r * .9 / R; softLight(`sun ${rgb} ${k.toFixed(3)}`, x, y, R, a, [[k, `rgba(${rgb},0)`], [k + .12 * (1 - k), `rgba(${rgb},1)`], [1, `rgba(${rgb},0)`]]); };
     // ---- noticed (23.12.2026). For a cast far beyond what the rite asked (see `notice` in the rules), the overseer gives you its attention for some three
     // seconds: the floor goes dark, the stone goes thin, and what was behind it shows. The sun was how it looks at you. Drawn once on a canvas of its
     // own, cut to the carving's outline, then laid over the carving.
@@ -2314,29 +2365,30 @@
     A.crowd = () => { // a dark they bring with them, then they, then the dark again up to their chins, then their eyes
       for (const m of WATCH) { const a = m.hands ? (m.grip || 0) * .8 : .85; if (a > .02) blob(m.x, m.hands ? 608 : m.y + 8, 92 * m.z, a); }
       for (const m of [...WATCH].reverse()) { m.eyes = null; if (!m.hands || m.grip > .02) minion(m); }
-      const q = ctx.createLinearGradient(0, H - 56, 0, H); q.addColorStop(0, 'rgba(4,3,5,0)'); q.addColorStop(1, 'rgba(4,3,5,.82)'); ctx.fillStyle = q; ctx.fillRect(0, H - 56, W, 56);
+      ctx.drawImage(kept('foot', 8, 56, g => { const q = g.createLinearGradient(0, 0, 0, 56); q.addColorStop(0, 'rgba(4,3,5,0)'); q.addColorStop(1, 'rgba(4,3,5,.82)'); g.fillStyle = q; g.fillRect(0, 0, 8, 56); }), 2, 0, 4, 56, 0, H - 56, W, 56);
       lit(() => { for (const m of WATCH) if (m.eyes) m.eyes(); });
     };
 
     // ---- the engine, turned to the aim: one of 24 baked angles and the few degrees left over. Three of them have a piece that moves.
     // Its lamps kindle as the power charges and throb when it is ready
-    let rigSpin = 0, rigSpun = 0, throat = 0; const TURN = { lamprey: TAU / 14, press: Math.PI, wheel: -TAU / 6 };
-    const LAMPS = { pit: [[-4, -10, 10], [-4, 10, 10]], prospector: [[-4, 0, 13]], mortar: [[-20, 0, 15]], brood: [[-7, 0, 24]], lamprey: [[30, 0, 24]], press: [[0, 0, 13]], wheel: [[0, 0, 13]] };
-    const LAMP = { pit: '255,150,50', prospector: '255,214,107', mortar: '255,120,60', brood: '255,140,110', lamprey: '255,90,70', press: '255,214,107', wheel: '255,214,107' };
+    let rigSpin = 0, rigSpun = 0, throat = 0; const TURN = { lamprey: TAU / 14, press: Math.PI, wheel: -TAU / 6, bore: TAU / 13, censer: TAU / 6 };
+    const LAMPS = { pit: [[-4, -10, 10], [-4, 10, 10]], prospector: [[-4, 0, 13]], mortar: [[-20, 0, 15]], brood: [[-7, 0, 24]], lamprey: [[30, 0, 24]], press: [[0, 0, 13]], wheel: [[0, 0, 13]], bore: [[-24, 0, 12], [30, 0, 26]], smelter: [[-12, 0, 24]], tongue: [[-13, 0, 14]], maw: [[3, 0, 10], [30, 0, 22]], censer: [[-9, 0, 20]], lotcaster: [[-15, 0, 12]] };
+    const LAMP = { pit: '255,150,50', prospector: '255,214,107', mortar: '255,120,60', brood: '255,140,110', lamprey: '255,90,70', press: '255,214,107', wheel: '255,214,107', bore: '255,150,70', smelter: '255,110,30', tongue: '255,120,100', maw: '255,90,60', censer: '255,190,110', lotcaster: '180,240,225' };
     A.cast = () => { rigSpun++; };
     A.chambers = () => (rigSpun - rigSpin) * TAU / 6; // the wheel: how far its drum still has to turn after a cast
     A.engine = (id, st) => {
-      const im = A.on && want('eng-' + id); if (!im) return false;
+      const im = A.on && D.engines[id] && want('eng-' + id); if (!im) return false;
       const E = D.engines[id], i = Math.round(aim / TAU * 24), j = (i % 24 + 24) % 24, w = E.half * 4, P = E.part, t = reduceMotion ? 1 : performance.now() / 1000;
-      const swell = id === 'brood' ? 1 + Math.min(8, st.buds || 0) * .009 + (reduceMotion ? 0 : .012 * Math.sin(t * 2)) : 1;
+      const swell = id === 'brood' ? 1 + Math.min(8, st.buds || 0) * .009 + (reduceMotion ? 0 : .012 * Math.sin(t * 2)) : id === 'maw' ? .97 + Math.min(12, appetite()) * .006 + (reduceMotion ? 0 : .01 * Math.sin(t * 1.4)) : 1;
       put(-3 * st.recoil * Math.cos(aim), -3 * st.recoil * Math.sin(aim), swell, 0, () => {
         const piece = () => {
-          const step = TURN[id], a = aim + (id === 'lamprey' ? throat : rigSpin * step + (st.spin || 0) * TAU), per = Math.abs(step), b = P.half * 4, q = Math.floor(((a / per % 1 + 1) % 1) * P.n + .5) % P.n;
+          const step = TURN[id], a = aim + (id === 'lamprey' ? throat : rigSpin * step * (id === 'bore' ? 6 : 1) + (id === 'bore' ? throat * .5 : id === 'censer' ? throat * .12 : 0) + (st.spin || 0) * TAU), per = Math.abs(step), b = P.half * 4, q = Math.floor(((a / per % 1 + 1) % 1) * P.n + .5) % P.n;
           ctx.drawImage(im, E.at.part[0] + q % 6 * b, E.at.part[1] + (q / 6 | 0) * b, b, b, P.at * Math.cos(aim) - P.half, P.at * Math.sin(aim) - P.half, P.half * 2, P.half * 2);
         };
         if (P && !P.top) piece();
         put(0, 0, 1, aim - i / 24 * TAU, () => ctx.drawImage(im, E.at.main[0] + j % 6 * w, E.at.main[1] + (j / 6 | 0) * w, w, w, -E.half, -E.half, E.half * 2, E.half * 2));
         if (P && P.top) piece();
+        if (id === 'censer' && !reduceMotion) lit(() => { for (let i = 0; i < 4; i++) { const p = (t * .22 + i / 4) % 1; glow(-9 * Math.cos(aim) + 5 * Math.sin(t * .8 + i * 2) * p, -9 * Math.sin(aim) - 26 * p, 6 + 12 * p, '205,190,150', .2 * Math.sin(p * Math.PI)); } }); // its smoke
         put(0, 0, 1, aim, () => lit(() => {
           const f = st.power; for (const [x, y, r] of LAMPS[id]) glow(x, y, r, LAMP[id], f >= 1 ? .6 + .2 * Math.sin(t * 8) : .4 * f);
           if (st.flare) { glow(30, 0, 44, '255,150,60', .9); put(34, 0, 1, Math.PI / 2, () => { flame(-9, 0, 30, t, .8); flame(9, 0, 30, t + 1, .8); flame(0, -4, 40, t + 2, 1); }); } // the votive flare burns at its mouth
@@ -2347,7 +2399,7 @@
     };
     // an engine's picture for the title screen, with a stone loaded; null: use the old one
     A.engineURL = id => {
-      if (!A.on) return null;
+      if (!A.on || !D.engines[id]) return null;
       const i = Object.keys(D.engines).indexOf(id), o = document.createElement('canvas'), g = o.getContext('2d'), a = 22 / 24 * TAU; o.width = o.height = 180;
       g.drawImage(I.rigs, i * 180, 0, 180, 180, 0, 0, 180, 180); stone(g, cell(i % 4, 'plain', 5), 90 + 31 * 1.8 * Math.cos(a), 90 + 31 * 1.8 * Math.sin(a), 18 * 1.8);
       try { return o.toDataURL(); } catch (e) { return null; }
@@ -2364,9 +2416,11 @@
     A.socket = (k, g, i, placing, hint) => {
       const z = Math.min(uiK, 1.35), x = k.sx, y = k.sy;
       if (!g) {
-        const r = (placing ? 11 : 6.5) * z; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-        const q = ctx.createRadialGradient(x, y + r * .25, r * .1, x, y, r); q.addColorStop(0, placing ? '#2fae9c' : '#050304'); q.addColorStop(1, placing ? '#0f4a42' : '#1c1412'); ctx.fillStyle = q; ctx.fill();
-        ctx.lineWidth = 2 * z; ctx.strokeStyle = '#1a1210'; ctx.stroke(); ctx.lineWidth = 1.2 * z; ctx.strokeStyle = placing ? '#a3f3e6' : '#8f7f69'; ctx.stroke();
+        const r = (placing ? 11 : 6.5) * z;
+        stamp('socket ' + placing, r + 2 * z, x, y, g => {
+          g.beginPath(); g.arc(0, 0, r, 0, TAU); const q = g.createRadialGradient(0, r * .25, r * .1, 0, 0, r); q.addColorStop(0, placing ? '#2fae9c' : '#050304'); q.addColorStop(1, placing ? '#0f4a42' : '#1c1412'); g.fillStyle = q; g.fill();
+          g.lineWidth = 2 * z; g.strokeStyle = '#1a1210'; g.stroke(); g.lineWidth = 1.2 * z; g.strokeStyle = placing ? '#a3f3e6' : '#8f7f69'; g.stroke();
+        });
         if (placing) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(String(i + 1), x, y + 1, 13, '#e6fffb', 3); }
         return;
       }
@@ -2415,7 +2469,8 @@
   // The Pit Cannon's Flare (seconds left) and the Brood Sac's buds this rite.
   let flareT = 0, buds = 0, budN = 0; // budN: the stones the Brood Sac has cast this rite (every BUD_EVERY-th buds)
   // The Lamprey: Favor waiting for the next break, from the stones its latched stones have eaten.
-  let fed = 0, fedF = 0, writs = 0; // the Lamprey's meal for the next break (fedF: the Feast Chant's part); the Writ Press's writs this rite
+  let fed = 0, fedF = 0, writs = 0, turns = 0; // (turns: the Prayer Wheel's full loads this rite)
+  // the Lamprey's meal for the next break (fedF: the Feast Chant's part); the Writ Press's writs this rite
   // Wave 1 (19.12.2026): the stones devoured this rite (for the Gullet), and the fires walking the tribute
   let eatenR = 0, fires = [];
   // The Prayer Wheel: seconds of reload left, and the load being cast (its id, whether it was a full six, how many of
@@ -2425,6 +2480,12 @@
   // The Bone Mortar: where you point (it lobs to a point, not along a line), and whether a Shell is armed.
   let aimPt = [CX, CY - 150], shellArmed = false;
   const isLob = () => shooter.id === 'mortar';
+  // The second wave: what the next cast carries (the Bore's drill, the Tongue's lash, the Censer's smoke); the incense paid this rite; the
+  // Lotcaster's sign for this rite, whether it is staked, and the omens it is judged by
+  let armed = null, incense = 0, sign = null, staked = false, signPaid = false, omens = null;
+  const newOmens = () => ({ size: 0, deep: 0, toll: 0, gaze: 0, cols: new Set(), miss: 0, casts: 0 });
+  const signKept = () => !!sign && SIGNS[sign].ok(omens);
+  const appetite = () => Math.floor((stats.meal || 0) / MEAL);
   const isOf = id => shooter.id === id && !law('muzzle');
   let offers = [], rerollCost = 2, bagMode = 'view';
   let levels = [1, 1, 1, 1], chants = [1, 1, 1, 1, 1], bundle = null, rite = null; // open bundle's offerings; the offering whose stones are being chosen
@@ -2442,7 +2503,7 @@
   let owed = [], owedT = 0, leap = 0, idle = 0, gapN = 0, eatenG = new Set(), eatenL = [0, 0, 0, 0], met = false, metT = 0;
   // Heart: the pulse, the heartbeats of frenzy left, whether this heartbeat had a break, empty heartbeats in a row.
   // Sinew: combo steps made this rite (the Ratchet), steps owed to the next break (a Tendon), a Knot closing a gap now.
-  let seamLeft = 1, pulse = 0, frenzy = 0, beatBroke = false, idleBeats = 0, steps = 0, stepBonus = 0, knotNow = 0;
+  let seamLeft = 1, pulse = 0, frenzy = 0, beatBroke = false, steps = 0, stepBonus = 0, knotNow = 0;
   // stones burnt for good on the Pyre this run (the Immolation offering): every break gets +PYRE_SHARDS Shards for each
   let ash = 0;
   // Lots spent in the Antechamber before this rite (or in this one, while it is open), for the Open Purse
@@ -2493,7 +2554,7 @@
   // Brainstorm theme 3 round 2 (06.12.2026): one stone at a time, seeing ahead bought (Seer's Eye, Second Sight).
   // Luck tools (11.12.2026): everyone sees one stone ahead and can swap to it; the instruments see further. Any stone you
   // can see ahead can be loaded in place of the loaded one.
-  const qLen = () => isWheel() ? WHEEL_N : has('blindfold') || vowed('blindness') ? 1 : 2 + 2 * cnt('foresight') + cnt('sight');
+  const qLen = () => isWheel() ? WHEEL_N : has('blindfold') || vowed('blindness') ? 1 : 2 + 2 * cnt('foresight') + cnt('sight') + (shooter.id === 'lotcaster' ? LOT_SIGHT : 0);
   const ahead = () => qLen() - 1;
   const touching = (i, j) => balls[j].pos - balls[i].pos <= D + 1.5;
   const headFrac = () => balls.length ? balls[balls.length - 1].pos / L : 0;
@@ -2664,7 +2725,7 @@
   // their own once the rite's banners are done, the reliquary lists them, and each glows when it comes up to cast.
   let lastMuts = [];
   const mutLine = r => `${r.from} became ${r.obs ? 'Obsidian' : r.to}`;
-  function showMutations(muts, after) {
+  function showMutations(muts) {
     lastMuts = muts;
     if (!muts.length) return;
     const list = muts.slice(0, 3).map(mutLine).join('. ') + (muts.length > 3 ? `, and ${muts.length - 3} more` : '') + '.';
@@ -2698,8 +2759,8 @@
     turnRes++; if (broke) turnBroke++;
     if (turnFull && turnRes === WHEEL_N && isOf('wheel')) {
       const v = turnBroke >= WHEEL_N ? TURN_PAY_ALL : TURN_PAY;
-      money += v; flowLots('in', 'e:wheel', v); hud();
-      banners.push({ text: 'A FULL TURN', sub: `${FAV}${v}` + (v === TURN_PAY_ALL ? ': every stone broke a group' : ''), color: '#f3dc94', t: 0, life: 1.2 });
+      money += v; flowLots('in', 'e:wheel', v); hud(); turns++;
+      banners.push({ text: 'A FULL TURN', sub: `${FAV}${v}` + (v === TURN_PAY_ALL ? ': every stone broke a group' : '') + ` · Favor +${TURN_FAVOR * turns} this rite`, color: '#f3dc94', t: 0, life: 1.2 });
     }
   }
   // Stones you can still cast in this rite: the draw pile plus the loaded and seen-ahead ones.
@@ -2740,8 +2801,7 @@
     if (balls[0] && balls[0].kind !== 'obsidian' && u[0] < OBS_TRIBUTE * c0) {
       const [x, y] = pp(pos); return { color: null, kind: 'obsidian', cr: 0, pos, dp: pos, x, y, ref: null };
     }
-    const tb = balls.filter(q => q.kind !== 'obsidian').slice(0, 2);
-    const a = tb[0], b = tb[1];
+    const [a, b] = balls.filter(q => q.color != null).slice(0, 2); // (23.12.2026 fix: behind a Hollow stone the chute could send a Raw stone of no mineral, which matched nothing)
     if (a && b && a.color === b.color) {
       const opts = chainColors.filter(c => c !== a.color);
       color = pickU(opts, u[1]);
@@ -2775,7 +2835,7 @@
     if (!rushDone) return 260;
     let v = SPEED0 + SPEED_STEP * (cycleOf(round) - 1 + slotOf(round) / 3);
     v *= 1 + Math.min(roundT / 110, 1.2);
-    v *= .75 ** cnt('molasses'); if (vowed('haste')) v *= 1.25; if (ordeal >= 5) v *= 1.1;
+    v *= .75 ** cnt('molasses'); if (vowed('haste')) v *= 1.25; if (ordeal >= 5) v *= 1.2;
     if (!cov('ichor')) v *= 1.2 ** cnt('cannon');
     let anchors = 0; for (const b of balls) if (b.kind === 'anchor' && b.pos >= 0) anchors++;
     if (anchors) v *= Math.max(.4, 1 - (cov('metal') ? .4 : .25) * anchors);
@@ -3032,20 +3092,20 @@
     }
     // Spore (wave 1): the stones on each side of the gap each bud a raw stone of their own mineral into it. The Compost: every
     // third stone devoured this rite buds one, on alternate sides
-    const beds = []; // [side, by]
+    const beds = []; // [side, by] (an edge of the gap that this break's own arcs struck buds nothing: until 23.12.2026 its bud went to the wrong end of the line)
     if (grp.some(b => b.kind === 'spore' || (b.bud && has('hive')))) for (let rep = cov('growth') ? 2 : 1; rep > 0; rep--) beds.push([-1, 's:spore'], [1, 's:spore']); // (the Hive: a bud buds as a Spore does; twice on each side under Growth's Covenant)
     if (has('compost') && !nogrp) { const ate = T.ate + (opts.eaten || 0), k = (ate / 3 | 0) - T.fedN; for (let z = 0; z < k * cnt('compost'); z++) beds.push([z % 2 ? 1 : -1, 'i:compost']); T = { ...T, ate, fedN: ate / 3 | 0 }; if (k > 0) fired.add('compost'); }
     else if (opts.eaten) T = { ...T, ate: T.ate + opts.eaten };
     if (beds.length) {
       const room = gapL && gapR ? gapR.pos - gapL.pos - D : 9 * D, edge = { [-1]: gapL, [1]: gapR };
       let k = 0;
-      for (const [side, by] of beds) {
+      for (const [side, src] of beds) {
         const nb = edge[side];
-        if (!nb || nb.color == null || nb.kind === 'obsidian' || room < D * (k + 1)) continue;
+        if (!nb || !balls.includes(nb) || nb.color == null || nb.kind === 'obsidian' || room < D * (k + 1)) continue;
         const pos = nb.pos - side * D, [bx, by] = pp(pos);
         const bud = { color: nb.color, kind: budKind(), pos, dp: pos, x: bx, y: by, ref: null, ins: { x: bx, y: by, t: 0 }, squash: 1, cr: 0, bud: true };
         balls.splice(balls.indexOf(nb) + (side < 0 ? 1 : 0), 0, bud); k++; edge[side] = bud;
-        trig.push({ kind: 'bud', self: bud, by });
+        trig.push({ kind: 'bud', self: bud, by: src });
         if (!DRY) { buds++; stats.buds = (stats.buds || 0) + 1; rings.push({ x: bx, y: by, t: 0, life: .4, color: '#c8f2a0', r0: 6, r1: 22 }); }
       }
       if (k) { notes.push([(beds[0][1] === 's:spore' ? 'SPORE · ' : 'COMPOST · ') + k + ' BUD' + (k > 1 ? 'S' : ''), '#c8f2a0']); stars.push(['spore'], ['bud', k, { at: .2 }]); }
@@ -3104,14 +3164,24 @@
     const B = breakOf({ grp, n, core, coreF, col, nogrp, burn, bomb: !!opts.bomb, shatter: !!opts.shatter, casc: cascade, eaten, gilded, touched, mid, reject: willReject, struck, glass, lg, fired, notes });
     B.sh = shards; B.fav = mult; work('add', B); shards = B.sh; mult = B.fav;
     // the Brood Sac: each bud born this rite adds +1 Favor to every break, up to BUD_CAP
+    // the ritual engines (23.12.2026: they paid in Lots alone, which refine nothing): the rite's writs, and its full turns of the wheel
+    if (isOf('press') && writs) { const v = WRIT_FAVOR * writs; mult += v; lF('e:press', v); notes.push(['WRITS +' + fmt(v), '#efe3c6']); }
+    if (isOf('wheel') && turns) { const v = TURN_FAVOR * turns; mult += v; lF('e:wheel', v); notes.push(['PRAYERS +' + v, '#f3dc94']); }
     if (isOf('brood') && buds) { const v = Math.min(BUD_CAP, buds); mult += v; lF('e:brood', v); notes.push(['BROOD +' + v, '#f6d2c8']); }
     // the Bone Mortar's Plunging fire: a break with a lobbed stone in it pays for each lap the lob flew over
     if (isOf('mortar')) { const pl = Math.max(0, ...grp.map(b => b.plunge || 0)); if (pl) { shards += PLUNGE_SHARDS * pl * n; lS('e:mortar', PLUNGE_SHARDS * pl * n); notes.push(['PLUNGE ×' + pl, '#efe6d6']); } }
     // the Lamprey: the stones its latched stones ate pay on the next break
     if (isOf('lamprey') && fed) { mult += fed; lF('e:lamprey', fed - fedF); lF('c:feast', fedF); notes.push(['FED +' + fed, '#f0d68a']); if (!DRY) fed = fedF = 0; }
+    // the second wave: cored and hot stones give Shards, the Maw's Appetite and incense give Favor, a plucked stone doubles it
+    if (isOf('bore')) { const c = grp.filter(b => b.cored).length; if (c) { shards += CORE_SHARDS * c; lS('e:bore', CORE_SHARDS * c); notes.push(['CORED +' + CORE_SHARDS * c, '#ffb45a']); } }
+    if (isOf('smelter')) { const h = grp.reduce((a, b) => a + hotOf(b), 0); if (h) { shards += HOT_SHARDS * h; lS('e:smelter', HOT_SHARDS * h); notes.push(['HEAT +' + HOT_SHARDS * h, '#ff9a4a']); } }
+    if (isOf('maw')) { const v = appetite(); if (v) { mult += v; lF('e:maw', v); notes.push(['APPETITE +' + v, '#ecd9b4']); } }
+    if (isOf('censer')) { const c = grp.filter(b => b.censed).length; if (c) { mult += CENSE_FAVOR * c; lF('e:censer', CENSE_FAVOR * c); notes.push(['INCENSE +' + fmt(CENSE_FAVOR * c), '#f0dca0']); if (c >= CENSE_MIN && incense < CENSE_CAP) { cash += 1; lC('e:censer', 1); if (!DRY) incense++; } } }
+    if (isOf('lotcaster') && signKept()) { xmult *= SIGN_X; lX('e:lotcaster', SIGN_X); notes.push(['SIGN ×' + SIGN_X, '#efe6d6']); }
+    if (isOf('tongue') && grp.some(b => b.taste)) { xmult *= TASTE_X; lX('e:tongue', TASTE_X); notes.push(['TASTED ×' + TASTE_X, '#f0d68a']); }
     B.S = shards; B.F = mult; // what stands before anything multiplies (the bot's judgment reads it: judge)
     mult *= xmult;
-    let gazed = false; // whether the Gaze falls on this break (the Writ Press's writs need it)
+    let gazed; // whether the Gaze falls on this break (the Writ Press's writs need it)
     // the Gaze: every break, by how near the altar it is; a Lens on whose stretch it falls, or a Lure, raises it
     {
       const lens = touched.find(g => g.key === 'eye'), lure = lit().find(g => g.key === 'lure');
@@ -3128,8 +3198,10 @@
     // the instruments and glyphs that multiply, pay Lots or count the break again (their mul hooks)
     work('mul', B); mult *= B.xf; shards *= B.xsh; cash += B.cash;
     // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
-    if (isOf('press') && gazed && core >= WRIT_MIN && writs < WRIT_CAP) { cash += 1; lC('e:press', 1); if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
+    if (isOf('press') && core >= (gazed ? WRIT_MIN : WRIT_BIG) && writs < WRIT_CAP) { cash += 1; lC('e:press', 1); if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
     if (etched.length) { const ex = cov('acid') ? 3 : ETCH_X; shards *= ex ** etched.length; for (const b of etched) { lX(b.etch || 's:acid', ETCH_X); lX('v:acid', ex / ETCH_X); } notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + +(ex ** etched.length).toFixed(1), '#c9e88a']); }
+    if (!DRY && omens) { const o = omens, was = signKept(); if (!nogrp) { o.size = Math.max(o.size, core); if (opts.col != null) o.cols.add(opts.col); } o.deep = Math.max(o.deep, cascade); if (gazed && !burn) o.gaze++; if (!was && signKept()) signTrue(); }
+    if (!DRY && shards >= 500) feat('bore'); if (!DRY && cascade >= 4) feat('tongue');
     // the Vows that weigh on a break
     if ((vowed('stillness') && cascade > 1) || (vowed('nearness') && !gazed)) { mult *= .5; lX('vow', .5); }
     // overseers' laws
@@ -3575,7 +3647,7 @@
   }
   function heartBeat() {
     if (frenzy > 0) frenzy--;
-    else if (beatBroke) { pulse++; idleBeats = 0; }
+    else if (beatBroke) pulse++;
     else if (pulse > 0 && !has('pacemaker')) pulse--; // the Pacemaker holds it
     beatBroke = false;
     if (!frenzy && (pulse >= PULSE_MAX || (has('secondheart') && beatN % 10 === 0))) {
@@ -3707,43 +3779,57 @@
   const LIM = (D - 3) * (D - 3);
   // A cast moves in steps of exactly 5, carrying the remainder between frames, so a real cast meets the tribute at the
   // same point the aim guide and the combo preview traced.
+  // A look ahead along a cast's line, from where it is: the tribute is met where it will be (a real cast has no lead table of its own)
+  const scout = (s, o) => ({ ...s, near: null, ...(s.lead ? {} : { lead: leadNow(), k: 0 }), ...o });
   function advance(s, dist, path) {
     const d = 5;
     s.rem = (s.rem || 0) + dist;
     while (s.rem >= d) {
       s.rem -= d;
+      if (s.bend) { const c = Math.cos(s.bend * d), n = Math.sin(s.bend * d), vx = s.vx * c - s.vy * n; s.vy = s.vx * n + s.vy * c; s.vx = vx; } // the Censer's casts bend
       const sp = Math.hypot(s.vx, s.vy);
       s.x += s.vx / sp * d; s.y += s.vy / sp * d;
+      if (path && s.bend && (s.k || 0) % 5 === 4) path.push([s.x, s.y]);
       if (s.bounces > 0 && (s.x < R || s.x > W - R || s.y < R || s.y > H - R)) {
         if (s.x < R) { s.x = R; s.vx = Math.abs(s.vx); } else if (s.x > W - R) { s.x = W - R; s.vx = -Math.abs(s.vx); }
         if (s.y < R) { s.y = R; s.vy = Math.abs(s.vy); } else if (s.y > H - R) { s.y = H - R; s.vy = -Math.abs(s.vy); }
         s.bounces--; s.bounced = true;
         if (path) path.push([s.x, s.y]);
       } else if (s.x < -30 || s.x > W + 30 || s.y < -30 || s.y > H + 30) return 'out';
-      let hit = -1;
+      let hit = -1, met1 = -1;
       const ld = s.lead, k = s.k = (s.k || 0) + 1;
       if (ld) { // a traced cast: test against where the tribute will be when it gets there
-        const push = ld.push[Math.min(k, ld.push.length - 1)], back = ld.back[Math.min(k, ld.back.length - 1)], reach = 29 + Math.abs(push) + back;
+        const push = ld.push[Math.min(k, ld.push.length - 1)], back = ld.back[Math.min(k, ld.back.length - 1)], reach = (s.near ? Math.max(29, s.near.r) : 29) + Math.abs(push) + back;
         for (let j = 0; j < balls.length; j++) {
           const b = balls[j];
           if (Math.abs(b.x - s.x) > reach || Math.abs(b.y - s.y) > reach) continue;
           const at = b.pos + (j < ld.n ? push : 0) - back;
           if (at < 0) continue;
-          const [x, y] = pp(at), ex = x - s.x, ey = y - s.y;
-          if (ex * ex + ey * ey < LIM) { hit = j; break; }
+          const [x, y] = pp(at), ex = x - s.x, ey = y - s.y, dd = ex * ex + ey * ey;
+          if (s.near && dd < s.near.r * s.near.r) s.near.set.add(b);
+          if (dd < LIM && hit < 0) { if (!passes(s, b)) { hit = j; if (!s.near) break; } else if (s.seen && !s.seen.has(b)) { s.seen.add(b); met1 = j; } }
         }
       } else for (let j = 0; j < balls.length; j++) {
         const b = balls[j];
         if (b.pos < 0) continue;
-        const ex = b.x - s.x, ey = b.y - s.y;
-        if (ex * ex + ey * ey < LIM) { hit = j; break; }
+        // (23.12.2026 fix: against where the stone is at this instant of the frame, as the guide traced it, not where the
+        // frame leaves it. A cast that came in just ahead of a stone could land behind it, and break nothing: see sideAfter.)
+        const mv = b.p0 == null ? 0 : b.pos - b.p0; if (Math.abs(b.x - s.x) > 45 + Math.abs(mv) || Math.abs(b.y - s.y) > 45 + Math.abs(mv)) { if (!s.near || s.near.r < 44) continue; }
+        const [bx, by] = mv ? pp(Math.max(0, b.pos - mv * (s.lag = Math.min(1, s.rem / dist)))) : [b.x, b.y], ex = bx - s.x, ey = by - s.y, dd = ex * ex + ey * ey;
+        if (s.near && dd < s.near.r * s.near.r) s.near.set.add(b);
+        if (dd < LIM && hit < 0) { if (!passes(s, b)) { hit = j; if (!s.near) break; } else if (s.seen && !s.seen.has(b)) { s.seen.add(b); met1 = j; } }
+      }
+      // Bore: at each stone it drills into, look along its line; with neither its mineral nor another stone ahead, it lodges in this one
+      if (hit < 0 && met1 >= 0 && !s.sure && !s.probe) {
+        const t = scout(s, { seen: new Set(s.seen), probe: true }), r = advance(t, 2600, null);
+        if (r !== null && r !== 'out') s.sure = true; else if (t.seen.size === s.seen.size) hit = met1;
       }
       // Ghost: 1 = waiting for first contact, 2 = passing through, 0 = solid again
       if (s.ghost === 1) { if (hit >= 0) s.ghost = 2; hit = -1; }
       else if (s.ghost === 2) { if (hit < 0) s.ghost = 0; hit = -1; }
       // Lance: at each lap it meets, look along its line; if it would meet another lap, it passes through this one
       if (hit >= 0 && s.lance) {
-        const t = { ...s, lance: false, ghost: 2 };
+        const t = scout(s, { lance: false, ghost: 2 });
         const r = advance(t, 2600, null);
         if (r !== null && r !== 'out') { s.ghost = 2; s.laps = (s.laps || 0) + 1; hit = -1; }
       }
@@ -3751,19 +3837,49 @@
     }
     return null;
   }
+  // the Bore's casts pass through every stone that is not of their mineral; a Core Sample passes through all of them
+  const passes = (s, b) => s.drill || (s.bore && !joins(b, s.it));
   function newProjectile(a, it, speed) {
-    const dx = Math.cos(a), dy = Math.sin(a);
-    return { x: CX + dx * 30, y: CY + dy * 30, vx: dx * speed, vy: dy * speed, it,
+    const dx = Math.cos(a), dy = Math.sin(a), id = shooter.id;
+    const s = { x: CX + dx * 30, y: CY + dy * 30, vx: dx * speed, vy: dy * speed, it,
       bounces: 0, ghost: it && it.kind === 'ghost' ? 1 : 0, lance: !!it && it.kind === 'lance', laps: 0, trail: [] };
+    if (armed === 'lash') return { ...s, lash: true, ghost: 0, lance: false };
+    if (id === 'bore') { if (armed === 'drill') { s.drill = true; s.ghost = 0; s.lance = false; } else s.bore = !!it && it.color != null && !wild(it) && it.kind !== 'bomb' && it.kind !== 'twin' && it.kind !== 'obsidian'; if (s.drill || s.bore) s.near = { r: D * .72, set: new Set() }; if (s.bore) s.seen = new Set(); }
+    if (id === 'censer') { s.bend = 1 / BEND; if (isOf('censer')) s.near = { r: armed === 'smoke' ? SMOKE_R : CENSE_R, set: new Set() }; }
+    return s;
   }
-  function sideAfter(j, x, y) {
-    const [ax, ay] = pp(balls[j].pos + D / 2), [bx, by] = pp(balls[j].pos - D / 2);
+  // what a cast has done to the stones it passed: the Bore cores them, the Censer censes them (on the preview's copies too)
+  function passed(s) {
+    if (!s.near || s.drill) return; const k = s.bore ? isOf('bore') && 'cored' : 'censed'; if (!k) return;
+    for (const b of balls) if (s.near.set.has(b.src || b) && b.kind !== 'obsidian' && !b[k]) { b[k] = true; if (!DRY) rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: k === 'cored' ? '#ffb45a' : '#e8dcb4', r0: 5, r1: 20 }); }
+  }
+  // the Bore's Core Sample: every stone the drill touched breaks at once, each run of touching stones as one blast
+  function drillOut(s) {
+    const idx = []; balls.forEach((b, i) => { if (b.pos >= 0 && s.near.set.has(b.src || b)) idx.push(i); });
+    if (DRY) DRY.first = idx.length; else { flash = Math.max(flash, .25); shake = Math.max(shake, 5); sfx('blast', { x: s.x }); for (const i of idx) burst(balls[i].x, balls[i].y, '#ffcf8a', 8, true); }
+    burstRuns(idx, 'e:bore'); return idx.length > 0;
+  }
+  // the Gilded Tongue: stone j leaves the tribute; what is left closes up as after any break
+  function pluck(j) {
+    const b = balls[j]; balls.splice(j, 1);
+    if (DRY) { const c = balls.filter(q => q.pos >= 0 && joins(q, b)).length; DRY.first = b.kind !== 'obsidian' && c > 1 ? 2 : 1; return; }
+    burst(b.x, b.y, '#f0d68a', 14); rings.push({ x: b.x, y: b.y, t: 0, life: .35, color: '#f0d68a', r0: 8, r1: 34 }); sfx('devour', { x: b.x });
+    lashFx = { x: b.x, y: b.y, t: 0, it: b };
+    if (b.kind === 'obsidian') { if (b.ref && bag.includes(b.ref)) removeFromBag(b.ref); destroyed(1); return label(b.x, b.y, 'SWALLOWED', '#d6c8f0', 13, 1.1, true); }
+    const it = { m: { kind: b.kind, color: b.color, temp: true }, kind: b.kind, color: b.color, taste: true, note: 'Plucked by the Gilded Tongue.' };
+    queue.unshift(it); renderQueue(); label(b.x, b.y, 'PLUCKED', '#f0d68a', 13, 1.1, true);
+  }
+  let lashFx = null; // the tongue on its way back, with what it took
+
+  // which side of stone j a cast at (x, y) comes in on; lag: the share of this frame's movement still ahead of the stone when it hit
+  function sideAfter(j, x, y, lag = 0) {
+    const b = balls[j], at = b.pos - (lag && b.p0 != null ? (b.pos - b.p0) * lag : 0), [ax, ay] = pp(at + D / 2), [bx, by] = pp(at - D / 2);
     return (ax - x) ** 2 + (ay - y) ** 2 < (bx - x) ** 2 + (by - y) ** 2;
   }
   // Combo preview (11.12.2026): play the cast out on a copy of the tribute, its whole cascade included, with gaps
   // closing at once, and report what it would break and score. Chance is left out: Omen rolls, where lightning
   // lands, and Brittle shattering.
-  function foretell(it, j, x, y, laps, ld, k, plunge, shell) {
+  function foretell(it, j, x, y, laps, ld, k, plunge, shell, shot) {
     const keep = { balls, cascade, money, parts, popFx, rings, bolts, tallies, coins, banners, floats, gl: glyphs.map(g => [g.n, g.flare, g.r, g.as && { ...g.as }]), ch: charms.map(c => [c.n, c.r]), T };
     balls = balls.map(b => ({ ...b, src: b }));
     cascade = 0; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = []; floats = [];
@@ -3774,8 +3890,8 @@
       balls.forEach((b, i) => { b.pos += (i < ld.n ? push : 0) - back; });
       for (let i = 1; i < balls.length; i++) if (balls[i].pos < balls[i - 1].pos + D) balls[i].pos = balls[i - 1].pos + D;
       tallyCast(x, y, it, castInfo());
-      const after = d.after = sideAfter(j, x, y);
-      if (shell) shellBurst(x, y); else if (it.kind === 'bomb') blast(j); else land(it, j, after, x, y, laps, plunge);
+      const after = d.after = sideAfter(j, x, y); if (shot) passed(shot);
+      if (shell) shellBurst(x, y); else if (shot && shot.drill) drillOut(shot); else if (shot && shot.lash) pluck(j); else if (it.kind === 'bomb') blast(j); else land(it, j, after, x, y, laps, plunge);
       // gaps whose two edges match pull together, as in play, and may break again
       for (let guard = 0; guard < 60; guard++) {
         let i = 1;
@@ -3822,13 +3938,13 @@
     const s = newProjectile(a, it, 1);
     s.lead = leadNow();
     const path = [[s.x, s.y]];
-    const r = advance(s, 2600, path);
+    const r = advance(s, 2600, path), all = s.drill && s.near.set.size > 0;
     path.push([s.x, s.y]);
-    if (r === null || r === 'out') return { miss: true, path, size: 0, pops: 0, gain: 0 };
-    const j = r;
+    if (!all && (r === null || r === 'out')) return { miss: true, path, size: 0, pops: 0, gain: 0 };
+    const j = all ? balls.indexOf([...s.near.set].pop()) : r;
     const out = { j, x: s.x, y: s.y, after: sideAfter(j, s.x, s.y), path, size: 0, pops: 0, gain: 0, broken: 0, combo: 0, laps: s.laps || 0, marks: [] };
-    if (it.kind !== 'frost' && it.kind !== 'rewind') {
-      const d = foretell(it, j, s.x, s.y, s.laps, s.lead, s.k);
+    if (s.lash || s.drill || (it.kind !== 'frost' && it.kind !== 'rewind')) {
+      const d = foretell(it, j, s.x, s.y, s.laps, s.lead, s.k, 0, false, s);
       Object.assign(out, { after: d.after, size: d.first || 0, pops: d.pops, gain: d.gain, broken: d.broken, combo: d.combo, s1: d.s1, m1: d.m1, rejected: d.rejected, marks: d.marks });
     }
     const near = balls[j].pos;
@@ -3914,13 +4030,16 @@
     burst(x, y, '#ffcf4a', 30, true); sfx('blast', { x });
     rings.push({ x, y, t: 0, life: .5, color: '#efe6d6', r0: 10, r1: SHELL_R * 1.6 });
     if (!DRY) { flash = Math.max(flash, .3); shake = Math.max(shake, 6); }
+    burstRuns(idx, 'e:mortar');
+    return idx.length > 0;
+  }
+  function burstRuns(idx, by) {
     for (let e = idx.length - 1; e >= 0;) {
       let st = e;
       while (st > 0 && idx[st - 1] === idx[st] - 1 && touching(idx[st - 1], idx[st])) st--;
-      pop(idx[st], idx[e], { bomb: true, by: 'e:mortar' });
+      pop(idx[st], idx[e], { bomb: true, by });
       e = st - 1;
     }
-    return idx.length > 0;
   }
   function newLob(it) {
     const tx = Math.max(0, Math.min(W, aimPt[0])), ty = Math.max(0, Math.min(H, aimPt[1]));
@@ -3933,10 +4052,13 @@
     if (state !== 'play' || arr || met || cool > 0 || shots.length >= 2) return;
     if (!queue.length) return;
     if (law('unbinder')) { awake = wake(); renderCharms(); }
+    if (armed === 'lash') { // the tongue goes out in a cast's place: no stone is spent, and no law counts it
+      shots.push(newProjectile(aim, { kind: 'plain', color: null }, SHOT_SPEED)); armed = null; cascade = 0; toll = 0; seamLeft = 1; castFresh = true; chainN = 0; cool = .16; rigFireFx(); sfx('castb', { r: .7 }); return;
+    }
     const info = castInfo(), top = queue.shift(), it = resolveMirror(top);
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
-    shot.info = info; if (isWheel()) shot.turn = turnId;
+    shot.info = info; if (isWheel()) shot.turn = turnId; if (armed) { shot.with = armed; armed = null; } omens.casts++;
     const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     castN++; lawCast();
     if (burnEvery && castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
@@ -3955,7 +4077,7 @@
   function waste(s) {
     const x = Math.max(40, Math.min(W - 40, s.x)), y = Math.max(24, Math.min(H - 24, s.y));
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
-    wastes++; stats.wastes = (stats.wastes || 0) + 1; sfx('miss', { x }); ART.miss = 1; T = { ...T, cord: 0, miss: T.miss + 1, fresh: false }; for (const c of charms.filter((c, i) => CHARMS[c.key].miss && !off(i))) CHARMS[c.key].miss(c);
+    omens.miss++; wastes++; stats.wastes = (stats.wastes || 0) + 1; sfx('miss', { x }); ART.miss = 1; T = { ...T, cord: 0, miss: T.miss + 1, fresh: false }; for (const c of charms.filter((c, i) => CHARMS[c.key].miss && !off(i))) CHARMS[c.key].miss(c);
     if (s.turn) turnDone(s.turn, false);
     if (back) { returnStone(s.it.m); label(x, y, 'RETURNED', '#a3f3e6', 13, 1.1, true); }
     else label(x, y, 'MISS', '#ff8a6a', 13, 1, true);
@@ -3993,20 +4115,22 @@
   }
   // A tap on the engine uses its power; before it is ready, the tap says how far it has charged.
   // A power paid in Lots (the Writ Press's Reprieve) costs 1 more each time it is used in a run.
-  const lotsCost = pw => pw.lots + (stats.reprieves || 0);
-  const powerArmed = () => shellArmed;
+  const lotsCost = pw => pw.lots + (shooter.id === 'press' ? stats.reprieves || 0 : 0);
+  const powerArmed = () => shellArmed || !!armed || staked;
   function powerReady() {
     const pw = shooter.power;
     if (!pw || law('muzzle') || vowed('silence') || powerArmed()) return false;
+    if (shooter.id === 'lotcaster' && (!sign || signPaid || omens.casts > 2 || (!SIGNS[sign].end && signKept()))) return false; // (before the third cast, and not on what has already happened)
     return pw.lots ? money >= lotsCost(pw) : charge >= pw.charge;
   }
-  const powerFrac = () => { const pw = shooter.power; return !pw ? 0 : Math.min(1, pw.lots ? money / lotsCost(pw) : charge / pw.charge); };
+  const powerFrac = () => { const pw = shooter.power; return !pw || (shooter.id === 'lotcaster' && !staked && !powerReady()) ? 0 : Math.min(1, pw.lots ? money / lotsCost(pw) : charge / pw.charge); };
   function engineTap() {
     const pw = shooter.power;
     if (state !== 'play') return;
     if (!pw) return tell(`<b>${esc(shooter.name)}</b>: ${esc(shooter.text)}`);
     if (law('muzzle')) return tell(`<b>${esc(pw.name)}</b> is rimed over: ${esc(lawText(curOverseer))}`);
     if (powerReady()) return usePower();
+    if (shooter.id === 'lotcaster' && sign) return tell(`<b>The sign</b>: ${esc(SIGNS[sign].say)}. ${staked ? `${FAV}${STAKE} is staked on it, for ${FAV}${STAKE_PAY}.` : signKept() && !SIGNS[sign].end ? `It has come true: every break gets ×${SIGN_X} Favor.` : omens.casts > 2 ? `${signKept() ? `It holds: every break gets ×${SIGN_X} Favor. ` : ''}It is too late to stake on it: that is done before your third cast.` : `A stake costs ${FAV}${STAKE}.`}`);
     if (pw.lots) return tell(`<b>${esc(pw.name)}</b> needs ${FAV}${lotsCost(pw)}: ${esc(pw.desc)}`);
     tell(`<b>${esc(pw.name)}</b> ${Math.floor(charge)}/${pw.charge}: ${esc(pw.desc)} Breaking stones charges it.`);
   }
@@ -4017,6 +4141,12 @@
     const name = shooter.power.name.toUpperCase(), k = 'use:' + shooter.id;
     if (!tipSeen(k)) { seeTip(k); banners.push({ text: name, sub, color, t: 0, life: 1.8 }); }
     else powerTag = { text: short ? name + ' · ' + short : name, color, t: 0, life: 1.3 };
+  }
+  // the Lotcaster's sign has come true: Favor for the rest of the rite, and the stake if there is one
+  function signTrue() { if (staked) return signDone(); label(CX, CY - 86, 'THE SIGN COMES TRUE · ×' + SIGN_X, '#efe6d6', 14, 1.6, true); sfx('chord', { v: .6 }); }
+  function signDone() {
+    if (!staked) return; staked = false; signPaid = true; money += STAKE_PAY; flowLots('in', 'e:lotcaster', STAKE_PAY); hud(); sfx('coin', {});
+    banners.push({ text: 'THE SIGN COMES TRUE', sub: `${SIGNS[sign].say.replace(/^./, c => c.toUpperCase())}: ${FAV}${STAKE_PAY}` + (SIGNS[sign].end ? '' : `, and Favor ×${SIGN_X}`), color: '#f3dc94', t: 0, life: 1.6 });
   }
   function usePower() {
     const pw = shooter.power;
@@ -4053,12 +4183,27 @@
     } else if (id === 'press') {
       flowLots('out', 'e:press', lotsCost(pw)); money -= lotsCost(pw); stats.reprieves = (stats.reprieves || 0) + 1; rewindT = Math.max(rewindT, REPRIEVE_T); hud();
       tellPower(`The tribute is driven back. Next one: ${FAV}${lotsCost(pw)}`, '#efe3c6', `NEXT ${FAV}${lotsCost(pw)}`);
+    } else if (id === 'bore') { armed = 'drill'; tellPower('Your next cast drills its whole line', '#ffb45a');
+    } else if (id === 'tongue') { armed = 'lash'; tellPower('It plucks the first stone on your line', '#f0d68a');
+    } else if (id === 'censer') { armed = 'smoke'; tellPower('Your next cast trails thick smoke', '#f0dca0');
+    } else if (id === 'smelter') {
+      let n = 0; for (const b of balls) if (hotOf(b) && !b.tempered) { b.tempered = true; n++; rings.push({ x: b.x, y: b.y, t: 0, life: .4, color: '#fff0c8', r0: 6, r1: 22 }); }
+      if (!n) return tell(`<b>${esc(pw.name)}</b> needs a hot stone: a cast heats the stones where it lands.`);
+      tellPower(`${n} hot stone${n === 1 ? '' : 's'} keep${n === 1 ? 's its' : ' their'} heat`, '#ff9a4a', n + ' KEPT HOT');
+    } else if (id === 'maw') {
+      const eat = balls.filter(b => b.pos >= 0).slice(-SWALLOW), n = eat.length; if (!n) return tell(`<b>${esc(pw.name)}</b> finds nothing to eat.`);
+      for (const b of eat) { popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .22, of: b }); burst(b.x, b.y, '#ecd9b4', 8); if (b.kind === 'obsidian' && b.ref && bag.includes(b.ref)) removeFromBag(b.ref); }
+      balls = balls.filter(b => !eat.includes(b)); destroyed(n); eatFor(n * (SWALLOW_X - 1)); sfx('devour', {}); sfx('devour', { at: .12, r: .8 }); shake = Math.max(shake, 4);
+      tellPower(`${n} stones swallowed. Appetite +${appetite()}, ${MEAL - (stats.meal || 0) % MEAL} more for the next`, '#ecd9b4', 'APPETITE +' + appetite());
+    } else if (id === 'lotcaster') {
+      money -= STAKE; flowLots('out', 'e:lotcaster', STAKE); staked = true; hud(); tellPower(`${FAV}${STAKE} on ${SIGNS[sign].say}`, '#efe6d6', 'STAKED');
+      if (!SIGNS[sign].end && signKept()) signDone();
     }
     if (!pw.lots) charge = 0;
     sfx('power'); if (id === 'press') sfx('ebb', { at: .1 }); else if (id === 'wheel') sfx('wheel', { at: .1 });
     rings.push({ x: CX, y: CY, t: 0, life: .5, color: shooter.body[0], r0: 30, r1: 110 });
     burst(CX, CY, shooter.body[1], 18);
-    renderPower();
+   
   }
 
   function insertAt(j, after, ball) {
@@ -4075,10 +4220,15 @@
   }
   // Destruction (181226-02): every stone destroyed, by a break, an arc or a bite, charges the engine and counts in the
   // tally of the cast. (Before, only the stones of a break charged it.)
+  let riteToll = 0; // the stones destroyed this rite
+  function eatFor(k) { const was = appetite(); stats.meal = (stats.meal || 0) + k; const now = appetite(); if (now > was && state === 'play') floats.push({ x: CX, y: CY - 86, text: 'APPETITE +' + now, color: '#ecd9b4', size: 13, t: 0, life: 1.2 }); }
   function destroyed(k) {
     if (DRY || !k) return;
     toll += k; tollShow = toll; tollT = 0;
     stats.bestToll = Math.max(stats.bestToll || 0, toll);
+    { const o = omens, was = signKept(); o.toll = Math.max(o.toll, toll); if (!was && signKept()) signTrue(); }
+    if (isOf('maw')) eatFor(k);
+    riteToll += k; if (riteToll >= 40) feat('smelter'); if (!external && !seededRun) { profile.stones = (profile.stones || 0) + k; if (profile.stones >= 2000) feat('maw'); }
     if (shooter.power && shooter.power.charge && !law('muzzle') && !vowed('silence')) charge = Math.min(shooter.power.charge, charge + k * (cov('cool') ? .75 : 1)); // Cooling's Covenant: three quarters (211226-04)
   }
   // The Lamprey: on each heartbeat every latched stone eats the stone touching it, toward the altar if it can, else
@@ -4127,7 +4277,7 @@
       label(hb.x, hb.y - 20, 'EBB', '#d2bfff', 16, 1.2, true);
       return done(false);
     }
-    done(land(it, j, sideAfter(j, s.x, s.y), s.x, s.y, s.laps, s.plunge));
+    done(land(it, j, sideAfter(j, s.x, s.y, s.lag), s.x, s.y, s.laps, s.plunge));
   }
   // A Rupture blows apart the stone it hits and up to 2 on each side (3 with Fault Line).
   function blast(j) {
@@ -4145,6 +4295,7 @@
   // what a special stone sounds like as it lands: [sound, loudness, only if it stays in the tribute]
   const LAND_SND = { prism: ['prism', 1], twin: ['twin', 1], chameleon: ['shift', 1], hollow: ['hollow', 1], anchor: ['ballast', .8, 1], steel: ['dense', .4, 1], shock: ['arc', .65, 1], ember: ['burn', .6, 1], primed: ['arm', 1, 1], acid: ['fizz', .8, 1], rime: ['freeze', .7, 1], maw: ['bite', .9, 1], spore: ['bud', .7, 1] };
   // A cast stone joins the tribute beside the stone it hit (shared by real casts and the combo preview).
+  const hotOf = b => b.hot && (b.tempered || b.hotT > roundT) ? b.hot : 0;
   function land(it, j, after, x, y, laps, plunge) {
     const hb = balls[j];
     const takesHit = it.kind === 'prism' || it.kind === 'twin';
@@ -4152,7 +4303,7 @@
     if (!takesHit && frenzy > 0 && color != null && hb.color != null && has('fever')) color = hb.color; // the Fever
     if (takesHit && color == null) { const nbr = balls[j + (after ? 1 : -1)] || balls[j - 1] || balls[j + 1]; color = nbr && nbr.color != null ? nbr.color : DRY ? chainColors[0] : rand(chainColors, rk('land')); }
     const landKind = ['prism', 'twin', 'chameleon', 'ghost', 'mirror'].includes(it.kind) ? 'plain' : it.kind;
-    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(plunge ? { plunge } : {}) });
+    const mk = () => ({ color, kind: landKind, pos: 0, dp: 0, x, y, ref: it.m || null, ins: { x, y, t: 0 }, squash: 1, cr: 0, ...(laps ? { laps } : {}), ...(plunge ? { plunge } : {}), ...(it.taste ? { taste: true } : {}), ...(isOf('censer') ? { censed: true } : {}) });
     let k = insertAt(j, after, mk());
     if (!DRY) { ART.same(balls[k], it); ART.noticed(x, y); }
     // the Brood Sac: a stone it cast buds once, BUD_DELAY seconds after it lands, if it has not broken by then
@@ -4174,7 +4325,10 @@
       k = balls.indexOf(me); if (k < 0) return true;
     }
     rings.push({ x, y, t: 0, life: .2, color: 'rgba(255,255,255,.5)', r0: 8, r1: 20 }); sfx('land', { x });
+    // the Smelter: whatever this cast broke pays by the heat it had; then the stones around the place grow hotter
+    const at0 = balls[k], me0 = isOf('smelter') ? [...Array(2 * HOT_REACH + 1)].map((_, i) => balls[k - HOT_REACH + i]).filter(b => b && Math.abs(b.pos - at0.pos) <= (HOT_REACH + .5) * D) : null;
     const broke = checkMatch(k), ls = LAND_SND[it.kind];
+    if (me0) for (const b of me0) if (b.pos >= 0 && b.kind !== 'obsidian' && balls.includes(b)) { b.hot = Math.min(HOT_MAX, hotOf(b) + 1); b.hotT = roundT + HOT_T; }
     if (ls && !(broke && ls[2])) sfx(ls[0], { x, v: ls[1], at: .02 });
     return broke;
   }
@@ -4207,7 +4361,7 @@
   const engRec = id => profile.eng[id] ||= { n: 0, w: 0, c: 0, b: 0 };
   // a harvest that ends, or a rite that is met, goes into the engine's records; says which of them it broke
   function record(end) {
-    if (external || endless) return []; const r = engRec(shooter.id), out = [], best = Math.max(0, ...(stats.chron || []).map(c => c.b || 0)), cyc = cycleOf(round);
+    if (external || endless) return []; const r = engRec(shooter.id), out = [], best = Math.max(0, ...(stats.chron || []).map(c => c && c.b || 0)), cyc = cycleOf(round);
     if (end) { if (r.n && best > r.b) out.push('best cast'); if (r.n && (end === 'win' ? !r.w : cyc > r.c)) out.push(end === 'win' ? 'first harvest finished' : 'farthest cycle'); r.n++; if (end === 'win') { r.w++; if (!seededRun) { if (r.w > 1 && ordeal > (r.o ?? 0)) out.push(`${ORDEALS[ordeal].name} finished`); r.o = Math.max(r.o ?? 0, ordeal); } } }
     r.b = Math.max(r.b, best); r.c = Math.max(r.c, cyc); saveProfile(); return out;
   }
@@ -4215,6 +4369,16 @@
   function chronicle() {
     if (endless) return; const b = riteBest; (stats.chron ||= [])[round - 1] = { q: target, s: score, ...(b && b.gain > 0 ? { b: b.gain, by: b.by || '' } : {}), ov: overseerOfCycle(cycleOf(round)).id };
   }
+  // An engine's feat, done once, opens it for good (answer 36); not in a seeded harvest, and the bots have them all.
+  const engineOf = id => SHOOTERS.find(s => s.id === id), engineOpen = id => external || !engineOf(id).lock || (profile.engs || []).includes(id);
+  function feat(id) {
+    if (external || seededRun || state === 'title' || engineOpen(id)) return;
+    (profile.engs ||= []).push(id); saveProfile(); (stats.opened ||= []).push(id); sfx('chord', {});
+    if (state === 'play') newsOf(id); else engNews.push(id);
+  }
+  let engNews = []; // (opened in the Antechamber: told as the next rite begins)
+  const newsOf = id => say('A new engine: ' + engineOf(id).name, `${engineOf(id).lock} Done. It waits on the title screen for your next harvest.`, '#f0dca0', 6);
+  const openedNote = () => (stats.opened || []).length ? ` ${stats.opened.map(id => engineOf(id).name).join(' and ').replace(/^/, 'The ')} ${stats.opened.length > 1 ? 'are' : 'is'} open to you now.` : '';
   function unlockLegend(key) {
     if (!CHARMS[key] || profile.legends.includes(key)) return false;
     profile.legends.push(key);
@@ -4222,9 +4386,9 @@
   }
   function saveRun(at) {
     if (!store) return;
-    const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, spent: spentNow, endless, charge, shell: shellArmed,
+    const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, spent: spentNow, endless, charge, shell: shellArmed, armed, last: lastFired,
       bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}) })), reserve, charms, vials, levels, chants, manners, sworn, taboo, covOffer, ash,
-      glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0, ...(g.as ? { as: { key: g.as.key, pair: g.as.pair, socket: g.socket, cost: 0, n: g.as.n || 0, r: 0 } } : {}) })),
+      glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0, ...(g.k ? { k: g.k } : {}), ...(g.as ? { as: { key: g.as.key, pair: g.as.pair, socket: g.socket, cost: 0, n: g.as.n || 0, r: 0 } } : {}) })),
       runOverseers, ovBag, stats, seed: runSeed, streams, ordeal, vow: at === 'rite' ? vow : vowOffer, ...(flow ? { flow: { breaks: flow.breaks, src: Object.fromEntries(Object.entries(flow.src).map(([k, v]) => [k, Math.round(v)])) } } : {}), ...(seededRun ? { seeded: true } : {}) };
     if (at === 'shop') Object.assign(d, { offers, rerollCost, bundle, rite: rite && rite.o,
       bundleBt, placeFree: placing && placing.free ? placing.free : null,
@@ -4240,7 +4404,7 @@
   function resumeRun() {
     const d = readSave(); if (!d) { renderSaveRow(); return; }
     pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
-    round = d.round; money = d.money; spentNow = d.spent || 0; vials = (d.vials || []).filter(k => VIALS[k]); endless = !!d.endless; charge = d.charge || 0; shellArmed = !!d.shell; lastFired = null; runWon = false;
+    round = d.round; money = d.money; spentNow = d.spent || 0; vials = (d.vials || []).filter(k => VIALS[k]); endless = !!d.endless; charge = d.charge || 0; shellArmed = !!d.shell; armed = d.armed || null; lastFired = d.last || null; runWon = false;
     // A save from before a stone kind or offering was retired (the Keystone, 14.12.2026): its stones turn plain, and
     // its offerings drop out of an open bundle or rite.
     const known = m => KINDS[m.kind] ? m : { ...m, kind: 'plain', color: m.color ?? 0 };
@@ -4256,10 +4420,12 @@
     glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     flow = d.flow ? { ...flowNew(), ...d.flow } : null; castSum = null; renderCast(); runSeed = d.seed || newSeed(); streams = d.streams || {}; seededRun = !!d.seeded; // a save from before seeds (20.12.2026) gets a new one
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
-    ordeal = d.ordeal || 0; vow = null; vowOffer = d.vow && VOWS[d.vow.id] ? d.vow : null; if (d.at === 'rite') { startRound(); return; }
+    ordeal = d.ordeal || 0; vow = null; vowOffer = d.vow && VOWS[d.vow.id] ? d.vow : null;
+    // (23.12.2026 fix: the rite is dealt as it was. Its streams were saved used, so that leaving and coming back dealt it anew, as often as you liked)
+    if (d.at === 'rite') { for (const k of Object.keys(streams)) if (+k.split(':')[1] === round) delete streams[k]; startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
     $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = d.shopReward; setNext(round + 1);
-    state = 'shop'; renderShop(); showOverlay('ov-shop'); hud(); renderCharms(); renderPower(); defaultInfo();
+    state = 'shop'; renderShop(); showOverlay('ov-shop'); hud(); renderCharms(); defaultInfo();
     if (d.bundle) { bundle = d.bundle; bundleBt = d.bundleBt || 'shape'; openBag('bundle'); }
     else if (d.placeFree) startPlacing({ free: d.placeFree, label: glyphName(d.placeFree) });
     else if (d.rite) { rite = { o: d.rite, chosen: [] }; openBag('pick'); }
@@ -4291,7 +4457,7 @@
   // A seeded harvest (211226-03): the typed seed, kept to the seed's letters, starts a run with unlocks off.
   const typedSeed = () => $('seed-in').value.toUpperCase().split('').filter(c => SEED_CHARS.includes(c)).join('').slice(0, 8);
   function beginSeeded() {
-    const s = typedSeed(); if (!s) return;
+    const s = typedSeed(); if (!s || !engineOpen(pickedShooter)) return;
     if (readSave() && Date.now() - abandonArmed > 4000) {
       abandonArmed = Date.now();
       $('btn-seeded').textContent = 'Tap again to abandon the saved harvest';
@@ -4304,7 +4470,7 @@
   // ---------- Round flow ----------
   function newRun(gift) { // gift: a piece, or a list of pieces, the bot's impact runs give for free (see grant)
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    round = 1; money = 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
+    round = 1; money = 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; armed = null; lastFired = null; runWon = false;
     runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; streams = {}; flow = flowNew();
     ordeal = Math.min(pickedOrdeal, openOrdeal()); runOverseers = []; ovBag = []; vow = vowOffer = null; seedOverseers();
     TEACH.run = {}; stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
@@ -4332,7 +4498,7 @@
   // overseers are drawn from all of them without repeats until all have presided, then reshuffled.
   function seedOverseers() {
     runOverseers = [...shuffle([...OV_REGULAR], 'overseers').slice(0, CYCLES - 1), rand(OV_FINAL, 'overseers')].map(id => ({ id, color: rng('overseers') * 4 | 0 }));
-    if (ordeal >= 6) { const f = runOverseers[CYCLES - 1]; f.also = rand(OV_FINAL.filter(k => k !== f.id), 'also'); } // (the Ordeal of Conjunction)
+    if (ordeal >= 6) { const f = runOverseers[CYCLES - 1]; f.also = rand(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); } // (the Ordeal of Conjunction: one of the twelve you have not met. Two of the three finals at once won 10% of the careful bot's runs)
   }
   function nextOverseer() {
     if (!ovBag.length) {
@@ -4404,8 +4570,9 @@
     foundHeld(2); if (curOverseer && !external) { (profile.met[curOverseer.id] ||= [0, 0])[0]++; foundNew = true; found('envoy', curOverseer.id, 1); foundDone(); }
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; chainN = 0; drawCount = 0; cool = 0;
-    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = []; if (riteLog.length) lastLog = riteLog; riteLog = []; T = T0(); for (const p of [...charms, ...glyphs]) p.r = 0; lastCol = null;
-    wastes = 0; noticed = false; noticeT = ART.seen = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar'; castN = 0; beatN = 0; wells = []; pulse = 0; frenzy = 0; beatBroke = false; idleBeats = 0; steps = 0; stepBonus = 0;
+    riteToll = 0; incense = 0; staked = false; signPaid = false; omens = newOmens(); sign = isOf('lotcaster') ? rand(Object.keys(SIGNS), rk('sign')) : null;
+    flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; turns = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = []; if (riteLog.length) lastLog = riteLog; riteLog = []; T = T0(); for (const p of [...charms, ...glyphs]) p.r = 0; lastCol = null;
+    wastes = 0; noticed = false; noticeT = ART.seen = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar'; castN = 0; beatN = 0; wells = []; pulse = 0; frenzy = 0; beatBroke = false; steps = 0; stepBonus = 0;
     charged = []; lawSleep = 0;
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
@@ -4422,18 +4589,19 @@
     fillQueue();
     showOverlay(null);
     state = 'play'; lowWarn = 99; renderVials();
-    arr = null; asides_ = []; riteBest = null; closeReckon();
+    arr = null; asides_ = []; for (const id of engNews.splice(0)) newsOf(id); riteBest = null; closeReckon();
     if (curOverseer && !external) { arr = { t: 0, life: ARR_IN + .3 + Math.max(1.5, .8 + lawText(curOverseer).length * .024) + ARR_OUT }; sfx('heavy', { r: .7, v: .8 }); }
     else banners.push({ text: riteName(round).toUpperCase(), sub: `${hallName(round)} · Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}`, color: ACC, t: 0, life: slotOf(round) ? 1.3 : 1.9 });
+    if (sign && !external) say('The sign', `${SIGNS[sign].say.replace(/^./, c => c.toUpperCase())}: Favor ×${SIGN_X} ${SIGNS[sign].end ? 'for as long as it holds' : 'once it is done'}. Before your third cast, tap the engine to stake ${FAV}${STAKE} on it, for ${FAV}${STAKE_PAY}.`, '#efe6d6', 6);
     if (vow && !external) say(VOWS[vow.id].name, VOWS[vow.id].desc(vow).replace(/^./, c => c.toUpperCase()) + '.', '#ffcf8a', 5);
     if (curOverseer && external) {
       const o = OVERSEERS[curOverseer.id];
       banners.push({ text: o.name.toUpperCase(), sub: lawText(curOverseer), color: curOverseer.id === 'forbid' ? COLORS[curOverseer.color].fill : o.color, t: -1, life: Math.max(2.8, 1.4 + lawText(curOverseer).length * .021) });
       overseerFlare = 1;
     }
-    showMutations(muts, curOverseer ? 1 + Math.max(2.8, 1.4 + lawText(curOverseer).length * .021) : 1.3); if (!arr) sfx('rite'); nearAltar = false;
+    showMutations(muts); if (!arr) sfx('rite'); nearAltar = false;
     for (const g of glyphs) { g.used = false; if (g.as) { g.as.used = false; g.as.r = 0; } }
-    hud(); renderCharms(); renderPower(); defaultInfo();
+    hud(); renderCharms(); defaultInfo();
     saveRun('rite');
   }
   // (what the Effacer ate comes back)
@@ -4500,11 +4668,11 @@
   function closeReckon() { reck = null; $('reckon').hidden = true; }
   // Things to know that need no place on the board (23.12.2026) are said in the sidebar, where the first hints stand, one at a time.
   let asides_ = [], asideT = 0;
-  const say = (name, text, color, life = 4.5) => { if (!external) asides_.push({ name, text, color, life }); };
+  const say = (name, text, color, life = 4.5, ok = null) => { if (!external) asides_.push({ name, text, color, life, ok }); }; // ok: said only while it still holds
   function sayTick(dt) {
     if (asideT > 0) { if ((asideT -= dt) > 0 && state !== 'shop') return; asideT = 0; if (!TEACH.cur) $('teach').hidden = true; return; }
     if (!asides_.length || TEACH.cur || state !== 'play' || arr || !$('toast').hidden) return;
-    const a = asides_.shift(); $('teach').innerHTML = `<span><b style="color:${a.color}">${esc(a.name)}</b><br>${esc(a.text)}</span>`; $('teach').hidden = false; asideT = a.life;
+    const a = asides_.shift(); if (a.ok && !a.ok()) return; $('teach').innerHTML = `<span><b style="color:${a.color}">${esc(a.name)}</b><br>${esc(a.text)}</span>`; $('teach').hidden = false; asideT = a.life;
   }
   function resetLaws() { owed = []; owedT = 0; leap = 0; idle = 0; gapN = 0; met = false; metT = 0; eatenG.clear(); eatenL = [0, 0, 0, 0]; }
   // A cast Obsidian of yours that did not shatter comes back to your reliquary to regrow.
@@ -4514,6 +4682,7 @@
     reclaimGlass();
     for (const s of shots) toDiscard(s.it);
     shots = [];
+    if (staked) { if (signKept()) signDone(); else { staked = false; label(CX, CY - 86, 'THE SIGN FAILS', '#c98a7a', 14, 1.6, true); } }
     if (external || (round === FINAL && !endless)) banners.push({ text: 'QUOTA MET', color: ACC, t: 0, life: 1.4 }); else openReckon();
     sfx('quota', { at: .12 });
     flash = Math.max(flash, .35);
@@ -4522,17 +4691,17 @@
     chronicle(); resetLaws(); shownScore = score; hud(); hideToast(); closeReckon();
     if (curOverseer && !external) { (profile.met[curOverseer.id] ||= [0, 0])[1]++; foundNew = true; found('envoy', curOverseer.id, 2); }
     if (round === FINAL && !endless) {
-      state = 'over'; runWon = true; clearSave(); sfx('win'); ART.end('win'); $('over-next').hidden = true; foundHeld(3); const was = openOrdeal(), broke = record('win'), opened = openOrdeal() > was ? openOrdeal() : 0;
+      state = 'over'; runWon = true; clearSave(); sfx('win'); ART.end('win'); $('over-next').hidden = true; foundHeld(3); feat('lotcaster'); const was = openOrdeal(), broke = record('win'), opened = openOrdeal() > was ? openOrdeal() : 0;
       $('over-title').textContent = 'The harvest is complete';
       const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
         `${shooter.name} completed all ${CYCLES} cycles${ordeal ? ` under the ${ORDEALS[ordeal].name}` : ''}. The gods are sated, for now.` + (opened ? ` The ${ORDEALS[opened].name} is open to you.` : '')
-        + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '') + seedNote();
+        + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '') + openedNote() + seedNote();
       $('btn-endless').hidden = false;
       renderBuild(broke); showOverlay('ov-over');
       return;
     }
-    const { base, interest, disc, gilt } = payout(); // (Hunger's Covenant eats ◈1 of the base)
+    const { base, interest, disc, gilt } = payout(); if (base + interest + disc + gilt >= 15) feat('censer'); // (Hunger's Covenant eats ◈1 of the base)
     // A1: Lots for unspent stones replaces the batch 1 reward for clean casting: 1 for every 4 left, up to 3.
     // Luck tools (11.12.2026): and copies of half of them, up to 8 (4 since 14.12.2026), join the next rite as a reserve.
     // Stones as tension (14.12.2026): 1 for every 4 left, up to 5 (was 3), so a clean rite pays more than a wasteful one.
@@ -4597,7 +4766,7 @@
     const held = [['e:' + shooter.id, ART.on && rigPreview(shooter.id), shooter.name], sworn && ['v:' + sworn, ART.on && warePic({ type: 'covenant', god: sworn }), GODS[sworn].name],
       ...charms.map(c => ['i:' + c.key, ART.on && warePic({ type: 'charm', ...c }), charmName(c), c.fin]), ...glyphs.map(g => ['g:' + g.key, ART.on && ART.signURL(g.key), GLYPHS[g.key].name])].filter(Boolean).map(h => [...h.slice(0, 3), share(h[0]), h[3]]).sort((a, b) => b[3] - a[3]);
     const by = new Map(); if (all) for (const k in flow.src) { const nm = 'eigv'.includes(k[0]) && k[1] === ':' || k === 'law' ? '' : srcName(k); if (nm) by.set(nm, Math.max(by.get(nm) || 0, flow.src[k] / all)); }
-    const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 4).filter(x => x[1] > .04), n = v => v.toLocaleString(), rec = k => broke.includes(k) ? ' <b class="rec">your record</b>' : '';
+    const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 4).filter(x => x[1] > .04);
     $('over-build').innerHTML = `<div class="held">${held.map(([, u, nm, v, fin]) => `<span class="${fin ? 'fin ' + fin : ''}">${u ? `<img src="${u}" alt="">` : ''}${esc(nm)}${v > .005 ? `<em style="--v:${Math.min(1, v / Math.max(.01, held[0][3]))}">${pc(v)}</em>` : ''}</span>`).join('')}</div>`
       + `<p class="told">${[top.length ? 'Besides them your score leaned on ' + top.map(([nm, v]) => `<b>${esc(nm)}</b> ${pc(v)}`).join(', ') : '', `longest combo ×${stats.bestCombo}`, stats.bestToll ? `${stats.bestToll} destroyed by one cast` : '', stats.noticed ? `noticed ${stats.noticed === 1 ? 'once' : stats.noticed === 2 ? 'twice' : stats.noticed + ' times'}` : ''].filter(Boolean).join(' · ')}</p>`
       + (broke.length ? `<p class="told rec">New for ${esc(shooter.name)}: ${broke.join(', ')}</p>` : '');
@@ -4609,7 +4778,7 @@
     $('over-title').textContent = 'Offered';
     $('over-text').textContent = (loseWhy === 'empty'
       ? `Your reliquary ran dry in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
-      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.` + seedNote();
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.` + openedNote() + seedNote();
     $('btn-endless').hidden = true;
     renderBuild(record('lose')); showOverlay('ov-over');
     const tip = nextTime(); $('over-next').hidden = !tip; $('over-next').textContent = tip && 'Next time: ' + tip;
@@ -4850,7 +5019,7 @@
     const [c] = charms.splice(i, 1); charms.splice(j, 0, c); shopSel = 'c' + j; renderShop(); hud(); sfx('swap'); return true;
   }
   function sell(i) {
-    const c = charms[i]; if (!c || (c.key === 'spine' && glyphs.length > MAX_GLYPHS)) return; shopSel = null;
+    const c = charms[i]; if (state !== 'shop' || !c || (c.key === 'spine' && glyphs.length > MAX_GLYPHS)) return; shopSel = null;
     const al = altarFor(i);
     if (al) { al.n = (al.n || 0) + Math.floor(c.cost / 2); stats.offered = (stats.offered || 0) + 1; setInfo(`<b>${esc(charmName(c))}</b> is offered: +${Math.floor(c.cost / 2)} Favor on every break for the rest of the harvest.`); }
     else { money += Math.floor(c.cost / 2); flowLots('in', 'sold', Math.floor(c.cost / 2)); }
@@ -4858,7 +5027,7 @@
     renderShop(); renderCharms(); hud(); bumpEl('money'); sfx('sell');
   }
   function reroll() {
-    if (money < rerollCost) return;
+    if (state !== 'shop' || money < rerollCost) return;
     spend(rerollCost); flowLots('out', 'reroll', rerollCost); rerollCost++; shopSel = null;
     genOffers(true); renderShop(); hud(); sfx('reroll');
   }
@@ -4880,36 +5049,29 @@
     if (kind === 'plain') return color != null ? COLORS[color].name : 'Raw';
     return KINDS[kind].colored && color != null ? `${KINDS[kind].name} ${COLORS[color].name}` : KINDS[kind].name;
   }
-  function bumpEl(id) {
-    if (reduceMotion) return;
-    const el = $(id); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-  }
+  function bumpEl(id) { if (!reduceMotion && $(id).animate) $(id).animate({ transform: ['scale(1)', 'scale(1.22)', 'scale(1)'], offset: [0, .35, 1] }, { duration: 280, easing: 'ease-out' }); }
+  const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; }; // (writing the same words again would lay the panel out anew)
   function hud() {
-    $('round').textContent = endless ? `${cycleOf(round)}` : `${cycleOf(round)}/${CYCLES}`;
-    $('round-lbl').textContent = state === 'title' ? 'Cycle' : vow && state !== 'shop' ? VOWS[vow.id].name : `Cycle · ${RITES[slotOf(round)]}`;
+    setText($('round'), endless ? `${cycleOf(round)}` : `${cycleOf(round)}/${CYCLES}`);
+    setText($('round-lbl'), state === 'title' ? 'Cycle' : vow && state !== 'shop' ? VOWS[vow.id].name : `Cycle · ${RITES[slotOf(round)]}`);
     const ss = Math.round(shownScore);
-    $('score').textContent = `${ss.toLocaleString()} / ${target.toLocaleString()}`;
+    setText($('score'), `${ss.toLocaleString()} / ${target.toLocaleString()}`);
     $('fill').style.width = Math.max(0, Math.min(100, ss / target * 100)) + '%';
     $('bar').classList.toggle('near', ss / target >= .8);
-    $('money').textContent = FAV + money;
+    setText($('money'), FAV + money);
     document.querySelector('.app').classList.toggle('shopping', state === 'shop' || state === 'place');
     $('btn-swap').disabled = state === 'play' && law('stern');
     const ab = $('btn-aside');
-    ab.firstChild.textContent = `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`;
+    setText(ab.firstChild, `Set aside ${state === 'play' || state === 'paused' ? asidesLeft() : ASIDES}`);
     ab.disabled = state === 'play' && (law('stern') || asidesLeft() <= 0 || !drawPile.length);
     ab.style.display = isWheel() ? 'none' : ''; // the Prayer Wheel cannot set stones aside
-    $('btn-bag').firstChild.textContent = state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : '');
+    setText($('btn-bag').firstChild, state === 'play' || state === 'paused' ? `Stones ${stonesLeft()}/${riteSize}` : `Stones ${bag.length}` + (reserve.length ? `+${reserve.length}` : ''));
     $('btn-bag').classList.toggle('low', (state === 'play' || state === 'paused') && stonesLeft() <= 5);
-    $('shooter-lbl').textContent = state === 'title' ? 'Harvest' : 'Quota'; renderBadges();
+    setText($('shooter-lbl'), state === 'title' ? 'Harvest' : 'Quota'); renderBadges();
   }
-  // Alex, 12.12.2026: the power lives on the engine alone (tap or click it, or press Q); the panel button is gone.
-  // Its charge, readiness and armed state are drawn on the engine every frame (drawShooter), so nothing to render here.
-  function renderPower() {}
-  let queueSig = '';
   function renderQueue() {
     const q = $('queue');
     const pick = !law('stern'); if (dueNow()) q.style.setProperty('--due', dueColor());
-    queueSig = queue.map(it => it.kind + it.color).join(',');
     q.classList.toggle('wheel', isWheel() && queue.length > 0);
     if (isWheel() && !queue.length && wheelT > 0) { q.innerHTML = '<span class="lbl">Reloading</span>'; hud(); return; }
     q.innerHTML = '<span class="lbl">Loaded</span>' + queue.slice(0, qLen()).map((it, i) => (i === 1 ? `<span class="lbl">${isWheel() ? 'Chambers' : 'Ahead'}</span>` : '') +
@@ -5049,7 +5211,7 @@
     { name: 'Envoys', t: 'envoy', keys: () => Object.keys(OVERSEERS), nm: k => OVERSEERS[k].name, say: k => `${lawText({ id: k, color: 0 })} ${(m => m ? `You have met it ${m[0] === 1 ? 'once' : m[0] + ' times'} and appeased it ${m[1] === 0 ? 'never' : m[1] === 1 ? 'once' : m[1] + ' times'}.` : '')(profile.met[k])}` },
     { name: 'Engines', t: 'engine', keys: () => SHOOTERS.map(s => s.id), pic: k => rigPreview(k), nm: k => SHOOTERS.find(s => s.id === k).name, say: k => { const r = profile.eng[k], s = SHOOTERS.find(s => s.id === k); return s.text + (r && r.n ? ` Harvests: ${r.n}, finished: ${r.w}. Farthest cycle: ${r.c}. Best cast: ${r.b.toLocaleString()}.` : ''); } },
   ];
-  const lvOf = (t, k) => profile.found[t + ':' + k] || (t === 'engine' ? 1 : 0);
+  const lvOf = (t, k) => t === 'engine' && !engineOpen(k) ? 0 : profile.found[t + ':' + k] || (t === 'engine' ? 1 : 0);
   function openCodex() { cxSel = null; renderCodex(); $('ov-codex').hidden = false; }
   function renderCodex() {
     const P = CODEX[cxTab], keys = P.keys(), cnt = p => p.keys().filter(k => lvOf(p.t, k)).length;
@@ -5060,10 +5222,10 @@
     const k = cxSel, lv = k && lvOf(P.t, k), n = CODEX.reduce((a, p) => a + cnt(p), 0), all = CODEX.reduce((a, p) => a + p.keys().length, 0);
     const tag = k && (P.t === 'charm' || P.t === 'glyph') ? `${P.name.slice(0, -1)}${godTag(P.t, k)}` : k && P.t === 'envoy' ? (OVERSEERS[k].god ? `Envoy of ${GODS[OVERSEERS[k].god].name}` : 'Envoy of all twelve gods') : P.name.slice(0, -1);
     $('cx-say').innerHTML = !k ? `<b>${n} of ${all}</b> found. What you have not met yet stands in shadow; a gold rim marks what you held to the end of a finished harvest.`
-      : (P.t === 'envoy' && ART.on ? `<i class="face big${lv ? '' : ' lv0'}" style="${faceAt(k)}"></i>` : ART.on && P.pic(k) ? `<img class="big${lv ? '' : ' lv0'}" src="${P.pic(k)}" alt="">` : '') + `<span class="dk">${tag}</span><br>` + (lv ? `<b>${esc(P.nm(k))}</b><br>${esc(P.say(k))}` : leg(k) ? `<b>Not yet seen.</b> Finish a harvest sworn to ${esc(GODS[CHARMS[k].leg].name)}, and the Antechamber may offer it.` : `<b>Not yet ${P.t === 'envoy' ? 'met' : 'seen'}.</b>`);
+      : (P.t === 'envoy' && ART.on ? `<i class="face big${lv ? '' : ' lv0'}" style="${faceAt(k)}"></i>` : ART.on && P.pic(k) ? `<img class="big${lv ? '' : ' lv0'}" src="${P.pic(k)}" alt="">` : '') + `<span class="dk">${tag}</span><br>` + (lv ? `<b>${esc(P.nm(k))}</b><br>${esc(P.say(k))}` : P.t === 'engine' ? `<b>${esc(P.nm(k))}.</b> Closed to you still. To open it: ${esc(engineOf(k).lock.replace(/^./, c => c.toLowerCase()))}` : leg(k) ? `<b>Not yet seen.</b> Finish a harvest sworn to ${esc(GODS[CHARMS[k].leg].name)}, and the Antechamber may offer it.` : `<b>Not yet ${P.t === 'envoy' ? 'met' : 'seen'}.</b>`);
   }
   function renderShooters() {
-    ART.want('eng-' + pickedShooter);
+    if (!RIG_AS[pickedShooter] || ART.hasRig(pickedShooter)) ART.want('eng-' + pickedShooter);
     // the short rules' pictures, once the art is there
     if (ART.on) for (const li of document.querySelectorAll('.brief li')) {
       const k = li.dataset.pic, u = k === 'stone' ? spriteURL(0, 'plain') : k === 'altar' ? ART.file('altar') : k === 'gaze' ? ART.signURL('eye') : k === 'engine' ? rigPreview(pickedShooter) : ART.thingURL('bcharm');
@@ -5071,7 +5233,9 @@
       let im = li.querySelector('.bpic img'); if (!im) { li.innerHTML = `<span class="bpic"><img alt=""></span><span>${li.innerHTML}</span>`; im = li.querySelector('img'); }
       if (im.getAttribute('src') !== u) im.src = u;
     }
-    $('shooters').innerHTML = SHOOTERS.map(s =>
+    const FAM = ['Starter', 'Mechanical', 'Biological', 'Ritual'];
+    $('shooters').innerHTML = [...SHOOTERS].sort((a, b) => FAM.indexOf(a.family) - FAM.indexOf(b.family)).map(s => !engineOpen(s.id) ?
+      `<button class="shooter shut" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}" aria-label="${esc(s.name)}, closed"><span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span></button>` :
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
         <span class="stype"><span class="fam">${esc(s.family)} · </span>${esc(s.power.name)}</span>${(r => r && r.w ? `<i class="won" title="Finished${r.o ? ' under Ordeal ' + ROMAN[r.o] : ''}">${r.o ? ROMAN[r.o] : '◆'}</i>` : '')(profile.eng[s.id])}</button>`).join('');
@@ -5079,7 +5243,8 @@
       $('ordeal-say').innerHTML = `<b>${o ? ROMAN[o] + '. ' : ''}${ORDEALS[o].name}</b> ${ORDEALS[o].desc}${o > 1 ? ' <span>With all before it.</span>' : ''}`;
       for (const b of $('ordeal').querySelectorAll('button')) b.disabled = +b.dataset.od < 0 ? o <= 0 : o >= top; }
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    $('shooter-desc').innerHTML = `<b>${esc(cur.name)}.</b> ${esc(cur.text)}${kindNote(cur.text)}`;
+    const open = engineOpen(cur.id); $('btn-start').disabled = !open;
+    $('shooter-desc').innerHTML = open ? `<b>${esc(cur.name)}.</b> <span class="looks">${esc(cur.text.slice(0, cur.text.indexOf('. ') + 2))}</span>${esc(cur.text.slice(cur.text.indexOf('. ') + 2))}${kindNote(cur.text)}` : `<b>${esc(cur.name)}</b>, a ${cur.family.toLowerCase()} engine. Closed to you still. To open it: <b>${esc(cur.lock.replace(/^./, c => c.toLowerCase()))}</b>${cur.id === 'maw' ? ` So far: ${(profile.stones || 0).toLocaleString()}.` : ''}`;
   }
   // A picture of what an open bundle offers, or '' where the art is not there: the thing itself, a raw stone beside what it becomes, or the rite.
   function choicePic(o) {
@@ -5102,6 +5267,7 @@
       + Object.keys(MANNERS).filter(k => manners[k] > 1).map(k => `<span class="lvl">${MANNERS[k].god ? godMark(MANNERS[k].god, 'gmi') : ''}${MANNERS[k].name} ${manners[k]}</span>`).join('') : ''].filter(Boolean).join('<br>');
   // How many breaks of each size this run has made, to weigh a Chant by.
   const sizeLine = () => { const n = stats.sizes || [0, 0, 0, 0, 0]; return n.some(v => v) ? 'Breaks this harvest: ' + CHANT_SIZES.map(z => `${CHANT_NAMES[z]} ${n[z - 2]}`).join(' · ') : ''; };
+  const sortOf = m => m.kind + '|' + m.color + (m.sealed ? '|s' : ''); // stones that are the same to the eye
   function openBag(mode) {
     bagMode = mode;
     $('bag-detail').hidden = true;
@@ -5127,7 +5293,7 @@
     }
     const groups = new Map();
     for (const m of bag) {
-      const k = m.kind + '|' + m.color + (m.sealed ? '|s' : '');
+      const k = sortOf(m);
       if (!groups.has(k)) groups.set(k, { m, n: 0, left: 0 });
       groups.get(k).n++;
       if (drawPile.includes(m) || queue.some(q => q.m === m)) groups.get(k).left++;
@@ -5139,7 +5305,7 @@
       $('bag-sub').innerHTML = `${esc(offDesc(o))} Chosen ${rite.chosen.length} of ${max}.${kindNote(offDesc(o))}`;
       $('btn-bag-do').disabled = !rite.chosen.length;
       $('baggrid').innerHTML = [...groups.entries()].map(([k, g]) => {
-        const c = rite.chosen.filter(m => m.kind + '|' + m.color + (m.sealed ? '|s' : '') === k).length, ok = def.ok(g.m, o);
+        const c = rite.chosen.filter(m => sortOf(m) === k).length, ok = def.ok(g.m, o);
         return `<button data-k="${esc(k)}" class="${c ? 'chosen' : ''}" ${ok ? '' : 'disabled'} title="${esc(KINDS[g.m.kind].desc)}"><img src="${spriteURL(g.m.color, g.m.kind)}" alt=""><span>${esc(marbleLabel(g.m.kind, g.m.color))}<br><b>${c ? c + ' of ' : '×'}${g.n}</b></span></button>`;
       }).join('');
       showOverlay('ov-bag', true);
@@ -5201,8 +5367,8 @@
   function renderPause() {
     const ov = curOverseer && OVERSEERS[curOverseer.id];
     $('pause-where').innerHTML = `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. ` + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
-      `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${bag.length} stones left.` +
-      `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}</span>`;
+      `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${riteSize} stones left.` +
+      `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}${paceLine()}</span>`;
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div class="pr">${r}</div>`).join('') : '';
     const pic = o => { const u = ART.on && warePic(o); return u ? `<img class="ppic" src="${u}" alt="">` : ''; };
     $('pause-list').innerHTML =
@@ -5223,7 +5389,7 @@
     pauseOpen = false; clearSave();
     balls = []; shots = []; queue = []; banners = []; floats = []; tallies = [];
     $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null;
-    ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderPower(); renderCharms(); renderQueue(); defaultInfo();
+    ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo();
   }
 
   // ---------- One-time tips ----------
@@ -5504,6 +5670,7 @@
     async function bake() {
       const h = new OAC(1, 1, SR).createBuffer(1, SR * 2, SR), hd = h.getChannelData(0); for (let i = 0; i < hd.length; i++) hd[i] = Math.random() * 2 - 1; hiss = h;
       for (const name in BOOK) try {
+        await new Promise(ok => setTimeout(ok, state === 'play' ? 90 : 0)); // (a rite already on comes first)
         const [n, secs, , , , drawIt] = BOOK[name], len = Math.ceil(secs * SR), c = new OAC(1, len * n, SR);
         for (let i = 0; i < n; i++) drawIt(c, c.destination, i * secs + .001, i);
         const all = (await c.startRendering()).getChannelData(0);
@@ -5523,7 +5690,7 @@
     const prepare = () => { if (!AC || !OAC || external) return; baking ||= bake().catch(() => {}); };
 
     // ---- playing
-    let ac = null, sBus, sWet, aBus, comp, drone = null, live = 0, farAt = 0, ticked = 0, trace = null; const lastAt = {};
+    let ac = null, drone = null, live = 0, farAt = 0, ticked = 0, trace = null; const lastAt = {};
     function chamber(c) { // the echo of a stone hall: noise that dies away, darker as it goes
       const n = c.sampleRate * 2.4 | 0, b = c.createBuffer(2, n, c.sampleRate); // at the device's own rate: an echo at another is refused
       for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const u = i / n, k = .5 - .44 * Math.sqrt(u); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * (1 - u) ** 3.2 * (i < 700 ? i / 700 : 1); } }
@@ -5632,7 +5799,7 @@
   })();
   const sfx = SND.play;
   // each engine's voice: which cast it makes, and how high
-  const CAST_SND = { pit: ['cast', 1], prospector: ['castm', 1.15], mortar: ['castm', .72], brood: ['castb', 1.1], lamprey: ['castb', .85], press: ['castr', .85], wheel: ['castr', 1.12] };
+  const CAST_SND = { pit: ['cast', 1], prospector: ['castm', 1.15], mortar: ['castm', .72], brood: ['castb', 1.1], lamprey: ['castb', .85], press: ['castr', .85], wheel: ['castr', 1.12], bore: ['castm', .9], smelter: ['cast', .84], tongue: ['castb', 1], maw: ['castb', .72], censer: ['castr', .74], lotcaster: ['castr', 1.3] };
   function renderSound() {
     const s = SND.set; $('vol-s').value = Math.round(s.s * 100); $('vol-a').value = Math.round(s.a * 100);
     for (const id of ['btn-mute', 'btn-sound']) { const b = $(id); b.setAttribute('aria-pressed', String(!s.off)); b.title = s.off ? 'Sound is off (M)' : 'Sound is on (M)'; b.setAttribute('aria-label', s.off ? 'Turn sound on' : 'Turn sound off'); b.classList.toggle('mute', s.off); }
@@ -5650,6 +5817,7 @@
     floats = floats.filter(f => f.t < f.life);
     if (powerTag && (powerTag.t += dt) >= powerTag.life) powerTag = null;
     tollT += dt;
+    if (lashFx && (lashFx.t += dt) > .22) lashFx = null;
     for (const a of [popFx, rings, bolts, banners]) for (const e of a) e.t += dt;
     popFx = popFx.filter(e => e.t < e.life); rings = rings.filter(e => e.t < e.life);
     bolts = bolts.filter(e => e.t < e.life); banners = banners.filter(e => e.t < e.life);
@@ -5684,7 +5852,7 @@
         popTimer += .028;
       }
       const read = !reck || reckonTick(dt);
-      if (read && !balls.length && phaseT > 1 && !tallies.length && noticeT <= 0 && !ART.seen) endRound(); // (a look back is not cut short)
+      if (read && !balls.length && phaseT > 1 && !tallies.length && ((noticeT <= 0 && !(ART.on && ART.seen)) || phaseT > 12)) endRound(); // (a look back is not cut short; but whatever becomes of the picture, the rite ends)
     } else if (state === 'lose') {
       phaseT += dt;
       for (const b of balls) { b.pos += 520 * dt; }
@@ -5709,6 +5877,13 @@
     let closing = false;
     for (let i = 1; i < balls.length; i++) {
       const gap = balls[i].pos - balls[i - 1].pos - D;
+      // (23.12.2026 fix: the tribute's own crawl can close the last of a gap before the pull does. The stones then
+      // touched with no match, and the combo was lost.)
+      const was = balls[i].apart; balls[i].apart = gap > 1.5 ? balls[i - 1] : null;
+      if (gap <= 1.5 && was === balls[i - 1] && balls[i - 1].pos >= 0 && joins(balls[i - 1], balls[i])) { // (a slack gap too, once the tribute closes it)
+        stats.nudged = (stats.nudged || 0) + 1; closing = true;
+        balls[i].squash = 1; balls[i - 1].squash = 1; balls[i].snap = balls[i].pulled = balls[i].slack = false; closeGap(i); break;
+      }
       const snap = gap > 1.5 && (balls[i].snap || has('greattendon'));
       if (balls[i].slack && gap <= 1.5) balls[i].slack = false;
       if (gap > 1.5 && balls[i - 1].pos >= 0 && (snap || pulls(i))) {
@@ -5738,9 +5913,9 @@
   function updatePlay(dt) {
     if (arr) return arriveTick(dt);
     if (met) return finishChain(dt);
-    roundT += dt;
+    roundT += dt; for (const b of balls) b.p0 = b.pos;
     if (cool > 0) cool -= dt;
-    if (lawSleep > 0 && (lawSleep -= dt) <= 0) { lawSleep = 0; renderCharms(); renderPower(); if (curOverseer) { label(CX, CY - 74, 'THE LAW WAKES', '#b9c6d4', 15, 1.5, true); sfx('heavy'); } }
+    if (lawSleep > 0 && (lawSleep -= dt) <= 0) { lawSleep = 0; renderCharms(); if (curOverseer) { label(CX, CY - 74, 'THE LAW WAKES', '#b9c6d4', 15, 1.5, true); sfx('heavy'); } }
     if (freezeT > 0) { freezeT -= dt; if (freezeT <= 0) sfx('thaw', { r: .7, v: .8 }); }
     if (flareT > 0) flareT -= dt;
     if (wheelT > 0) { wheelT -= dt; if (wheelT <= 0) { wheelT = 0; fillQueue(); sfx('wheel'); } }
@@ -5753,7 +5928,7 @@
       const pw = shooter.power;
       if (!tipSeen('ready:' + shooter.id)) {
         seeTip('ready:' + shooter.id);
-        say(`${pw.name} is ready`, coarse ? 'Tap your engine in the middle of the board.' : 'Click your engine, or press Q.', '#7ff5e4', 3.5);
+        say(`${pw.name} is ready`, coarse ? 'Tap your engine in the middle of the board.' : 'Click your engine, or press Q.', '#7ff5e4', 3.5, powerReady);
       }
       if (coarse && navigator.vibrate) try { navigator.vibrate(35); } catch (e) {}
     }
@@ -5848,6 +6023,9 @@
       const g0 = s.ghost, l0 = s.laps || 0, res = advance(s, Math.hypot(s.vx, s.vy) * dt, null);
       if (g0 === 1 && s.ghost === 2 && !s.lance) sfx('phase', { x: s.x }); // a Phase stone slips through a lap
       if ((s.laps || 0) > l0) sfx('lance', { x: s.x, r: 1 + .19 * l0 }); // a Lance goes through one
+      if (s.lash) { if (res === 'out') { armed = 'lash'; label(Math.max(40, Math.min(W - 40, s.x)), Math.max(24, Math.min(H - 24, s.y)), 'NOTHING THERE', '#f0d68a', 12, 1, true); } else if (res !== null) pluck(res); else keep.push(s); continue; }
+      if (s.drill && res === 'out' && s.near.set.size) { if (s.it.m && (bag.includes(s.it.m) || s.it.m.temp)) { toDiscard(s.it); returnStone(s.it.m); } if (s.info) tallyCast(s.x, s.y, s.it, s.info); drillOut(s); continue; }
+      if (res === 'out' || (res !== null && s.near)) passed(s);
       if (res === 'out') { toDiscard(s.it); waste(s); }
       else if (res !== null) onHit(s, res);
       else keep.push(s);
@@ -5863,7 +6041,7 @@
       if (emptyT >= EMPTY_GRACE) {
         loseWhy = 'empty'; stats.empties = (stats.empties || 0) + 1;
         banners.push({ text: 'RELIQUARY EMPTY', sub: 'The tribute rushes to the altar', color: '#ff6a4d', t: 0, life: 1.6 });
-        lose(); return;
+        lose();
       }
     } else emptyT = 0;
   }
@@ -5876,18 +6054,23 @@
   // Glyph bands lie on the conduit floor under the stones; signs sit beside the conduit, outside the stones' path.
   // The Gaze: the gods' teal light on the conduit floor, from where it starts to the altar, brighter toward the altar
   // and brighter still with a Lure (a Lens shows on its own band).
+  // It is some 350 strokes, so it is drawn once on a sheet of its own, cut to the stretch it covers, and laid down brighter or dimmer from then on.
+  const gazeC = document.createElement('canvas'); let gazeKey = '', gazeBox = null;
   function drawGaze() {
-    const lure = lit().some(g => g.key === 'lure');
-    const from = (lure ? LURE_FROM : GAZE_FROM) * L, step = 10, k = lure ? .3 : .24;
-    const pulse = reduceMotion ? 1 : .85 + .15 * Math.sin(performance.now() / 700);
-    ctx.save(); ctx.lineCap = 'butt';
-    if (ART.on) { ART.gaze(from, k * pulse); ctx.restore(); return; }
-    for (let s = from; s < L; s += step) {
-      const f = (s - from) / (L - from), [x0, y0] = pp(s), [x1, y1] = pp(Math.min(L, s + step + 1));
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-      ctx.lineWidth = D + 12; ctx.strokeStyle = `rgba(163,243,230,${(.04 + k * f) * pulse})`; ctx.stroke();
+    const lure = lit().some(g => g.key === 'lure'), from = (lure ? LURE_FROM : GAZE_FROM) * L, k = lure ? .3 : .24, key = lure + '|' + K + '|' + ART.on;
+    if (key !== gazeKey) {
+      gazeKey = key; const e = D / 2 + 8; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+      for (let s = from; s <= L; s += 4) { const [x, y] = pp(s); x0 = Math.min(x0, x - e); y0 = Math.min(y0, y - e); x1 = Math.max(x1, x + e); y1 = Math.max(y1, y + e); }
+      x0 = Math.floor(x0 * K) / K; y0 = Math.floor(y0 * K) / K; // (on whole pixels, so that it is laid down as sharp as it was drawn)
+      gazeC.width = Math.ceil((x1 - x0) * K); gazeC.height = Math.ceil((y1 - y0) * K); gazeBox = [x0, y0, gazeC.width / K, gazeC.height / K];
+      const g = gazeC.getContext('2d'); g.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+      if (ART.on) ART.gaze(g, from, k);
+      else for (let s = from; s < L; s += 10) {
+        const f = (s - from) / (L - from), [xa, ya] = pp(s), [xb, yb] = pp(Math.min(L, s + 11));
+        g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.lineWidth = D + 12; g.strokeStyle = `rgba(163,243,230,${.04 + k * f})`; g.stroke();
+      }
     }
-    ctx.restore();
+    ctx.globalAlpha = reduceMotion ? 1 : .85 + .15 * Math.sin(performance.now() / 700); ctx.drawImage(gazeC, ...gazeBox); ctx.globalAlpha = 1;
   }
   // What the laws leave on the board: the line where a stone sheds its skin, the ends of a gap that hangs open, the loaded stone whose cast
   // the overseer will answer, and how much a wait has cost
@@ -5936,18 +6119,17 @@
     for (const g of glyphs) {
       if (g.key === 'lure') continue;
       const k = SOCK[g.socket], col = GLYPHS[g.key].color;
-      ctx.save();
-      ctx.beginPath();
-      for (let s = k.s - STRETCH; s <= k.s + STRETCH; s += 4) { const [x, y] = pp(s); s === k.s - STRETCH ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-      ctx.lineCap = 'butt'; ctx.lineWidth = D + 8; ctx.strokeStyle = col; ctx.globalAlpha = .13 + .25 * (g.flare || 0); ctx.stroke();
-      ctx.globalAlpha = .7;
-      for (const s of [k.s - STRETCH, k.s + STRETCH]) {
-        const [x, y] = pp(s), [x0, y0] = pp(s - 1), [x1, y1] = pp(s + 1);
-        let nx = -(y1 - y0), ny = x1 - x0; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
-        ctx.beginPath(); ctx.moveTo(x - nx * (D / 2 + 6), y - ny * (D / 2 + 6)); ctx.lineTo(x + nx * (D / 2 + 6), y + ny * (D / 2 + 6));
-        ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.stroke();
+      if (!k.band) { // the stretch it covers, and the line across each end
+        k.band = new Path2D(); k.ends = new Path2D();
+        for (let s = k.s - STRETCH; s <= k.s + STRETCH; s += 4) k.band.lineTo(...pp(s));
+        for (const s of [k.s - STRETCH, k.s + STRETCH]) {
+          const [x, y] = pp(s), [x0, y0] = pp(s - 1), [x1, y1] = pp(s + 1), l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l * (D / 2 + 6), ny = (x1 - x0) / l * (D / 2 + 6);
+          k.ends.moveTo(x - nx, y - ny); k.ends.lineTo(x + nx, y + ny);
+        }
       }
-      ctx.restore();
+      ctx.lineCap = 'butt'; ctx.strokeStyle = col;
+      ctx.lineWidth = D + 8; ctx.globalAlpha = .13 + .25 * (g.flare || 0); ctx.stroke(k.band);
+      ctx.lineWidth = 2.5; ctx.globalAlpha = .7; ctx.stroke(k.ends); ctx.globalAlpha = 1;
     }
     if (!showEmpty) return;
     const pulse = .5 + .5 * Math.sin(performance.now() / 160);
@@ -6056,148 +6238,159 @@
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .4 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
     ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 2.4 * uiK; ctx.strokeStyle = 'rgba(10,6,8,.92)'; ctx.stroke(); ctx.fillStyle = color; ctx.fill();
   }
+  // Outlined text is dear to draw, so words asked for a second time get a sheet of their own (see Kept pictures); words that change size or
+  // count up are never the same twice and are drawn as they come. Both callers' alignments, 'center' and 'right', stand on a middle baseline.
+  const WORDS = new Map(), WIDTHS = new Map(), LINES = new Map(); if (document.fonts) document.fonts.addEventListener('loadingdone', () => { WORDS.clear(); WIDTHS.clear(); LINES.clear(); }); // (the font may come late)
+  function widthOf(text, size) { // in the board's lettering at `size` (as it stands, without uiK)
+    const key = size + '|' + text; let w = WIDTHS.get(key);
+    if (w === undefined) { if (WIDTHS.size > 600) WIDTHS.clear(); ctx.font = `700 100px Tektur, Impact, sans-serif`; WIDTHS.set(key, w = ctx.measureText(text).width * size / 100); }
+    return w;
+  }
+  function writeWords(g, text, x, y, size, color, stroke) {
+    g.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`;
+    if (stroke) { g.lineWidth = stroke * uiK; g.strokeStyle = 'rgba(10,6,8,.92)'; g.lineJoin = 'round'; g.strokeText(text, x, y); }
+    g.fillStyle = color; g.fillText(text, x, y);
+  }
   function outlinedText(text, x, y, size, color, stroke = 4) {
-    ctx.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`;
-    ctx.lineWidth = stroke * uiK; ctx.strokeStyle = 'rgba(10,6,8,.92)'; ctx.lineJoin = 'round';
-    ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
+    const key = text + '|' + size * uiK + '|' + color + '|' + stroke, w = WORDS.get(key);
+    if (!w) { if (WORDS.size > 240) WORDS.clear(); WORDS.set(key, { c: null }); return writeWords(ctx, text, x, y, size, color, stroke); }
+    if (!w.c) {
+      w.t = widthOf(text, size * uiK) / 2; w.w = w.t + stroke * uiK + 2; w.h = size * uiK * .8 + stroke * uiK + 2;
+      w.c = document.createElement('canvas'); w.c.width = Math.ceil(2 * w.w * K); w.c.height = Math.ceil(2 * w.h * K);
+      const g = w.c.getContext('2d'); g.scale(K, K); g.textAlign = 'center'; g.textBaseline = 'middle'; writeWords(g, text, w.w, w.h, size, color, stroke);
+    }
+    ctx.drawImage(w.c, x - w.w - (ctx.textAlign === 'right' ? w.t : 0), y - w.h, w.c.width / K, w.c.height / K);
   }
   function wrapLines(text, size, maxW) {
-    ctx.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`;
-    const lines = []; let line = '';
+    const key = size + '|' + maxW + '|' + text; let lines = LINES.get(key), line = ''; // (uiK scales the words and the space for them alike)
+    if (lines) return lines;
+    lines = []; if (LINES.size > 200) LINES.clear();
     for (const w of text.split(' ')) {
       const tl = line ? line + ' ' + w : w;
-      if (ctx.measureText(tl).width > maxW * uiK && line) { lines.push(line); line = w; } else line = tl;
+      if (widthOf(tl, size) > maxW && line) { lines.push(line); line = w; } else line = tl;
     }
     if (line) lines.push(line);
-    return lines;
+    LINES.set(key, lines); return lines;
   }
   function wrapText(text, x, y, size, maxW, color) {
     wrapLines(text, size, maxW).forEach((l, i) => outlinedText(l, x, y + i * size * 1.35 * uiK, size, color, 4));
   }
 
   let shX = 0, shY = 0, aimEv = null;
-  function draw() {
-    ART.step();
-    ctx.setTransform(K, 0, 0, K, 0, 0);
-    ctx.save();
-    shX = shY = 0;
-    if (shake > 0 && !reduceMotion) { shX = (Math.random() - .5) * shake; shY = (Math.random() - .5) * shake; }
-    const belt = ART.ground();
-    if (punch > 0 && !reduceMotion || cv.style.transform) { // both canvases lean toward the break
-      const z = punch > 0 ? 1 + .045 * punch * punch * (3 - 2 * Math.min(1, punch)) : 0, tf = z ? `scale(${z.toFixed(4)})` : ''; for (const c of [cv, $('under')]) { if (z) c.style.transformOrigin = `${punchAt[0] / W * 100}% ${punchAt[1] / H * 100}%`; if (c === cv) c.style.transform = tf; else c.style.scale = z ? z.toFixed(4) : ''; }
+  // A stone of the tribute, with everything that lies on it (stones roll: rotation follows distance traveled)
+  function drawTribute(b) {
+    if (b.dp >= L || b.dp < -330) return;
+    let [x, y] = pp(b.dp);
+    if (b.ins) { const f = b.ins.t / .1; x = b.ins.x + (x - b.ins.x) * f; y = b.ins.y + (y - b.ins.y) * f; }
+    let sc = 1 + (b.squash || 0) * .18;
+    if (ART.on) sc *= Math.min(1, (L + 10 - b.dp) / 26) * (1 + .07 * ART.lift(b.dp)); // the belt lifts it as a contraction passes, and the altar swallows it
+    drawMarble(x, y, b.color, b.kind === 'obsidian' && b.cr ? 'obsidianc' : b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R, b);
+    if (b.cruc) { // scorched by a Crucible: an ember rim
+      ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 2.5;
+      ctx.strokeStyle = `rgba(255,122,69,${.6 + .3 * Math.sin(performance.now() / 160 + b.pos)})`; ctx.stroke();
     }
-    if (belt) ctx.clearRect(0, 0, W, H); // the living belt shows from under this canvas
-    if (shX || shY) ctx.translate(shX, shY);
-    if (!belt) { if (shX || shY) ctx.drawImage(bg, -20, -20, W + 40, H + 40); ctx.drawImage(bg, 0, 0, W, H); }
-
-    const hf = headFrac();
-    const [ex, ey] = pp(L);
-    // Heartbeat: the altar throbs on every beat, harder as the head comes near
-    if (state === 'play' && beatFx > 0 && !ART.on) {
-      const k = beatFx * (.3 + .7 * Math.min(1, hf)) * (reduceMotion ? .5 : 1), rr = 34 + 26 * (1 - beatFx);
-      const g = ctx.createRadialGradient(ex, ey, 3, ex, ey, rr);
-      g.addColorStop(0, `rgba(255,60,40,${.5 * k})`); g.addColorStop(1, 'rgba(255,60,40,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr, 0, TAU); ctx.fill();
+    if (b.dud) { // a hidden charge (the Sapper): a short black fuse with a spark
+      ctx.beginPath(); ctx.moveTo(x + R * .15, y - R * .55); ctx.quadraticCurveTo(x + R * .5, y - R * 1.05, x + R * .85, y - R * .9);
+      ctx.lineWidth = 2.2; ctx.strokeStyle = '#120a06'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#ffcf4a'; ctx.stroke();
+      starMark(x + R * .9, y - R * .92, R * .3 * (.7 + .3 * Math.sin(performance.now() / 90 + b.pos)), '#fff3c4');
     }
-    if (hf > .6 && state !== 'title') {
-      const k = Math.min(1, (hf - .6) / .35) * (.65 + .35 * (state === 'play' ? beatFx : Math.sin(performance.now() / 140)));
-      const g = ctx.createRadialGradient(ex, ey, 4, ex, ey, 60);
-      g.addColorStop(0, `rgba(255,70,40,${.55 * k})`); g.addColorStop(1, 'rgba(255,70,40,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 60, 0, TAU); ctx.fill();
+    if (b.vein) { // the Prospector's vein: a gold seam and a glint
+      const tw = .65 + .35 * Math.sin(performance.now() / 260 + b.pos * .1);
+      ctx.beginPath(); ctx.moveTo(x - R * .55, y + R * .3); ctx.quadraticCurveTo(x - R * .1, y - R * .05, x + R * .15, y + R * .1);
+      ctx.quadraticCurveTo(x + R * .35, y + R * .18, x + R * .55, y - R * .3);
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,214,107,.9)'; ctx.stroke();
+      starMark(x + R * .45, y - R * .45, R * .42 * tw, '#fff3c4');
     }
-
-    // the watchers, and the overseer if one presides; their eyes follow the shot or the aim
-    if (state !== 'title') {
-      const look = shots.length ? [shots[0].x, shots[0].y] : [CX + Math.cos(aim) * 220, CY + Math.sin(aim) * 220];
-      if (ART.on) { ART.crowd(); if (curOverseer && !arr) ART.overseer(look); }
-      else { drawWatchers(look); if (!arr) drawOverseer(look); }
+    // Wave 1 (19.12.2026): what a waiting machine stone has stored, and the fire's path
+    if (b.kind === 'shock' && b.zap > ARC0) { // stored charge: a flickering ring, brighter as it fills
+      const k = clamp01((b.zap - ARC0) / (ARC_MAX - ARC0)), fl = .7 + .3 * Math.sin(performance.now() / 55 + b.pos);
+      ctx.beginPath(); ctx.arc(x, y, R + 2 + 2 * k, 0, TAU); ctx.lineWidth = 1.2 + 1.8 * k; ctx.strokeStyle = `rgba(255,243,107,${(.25 + .65 * k) * fl})`; ctx.stroke();
     }
-    ART.air(); drawGaze(); drawGlyphBands();
-
-    if (state !== 'title') drawSlack();
-    // tribute (stones roll: rotation follows distance traveled)
-    for (const b of balls) {
-      if (b.dp >= L || b.dp < -330) continue;
-      let [x, y] = pp(b.dp);
-      if (b.ins) { const f = b.ins.t / .1; x = b.ins.x + (x - b.ins.x) * f; y = b.ins.y + (y - b.ins.y) * f; }
-      let sc = 1 + (b.squash || 0) * .18;
-      if (ART.on) sc *= Math.min(1, (L + 10 - b.dp) / 26) * (1 + .07 * ART.lift(b.dp)); // the belt lifts it as a contraction passes, and the altar swallows it
-      drawMarble(x, y, b.color, b.kind === 'obsidian' && b.cr ? 'obsidianc' : b.kind, sc, b.pos < 0 ? .55 : 1, b.dp / R, b);
-      if (b.cruc) { // scorched by a Crucible: an ember rim
-        ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 2.5;
-        ctx.strokeStyle = `rgba(255,122,69,${.6 + .3 * Math.sin(performance.now() / 160 + b.pos)})`; ctx.stroke();
-      }
-      if (b.dud) { // a hidden charge (the Sapper): a short black fuse with a spark
-        ctx.beginPath(); ctx.moveTo(x + R * .15, y - R * .55); ctx.quadraticCurveTo(x + R * .5, y - R * 1.05, x + R * .85, y - R * .9);
-        ctx.lineWidth = 2.2; ctx.strokeStyle = '#120a06'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#ffcf4a'; ctx.stroke();
-        starMark(x + R * .9, y - R * .92, R * .3 * (.7 + .3 * Math.sin(performance.now() / 90 + b.pos)), '#fff3c4');
-      }
-      if (b.vein) { // the Prospector's vein: a gold seam and a glint
-        const tw = .65 + .35 * Math.sin(performance.now() / 260 + b.pos * .1);
-        ctx.beginPath(); ctx.moveTo(x - R * .55, y + R * .3); ctx.quadraticCurveTo(x - R * .1, y - R * .05, x + R * .15, y + R * .1);
-        ctx.quadraticCurveTo(x + R * .35, y + R * .18, x + R * .55, y - R * .3);
-        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,214,107,.9)'; ctx.stroke();
-        starMark(x + R * .45, y - R * .45, R * .42 * tw, '#fff3c4');
-      }
-      // Wave 1 (19.12.2026): what a waiting machine stone has stored, and the fire's path
-      if (b.kind === 'shock' && b.zap > ARC0) { // stored charge: a flickering ring, brighter as it fills
-        const k = clamp01((b.zap - ARC0) / (ARC_MAX - ARC0)), fl = .7 + .3 * Math.sin(performance.now() / 55 + b.pos);
-        ctx.beginPath(); ctx.arc(x, y, R + 2 + 2 * k, 0, TAU); ctx.lineWidth = 1.2 + 1.8 * k; ctx.strokeStyle = `rgba(255,243,107,${(.25 + .65 * k) * fl})`; ctx.stroke();
-      }
-      if (b.kind === 'ember' && !b.fired) { // heat: a glow that deepens
-        const k = clamp01(((b.heat || HEAT0) - HEAT0) / (HEAT_MAX - HEAT0)), fl = .75 + .25 * Math.sin(performance.now() / 210 + b.pos);
-        ctx.beginPath(); ctx.arc(x, y, R + 1.5 + 2.5 * k, 0, TAU); ctx.lineWidth = 1.5 + 2 * k; ctx.strokeStyle = `rgba(255,140,50,${(.2 + .6 * k) * fl})`; ctx.stroke();
-      }
-      if (b.frozen != null) { // frozen: a frost rind, thicker as its bank grows
-        const k = clamp01((b.frozen - RIME0) / 150);
-        if (ART.on) ART.stone(x, y, null, 'frozen', 1, ART.look(b));
-        ctx.beginPath(); ctx.arc(x, y, R + 1, 0, TAU); ctx.lineWidth = 2 + 2.5 * k; ctx.strokeStyle = `rgba(232,246,255,${(ART.on ? .1 : .55) + .4 * k})`; ctx.stroke();
-        if (!ART.on) { // (the drawn rind has its own spikes)
-        ctx.beginPath(); ctx.arc(x, y, R * .9, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.22)'; ctx.fill();
-        ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, r1 = R + 1, r2 = R + 4 + 2 * k + (i % 2) * 2;
-          ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
-        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.stroke(); } // frost spikes
-      }
-      if (b.etch) { // etched by acid: pits eaten into it (rimmed with gold when Aqua Regia carried it on)
-        if (ART.on) ART.stone(x, y, null, 'etched', 1, ART.look(b));
-        if (!ART.on || b.etch === 'i:aqua') for (const [dx, dy, rr] of [[-.35, -.25, .13], [.3, -.05, .1], [-.05, .38, .11]]) {
-          ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, rr * R, 0, TAU); ctx.fillStyle = 'rgba(16,20,6,.8)'; ctx.fill();
-          ctx.lineWidth = 1; ctx.strokeStyle = b.etch === 'i:aqua' ? 'rgba(232,211,106,.9)' : 'rgba(201,232,138,.9)'; ctx.stroke();
-        }
-      }
-      if (b.kind === 'primed') { // its blast's reach: a dashed ring that widens
-        const rc = primeReach(b);
-        ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, R + 3 + 4 * (rc - 1), 0, TAU); ctx.lineWidth = 1.4;
-        ctx.strokeStyle = `rgba(255,207,74,${.35 + .12 * rc})`; ctx.stroke(); ctx.setLineDash([]);
-      }
-      if (b.onFire) { // on a fire's path: a flame licks it
-        const fl = performance.now() / 90 + b.pos;
-        const tongue = (w, h, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - R * w, y - R * .1);
-          ctx.quadraticCurveTo(x - R * w * .4, y - R * h * (.85 + .1 * Math.sin(fl)), x + R * .08 * Math.sin(fl * .7), y - R * h);
-          ctx.quadraticCurveTo(x + R * w * .4, y - R * h * (.8 + .1 * Math.cos(fl)), x + R * w, y - R * .1); ctx.closePath(); ctx.fill(); };
-        tongue(.7, 1.65, `rgba(255,${100 + 30 * Math.sin(fl)},30,.75)`); tongue(.38, 1.15, 'rgba(255,226,120,.85)');
-      }
-      if (b.latch) { // the Lamprey's latched stone: a turning ring of teeth, brighter with more bites left
-        ctx.save(); ctx.translate(x, y); ctx.rotate(performance.now() / 500 + b.pos * .05);
-        ctx.fillStyle = '#f3e6c8';
-        for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(R + 3, -2.2); ctx.lineTo(R - 1.5, 0); ctx.lineTo(R + 3, 2.2); ctx.closePath(); ctx.fill(); }
-        ctx.restore();
-        ctx.beginPath(); ctx.arc(x, y, R + 3, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(240,214,138,${.25 + .2 * b.latch})`; ctx.stroke();
-      }
-      if (b.budAt) { // the Brood Sac: a planted stone swells toward its bud
-        const k = clamp01(1 - (b.budAt - roundT) / BUD_DELAY);
-        ctx.beginPath(); ctx.arc(x, y, R + 1 + k * 3, 0, TAU); ctx.lineWidth = 1.5 + k * 1.5; ctx.strokeStyle = `rgba(246,210,200,${.3 + .5 * k})`; ctx.stroke();
-      }
-      if (b.hint > 0) { // pointed out the first time
-        const p = (performance.now() / 700) % 1;
-        ctx.globalAlpha = Math.min(1, b.hint) * (1 - p); ctx.beginPath(); ctx.arc(x, y, R + 4 + p * 18, 0, TAU);
-        ctx.lineWidth = 2.5; ctx.strokeStyle = '#c9b8ee'; ctx.stroke(); ctx.globalAlpha = 1;
+    if (b.kind === 'ember' && !b.fired) { // heat: a glow that deepens
+      const k = clamp01(((b.heat || HEAT0) - HEAT0) / (HEAT_MAX - HEAT0)), fl = .75 + .25 * Math.sin(performance.now() / 210 + b.pos);
+      ctx.beginPath(); ctx.arc(x, y, R + 1.5 + 2.5 * k, 0, TAU); ctx.lineWidth = 1.5 + 2 * k; ctx.strokeStyle = `rgba(255,140,50,${(.2 + .6 * k) * fl})`; ctx.stroke();
+    }
+    if (b.frozen != null) { // frozen: a frost rind, thicker as its bank grows
+      const k = clamp01((b.frozen - RIME0) / 150);
+      if (ART.on) ART.stone(x, y, null, 'frozen', 1, ART.look(b));
+      ctx.beginPath(); ctx.arc(x, y, R + 1, 0, TAU); ctx.lineWidth = 2 + 2.5 * k; ctx.strokeStyle = `rgba(232,246,255,${(ART.on ? .1 : .55) + .4 * k})`; ctx.stroke();
+      if (!ART.on) { // (the drawn rind has its own spikes)
+      ctx.beginPath(); ctx.arc(x, y, R * .9, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.22)'; ctx.fill();
+      ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, r1 = R + 1, r2 = R + 4 + 2 * k + (i % 2) * 2;
+        ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.stroke(); } // frost spikes
+    }
+    if (b.etch) { // etched by acid: pits eaten into it (rimmed with gold when Aqua Regia carried it on)
+      if (ART.on) ART.stone(x, y, null, 'etched', 1, ART.look(b));
+      if (!ART.on || b.etch === 'i:aqua') for (const [dx, dy, rr] of [[-.35, -.25, .13], [.3, -.05, .1], [-.05, .38, .11]]) {
+        ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, rr * R, 0, TAU); ctx.fillStyle = 'rgba(16,20,6,.8)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = b.etch === 'i:aqua' ? 'rgba(232,211,106,.9)' : 'rgba(201,232,138,.9)'; ctx.stroke();
       }
     }
+    if (b.kind === 'primed') { // its blast's reach: a dashed ring that widens
+      const rc = primeReach(b);
+      ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, R + 3 + 4 * (rc - 1), 0, TAU); ctx.lineWidth = 1.4;
+      ctx.strokeStyle = `rgba(255,207,74,${.35 + .12 * rc})`; ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (b.onFire) { // on a fire's path: a flame licks it
+      const fl = performance.now() / 90 + b.pos;
+      const tongue = (w, h, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - R * w, y - R * .1);
+        ctx.quadraticCurveTo(x - R * w * .4, y - R * h * (.85 + .1 * Math.sin(fl)), x + R * .08 * Math.sin(fl * .7), y - R * h);
+        ctx.quadraticCurveTo(x + R * w * .4, y - R * h * (.8 + .1 * Math.cos(fl)), x + R * w, y - R * .1); ctx.closePath(); ctx.fill(); };
+      tongue(.7, 1.65, `rgba(255,${100 + 30 * Math.sin(fl)},30,.75)`); tongue(.38, 1.15, 'rgba(255,226,120,.85)');
+    }
+    if (hotOf(b)) { // the Smelter's heat: red, orange, then white, fading as it cools; quenched, it is rimmed and stays
+      const h = b.hot, k = b.tempered ? 1 : clamp01((b.hotT - roundT) / 1.2), fl = .85 + .15 * Math.sin(performance.now() / 120 + b.pos), c = ['255,90,30', '255,150,50', '255,232,190'][h - 1];
+      const g = ctx.createRadialGradient(x, y, 2, x, y, R + 5); g.addColorStop(0, `rgba(${c},${.05 * h * k})`); g.addColorStop(.5, `rgba(${c},${.07 * h * k})`); g.addColorStop(.8, `rgba(${c},${(.16 + .15 * h) * k * fl})`); // (at the rim, so the mineral still reads)
+      g.addColorStop(1, `rgba(${c},0)`);
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R + 5, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      if (b.tempered) { ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, TAU); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${c},.95)`; ctx.stroke(); }
+    }
+    if (b.cored) { // the Bore went through it: a hole with a raw edge
+      ctx.beginPath(); ctx.arc(x, y, R * .27, 0, TAU); ctx.fillStyle = 'rgba(8,4,3,.92)'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,180,90,.95)'; ctx.stroke();
+    }
+    if (b.censed) { // the Censer's smoke clings to it
+      const t = reduceMotion ? 0 : performance.now() / 900 + b.pos * .02; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (let i = 0; i < 2; i++) { const a = t * (i ? -1 : 1) + i * 2.4; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 2, y + Math.sin(a) * 2, R + 2 - i * 2, a, a + 2); ctx.strokeStyle = `rgba(240,226,184,${.55 - .15 * i})`; ctx.stroke(); }
+    }
+    if (b.taste) { ctx.beginPath(); ctx.arc(x, y, R + 2, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,206,110,.9)'; ctx.stroke(); } // plucked by the Gilded Tongue
+    if (b.latch) { // the Lamprey's latched stone: a turning ring of teeth, brighter with more bites left
+      ctx.save(); ctx.translate(x, y); ctx.rotate(performance.now() / 500 + b.pos * .05);
+      ctx.fillStyle = '#f3e6c8';
+      for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(R + 3, -2.2); ctx.lineTo(R - 1.5, 0); ctx.lineTo(R + 3, 2.2); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(x, y, R + 3, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(240,214,138,${.25 + .2 * b.latch})`; ctx.stroke();
+    }
+    if (b.budAt) { // the Brood Sac: a planted stone swells toward its bud
+      const k = clamp01(1 - (b.budAt - roundT) / BUD_DELAY);
+      ctx.beginPath(); ctx.arc(x, y, R + 1 + k * 3, 0, TAU); ctx.lineWidth = 1.5 + k * 1.5; ctx.strokeStyle = `rgba(246,210,200,${.3 + .5 * k})`; ctx.stroke();
+    }
+    if (b.hint > 0) { // pointed out the first time
+      const p = (performance.now() / 700) % 1;
+      ctx.globalAlpha = Math.min(1, b.hint) * (1 - p); ctx.beginPath(); ctx.arc(x, y, R + 4 + p * 18, 0, TAU);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#c9b8ee'; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
 
-    if (ART.on) ART.altar(hf); // over the tribute, which goes in under its rim
+  // The aim guide: the cast's line, and with a good one the stone it would hit and every stone it would break, the first break in its color
+  // and the cascade in gold
+  function drawGuide(ev, good) {
+    ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5; ctx.strokeStyle = good ? 'rgba(163,243,230,.9)' : 'rgba(243,234,216,.28)';
+    ctx.beginPath(); for (const [x, y] of ev.path) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+    if (!good) return;
+    const b = balls[ev.j], ring = (m, r, w, col) => { ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, TAU); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
+    ring(b, (R + 4) * (1 + .12 * Math.sin(performance.now() / 90)), 2, 'rgba(163,243,230,.85)');
+    for (let i = 0; i < ev.marks.length; i += 2) ev.marks[i + 1] > 1 ? ring(ev.marks[i], R - 1, 2.5, 'rgba(255,213,107,.9)') : ring(ev.marks[i], R - 1, 2, 'rgba(163,243,230,.85)');
+  }
 
-    // pop flashes
+  // The altar throbs on every heartbeat, harder as the head comes near, and glows once it is close
+  function drawAltarGlow(hf) {
+    const [ex, ey] = pp(L), red = [[0, 'rgba(255,66,40,1)'], [1, 'rgba(255,66,40,0)']];
+    if (state === 'play' && beatFx > 0 && !ART.on) softLight('altar', ex, ey, 34 + 26 * (1 - beatFx), .5 * beatFx * (.3 + .7 * Math.min(1, hf)) * (reduceMotion ? .5 : 1), red);
+    if (hf > .6 && state !== 'title') softLight('altar', ex, ey, 60, .55 * Math.min(1, (hf - .6) / .35) * (.65 + .35 * (state === 'play' ? beatFx : Math.sin(performance.now() / 140))), red);
+  }
+  // What a break leaves for a moment: the flash of each stone, rings and lightning
+  function drawBreaks() {
     for (const p of popFx) {
       const k = p.t / p.life;
       // (22.12.2026: a flash in the stone's own light color that stays its size; it was a solid white disc growing to
@@ -6230,13 +6423,9 @@
       }
     }
     ctx.globalAlpha = 1;
-
-    if (freezeT > 0 && state === 'play') {
-      ctx.fillStyle = `rgba(170,225,255,${.08 + .04 * Math.sin(performance.now() / 200)})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-
-    // aim guide
+  }
+  // Where the loaded stone would go and what it would do there (aimEv, also read by the scrying glass and by firing)
+  function drawAim() {
     const cur = queue[0];
     aimHint = null; aimEv = null;
     if (state === 'play' && cur) {
@@ -6249,31 +6438,27 @@
         if (!ok) { ctx.beginPath(); ctx.moveTo(ev.x - 6, ev.y - 6); ctx.lineTo(ev.x + 6, ev.y + 6); ctx.moveTo(ev.x + 6, ev.y - 6); ctx.lineTo(ev.x - 6, ev.y + 6); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,138,106,.8)'; ctx.stroke(); }
       }
       const good = ev && !ev.miss && ev.pops > 0;
+      if (armed === 'lash' && ev && !ev.miss) { const b = balls[ev.j], p = 1 + .1 * Math.sin(performance.now() / 110); ctx.beginPath(); ctx.arc(b.x, b.y, (R + 5) * p, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(240,206,110,.95)'; ctx.stroke(); }
       if (aimEv) aimEv.good = good;
       if (good && ev.onGlyph) aimHint = balls[ev.j].pos;
-      ctx.save();
-      ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5;
-      ctx.strokeStyle = good ? 'rgba(163,243,230,.9)' : 'rgba(243,234,216,.28)';
-      ctx.beginPath();
-      if (ev) { ev.path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); }
-      ctx.stroke();
-      ctx.restore();
-      if (good) {
-        const b = balls[ev.j];
-        const pulse = 1 + .12 * Math.sin(performance.now() / 90);
-        ctx.beginPath(); ctx.arc(b.x, b.y, (R + 4) * pulse, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.85)'; ctx.stroke();
-        // combo preview: every stone the cast would break, the first break in its color and the cascade in gold
-        for (let i = 0; i < ev.marks.length; i += 2) {
-          const m = ev.marks[i], step = ev.marks[i + 1];
-          ctx.beginPath(); ctx.arc(m.x, m.y, R - 1, 0, TAU); ctx.lineWidth = step > 1 ? 2.5 : 2;
-          ctx.strokeStyle = step > 1 ? 'rgba(255,213,107,.9)' : 'rgba(163,243,230,.85)'; ctx.stroke();
-        }
-        if (!aimTouch()) previewLabel(b.x, b.y - R - 22, ev);
-      }
+      if (ev) drawGuide(ev, good);
+      if (good && !aimTouch()) { const b = balls[ev.j]; previewLabel(b.x, b.y - R - 22, ev); }
     }
-
-    // shots with trails
+  }
+  // the Gilded Tongue, out or on its way back
+  function drawTongue(x, y, back) {
+    const a = Math.atan2(y - CY, x - CX), x0 = CX + 26 * Math.cos(a), y0 = CY + 26 * Math.sin(a), l = Math.hypot(x - x0, y - y0), n = Math.max(2, l / 14 | 0), w = i => (reduceMotion ? 0 : Math.sin(i * .9 + performance.now() / 45) * 4 * Math.sin(Math.PI * i / n)) * (back ? 1.6 : 1);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [lw, col] of [[11, '#2a0b0c'], [8, '#9c3f3c'], [3, '#d98a78']]) { ctx.beginPath(); ctx.moveTo(x0, y0); for (let i = 1; i <= n; i++) ctx.lineTo(x0 + (x - x0) * i / n - Math.sin(a) * w(i), y0 + (y - y0) * i / n + Math.cos(a) * w(i)); ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.stroke(); }
+    for (let i = 1; i < n; i += 2) { const px = x0 + (x - x0) * i / n - Math.sin(a) * w(i), py = y0 + (y - y0) * i / n + Math.cos(a) * w(i); ctx.beginPath(); ctx.moveTo(px - Math.sin(a) * 6 - Math.cos(a) * 4, py + Math.cos(a) * 6 - Math.sin(a) * 4); ctx.lineTo(px, py); ctx.lineTo(px + Math.sin(a) * 6 - Math.cos(a) * 4, py - Math.cos(a) * 6 - Math.sin(a) * 4); ctx.lineWidth = 2; ctx.strokeStyle = '#e8c668'; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fillStyle = '#b8524a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#e8c668'; ctx.stroke();
+  }
+  // the casts in flight, with their trails, and the tongue bringing back what it took
+  function drawShots() {
+    if (lashFx) { const f = Math.min(1, lashFx.t / .22), k = 1 - f * f, x = CX + 30 * Math.cos(Math.atan2(lashFx.y - CY, lashFx.x - CX)) * f + (lashFx.x - CX) * k, y = CY + 30 * Math.sin(Math.atan2(lashFx.y - CY, lashFx.x - CX)) * f + (lashFx.y - CY) * k; drawTongue(x, y, true); drawMarble(x, y, lashFx.it.color, lashFx.it.kind, 1, 1, 0, lashFx.it); }
     for (const s of shots) {
+      if (s.lash) { drawTongue(s.x, s.y); continue; }
+      if (s.with === 'smoke' || s.with === 'drill') for (let i = 0; i < 2; i++) parts.push({ x: s.x + (Math.random() - .5) * 14, y: s.y + (Math.random() - .5) * 14, vx: (Math.random() - .5) * 26, vy: (Math.random() - .5) * 26, life: s.with === 'smoke' ? .9 : .35, t: 0, color: s.with === 'smoke' ? 'rgba(232,220,184,.34)' : '#ffb45a', r: s.with === 'smoke' ? 6 + Math.random() * 6 : 1.8, g: s.with === 'smoke' ? -16 : 0, shard: s.with === 'drill', rot: 0, vr: 8 });
       if (s.lob) { // a shadow on the floor, the stone high above it, and its mark
         const f = Math.min(1, s.lob.t / LOB_T), h = 70 * Math.sin(Math.PI * f);
         ctx.beginPath(); ctx.ellipse(s.x, s.y, R * (.9 - .3 * h / 70), R * (.5 - .15 * h / 70), 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
@@ -6289,23 +6474,26 @@
       ctx.globalAlpha = 1;
       drawMarble(s.x, s.y, s.it.color, s.it.kind, 1, s.ghost === 2 ? .45 : 1, 0, s.it);
     }
-
-    drawGlyphSigns();
-    drawShooter();
-
-    for (const p of parts) {
-      ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
-      ctx.fillStyle = p.color;
-      if (p.shard) {
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.beginPath(); ctx.moveTo(-p.r, -p.r * .6); ctx.lineTo(p.r, 0); ctx.lineTo(-p.r * .4, p.r * .8); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+  }
+  // Sparks and splinters: those of one color and about as faded are filled together (after a great break there are hundreds)
+  const FADES = 6;
+  function drawParts() {
+    const heaps = new Map();
+    for (const p of parts) { const f = Math.ceil(FADES * (1 - p.t / p.life)); if (f <= 0) continue; const k = p.color + f, h = heaps.get(k); if (h) h.push(p); else heaps.set(k, [f, p]); }
+    for (const h of heaps.values()) {
+      ctx.globalAlpha = Math.min(1, (h[0] - .5) / (FADES - .5)); ctx.fillStyle = h[1].color; ctx.beginPath();
+      for (let i = 1; i < h.length; i++) {
+        const p = h[i];
+        if (p.shard) { // a splinter, turned by p.rot
+          const c = Math.cos(p.rot) * p.r, n = Math.sin(p.rot) * p.r;
+          ctx.moveTo(p.x - c + .6 * n, p.y - n - .6 * c); ctx.lineTo(p.x + c, p.y + n); ctx.lineTo(p.x - .4 * c - .8 * n, p.y - .4 * n + .8 * c); ctx.closePath();
+        } else { ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, TAU); }
+      }
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
-
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    drawShedLine(); ART.motes(); drawFalter();
+  }
+  function drawFloats() {
     for (const f of floats) {
       const k = f.t / f.life;
       ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3;
@@ -6313,41 +6501,90 @@
       outlinedText(f.text, f.x, f.y - k * 26, f.size * sc, f.color);
     }
     ctx.globalAlpha = 1;
+  }
+  // the rim of the board reddens when the head is nearly there
+  function drawDanger(hf) {
+    if (!(hf > .75) || (state !== 'play' && state !== 'lose')) return;
+    ctx.globalAlpha = .45 * Math.min(1, (hf - .75) / .2) * (.55 + .45 * (state === 'play' ? beatFx : Math.sin(performance.now() / 160)));
+    ctx.drawImage(kept('danger', 150, 150, g => { const q = g.createRadialGradient(75, 75, 50, 75, 75, 107.5); q.addColorStop(0, 'rgba(200,30,20,0)'); q.addColorStop(1, 'rgba(200,30,20,1)'); g.fillStyle = q; g.fillRect(0, 0, 150, 150); }), 0, 0, W, H); ctx.globalAlpha = 1;
+  }
+  // only the newest banner shows (12.12.2026: they used to pile up, such as LAST STONE under RELIQUARY EMPTY)
+  function drawBanner() {
+    let bn = null; if (!arr) for (const b of banners) if (b.t >= 0 && (!bn || b.t < bn.t)) bn = b;
+    if (!bn) return;
+    const k = bn.t / bn.life;
+    const sc = k < .2 ? easeOutBack(k / .2) : 1;
+    ctx.globalAlpha = k < .75 ? 1 : 1 - (k - .75) / .25;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // a dark band under the words, so they read over the stones (22.12.2026)
+    const rows = bn.sub ? wrapLines(bn.sub, 15, 380).length : 0, top = CY - 80 - 25 * uiK, bot = CY - 80 + (rows ? 34 + (rows - 1) * 20.25 + 15 : 25) * uiK;
+    const band = fillOf('band', () => { const q = ctx.createLinearGradient(CX - 290, 0, CX + 290, 0); q.addColorStop(0, 'rgba(10,6,8,0)'); q.addColorStop(.22, 'rgba(10,6,8,.8)'); q.addColorStop(.78, 'rgba(10,6,8,.8)'); q.addColorStop(1, 'rgba(10,6,8,0)'); return q; });
+    ctx.save(); ctx.globalAlpha *= bn.bare ? 0 : Math.min(1, k / .08); ctx.fillStyle = band; ctx.fillRect(CX - 290, top, 580, bot - top); ctx.restore();
+    outlinedText(bn.text, CX, CY - 80, (bn.sub ? 30 : 38) * sc, bn.color, 7);
+    if (bn.sub) wrapText(bn.sub, CX, CY - 80 + 34 * uiK, 15, 380, '#ece3d2');
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ART.step();
+    ctx.setTransform(K, 0, 0, K, 0, 0);
+    ctx.save();
+    shX = shY = 0;
+    if (shake > 0 && !reduceMotion) { shX = (Math.random() - .5) * shake; shY = (Math.random() - .5) * shake; }
+    const belt = ART.ground();
+    if (punch > 0 && !reduceMotion || cv.style.transform) { // both canvases lean toward the break
+      const z = punch > 0 ? 1 + .045 * punch * punch * (3 - 2 * Math.min(1, punch)) : 0, tf = z ? `scale(${z.toFixed(4)})` : ''; for (const c of [cv, $('under')]) { if (z) c.style.transformOrigin = `${punchAt[0] / W * 100}% ${punchAt[1] / H * 100}%`; if (c === cv) c.style.transform = tf; else c.style.scale = z ? z.toFixed(4) : ''; }
+    }
+    if (belt) ctx.clearRect(0, 0, W, H); // the living belt shows from under this canvas
+    if (shX || shY) ctx.translate(shX, shY);
+    if (!belt) { if (shX || shY) ctx.drawImage(bg, -20, -20, W + 40, H + 40); ctx.drawImage(bg, 0, 0, W, H); }
+
+    const hf = headFrac();
+    drawAltarGlow(hf);
+
+    // the watchers, and the overseer if one presides; their eyes follow the shot or the aim
+    if (state !== 'title') {
+      const look = shots.length ? [shots[0].x, shots[0].y] : [CX + Math.cos(aim) * 220, CY + Math.sin(aim) * 220];
+      if (ART.on) { ART.crowd(); if (curOverseer && !arr) ART.overseer(look); }
+      else { drawWatchers(look); if (!arr) drawOverseer(look); }
+    }
+    ART.air(); drawGaze(); drawGlyphBands();
+
+    if (state !== 'title') drawSlack();
+    for (const b of balls) drawTribute(b);
+
+    if (ART.on) ART.altar(hf); // over the tribute, which goes in under its rim
+
+    drawBreaks();
+    if (freezeT > 0 && state === 'play') {
+      ctx.fillStyle = `rgba(170,225,255,${.08 + .04 * Math.sin(performance.now() / 200)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    drawAim();
+    drawShots();
+
+    drawGlyphSigns();
+    drawShooter();
+
+    drawParts();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    drawShedLine(); ART.motes(); drawFalter();
+    drawFloats();
 
     drawToll();
     drawPulse();
     drawTallies();
     drawCoins();
 
-    // danger vignette
-    if (hf > .75 && (state === 'play' || state === 'lose')) {
-      const k = Math.min(1, (hf - .75) / .2) * (.55 + .45 * (state === 'play' ? beatFx : Math.sin(performance.now() / 160)));
-      const g = ctx.createRadialGradient(CX, CY, 200, CX, CY, 430);
-      g.addColorStop(0, 'rgba(200,30,20,0)'); g.addColorStop(1, `rgba(200,30,20,${.45 * k})`);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
+    drawDanger(hf);
     ctx.restore();
     drawLoupe();
 
     if (flash > 0 && !reduceMotion) { ctx.fillStyle = `rgba(255,248,225,${flash * .5})`; ctx.fillRect(0, 0, W, H); }
 
-    // only the newest banner shows (12.12.2026: they used to pile up, such as LAST STONE under RELIQUARY EMPTY)
-    drawArrival();
-    const shown = arr ? [] : banners.filter(bn => bn.t >= 0).sort((p, q) => p.t - q.t).slice(0, 1);
-    for (const bn of shown) {
-      const k = bn.t / bn.life;
-      const sc = k < .2 ? easeOutBack(k / .2) : 1;
-      ctx.globalAlpha = k < .75 ? 1 : 1 - (k - .75) / .25;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      // a dark band under the words, so they read over the stones (22.12.2026)
-      const rows = bn.sub ? wrapLines(bn.sub, 15, 380).length : 0, top = CY - 80 - 25 * uiK, bot = CY - 80 + (rows ? 34 + (rows - 1) * 20.25 + 15 : 25) * uiK;
-      const band = ctx.createLinearGradient(CX - 290, 0, CX + 290, 0);
-      band.addColorStop(0, 'rgba(10,6,8,0)'); band.addColorStop(.22, 'rgba(10,6,8,.8)'); band.addColorStop(.78, 'rgba(10,6,8,.8)'); band.addColorStop(1, 'rgba(10,6,8,0)');
-      ctx.save(); ctx.globalAlpha *= bn.bare ? 0 : Math.min(1, k / .08); ctx.fillStyle = band; ctx.fillRect(CX - 290, top, 580, bot - top); ctx.restore();
-      outlinedText(bn.text, CX, CY - 80, (bn.sub ? 30 : 38) * sc, bn.color, 7);
-      if (bn.sub) wrapText(bn.sub, CX, CY - 80 + 34 * uiK, 15, 380, '#ece3d2');
-    }
-    ctx.globalAlpha = 1;
+    drawArrival(); drawBanner();
     if (state === 'paused') { ctx.textAlign = 'center'; outlinedText('PAUSED', CX, CY - 80, 34, '#ece3d2', 6); }
   }
 
@@ -6355,7 +6592,8 @@
   // shows the stone your cast would hit, magnified, with your stone where it would touch. It takes the corner
   // farthest from your finger and the target (never the top left, where the chute comes in), and moves only when
   // another corner is clearly better.
-  const lensC = document.createElement('canvas'), lensX = lensC.getContext('2d');
+  // (23.12.2026: it draws the few stones it shows, at its own size. It copied the board and the belt under it into a picture and back, every frame
+  // of every aim by finger, which a phone's graphics chip can only do by waiting for both.)
   const LENS_SRC = 38, LENS_R = 64;
   function drawLoupe() {
     const t = cv._touch;
@@ -6366,15 +6604,15 @@
     let bi = t.lens != null ? t.lens : 0;
     cs.forEach((c, i) => { if (val(c) > val(cs[bi]) + 60) bi = i; });
     t.lens = bi;
-    const [lx, ly] = cs[bi], px = Math.ceil(LENS_SRC * 2 * K);
-    if (lensC.width !== px) lensC.width = lensC.height = px;
-    lensX.clearRect(0, 0, px, px); ART.peek(lensX, ev.x, ev.y, LENS_SRC, px);
-    lensX.drawImage(cv, (ev.x + shX - LENS_SRC) * K, (ev.y + shY - LENS_SRC) * K, LENS_SRC * 2 * K, LENS_SRC * 2 * K, 0, 0, px, px);
-    const z = LENS_R / LENS_SRC, good = ev.good;
+    const [lx, ly] = cs[bi], z = LENS_R / LENS_SRC, good = ev.good;
     ctx.save();
     ctx.beginPath(); ctx.arc(lx, ly, LENS_R, 0, TAU); ctx.fillStyle = '#0c0a0b'; ctx.fill();
     ctx.save(); ctx.clip();
-    ctx.drawImage(lensC, lx - LENS_R, ly - LENS_R, LENS_R * 2, LENS_R * 2);
+    ctx.save(); ctx.translate(lx, ly); ctx.scale(z, z); ctx.translate(-ev.x, -ev.y);
+    const floor = ART.floor() || bg, u = floor.width / W, x0 = Math.max(0, ev.x - LENS_SRC), y0 = Math.max(0, ev.y - LENS_SRC), x1 = Math.min(W, ev.x + LENS_SRC), y1 = Math.min(H, ev.y + LENS_SRC);
+    ctx.drawImage(floor, x0 * u, y0 * u, (x1 - x0) * u, (y1 - y0) * u, x0, y0, x1 - x0, y1 - y0); drawGaze(); drawGlyphBands();
+    for (const b of balls) if (Math.abs(b.x - ev.x) < LENS_SRC + D && Math.abs(b.y - ev.y) < LENS_SRC + D) drawTribute(b);
+    drawGuide(ev, good); ctx.restore();
     const it = resolveMirror(ev.it);
     drawMarble(lx, ly, it.kind === 'prism' || it.kind === 'twin' ? null : it.color, it.kind, z, .6, 0, ev.it);
     ctx.restore();
@@ -6413,8 +6651,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     // (22.12.2026: the word beside the count, not under it, where it ran into the engine's label)
     const num = String(tollShow);
-    ctx.font = `700 ${10 * uiK}px Tektur, Impact, sans-serif`; const ww = ctx.measureText('DESTROYED').width;
-    ctx.font = `700 ${size * uiK}px Tektur, Impact, sans-serif`; const nw = ctx.measureText(num).width, x0 = CX - (nw + 6 + ww) / 2;
+    const ww = widthOf('DESTROYED', 10) * uiK, nw = widthOf(num, 10) * size / 10 * uiK, x0 = CX - (nw + 6 + ww) / 2;
     outlinedText(num, x0 + nw / 2, ty, size, `hsl(${30 - hot * 20},${90 - hot * 40}%,${62 + hot * 26}%)`, 5);
     outlinedText('DESTROYED', x0 + nw + 6 + ww / 2, ty + size * .14 * uiK, 10, '#d9cbb3', 3);
     ctx.globalAlpha = 1;
@@ -6442,17 +6679,16 @@
         const join = clamp01((t - .4) / .15);
         const cTxt = String(Math.round(tl.shards * count));
         const mTxt = fmt(count >= 1 ? tl.mult : Math.round((1 + (tl.mult - 1) * count) * 10) / 10);
-        ctx.font = '700 16px Tektur, Impact, sans-serif';
-        const cw = Math.max(40, ctx.measureText(cTxt).width + 16), mw = Math.max(40, ctx.measureText(mTxt).width + 16);
+        const cw = Math.max(40, widthOf(cTxt, 16) + 16), mw = Math.max(40, widthOf(mTxt, 16) + 16);
         const gapX = 14 * (1 - join);
         const sc = appear * (1 - join * .3) * uiK;
         const keepK = uiK; uiK = 1; // the boxes are already scaled; stop outlinedText scaling twice
         ctx.save(); ctx.translate(tl.x, tl.y); ctx.scale(sc, sc);
         ctx.globalAlpha = 1 - join * .6;
         // two tablets of cut stone, lapis for the Shards and cinnabar for the Favor: lit along the top edge, dark along the foot
-        const slab = (x, w, hi, mid, lo, rim) => { rrect(x, -15, w, 30, 4); const q = ctx.createLinearGradient(0, -15, 0, 15); q.addColorStop(0, hi); q.addColorStop(.16, mid); q.addColorStop(.8, mid); q.addColorStop(1, lo); ctx.fillStyle = q; ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x + 4, -13, w - 8, 1.2); };
+        const slab = (x, w, hi, mid, lo, rim) => { rrect(x, -15, w, 30, 4); ctx.fillStyle = fillOf('slab ' + mid, () => { const q = ctx.createLinearGradient(0, -15, 0, 15); q.addColorStop(0, hi); q.addColorStop(.16, mid); q.addColorStop(.8, mid); q.addColorStop(1, lo); return q; }); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x + 4, -13, w - 8, 1.2); };
         slab(-cw - gapX, cw, '#5c93e0', '#2b62ba', '#173a78', '#07142a'); slab(gapX, mw, '#ee7460', '#c43626', '#701a10', '#2a0905');
-        ctx.fillStyle = '#fff';
+        ctx.font = '700 16px Tektur, Impact, sans-serif'; ctx.fillStyle = '#fff';
         ctx.fillText(cTxt, -cw / 2 - gapX, 1); ctx.fillText(mTxt, mw / 2 + gapX, 1);
         outlinedText('×', 0, 1, 15, '#f3ead8', 3);
         if (tl.mult >= 10 && !reduceMotion && Math.random() < .5) {
@@ -6714,22 +6950,16 @@
       ctx.beginPath(); ctx.arc(0, 0, 47, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,6,6,.75)'; ctx.stroke();
       if (rd || armed) {
         const p = reduceMotion ? .6 : .5 + .5 * Math.sin(t * 6);
-        const sp = ctx.createRadialGradient(0, 0, 40, 0, 0, 74);
-        sp.addColorStop(0, `rgba(127,245,228,${.18 + .2 * p})`); sp.addColorStop(1, 'rgba(127,245,228,0)');
-        ctx.fillStyle = sp; ctx.beginPath(); ctx.arc(0, 0, 74, 0, TAU); ctx.fill();
+        ctx.globalAlpha = .18 + .2 * p; stamp('ready light', 74, 0, 0, g => { const q = g.createRadialGradient(0, 0, 40, 0, 0, 74); q.addColorStop(0, 'rgba(127,245,228,1)'); q.addColorStop(1, 'rgba(127,245,228,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 74, 0, TAU); g.fill(); }); ctx.globalAlpha = 1;
         ctx.beginPath(); ctx.arc(0, 0, 51 + p * 5, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(127,245,228,${.3 + .5 * p})`; ctx.stroke();
       }
-      if (!muz && f > 0) {
-        ctx.beginPath(); ctx.arc(0, 0, 47, -Math.PI / 2, -Math.PI / 2 + f * TAU);
-        if (rd) { ctx.shadowColor = '#7ff5e4'; ctx.shadowBlur = 12; }
-        ctx.lineWidth = rd ? 5 : 2.5; ctx.strokeStyle = rd ? '#bffcf3' : '#2fa898'; ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
+      if (!muz && rd) stamp('ready ring', 66, 0, 0, g => { g.beginPath(); g.arc(0, 0, 47, 0, TAU); g.shadowColor = '#7ff5e4'; g.shadowBlur = 12; g.lineWidth = 5; g.strokeStyle = '#bffcf3'; g.stroke(); });
+      else if (!muz && f > 0) { ctx.beginPath(); ctx.arc(0, 0, 47, -Math.PI / 2, -Math.PI / 2 + f * TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2fa898'; ctx.stroke(); }
       ctx.restore();
     }
     ctx.save(); ctx.translate(CX, CY);
     const rig = { recoil, flare: flareT > 0 && state === 'play', buds, spin: wheelT > 0 ? 1 - wheelT / WHEEL_RELOAD : 0, shell: shellArmed, power: law('muzzle') ? 0 : f };
-    if (!ART.engine(shooter.id, rig)) RIGS[shooter.id](ctx, aim, t, f, rig);
+    if (!ART.engine(shooter.id, rig)) (RIGS[shooter.id] || RIGS[RIG_AS[shooter.id]])(ctx, aim, t, f, rig);
     if (law('muzzle')) { // the Rimebound: the engine is iced over
       const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 50); g.addColorStop(0, 'rgba(190,226,236,.16)'); g.addColorStop(.72, 'rgba(190,226,236,.36)'); g.addColorStop(1, 'rgba(214,240,246,.05)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 50, 0, TAU); ctx.fill();
       ctx.lineCap = 'round'; for (let i = 0; i < 26; i++) { const a = i * TAU / 26 + .13 * Math.sin(i * 5.1), l = 8 + 9 * Math.abs(Math.sin(i * 2.7)); ctx.beginPath(); ctx.moveTo(Math.cos(a) * 49, Math.sin(a) * 49); ctx.lineTo(Math.cos(a + .05) * (49 - l), Math.sin(a + .05) * (49 - l)); ctx.lineWidth = 2.6 - .8 * Math.abs(Math.sin(i * 1.9)); ctx.strokeStyle = `rgba(226,244,249,${.5 + .35 * Math.abs(Math.sin(i * 3.3))})`; ctx.stroke(); }
@@ -6738,14 +6968,16 @@
     // the label over the engine, drawn over the rig so the barrel never hides it
     // (22.12.2026: a burning Flare counts down there, and a power just used says what it did)
     const flaring = flareT > 0 && state === 'play', saying = powerTag && !powerArmed();
-    if (shooter.power && state === 'play' && (powerReady() || powerArmed() || flaring || saying)) {
-      const armed = powerArmed() || flaring || saying;
+    // (the Lotcaster's sign stays there to be read, with how far it has come, until it can no longer come true)
+    const omen = shooter.id === 'lotcaster' && sign && !flaring && !saying ? SIGNS[sign].tag(omens) : null, holds = !!omen && signKept(), idle = !!omen && !staked && !powerReady();
+    if (shooter.power && state === 'play' && (powerReady() || powerArmed() || flaring || saying || (omen && (holds || !SIGNS[sign].end)))) {
+      const armed = powerArmed() || flaring || saying || holds;
       const name = shooter.power.name.toUpperCase();
-      const txt = flaring ? `${name} · ${Math.ceil(flareT)}` : saying ? powerTag.text : armed ? name + ' ARMED' : `${coarse ? 'TAP' : 'CLICK OR Q'} · ${name}`;
-      const p = reduceMotion || flaring || saying ? 1 : 1 + .06 * Math.sin(t * 6);
+      const txt = flaring ? `${name} · ${Math.ceil(flareT)}` : saying ? powerTag.text : omen ? (staked ? `${FAV}${STAKE_PAY} · ${omen}` : powerReady() ? `${coarse ? 'TAP' : 'Q'} · ${FAV}${STAKE} ON ${omen}` : omen) + (holds ? ` · ×${SIGN_X}` : '') : armed ? name + ' ARMED' : `${coarse ? 'TAP' : 'CLICK OR Q'} · ${name}`;
+      const p = reduceMotion || flaring || saying || idle ? 1 : 1 + .06 * Math.sin(t * 6);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `700 ${10 * uiK * p}px Tektur, Impact, sans-serif`;
-      const w = ctx.measureText(txt).width + 16 * uiK, h = 18 * uiK * p, y = CY - 62 - 6 * uiK;
+      const w = widthOf(txt, 10) * uiK * p + 16 * uiK, h = 18 * uiK * p, y = CY - 62 - 6 * uiK;
       rrg(ctx, CX - w / 2, y - h / 2, w, h, h / 2);
       ctx.fillStyle = armed ? 'rgba(40,30,8,.92)' : 'rgba(4,32,28,.92)'; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = armed ? '#e6c25a' : '#7ff5e4'; ctx.stroke();
@@ -6755,7 +6987,7 @@
     const tx = CX + Math.cos(aim) * tr, ty = CY + Math.sin(aim) * tr;
     if (queue[0]) {
       const it = resolveMirror(queue[0]);
-      drawMarble(tx, ty, it.color, it.kind, 1, 1, 0, queue[0]); drawDue(tx, ty);
+      drawMarble(tx, ty, it.color, it.kind, 1, 1, 0, queue[0]); drawDue(tx, ty); if (queue[0].taste) { ctx.beginPath(); ctx.arc(tx, ty, R + 2, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,206,110,.95)'; ctx.stroke(); }
     }
     // A1: the stones left to cast in this rite, under the dais. Red from 5 down.
     if (state === 'play' || state === 'paused' || state === 'lose') {
@@ -6817,6 +7049,15 @@
       case 'lamprey':
         for (let i = 0; i < 6; i++) P({ vx: ca * 70 + rnd() * 50, vy: sa * 70 + rnd() * 50, color: i % 2 ? 'rgba(232,168,152,.85)' : 'rgba(240,214,138,.85)', r: 1.8 + Math.random() * 1.5, g: 140, life: .5 });
         break;
+      case 'bore': case 'smelter': case 'censer':
+        for (let i = 0; i < 8; i++) P({ vx: ca * 150 + rnd() * 90, vy: sa * 150 + rnd() * 90, color: i % 2 ? '#ffb45a' : 'rgba(190,170,150,.5)', r: i % 2 ? 1.6 : 4, g: i % 2 ? 60 : -30, life: .5 });
+        break;
+      case 'tongue': case 'maw':
+        for (let i = 0; i < 7; i++) P({ vx: ca * 80 + rnd() * 50, vy: sa * 80 + rnd() * 50, color: i % 2 ? 'rgba(200,110,96,.85)' : 'rgba(240,214,138,.85)', r: 1.8 + Math.random() * 1.6, g: 140, life: .5 });
+        break;
+      case 'lotcaster':
+        for (let i = 0; i < 6; i++) P({ vx: ca * 90 + rnd() * 70, vy: sa * 90 + rnd() * 70, color: i % 2 ? '#efe6d6' : '#7ff5e4', r: 1.8, shard: true, g: 60, life: .5, vr: rnd() * 14 });
+        break;
       case 'wheel':
         for (let i = 0; i < 6; i++) P({ vx: ca * 100 + rnd() * 70, vy: sa * 100 + rnd() * 70, color: i % 2 ? '#f3dc94' : '#e6c25a', r: 1.6, shard: true, life: .4, vr: 12 });
         break;
@@ -6825,6 +7066,7 @@
         break;
     }
   }
+  const RIG_AS = { bore: 'pit', smelter: 'mortar', tongue: 'lamprey', maw: 'brood', censer: 'wheel', lotcaster: 'press' }; // (without the art the second wave borrows the first's old drawings)
   const rigPreviewCache = new Map();
   function rigPreview(id) {
     if (rigPreviewCache.has(id)) return rigPreviewCache.get(id);
@@ -6834,7 +7076,7 @@
     const g = c.getContext('2d');
     g.scale(192 / 116, 192 / 116); g.translate(58, 58);
     const a = -.6, sh = SHOOTERS.find(s => s.id === id);
-    RIGS[id](g, a, 1.3, sh.power ? .7 : 0, { recoil: 0, flare: false, buds: 0 });
+    (RIGS[id] || RIGS[RIG_AS[id]])(g, a, 1.3, sh.power ? .7 : 0, { recoil: 0, flare: false, buds: 0 });
     const r = tipRadius(id), x = Math.cos(a) * r, y = Math.sin(a) * r;
     g.drawImage(sprite(0, 'plain'), x - SPR / 2, y - SPR / 2, SPR, SPR); g.drawImage(HL, x - SPR / 2, y - SPR / 2, SPR, SPR);
     const url = c.toDataURL();
@@ -6936,7 +7178,11 @@
 
   // ---------- Input ----------
   const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  const setAim = e => { const [x, y] = toLocal(e); aimPt = [x, y]; if (Math.hypot(x - CX, y - CY) > 8) aim = Math.atan2(y - CY, x - CX); return [x, y]; };
+  const aimAt = (x, y) => { // the angle a cast leaves at to pass where you point: straight, or for the Censer's bend a little before it
+    let a = Math.atan2(y - CY, x - CX); if (shooter.id !== 'censer') return a;
+    for (let i = 0; i < 5; i++) { const vx = x - CX - 30 * Math.cos(a), vy = y - CY - 30 * Math.sin(a); a = Math.atan2(vy, vx) - Math.asin(Math.min(1, Math.hypot(vx, vy) / (2 * BEND))); } return a;
+  };
+  const setAim = e => { const [x, y] = toLocal(e); aimPt = [x, y]; if (Math.hypot(x - CX, y - CY) > 8) aim = aimAt(x, y); return [x, y]; };
   const glyphUnder = (x, y) => SOCK.findIndex(k => Math.hypot(x - k.sx, y - k.sy) < 24 || Math.hypot(x - k.x, y - k.y) < 22);
   cv.addEventListener('pointermove', e => {
     if (state === 'play') {
@@ -6984,6 +7230,7 @@
     else if (e.key === 'q' || e.key === 'Q') engineTap();
     else if (e.key === 'e' || e.key === 'E') useVial(0);
     else if (e.key === 'r' || e.key === 'R') useVial(1);
+    else if (!$('ov-bag').hidden && bagMode !== 'view') return; // (a key does not forgo a bundle you paid for: until 23.12.2026 Escape did)
     else if (e.key === 'b' || e.key === 'B') { if (!$('ov-bag').hidden) closeBag(); else if (state === 'play' || state === 'shop') openBag('view'); }
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
     else if (e.key === 'Escape' && state === 'place' && !placing.free) endPlacing();
@@ -7044,7 +7291,7 @@
   $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
   $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
   $('btn-continue').addEventListener('click', resumeRun);
-  $('btn-again').addEventListener('click', () => { $('btn-endless').hidden = true; state = 'title'; curOverseer = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderPower(); defaultInfo(); });
+  $('btn-again').addEventListener('click', () => { $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); defaultInfo(); });
   $('ordeal').addEventListener('click', e => { const b = e.target.closest('[data-od]'); if (!b) return; pickedOrdeal += +b.dataset.od; profile.pick = pickedOrdeal; saveProfile(); renderShooters(); });
   $('btn-once').addEventListener('click', () => { $('btn-endless').hidden = true; clearSave(); newRun(); });
   $('over-path').addEventListener('click', e => { const b = e.target.closest('[data-cyc]'); if (b) { pathSel = pathSel === +b.dataset.cyc ? null : +b.dataset.cyc; $('over-path').classList.add('still'); renderPath(); } });
@@ -7183,9 +7430,9 @@
     if (!b || bagMode !== 'pick' || !rite) return;
     // each tap adds one more stone of that sort; a tap on a sort with none left to add clears it
     const k = b.dataset.k, max = riteMax(rite.o);
-    const pool = bag.filter(x => x.kind + '|' + x.color === k && !rite.chosen.includes(x) && OFFERINGS[rite.o.key].ok(x, rite.o));
+    const pool = bag.filter(x => sortOf(x) === k && !rite.chosen.includes(x) && OFFERINGS[rite.o.key].ok(x, rite.o));
     if (pool.length && rite.chosen.length < max) rite.chosen.push(pool[0]);
-    else rite.chosen = rite.chosen.filter(x => x.kind + '|' + x.color !== k);
+    else rite.chosen = rite.chosen.filter(x => sortOf(x) !== k); // (23.12.2026 fix: a sealed stone could not be chosen)
     openBag('pick');
   });
   // A tap on a stone ahead loads it; a tap on any stone (or a hover with a mouse) reads it.
@@ -7213,35 +7460,46 @@
 
   // ---------- Loop ----------
   let last = performance.now(), external = false;
+  // Whether a screen covers the board, so that it need not be drawn (a frame or two of it still is, for a screen that lets a little of it through)
+  const SCREENS = [...document.querySelectorAll('.stage > .overlay')]; let unseen = 0;
+  const covered = () => SCREENS.some(o => !o.hidden) ? ++unseen > 2 : (unseen = 0, false);
+  // How smoothly this device draws the rite, over its last ten seconds or so: said in the pause menu, so that a player can tell us
+  const GAPS = new Float32Array(600); let gapAt = 0;
+  function paceLine() {
+    const g = GAPS.slice(0, Math.min(gapAt, GAPS.length)).sort(); if (g.length < 120) return '';
+    return ` · ${Math.round(1000 * g.length / g.reduce((a, b) => a + b, 0))} frames a second, the slowest ${Math.round(g[g.length * .99 | 0])} ms`;
+  }
   function frame(now) {
+    requestAnimationFrame(frame);
+    if (now - last < 10) return; // a screen of 120 or 144 frames a second gets every other one: half the work, and nothing here moves fast enough to show it
+    if (state === 'play' && now - last < 1500) GAPS[gapAt++ % GAPS.length] = now - last;
     let dt = Math.min((now - last) / 1000, 1 / 20); last = now;
     if (!external) {
       if (hitStop > 0 && !reduceMotion) { hitStop -= dt; dt *= .15; }
       update(dt);
     }
-    draw(); SND.tick(now);
+    if (!covered()) draw(); SND.tick(now);
     const pb = state !== 'play'; if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
-    requestAnimationFrame(frame);
   }
   addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !external) openPause(); });
   resize();
   bag = starterBag();
-  renderShooters(); renderSaveRow(); renderCharms(); renderQueue(); renderPower(); hud(); defaultInfo(); renderSound();
+  renderShooters(); renderSaveRow(); renderCharms(); renderQueue(); hud(); defaultInfo(); renderSound();
   requestAnimationFrame(frame);
   ART.start();
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
-    get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), away, head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, met, beatN, falter: falter(), due: dueNow(), owed: owed.length, eaten: [eatenG.size, ...eatenL], cool, offers, charge, pulse, frenzy, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
+    get s() { return { ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), away, armed, staked, hot: balls.filter(b => hotOf(b) && !b.tempered).length, head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, met, beatN, falter: falter(), due: dueNow(), owed: owed.length, eaten: [eatenG.size, ...eatenL], cool, offers, charge, pulse, frenzy, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; }, snd: SND, art: ART, get vow() { return vowOffer && !vowVoid(vowOffer) ? { id: vowOffer.id, w: vowOffer.w, pay: vowOffer.pay.p, on: !!vowOffer.on } : null; }, takeVow,
     step(dt) { update(dt); },
     pick(id, o) { pickedShooter = id; if (o != null) pickedOrdeal = o; },
     setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => engineTap(),
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
-    setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = Math.atan2(y - CY, x - CX); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
+    setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = aimAt(x, y); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, godsOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     swear, get covOffer() { return covOffer; }, get sworn() { return sworn; }, get taboo() { return taboo; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k),
@@ -7265,7 +7523,7 @@
         holds: [['kind', KINDS], ['charm', CHARMS], ['glyph', GLYPHS]].flatMap(([t, T]) => Object.keys(GOD_OF[t]).filter(x => godsOf(t, x).includes(k)).map(x => typeof T[x].name === 'function' ? T[x].name(0).replace(COLORS[0].name + ' ', '') : T[x].name))
           })),
       god: (t, k) => godsOf(t, k).map(g => GODS[g].name).join(', '),
-      engines: SHOOTERS.map(s => ({ key: s.id, name: s.name, family: s.family, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
+      engines: SHOOTERS.map(s => ({ key: s.id, name: s.name, family: s.family, lock: s.lock, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
       stones: Object.entries(KINDS).map(([k, v]) => ({ key: k, god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
       instruments: Object.keys(CHARMS).map(k => ({ key: k, god: godsOf('charm', k).map(g => GODS[g].name).join(', '), rarity: RARITY[rarOf('charm', k)], name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost, leg: !!CHARMS[k].leg,
         desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
