@@ -75,10 +75,11 @@
   .pausebtn[hidden] { display: flex !important; visibility: hidden; }
   .pausebtn span { width: 10px; height: 12px; border-left: 3px solid var(--dim); border-right: 3px solid var(--dim); box-sizing: border-box; }
   .sndbtn { width: 44px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  body:not(.drawn) :is(.markbtn, .mk) { display: none; } .markbtn { opacity: .75; } .markbtn[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 2px var(--accent-hi); }
   .sndbtn svg { width: 22px; height: 22px; } .sndbtn .body { fill: var(--ink); } .sndbtn .on, .sndbtn .off { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
   .sndbtn .off, .sndbtn.mute .on { display: none; } .sndbtn.mute .off { display: inline; stroke: var(--dim); } .sndbtn.mute .body { fill: var(--dim); }
   .soundrow { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; font-size: 13px; color: var(--dim); }
-  .soundrow label { display: flex; align-items: center; gap: 8px; min-height: 40px; } .soundrow input { width: clamp(90px, 16vw, 150px); accent-color: var(--accent); }
+  .soundrow label { display: flex; align-items: center; gap: 8px; min-height: 40px; } .soundrow input { width: clamp(84px, 12.5vw, 150px); accent-color: var(--accent); }
   /* Tap-to-read text over the board, for screens too short to show the info line. It never blocks aiming. */
   .toast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; z-index: 4;
     background: rgba(12, 9, 11, .93); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-sizing: border-box;
@@ -408,6 +409,7 @@
   body.drawn::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(9, 6, 7, .78), rgba(9, 6, 7, .82)), var(--wall) center / cover; }
   body.drawn:has(.app.shopping)::before { background: linear-gradient(rgba(9, 6, 7, .36), rgba(9, 6, 7, .5)), var(--wall) center / cover; }
   .drawn .app.shopping .stage canvas { visibility: hidden; }
+  .drawn .title-ov .intro h1 { width: 100%; max-width: 640px; aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; margin: 0; flex: none; } /* the name, cut through a lintel; the words are still there to be read aloud */
   .drawn #ov-shop { background: none; } .drawn .title-ov .start-row { background: linear-gradient(rgba(14, 10, 10, 0), rgba(14, 10, 10, .8) 25%); }
   .drawn .ov p, .drawn .rules, .drawn .sdetail, .drawn .pause-list, .drawn .hud, .drawn .info { text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .7); }
   .drawn button:not(.q, .sock, .ware, .next, .covtag, .primary, .linkbtn), .drawn .lastcast { background: var(--stone); border-color: transparent; border-radius: 0; border-image: var(--block); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
@@ -436,7 +438,7 @@
   .drawn .shelf:not(.two) .wn { flex: none; max-width: 100%; display: block; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(10.5px, 3cqmin, 15px); line-height: 1.15; }
   .drawn .ico { width: clamp(38px, 13.4cqmin, 86px); height: clamp(38px, 13.4cqmin, 86px); }
   .drawn .ico.pic img { filter: drop-shadow(0 0 6px rgba(255, 170, 90, .16)); }
-  .drawn .ico .gm { left: 0; top: 0; width: 30%; height: 30%; }
+  .drawn .ico .gm { left: -2px; top: -2px; width: 34%; height: 34%; min-width: 17px; min-height: 17px; box-shadow: 0 0 0 1px #6b5a48, 0 1px 3px #000; background: #120d0d; }
   .drawn .charm { box-sizing: border-box; background: var(--pit); border-color: transparent; border-radius: 0; border-image: var(--bare); text-shadow: 0 1px 2px #000; }
   .drawn .charm.empty { border-style: solid; border-color: transparent; opacity: .55; }
   .drawn .cpic { width: 30px; height: 30px; flex: none; margin: -2px 0; }
@@ -449,8 +451,9 @@
   .bt { min-width: 0; display: flex; flex-direction: column; gap: 3px; font-weight: 400; color: #cdbfa9; } .bt > b { color: var(--ink); }
   .turn { display: flex; flex-direction: column; align-items: center; } .drawn .baggrid.rites .turn img { width: 44px; height: 44px; } .drawn .baggrid.rites .turn img:first-child { width: 30px; height: 30px; }
   .turn i { width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid #c9a24a; border-bottom: 0; margin: 1px 0 2px; }
-  .drawn .baggrid:not(.rites) { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .drawn .baggrid:not(.rites) img { width: 34px; height: 34px; margin: -3px 0; }
+  .drawn .baggrid:not(.rites) { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); } .drawn .baggrid:not(.rites) img { width: 34px; height: 34px; margin: -3px 0; }
   .drawn .teach { background: var(--stone); border: 0; border-radius: 0; border-image: var(--slab); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); padding: 9px 16px 12px; }
+  .drawn button.markbtn[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; }
   .drawn .baggrid button.chosen, .drawn .shooter[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; filter: brightness(1.25); }
   .dpic { display: none; } @container (min-height: 520px) { .drawn .dpic { display: block; float: left; width: clamp(96px, 22cqmin, 170px); margin: -2px 14px 4px -4px; } }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
@@ -518,6 +521,7 @@
           <button class="primary" id="btn-start">Begin the rite</button>
           <button id="btn-full" hidden>Play full screen</button>
           <button id="btn-sound" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
+          <button id="btn-marks" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
         </div>
         <p class="savedesc" id="save-desc" hidden></p>
         <details class="seedbox" id="seedbox">
@@ -575,13 +579,14 @@
         </div>
         <div class="soundrow">
           <button id="btn-mute" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
+          <button id="btn-marks2" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
           <label>Sounds <input type="range" id="vol-s" min="0" max="100" step="5"></label>
           <label>Ambience <input type="range" id="vol-a" min="0" max="100" step="5"></label>
         </div>
         <div id="pause-rules" hidden>
         <ol class="rules full">
           <li><b>Casting.</b> <span class="t-only">Drag anywhere on the board to aim and lift to cast; the scrying glass in a corner shows where it will land. Lift over the engine to cancel.</span><span class="m-only">Point to aim and click to cast.</span> The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
-          <li><b>Breaks.</b> Three or more touching stones of one mineral break. The stones ahead of the gap halt until the rest catch up; if the gap closes on matching minerals they may break again, as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng.</li>
+          <li><b>Breaks.</b> Three or more touching stones of one mineral break. The stones ahead of the gap halt until the rest catch up; if the gap closes on matching minerals they may break again, as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng.<span class="mk"> If the colors are hard to tell apart, the button with four shapes, beside the one for sound, marks each mineral with a sign.</span></li>
           <li><b>Scoring.</b> A break yields <b>Shards × Favor</b>. More stones give more of both, and each step of a combo adds Favor. Meet the quota before raw tribute reaches the altar and before your stones run out.</li>
           <li><b>The gods' Gaze</b>, the teal light, falls on the inner conduit: the nearer the altar a break, the more Favor, up to <span id="gaze-top">×2</span> at the altar itself.</li>
           <li><b>Your stones.</b> Each can be cast once a rite; all of them come back for the next. Copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5). <span class="t-only">Tap a stone under “Ahead” to load it.</span><span class="m-only">Space or a right-click swaps to the next one.</span> Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
@@ -821,14 +826,17 @@
     cool:   { name: 'Cooling',     fam: 'machine', s: 1, d: 'M8 1v14M2 4.5l12 7M2 11.5l12-7' },
     acid:   { name: 'Corrosion',   fam: 'machine', d: 'M6 1h4v4l4 8a1.5 1.5 0 0 1-1.3 2H3.3A1.5 1.5 0 0 1 2 13l4-8z' },
     metal:  { name: 'Metal',       fam: 'machine', d: 'M8 1l6 3.5v7L8 15l-6-3.5v-7zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5z' },
-    hunger: { name: 'Hunger',      fam: 'flesh',   d: 'M1 3h14l-3 8-2-5-2 6-2-6-2 5z' },
+    hunger: { name: 'Hunger',      fam: 'flesh',   d: 'M.6 1.8h14.8l-.5 2.2-1.9 4-1.6-3.6-1.7 4.2L8 4.2 6.3 8.6 4.6 4.4 3 8 1.1 4zM.6 14.2h14.8l-.6-2-1.5-3-1.7 3-1.9-3.5L8 12 6.3 8.7 4.4 12.2l-1.7-3-1.5 3z' },
     growth: { name: 'Growth',      fam: 'flesh',   d: 'M2 9.5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0zm2.6 1a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0zM9.7 5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0zm1.6 7a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM1.7 3a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0z' },
     ichor:  { name: 'Ichor',       fam: 'flesh',   d: 'M8 1S3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 1 8 1z' },
-    change: { name: 'Change',      fam: 'flesh',   s: 1, d: 'M8 8a1 1 0 0 1 2 0 2 2 0 0 1-4 0 3 3 0 0 1 6 0 4 4 0 0 1-8 0 5 5 0 0 1 10 0' },
-    heart:  { name: 'Heart',       fam: 'flesh',   s: 1, d: 'M1 9h3l1.5-4 2.5 8 2.5-10 2 6h2.5' },
+    change: { name: 'Change',      fam: 'flesh',   s: 1, d: 'M8.4 8.2a1.7 1.7 0 0 1-3.3-.2 3.3 3.3 0 0 1 6.6 0 5 5 0 0 1-10 0 6.4 6.4 0 0 1 9-5.9' },
+    heart:  { name: 'Heart',       fam: 'flesh',   d: 'M4.3 1h2v2.6c.5-.2.9-.3 1.3-.3V.6h2v2.5c.3-1 1.1-1.6 2.8-1.6v1.9c-.8 0-1.2.3-1.3.9 1.7.5 2.8 1.9 2.8 3.9 0 3.2-2.6 6.2-6.3 7.6C4.4 14 2.1 11.4 2.1 8.3c0-1.9.8-3.3 2.2-4zM8.9 5.6 8 9l2.6 2.3L9.8 8.6z' },
     sinew:  { name: 'Sinew',       fam: 'flesh',   s: 1, d: 'M1 5c3 0 4 6 7 6s4-6 7-6M1 11c3 0 4-6 7-6s4 6 7 6' },
   };
   const GOD_HUE = { machine: '#c9d2dc', flesh: '#e7a9a0' };
+  // with the art, the marks are worked: metal or flesh with the light from above (the strokes need sizes of the page, since a level line has no height of its own)
+  const GOD_LIT = { machine: ['#f4f7fa', '#c3ccd6', '#76828f'], flesh: ['#ffd9cf', '#e29a8e', '#a2483f'] };
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.keys(GOD_LIT).map(f => `<linearGradient id="gm-${f}" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="9" y2="16">${GOD_LIT[f].map((c, i) => `<stop offset="${i / 2}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</svg>`);
   const GOD_OF = {
     kind: { shock: 'elec', bomb: 'blast', frost: 'cool', rewind: 'cool', glass: 'acid', steel: 'metal', anchor: 'metal', lance: 'metal',
             seed: 'growth', twin: 'growth', boomerang: 'growth', painter: 'ichor', prism: 'change', chameleon: 'change', mirror: 'change', hollow: 'change', ghost: 'change',
@@ -848,7 +856,7 @@
   // a god's mark, as an inline SVG in its family's hue
   const godMark = (g, cls = 'gm') => {
     const G = GODS[g]; if (!G) return '';
-    const c = GOD_HUE[G.fam];
+    const c = ART.on ? `url(#gm-${G.fam})` : GOD_HUE[G.fam];
     return `<i class="${cls}" title="${G.name}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${G.d}" fill-rule="evenodd" ${G.s ? `fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"` : `fill="${c}"`}/></svg></i>`;
   };
   // The Antechamber's bundles (14.12.2026, 141226-04; Alex: stones in a stone bundle, and glyph, instrument and
@@ -1575,6 +1583,19 @@
     }
     return urlCache.get(k);
   };
+  // Mineral marks (23.12.2026): a shape on every stone for eyes that tell the minerals' colors apart badly: to red-green color-blind eyes cinnabar and
+  // jade are nearly one on most special stones (tools/art/cvd.py). Off unless asked for (title screen or pause menu); kept on the device. The simple
+  // drawings without art carry their own shapes always.
+  const MARK_KEY = 'obsidian-rite-marks'; let marksOn = (() => { try { return store && store.getItem(MARK_KEY) === '1'; } catch (e) { return false; } })();
+  const mineralMark = (g, x, y, r, c) => {
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = 'rgba(10,7,8,.86)'; g.fill();
+    const k = r * .62; g.beginPath();
+    if (c === 0) { g.arc(x, y, k * .8, 0, TAU); g.lineWidth = r * .32; g.strokeStyle = '#f8efda'; g.stroke(); return; }
+    if (c === 1) { g.moveTo(x, y - k * 1.15); g.lineTo(x + k * .85, y); g.lineTo(x, y + k * 1.15); g.lineTo(x - k * .85, y); }
+    else if (c === 2) { g.moveTo(x, y - k * 1.02); g.lineTo(x + k * 1.05, y + k * .78); g.lineTo(x - k * 1.05, y + k * .78); }
+    else g.rect(x - k * .8, y - k * .8, k * 1.6, k * 1.6);
+    g.closePath(); g.fillStyle = '#f8efda'; g.fill();
+  };
   const drawMarble = (x, y, color, kind, scale = 1, alpha = 1, rot = 0, of = null) => {
     if (alpha !== 1) ctx.globalAlpha = alpha;
     if (!ART.stone(x, y, color, kind, scale, ART.look(of))) { // (a drawn stone does not turn: its light stays where it is, and the belt carries it)
@@ -1591,7 +1612,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '790fa90861'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'b7f1514bbd'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -1622,7 +1643,7 @@
           try { belt = window.makeBelt(under, ...await Promise.all([own('board'), own('bed')])); } catch (e) { belt = null; }
           if (!belt) await get('board');
         };
-        const frames = [...Object.keys(D.room.skins).map(k => 'sk-' + k), 'sk-strip', 'sk-mount', 'sk-stone', 'sk-pit', 'wall'];
+        const frames = [...Object.keys(D.room.skins).map(k => 'sk-' + k), 'sk-strip', 'sk-mount', 'sk-stone', 'sk-pit', 'sk-title', 'wall'];
         get('inst').then(() => { if (A.on) { renderCharms(); if (state === 'shop') renderShop(); } }).catch(() => {}); // the instruments may come a moment later
         await Promise.all([ground(), get('eng-' + pickedShooter).catch(() => {}), ...['altar', 'stones', 'minions', 'glyphs', 'rigs', ...frames].map(get)]);
         A.on = true; for (const n of frames) document.body.style.setProperty('--' + n, `url("${new URL(url(n), document.baseURI).href}")`); document.body.classList.add('drawn'); // see Drawn rooms in the style sheet
@@ -1737,6 +1758,7 @@
       if (scale < .7) ctx.imageSmoothingQuality = 'high';
       stone(ctx, c, x, y, 20 * scale);
       if (scale < .7) ctx.imageSmoothingQuality = 'low';
+      if (marksOn && color != null && kind !== 'frozen' && kind !== 'etched') { if (scale < .7) mineralMark(ctx, x, y, 11 * scale, color); else mineralMark(ctx, x + 9 * scale, y + 9 * scale, 7.4 * scale, color); }
       return true;
     };
     // a stone's picture for the menus, or null where the old one is to be used (a page opened from a file may not read its own pictures)
@@ -1744,6 +1766,7 @@
       const c = A.on && cell(color, kind, look); if (!c) return null;
       const o = document.createElement('canvas'), w = D.stones.cell, e = 4; o.width = o.height = w - 2 * e;
       o.getContext('2d').drawImage(I.stones, c[0] * w + e, c[1] * w + e, w - 2 * e, w - 2 * e, 0, 0, w - 2 * e, w - 2 * e);
+      if (marksOn && color != null) mineralMark(o.getContext('2d'), o.width * .77, o.width * .77, o.width * .2, color);
       try { return o.toDataURL(); } catch (e) { return null; }
     };
 
@@ -6184,6 +6207,9 @@
   $('btn-abandon').addEventListener('click', abandonRun);
   // sound: the mute buttons (title and pause), the two volumes, and a tap under everything that can be pressed
   for (const id of ['btn-mute', 'btn-sound']) $(id).addEventListener('click', toggleSound);
+  const showMarks = () => { for (const id of ['btn-marks', 'btn-marks2']) $(id).setAttribute('aria-pressed', marksOn); };
+  for (const id of ['btn-marks', 'btn-marks2']) $(id).addEventListener('click', () => { marksOn = !marksOn; try { if (store) store.setItem(MARK_KEY, marksOn ? '1' : '0'); } catch (e) {} showMarks(); ART.changed(); });
+  showMarks();
   for (const [id, k] of [['vol-s', 's'], ['vol-a', 'a']]) $(id).addEventListener('input', () => { SND.set[k] = $(id).value / 100; if (SND.set.off) SND.set.off = false; SND.save(); renderSound(); if (k === 's') sfx('crush'); });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button:not(.sndbtn), summary, .ware, .sock, .charm, [data-k]')) sfx('tap'); }, true);
   $('btn-bag').addEventListener('click', () => { if (state === 'play' || state === 'shop') openBag('view'); });
