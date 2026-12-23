@@ -1511,9 +1511,9 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = 'af8dd37813'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '0e2ef6e9b5'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
-    const A = { on: false, waiting: location.hash !== '#plain', miss: 0 }, I = {}, asked = {}, under = document.getElementById('under');
+    const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
     const url = n => `art/${n}.webp${ART_V && '?v=' + ART_V}`, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
     const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -1556,7 +1556,7 @@
     // The installed app fetches the rest of the set while nothing else is loading, so that it is there offline (web/sw.js keeps it).
     A.keep = async () => {
       if (!(navigator.serviceWorker && navigator.serviceWorker.controller) || (navigator.connection && navigator.connection.saveData)) return;
-      for (const n of [...Object.keys(D.overseers).map(k => 'ov-' + k), ...Object.keys(D.engines).map(k => 'eng-' + k), 'board'])
+      for (const n of [...Object.keys(D.overseers).map(k => 'ov-' + k), 'behind', ...Object.keys(D.engines).map(k => 'eng-' + k), 'board'])
         if (!asked[n]) { await new Promise(r => setTimeout(r, 400)); try { await fetch(url(n), { priority: 'low' }); } catch (e) { return; } }
     };
 
@@ -1615,7 +1615,7 @@
       if (!A.on) return;
       pace(now, gap);
       if (state === 'paused') return;
-      T += dt; A.miss = Math.max(0, A.miss - dt / 1.7);
+      T += dt; A.miss = Math.max(0, A.miss - dt / 1.7); A.seen = Math.max(0, A.seen - dt / 3.2);
       if (!reduceMotion) {
         const go = state !== 'play' ? .5 : rewindT > 0 ? -1.6 : freezeT > 0 ? 0 : rushDone ? beatFactor() : 1.6;
         front += THROW * go * dt * (hitStop > 0 ? .15 : 1) * bpm() / 60;
@@ -1678,20 +1678,44 @@
       }
     };
     const corona = (x, y, r, R, rgb, a) => { const q = ctx.createRadialGradient(x, y, r * .9, x, y, R); q.addColorStop(0, `rgba(${rgb},0)`); q.addColorStop(.12, `rgba(${rgb},${Math.min(1, a)})`); q.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = q; ctx.fillRect(x - R, y - R, R * 2, R * 2); };
+    // ---- noticed (23.12.2026). For a cast far beyond what the rite asked (see `notice` in the rules), the overseer gives you its attention for some three
+    // seconds: the floor goes dark, the stone goes thin, and what was behind it shows. The sun was how it looks at you. Drawn once on a canvas of its
+    // own, cut to the carving's outline, then laid over the carving.
+    A.notice = () => { if (A.on && curOverseer) A.seen = 1; };
+    const BK = 2.25; let film = null, cut = null;
+    const shown = () => { const p = 1 - A.seen; return A.seen ? smooth(.06, .2, p) * (1 - smooth(.74, 1, p)) : 0; };
+    const behind = (O, im, rgb, at) => {
+      const B = want('behind'), o = shown(); if (!B || !o) return;
+      const p = 1 - A.seen, turn = reduceMotion ? 0 : p, S = O.eyes.map((e, i) => [e, at[i]]).filter(([e]) => e.sun), x = S.reduce((a, [, q]) => a + q[0], 0) / S.length, y = S.reduce((a, [, q]) => a + q[1], 0) / S.length;
+      if (!film) { film = document.createElement('canvas'); cut = document.createElement('canvas'); film.width = cut.width = 128 * BK; film.height = cut.height = Math.ceil(150 * BK); }
+      const g = film.getContext('2d'), w = B.height, dot = (c, r, a) => { const q = g.createRadialGradient(x, y, c, x, y, r); a.forEach(([t, v]) => q.addColorStop(t, v)); g.fillStyle = q; g.fillRect(-64, -64, 128, 150); };
+      g.setTransform(BK, 0, 0, BK, 64 * BK, 64 * BK); g.globalCompositeOperation = 'copy'; g.fillStyle = '#040305'; g.fillRect(-64, -64, 128, 150); g.globalCompositeOperation = 'source-over';
+      const ring = (sx, r, a, z) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); g.drawImage(B, sx, 0, r * w / 64, r * w / 64, -r, -r, r * 2, r * 2); g.restore(); };
+      ring(0, 64, .5 * turn, 1.2); ring(w, 34, -.8 * turn, 1.02 + .1 * smooth(.1, .4, p));
+      dot(14, 78, [[0, 'rgba(4,3,5,.1)'], [.45, 'rgba(4,3,5,.42)'], [1, 'rgba(4,3,5,.9)']]);
+      g.globalCompositeOperation = 'lighter'; dot(9, 58, [[0, `rgba(${rgb},.95)`], [.16, `rgba(${rgb},.5)`], [1, `rgba(${rgb},0)`]]); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, 12.5 - 2.5 * smooth(.16, .4, p), 0, TAU); g.fill();
+      const k = cut.getContext('2d'); k.setTransform(BK, 0, 0, BK, 64 * BK, 64 * BK); k.clearRect(-64, -64, 128, 150); // the stone and its gaps
+      k.drawImage(im, ...O.at.body, -64, -64, 128, 150); O.eyes.forEach((e, i) => k.drawImage(im, ...(O.at['e' + i] || O.at.t0), at[i][0] - e.R, at[i][1] - e.R, e.R * 2, e.R * 2));
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(cut, -64, -64, 128, 150); g.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.globalAlpha = .84 * o; ctx.drawImage(film, -64, -64, 128, 150); ctx.restore();
+    };
     A.overseer = look => {
       const id = curOverseer.id, O = D.overseers[id], im = want('ov-' + id); if (!im) return true; // (it arrives in a moment)
       const t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, id === 'averted' ? 0 : A.miss), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
       // a miss: it looks at you
-      const tx = A.miss > .25 ? 0 : (look[0] - OX) / OZ, ty = A.miss > .25 ? 0 : (look[1] - OY) / OZ; gazeX += (tx - gazeX) * .16; gazeY += (ty - gazeY) * .16;
+      const you = A.miss > .25 || A.seen > 0, tx = you ? 0 : (look[0] - OX) / OZ, ty = you ? 0 : (look[1] - OY) / OZ; gazeX += (tx - gazeX) * .16; gazeY += (ty - gazeY) * .16;
+      const seen = shown(); want('behind');
+      if (seen) { ctx.fillStyle = `rgba(3,2,4,${.5 * seen})`; ctx.fillRect(-20, -20, W + 40, H + 40); lit(() => { glow(OX, OY, 560, rgb, .2 * seen); glow(OX, OY, 170, rgb, .16 * seen); }); }
       lit(() => glow(OX, OY, 120, rgb, .06 + .22 * mad));
       const beat = O.beat && !reduceMotion ? t * .9 % 1 : 1; // the Averted is a heart, and it beats
       put(OX, OY, OZ * (1 + .022 * (Math.exp(-(((beat - .1) / .05) ** 2)) + .6 * Math.exp(-(((beat - .34) / .06) ** 2)))), 0, () => {
         const at = O.eyes.map(e => { const dx = gazeX - e.x, dy = gazeY - e.y, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 40); return [e.x + dx / d * m * Math.max(1.2, e.rx * .42), e.y + dy / d * m * Math.max(.8, e.ry * .34)]; });
         O.eyes.forEach((e, i) => part(im, O.at.t0 ? O.at['t' + curOverseer.color] : O.at['e' + i], at[i][0] - e.R, at[i][1] - e.R, e.R * 2, e.R * 2)); // the Abstainer's has one for each mineral
-        lit(() => O.eyes.forEach((e, i) => { if (e.sun) corona(...at[i], e.sun, e.R, rgb, (O.at.t0 ? .62 : .2) + .07 * Math.sin(t * .9) + .8 * mad); }));
-        part(im, O.at.body, -64, -64, 128, 150);
-        if (O.at.shut && (t * (.17 + .07 * h) + h * 5) % 1 > .972 && mad < .2 && !reduceMotion) part(im, O.at.shut, ...O.shut);
-        else lit(() => { for (const e of O.eyes) if (!e.sun) glow(e.x, e.y, Math.max(6, Math.min(15, e.rx * 1.5)), rgb, .3 + .08 * Math.sin(t * 1.7 + e.x) + .5 * mad); });
+        lit(() => O.eyes.forEach((e, i) => { if (e.sun) corona(...at[i], e.sun, e.R, rgb, ((O.at.t0 ? .62 : .2) + .07 * Math.sin(t * .9) + .8 * mad) * (1 - .8 * seen)); }));
+        part(im, O.at.body, -64, -64, 128, 150); behind(O, im, rgb, at);
+        if (O.at.shut && (t * (.17 + .07 * h) + h * 5) % 1 > .972 && mad < .2 && !seen && !reduceMotion) part(im, O.at.shut, ...O.shut);
+        else lit(() => { for (const e of O.eyes) if (!e.sun) glow(e.x, e.y, Math.max(6, Math.min(15, e.rx * 1.5)), rgb, (.3 + .08 * Math.sin(t * 1.7 + e.x) + .5 * mad) * (1 - seen)); });
         lit(() => {
           if (O.flames) { const q = castN % 4; O.flames.forEach(([x, y, r], i) => flame(x, y, r, t, i < q ? 1 : i === 3 ? (q === 3 ? .8 : .1) : .22)); } // one more alight for each cast; at three the censer waits for the fourth
           if (O.spark) { // the Sapper's fuse
@@ -1723,6 +1747,7 @@
       if (away) turn(m, m.x < 300 ? -1.2 : 1.2, 1.6);
       else if (mad) { if (!m.mad && A.miss < .97 - .08 * m.wit) { m.mad = true; m.to = null; turn(m, 0, .2); } }
       else if (m.mad) { if (T > (m.free ||= T + .3 + 1.6 * m.lag)) { m.mad = false; m.free = 0; m.busy = T + .5; } }
+      else if (A.seen) { if (A.seen < .96 - .08 * m.wit) turn(m, facing(m, OX), .4); m.busy = T + .5 + m.lag; m.see = null; } // when the overseer looks, they look at it
       else if (T > (m.busy || 0) && T > (m.t0 || 0) + (m.dur || 0) + 3) {
         if (m.see && T > m.see.at) { if (T < m.see.at + 1) turn(m, facing(m, m.see.x)); m.busy = T + 2.4; m.see = null; }
         else if (!m.see) turn(m, facing(m, at[headFrac() > .82 ? 'front' : m.mindful || 'front']()));
@@ -1988,6 +2013,16 @@
     if (t === 'e') return id === 'pit' ? 'Flare' : shooter.name;
     return '';
   }
+  // Noticed (23.12.2026, Alex: a glimpse of what is behind the carving "on very high combos/score, i.e. you got attention", sparse and a
+  // sort of reward): once a rite at most, a cast worth far more than its share, or a combo of 5, makes the overseer look back. It
+  // pays nothing. The share of the quota asked falls from 1.5 in cycle 1 to a half, as quotas climb: a flat bar was met in half the
+  // first cycles and hardly ever after. The bots (70 runs) meet it about once a run, in 13 to 25% of each cycle's Overseen rites.
+  const NOTICE_COMBO = 5, noticeAt = () => target * Math.max(.5, 1.5 / Math.sqrt(cycleOf(round)));
+  let noticed = false, noticeT = 0;
+  function notice() {
+    if (noticeT > 0) noticeT = .7; // it waits until the cast is over
+    else if (curOverseer && !noticed && (castSum.gain >= noticeAt() || cascade >= NOTICE_COMBO)) { noticed = true; noticeT = .7; stats.noticed = (stats.noticed || 0) + 1; }
+  }
   function castBreak(lg, { gain, shards, mult, n }) {
     if (castFresh || !castSum) { castSum = { gain: 0, breaks: 0, n: 0, best: -1 }; castFresh = false; }
     const c = castSum; c.gain += gain; c.breaks++; c.n += n;
@@ -1999,7 +2034,7 @@
       for (const k in lg.x) add(k, Math.abs(1 - 1 / lg.x[k]), `×${r1(lg.x[k])}`, 'x');
       Object.assign(c, { best: gain, shards, mult, why: [...why.values()].sort((a, b) => b[0] - a[0]).slice(0, 4).map(w => w[1]) });
     }
-    renderCast();
+    renderCast(); notice();
   }
   function renderCast() {
     const el = $('lastcast'), c = castSum;
@@ -3484,7 +3519,7 @@
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = 0; rewindT = 0; roundT = 0; rushDone = false; cascade = 0; chainN = 0; drawCount = 0; cool = 0;
     flareT = 0; buds = 0; budN = 0; wasReady = false; wheelT = 0; fed = 0; fedF = 0; writs = 0; toll = 0; tollShow = 0; tollT = 9; eatenR = 0; fires = []; lastCol = null;
-    wastes = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar'; castN = 0; beatN = 0; wells = []; pulse = 0; frenzy = 0; beatBroke = false; idleBeats = 0; steps = 0; stepBonus = 0;
+    wastes = 0; noticed = false; noticeT = ART.seen = 0; beatPh = 0; beatFx = 0; emptyT = 0; loseWhy = 'altar'; castN = 0; beatN = 0; wells = []; pulse = 0; frenzy = 0; beatBroke = false; idleBeats = 0; steps = 0; stepBonus = 0;
     chainColors = [0, 1, 2, 3];
     if (has('kaleido')) {
       const counts = [0, 0, 0, 0];
@@ -3579,7 +3614,7 @@
     $('over-build').innerHTML = list('Engine', [esc(shooter.name)]) + list('Covenant', sworn ? [esc(GODS[sworn].name)] : [])
       + list('Instruments', charms.map(c => godMark(godOf('charm', c.key), 'gmi') + esc(charmName(c)))) + list('Glyphs', glyphs.map(g => godMark(godOf('glyph', g.key), 'gmi') + esc(GLYPHS[g.key].name)))
       + list('Leaned on most', top.length ? [top.map(([n, v]) => `<b>${esc(n)}</b> ${Math.round(v / all * 100)}%`).join(', ') + ' <span class="dimn">(of your score; the shares overlap)</span>'] : [])
-      + list('Records', [`biggest break ${stats.biggest.toLocaleString()}`, `longest combo ×${stats.bestCombo}`, ...(stats.bestToll ? [`${stats.bestToll} destroyed by one cast`] : [])]);
+      + list('Records', [`biggest break ${stats.biggest.toLocaleString()}`, `longest combo ×${stats.bestCombo}`, ...(stats.bestToll ? [`${stats.bestToll} destroyed by one cast`] : []), ...(stats.noticed ? [`noticed ${stats.noticed === 1 ? 'once' : stats.noticed === 2 ? 'twice' : stats.noticed + ' times'}`] : [])]);
   }
   // the end of a harvest names its seed, to play again or share (211226-03)
   const seedNote = () => ` Seed ${runSeed} (${shooter.name})${seededRun ? ', seeded' : ''}.`;
@@ -4237,6 +4272,9 @@
       aside:  [1, .3, .3, .1, .05, (c, o, t) => { ring(c, o, t, STONE, 520, .5, 1.2); air(c, o, t + .02, { a: .02, d: .12, g: .3, f: [1200, 400] }); }],
       wheel:  [1, .7, .34, .14, .2, (c, o, t) => { for (let i = 0; i < 7; i++) ring(c, o, t + i * (.05 + i * .005), i % 2 ? BONE : STONE, 640 + i * 22, .4 + i * .04, .7); ring(c, o, t + .47, IRON, 420, .2, .5); }],
       rite:   [1, 2.4, .5, .5, .5, (c, o, t) => horn(c, o, t, [73.4, 110, 146.8], .3, 1.4, .8, 1300)],
+      noticed: [1, 4.4, .8, .7, 2, (c, o, t) => { // a breath drawn in, then something very large, close, and in key
+        air(c, o, t, { a: .5, d: .12, g: 1.1, f: [420, 2600], q: 1.4 }); choir(c, o, t + .1, [146.8, 220], .5, .5, .5);
+        const u = t + .62; skin(c, o, u, 48, .9); ring(c, o, u, BELL, 146.8, .5, 2.6); choir(c, o, u, [73.4, 110, 146.8, 220, 293.7, 349.2], .16, 3, 1.5); horn(c, o, u, [73.4, 110], .12, 2.4, .6, 1300); [587.3, 880, 1174.7].forEach((f, i) => ring(c, o, u + .16 + i * .13, BOWL, f, .2, 1.5)); }],
       seen:   [1, 3.4, .62, .55, .5, (c, o, t) => { horn(c, o, t, [73.4, 77.8, 146.8], .5, 2.1, .95, 1700); ring(c, o, t, BOWL, 110, .3, 2.2); }],
       quota:  [1, 3, .55, .5, .5, (c, o, t) => { ring(c, o, t, BOWL, 146.8, .5, 2); ring(c, o, t + .1, BOWL, 220, .3, 1.7); choir(c, o, t, [146.8, 220, 293.7, 349.2], .35, 1.9, .5); }],
       lose:   [1, 3.4, .72, .45, 1, (c, o, t) => { const w = warm(c, o, 2.6); tone(c, w, t, { a: .1, d: 2.6, g: .6, w: 'sawtooth', f: [98, 73, 31], lp: [700, 420, 90] }); air(c, o, t, { a: .3, d: 2.2, g: .6, type: 'lowpass', f: [240, 700, 120] }); grit(c, o, t + .1, 90, 1.7, 260, 2200, .4); ring(c, o, t + 1.3, BOWL, 65.4, .5, 1.8); }],
@@ -4259,7 +4297,7 @@
     // The mix (22.12.2026; Alex: the special stones' sounds "are either off or muted"). They were quieter than the crush they
     // play in and began at the same instant, so they were masked. These come a moment after it, and the ordinary sounds step
     // back under them (duck), which is how most games keep what matters on top.
-    const STAR = new Set('key ah amen amen2 amen3 gong votive dense brittle bleed omen fortune resound geode arc thunder anoint ballast lance whirl fire burn blast spore bud freeze thaw crack shatter obsidian heart frenzy tendon flux fizz acid stasis ebb devour prism twin shift mirror phase hollow boon arm'.split(' '));
+    const STAR = new Set('key ah amen amen2 amen3 noticed gong votive dense brittle bleed omen fortune resound geode arc thunder anoint ballast lance whirl fire burn blast spore bud freeze thaw crack shatter obsidian heart frenzy tendon flux fizz acid stasis ebb devour prism twin shift mirror phase hollow boon arm'.split(' '));
     const LIGHT = { key: .75, ah: .85, bud: .7, freeze: .8, fizz: .8, crack: .7, burn: .7, boon: .7, arm: .7 }; // how far the rest steps back: to .45, or less far for the small ones
     // a combo climbs a scale: one note for each step, up two octaves
     const COMBO_KEYS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], comboKey = n => 2 ** (COMBO_KEYS[Math.max(0, Math.min(COMBO_KEYS.length - 1, n))] / 12);
@@ -4311,7 +4349,7 @@
       let o = g; if (c.createStereoPanner && x) { o = c.createStereoPanner(); o.pan.value = Math.max(-.7, Math.min(.7, x)); g.connect(o); }
       const star = STAR.has(name); s.connect(g); o.connect(far ? d.aBus : star ? d.sBus : d.under); o.connect(w); w.connect(far ? d.aWet : star ? d.sWet : d.underWet); s.start(when + at, skip); return s;
     }
-    const TUNED = new Set('key ah amen amen2 amen3 gong votive fortune resound geode anoint prism twin shift mirror boon'.split(' ')); // these are in key with the drone, so they never drift
+    const TUNED = new Set('key ah amen amen2 amen3 noticed gong votive fortune resound geode anoint prism twin shift mirror boon'.split(' ')); // these are in key with the drone, so they never drift
     let dk = null, broken = null;
     // sound is an extra: if it fails on some device it goes quiet for good, and never stops the game
     function broke(e) { broken = String(e && e.message || e); try { if (ac) ac.close(); } catch (_) {} ac = dk = null; }
@@ -4435,6 +4473,10 @@
     shake = Math.max(0, shake - dt * 30);
     flash = Math.max(0, flash - dt * 1.4);
     overseerFlare = Math.max(0, overseerFlare - dt * 1.5);
+    if (noticeT > 0 && (noticeT -= dt) <= 0 && (state === 'play' || state === 'clear')) {
+      ART.notice(); sfx('noticed'); if (!ART.on) overseerFlare = 1;
+      if (!tipSeen('noticed')) { seeTip('noticed'); banners.push({ text: 'NOTICED', sub: 'A cast this great makes the overseer look back', color: OVERSEERS[curOverseer.id].color, t: 0, life: 2.6 }); }
+    }
     for (const g of glyphs) if (g.flare) g.flare = Math.max(0, g.flare - dt * 1.6);
 
     if (state === 'play') updatePlay(dt);
@@ -4445,7 +4487,7 @@
         if (b.pos >= 0) { burst(b.x, b.y, b.color != null ? COLORS[b.color].fill : '#6b6080', 5, true); popFx.push({ x: b.x, y: b.y, color: b.color, kind: b.kind, t: 0, life: .15, of: b }); sfx('tick', { x: b.x, v: .7, r: .75 + .5 * Math.min(1, balls.length / 40) }); }
         popTimer += .028;
       }
-      if (!balls.length && phaseT > 1 && !tallies.length) endRound();
+      if (!balls.length && phaseT > 1 && !tallies.length && noticeT <= 0 && !ART.seen) endRound(); // (a look back is not cut short)
     } else if (state === 'lose') {
       phaseT += dt;
       for (const b of balls) { b.pos += 520 * dt; }
