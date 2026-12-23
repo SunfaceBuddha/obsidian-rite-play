@@ -32,5 +32,20 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "shot.jpg",
+      "sizes": "1280x591",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "A rite under the Kindler's eye"
+    },
+    {
+      "src": "shot.jpg",
+      "sizes": "1280x591",
+      "type": "image/jpeg",
+      "label": "A rite under the Kindler's eye"
+    }
   ]
 }

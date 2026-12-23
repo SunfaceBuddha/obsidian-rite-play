@@ -5,6 +5,11 @@
 <meta name="theme-color" content="#0c0a0b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Obsidian Rite">
+<meta property="og:description" content="A tribute-chain roguelike: break the tribute, appease the overseers, or be offered in its place.">
+<meta property="og:image" content="https://sunfacebuddha.github.io/obsidian-rite-play/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -406,6 +411,9 @@
   body.drawn { --slab: var(--sk-slab) 66 / 15px round; --block: var(--sk-block) 42 / 9px round; --hot: var(--sk-hot) 42 fill / 9px; --niche: var(--sk-niche) 60 / 15px round; --nicheg: var(--sk-nicheg) 60 / 15px round; --bare: var(--sk-bare) 60 / 12px round;
     --stone: var(--sk-stone) 0 0 / 200px; --pit: var(--sk-pit) 0 0 / 200px; --room: linear-gradient(rgba(9, 6, 7, .68), rgba(9, 6, 7, .8)), var(--wall) center / cover fixed; --line: #4a4039; --dim: #b8ab96; }
   .drawn #ov-title, .drawn #ov-pause, .drawn #ov-bag, .drawn #ov-over { background: var(--room); }
+  .drawn #ov-over { background: var(--end, var(--room)); position: fixed; inset: 0; z-index: 40; border-radius: 0; } /* the disc on the wall stands open, and the words lie in the black behind it (ART.end) */
+  .drawn #ov-over .ov { max-width: 700px; } .drawn .held { gap: 6px; } .drawn .held span { flex: 1 1 52px; max-width: 68px; }
+  @media (max-height: 380px) { .drawn #ov-over .ov { max-width: 600px; gap: 5px; } .drawn #ov-over .ov p { font-size: 12.5px; line-height: 1.3; } .drawn #ov-over .held img { height: 44px; } .drawn #ov-over h1 { font-size: 22px; } }
   body.drawn::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(9, 6, 7, .78), rgba(9, 6, 7, .82)), var(--wall) center / cover; }
   body.drawn:has(.app.shopping)::before { background: linear-gradient(rgba(9, 6, 7, .36), rgba(9, 6, 7, .5)), var(--wall) center / cover; }
   .drawn .app.shopping .stage canvas { visibility: hidden; }
@@ -471,6 +479,11 @@
   #rotate small { color: var(--dim); font-size: 13px; }
   @keyframes tilt { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+  #rotate b { font: 400 34px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-hi); }
+  /* drawn: the temple's wall, the name over it, and the phone turning in the middle of its disc */
+  .drawn #rotate { background: linear-gradient(rgba(9, 6, 7, .25), rgba(9, 6, 7, .1) 45%, rgba(9, 6, 7, .72)), var(--wall) center / cover; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+  .drawn #rotate svg { position: absolute; left: calc(50% - 42px); top: calc(50% - 42px); } .drawn #rotate p { margin-top: calc(50vh + 90px); }
+  .drawn #rotate b { position: absolute; top: 13%; width: min(88%, 460px); aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; }
   @media (prefers-reduced-motion: reduce) {
     #rotate svg { animation: none; transform: rotate(-90deg); }
     .bump, .ware.justbought { animation: none; }
@@ -478,6 +491,7 @@
 </style>
 
 <div id="rotate" role="alert">
+  <b>Obsidian Rite</b>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#3cc9b5" stroke-width="3"/><circle cx="32" cy="50" r="2.5" fill="#3cc9b5"/></svg>
   <p>Turn your device sideways</p>
   <small>The rite is performed in landscape.</small>
@@ -1612,7 +1626,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = 'b7f1514bbd'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '4bde70434e'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -1630,6 +1644,7 @@
     });
     const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
     A.want = n => { if (D) want(n); };
+    A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
     A.start = async () => {
       if (!A.waiting) return;
@@ -1659,7 +1674,7 @@
     // The installed app fetches the rest of the set while nothing else is loading, so that it is there offline (web/sw.js keeps it).
     A.keep = async () => {
       if (!(navigator.serviceWorker && navigator.serviceWorker.controller) || (navigator.connection && navigator.connection.saveData)) return;
-      for (const n of [...Object.keys(D.overseers).map(k => 'ov-' + k), 'behind', ...Object.keys(D.engines).map(k => 'eng-' + k), 'board'])
+      for (const n of [...Object.keys(D.overseers).map(k => 'ov-' + k), 'behind', ...Object.keys(D.engines).map(k => 'eng-' + k), 'board', 'end-lose', 'end-win'])
         if (!asked[n]) { await new Promise(r => setTimeout(r, 400)); try { await fetch(url(n), { priority: 'low' }); } catch (e) { return; } }
     };
 
@@ -3796,7 +3811,7 @@
   function endRound() {
     resetLaws(); shownScore = score; hud(); hideToast();
     if (round === FINAL && !endless) {
-      state = 'over'; runWon = true; clearSave(); sfx('win'); $('over-next').hidden = true;
+      state = 'over'; runWon = true; clearSave(); sfx('win'); ART.end('win'); $('over-next').hidden = true;
       $('over-title').textContent = 'The harvest is complete';
       const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
@@ -3838,7 +3853,7 @@
     hud();
   }
   function lose() {
-    state = 'lose'; phaseT = 0; clearSave(); reclaimGlass(); sfx('lose');
+    state = 'lose'; phaseT = 0; clearSave(); reclaimGlass(); sfx('lose'); ART.end('lose');
     for (const s of shots) toDiscard(s.it);
     shots = [];
   }
