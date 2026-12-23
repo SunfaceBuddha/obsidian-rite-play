@@ -84,6 +84,16 @@
     background: rgba(12, 9, 11, .93); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-sizing: border-box;
     font-size: 13px; line-height: 1.4; color: var(--dim); pointer-events: none; text-align: left; }
   .toast b { color: var(--ink); }
+  /* the first hints: the same place, larger, on a slab of stone; what a hint is about glows */
+  .teach { color: var(--ink); font-size: clamp(12.5px, 2.1vh, 17px); line-height: 1.35; text-align: center; text-wrap: balance; padding: 9px 16px 11px; z-index: 3; animation: teachin .35s ease-out; } .toast:not([hidden]) + .teach { display: none; }
+  @keyframes teachin { from { opacity: 0; transform: translate(-50%, 10px); } }
+  .taught { animation: taught .7s ease-in-out infinite alternate; }
+  @keyframes taught { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 7px rgba(127, 245, 228, .95)); } }
+  .t-only, .m-only { display: none; } .coarse .t-only, body:not(.coarse) .m-only { display: inline; }
+  .brief { list-style: none; padding: 0; display: flex; flex-direction: column; gap: clamp(3px, 1.6cqh, 12px); } .rules.brief li + li { margin: 0; } .brief li { min-height: 0; }
+  .brief li:has(> .bpic) { display: grid; grid-template-columns: clamp(38px, 9vh, 58px) 1fr; column-gap: 10px; align-items: center; } .bpic { display: flex; justify-content: center; } .bpic img { max-width: 100%; height: clamp(34px, 8.4vh, 54px); object-fit: contain; }
+  .full { margin: 0 auto 10px; } .full li + li { margin-top: 6px; }
+  .next-time { color: var(--accent-hi) !important; }
   .pause-list { align-self: stretch; text-align: left; font-size: 13px; line-height: 1.45; color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
   .pause-list b { color: var(--ink); }
   .pause-list .lbl { margin-top: 6px; }
@@ -440,6 +450,7 @@
   .turn { display: flex; flex-direction: column; align-items: center; } .drawn .baggrid.rites .turn img { width: 44px; height: 44px; } .drawn .baggrid.rites .turn img:first-child { width: 30px; height: 30px; }
   .turn i { width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid #c9a24a; border-bottom: 0; margin: 1px 0 2px; }
   .drawn .baggrid:not(.rites) { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .drawn .baggrid:not(.rites) img { width: 34px; height: 34px; margin: -3px 0; }
+  .drawn .teach { background: var(--stone); border: 0; border-radius: 0; border-image: var(--slab); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); padding: 9px 16px 12px; }
   .drawn .baggrid button.chosen, .drawn .shooter[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; filter: brightness(1.25); }
   .dpic { display: none; } @container (min-height: 520px) { .drawn .dpic { display: block; float: left; width: clamp(96px, 22cqmin, 170px); margin: -2px 14px 4px -4px; } }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
@@ -481,6 +492,7 @@
 
   <div class="stage">
     <div class="toast" id="toast" role="status" hidden></div>
+    <div class="toast teach" id="teach" role="status" hidden></div>
     <canvas id="under" aria-hidden="true" hidden></canvas>
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
 
@@ -488,15 +500,13 @@
       <div class="ov title-ov">
         <div class="intro">
         <h1>Obsidian Rite</h1>
-        <p>Raw tribute crawls along the conduit toward the altar. Break it with stones cast from your own reliquary and refine the shards for the gods who watch. Your reliquary holds only so many stones for each rite. Let the tribute reach the altar, or run out of stones before the quota is met, and you are offered in its place.</p>
-        <ol class="rules">
-          <li>Aim with the mouse or your finger. Click or release to cast. The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
-          <li>Three or more of a mineral break. When a gap closes on matching minerals, it breaks again as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng; Chants, bought in the Antechamber, level a size up.</li>
-          <li>The gods' Gaze, the teal light, falls on the inner conduit: a break there earns more Favor the nearer the altar it is, up to <span id="gaze-top">×2</span> at the altar itself. Letting the tribute come near pays, if you dare it.</li>
-          <li>Each break yields <b>Shards × Favor</b>. Meet the rite's quota before raw tribute reaches the altar and before your stones run out. Each stone can be cast once a rite; all of them come back for the next, and copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5).</li>
-          <li>You see the next stone too: swap to it with Space, a right-click or a tap. Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
-          <li>Your engine has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. Tap or click the engine to use it.</li>
-          <li>A harvest is 8 cycles of three rites: Lesser, Greater, then an Overseen rite where an overseer imposes its law. Between rites, in the Antechamber, spend Lots on instruments, glyphs and bundles (stones come in Stone bundles). Tap anything there to read it; drag a ware where it goes to buy it.</li>
+        <p>Raw tribute crawls toward the altar. Break it with stones cast from your own reliquary and refine it for the gods who watch. Fail, and you are offered in its place.</p>
+        <ol class="rules brief">
+          <li data-pic="stone"><b>Aim and cast.</b> Three or more touching stones of one mineral break.</li>
+          <li data-pic="altar"><b>Meet the quota</b> before your stones run out or the tribute reaches the altar.</li>
+          <li data-pic="gaze"><b>Dare the Gaze.</b> In the teal light a break pays more, up to double at the altar.</li>
+          <li data-pic="engine"><b>Use your engine.</b> Breaking stones charges its power. When it glows, tap it.</li>
+          <li data-pic="ware"><b>Build.</b> Between rites, spend Lots on instruments, glyphs and bundles.</li>
         </ol>
         </div>
         <div class="pick">
@@ -568,7 +578,19 @@
           <label>Sounds <input type="range" id="vol-s" min="0" max="100" step="5"></label>
           <label>Ambience <input type="range" id="vol-a" min="0" max="100" step="5"></label>
         </div>
-        <ol class="rules" id="pause-rules" hidden></ol>
+        <div id="pause-rules" hidden>
+        <ol class="rules full">
+          <li><b>Casting.</b> <span class="t-only">Drag anywhere on the board to aim and lift to cast; the scrying glass in a corner shows where it will land. Lift over the engine to cancel.</span><span class="m-only">Point to aim and click to cast.</span> The aim line leads the moving tribute, rings every stone the cast would break, gold for the combos, and shows what it would score.</li>
+          <li><b>Breaks.</b> Three or more touching stones of one mineral break. The stones ahead of the gap halt until the rest catch up; if the gap closes on matching minerals they may break again, as a combo. A break of 3 is a Triad, of 4 a Tetrad, of 5 a Pentad, of 6 or more a Throng.</li>
+          <li><b>Scoring.</b> A break yields <b>Shards × Favor</b>. More stones give more of both, and each step of a combo adds Favor. Meet the quota before raw tribute reaches the altar and before your stones run out.</li>
+          <li><b>The gods' Gaze</b>, the teal light, falls on the inner conduit: the nearer the altar a break, the more Favor, up to <span id="gaze-top">×2</span> at the altar itself.</li>
+          <li><b>Your stones.</b> Each can be cast once a rite; all of them come back for the next. Copies of half the ones you did not cast (up to 4) join it as a reserve, and every 4 left over pay ◈1 (up to ◈5). <span class="t-only">Tap a stone under “Ahead” to load it.</span><span class="m-only">Space or a right-click swaps to the next one.</span> Twice a rite you can set the loaded stone aside, to the bottom of your reliquary.</li>
+          <li><b>Your engine</b> has a power. Breaking stones charges it; when it is ready the engine glows and its name hangs above it. <span class="t-only">Tap the engine to use it.</span><span class="m-only">Click the engine or press Q to use it.</span></li>
+          <li><b>The harvest</b> is 8 cycles of three rites: Lesser, Greater, then an Overseen rite, where an overseer imposes its law.</li>
+          <li><b>The Antechamber.</b> Between rites, spend Lots on instruments, glyphs and bundles. Every ◈5 you hold pays ◈1 after a rite, up to ◈5. Chants, from Hymn bundles, level up a size or a manner of break.</li>
+        </ol>
+        <button id="btn-hints"></button>
+        </div>
         <div class="pause-list" id="pause-list"></div>
       </div>
     </div>
@@ -577,6 +599,7 @@
       <div class="ov">
         <h1 id="over-title">Offered</h1>
         <p id="over-text"></p>
+        <p class="next-time" id="over-next" hidden></p>
         <div class="pause-list over-build" id="over-build"></div>
         <div class="row">
           <button class="primary" id="btn-again">Begin anew</button>
@@ -1171,7 +1194,7 @@
   // ---------- Canvas ----------
   const cv = document.getElementById('c');
   const ctx = cv.getContext('2d');
-  const coarse = matchMedia('(pointer: coarse)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('coarse', coarse); // (.t-only and .m-only text)
   // K: canvas pixels per board unit (the board is always 600×600 units). uiK: text boost on small boards.
   let K = 1, uiK = 1;
   const bg = document.createElement('canvas');
@@ -1949,6 +1972,7 @@
       }
     };
     const SIGN_URL = {}; // a sign for the menus, or null where the old mark is to be used
+    A.file = n => url(n);
     A.signURL = key => A.on ? SIGN_URL[key] ??= signPic(key) : null;
     const signPic = key => {
       const o = document.createElement('canvas'), e = 5; o.width = o.height = SIGNS - 2 * e; o.getContext('2d').drawImage(I.glyphs, signAt(key) + e, e, SIGNS - 2 * e, SIGNS - 2 * e, 0, 0, SIGNS - 2 * e, SIGNS - 2 * e);
@@ -3347,7 +3371,7 @@
     if (state !== 'play' || met || ahead() < 1 || queue.length < 2) return;
     if (law('stern')) return tooHeavy();
     [queue[0], queue[1]] = [queue[1], queue[0]];
-    renderQueue(); sfx('swap');
+    renderQueue(); sfx('swap'); didHint('swap');
   }
   function setAside() {
     if (state !== 'play' || isWheel() || !queue.length || !drawPile.length || met || asidesLeft() <= 0) return;
@@ -3355,7 +3379,7 @@
     const it = queue.shift();
     const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it);
     held.set(m, it); drawPile.unshift(m);
-    asides++; sfx('aside');
+    asides++; sfx('aside'); didHint('aside');
     floats.push({ x: CX, y: CY + 96, text: 'SET ASIDE', color: '#cfc3a8', size: 12, t: 0, life: .9 });
     fillQueue();
   }
@@ -3363,7 +3387,7 @@
     if (state !== 'play' || met || i <= 0 || i > ahead() || i >= queue.length) return;
     if (law('stern')) return tooHeavy();
     [queue[0], queue[i]] = [queue[i], queue[0]];
-    renderQueue(); sfx('swap');
+    renderQueue(); sfx('swap'); didHint('swap');
   }
   // A tap on the engine uses its power; before it is ready, the tap says how far it has charged.
   // A power paid in Lots (the Writ Press's Reprieve) costs 1 more each time it is used in a run.
@@ -3387,6 +3411,7 @@
   // What a power did (22.12.2026): the first time on this device a banner with its rule, later a tag over the engine.
   let powerTag = null;
   function tellPower(sub, color, short) {
+    didHint('power');
     const name = shooter.power.name.toUpperCase(), k = 'use:' + shooter.id;
     if (!tipSeen(k)) { seeTip(k); banners.push({ text: name, sub, color, t: 0, life: 1.8 }); }
     else powerTag = { text: short ? name + ' · ' + short : name, color, t: 0, life: 1.3 };
@@ -3652,7 +3677,7 @@
     round = 1; money = 4; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; lastFired = null; runWon = false;
     runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; streams = {}; flow = flowNew();
     runOverseers = []; ovBag = []; seedOverseers();
-    stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
+    TEACH.run = {}; stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; placing = null; ash = 0; castSum = null; renderCast();
     levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; sworn = null; taboo = null; covOffer = null; discardPile = []; drawPile = []; reserve = [];
     for (const x of [].concat(gift || [])) if (!grant(x)) throw new Error('cannot grant ' + JSON.stringify(x));
@@ -3747,7 +3772,7 @@
   function endRound() {
     resetLaws(); shownScore = score; hud(); hideToast();
     if (round === FINAL && !endless) {
-      state = 'over'; runWon = true; clearSave(); sfx('win');
+      state = 'over'; runWon = true; clearSave(); sfx('win'); $('over-next').hidden = true;
       $('over-title').textContent = 'The harvest is complete';
       const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
@@ -3818,6 +3843,7 @@
       : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.` + seedNote();
     $('btn-endless').hidden = true;
     renderBuild(); showOverlay('ov-over');
+    const tip = nextTime(); $('over-next').hidden = !tip; $('over-next').textContent = tip && 'Next time: ' + tip;
   }
 
   // ---------- Shop ----------
@@ -4027,7 +4053,7 @@
     money -= rerollCost; flowLots('out', 'reroll', rerollCost); rerollCost++; shopSel = null;
     genOffers(true); renderShop(); hud(); sfx('reroll');
   }
-  function nextRound() { round++; startRound(); }
+  function nextRound() { if (!external && !tipSeen('h:shop')) seeTip('h:shop'); round++; startRound(); }
 
   // ---------- DOM rendering ----------
   const $ = id => document.getElementById(id);
@@ -4150,6 +4176,7 @@
     if (k && k[0] === 'g') { const it = ownedItem(k); if (it) return `${shopPic({ type: 'glyph', key: glyphs[+k.slice(1)].key })}<span class="dk">Your glyph${godTag('glyph', glyphs[+k.slice(1)].key)}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div><span class="hint">Drag it to another socket to move it.</span>`; }
     if (k && k[0] === 'v') { const it = ownedItem(k); if (it) return `${shopPic({ type: 'covenant', god: sworn })}<span class="dk">Your Covenant · ${godMark(sworn, 'gmi')}${GODS[sworn].name}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}`; }
     shopSel = null;
+    if (!external && !TEACH.off && !tipSeen('h:shop')) return `<b>The Antechamber.</b> Spend Lots (${FAV}) here; every ${FAV}5 you keep pays ${FAV}1 after a rite, up to ${FAV}5. <b>Instruments</b> work for the whole harvest, <b>glyphs</b> on their stretch of the conduit, and a <b>bundle</b> shows a few things of which you keep one. ${coarse ? 'Tap' : 'Click'} anything to read it.`;
     return `${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
       + `<br>${$('shop-next').dataset.full || ''}`
       + (sworn ? `<br>Sworn: <button class="covtag" data-own="v">${godMark(sworn, 'gmi')}Covenant of ${esc(GODS[sworn].name)}</button>` : '');
@@ -4185,6 +4212,13 @@
   }
   function renderShooters() {
     ART.want('eng-' + pickedShooter);
+    // the short rules' pictures, once the art is there
+    if (ART.on) for (const li of document.querySelectorAll('.brief li')) {
+      const k = li.dataset.pic, u = k === 'stone' ? spriteURL(0, 'plain') : k === 'altar' ? ART.file('altar') : k === 'gaze' ? ART.signURL('eye') : k === 'engine' ? rigPreview(pickedShooter) : ART.thingURL('bcharm');
+      if (!u) continue;
+      let im = li.querySelector('.bpic img'); if (!im) { li.innerHTML = `<span class="bpic"><img alt=""></span><span>${li.innerHTML}</span>`; im = li.querySelector('img'); }
+      if (im.getAttribute('src') !== u) im.src = u;
+    }
     $('shooters').innerHTML = SHOOTERS.map(s =>
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
@@ -4302,7 +4336,7 @@
     if (state !== 'play') return;
     state = 'paused'; pauseOpen = true; hideToast();
     renderPause();
-    $('pause-rules').hidden = true; $('btn-howto').textContent = 'How to play';
+    $('pause-rules').hidden = true; $('btn-howto').textContent = 'How to play'; teachLabel();
     abandonAt = 0; $('btn-abandon').textContent = 'Abandon harvest';
     showOverlay('ov-pause', true);
   }
@@ -4347,6 +4381,83 @@
     else t += (pw ? `Click the engine or press Q to use ${pw.name}. ` : '') + 'Right-click to swap, or click a stone under “Ahead” to load it; X sets the loaded one aside.';
     setInfo(t);
   };
+
+  // ---------- First hints (23.12.2026) ----------
+  // The first rites teach themselves as they are played: one line at a time over the foot of the board, each waiting for the moment it is about,
+  // what it speaks of glowing, and gone once the player has done it or has had time to read it. Nothing stops or slows for them, no rule changes,
+  // and each comes once on a device (the pause menu can bring them all back). The test bot sees none, and nothing here draws from the seeded streams.
+  const TEACH = { cur: null, t: 0, wait: 1, look: 0, fit: null, fit2: null, off: tipSeen('h:off'), did: {}, run: null };
+  const didHint = k => { TEACH.did[k] = true; if (TEACH.run) TEACH.run[k] = true; };
+  // a pair of touching stones that a cast of `it` would break
+  function pairFor(it) {
+    if (!it || it.color == null) return null;
+    const P = [];
+    for (let i = 0; i < balls.length - 1; i++) { const a = balls[i], b = balls[i + 1]; if (a.color === it.color && b.color === it.color && a.pos > R * 2 && touching(i, i + 1)) P.push([a, b, (a.x + b.x) / 2, (a.y + b.y) / 2]); }
+    P.sort((p, q) => Math.hypot(p[2] - CX, p[3] - CY) - Math.hypot(q[2] - CX, q[3] - CY));
+    if (isLob()) return P[0] || null;
+    for (const p of P.slice(0, 6)) { const e = evalShot(Math.atan2(p[3] - CY, p[2] - CX), it); if (e && e.pops && !e.rejected) return p; }
+    return null;
+  }
+  const minWord = c => `<b style="color:${COLORS[c].light}">${esc(mname(c))}</b>`, tapOr = (a, b) => coarse ? a : b;
+  const HINTS = [
+    { k: 'cast', first: true, when: () => !castN && roundT > .8, done: () => castN > 0, pair: true,
+      text: () => (isLob() ? tapOr('Drag to where the stone should come down, lift to lob.', 'Point to where the stone should come down and click.') : tapOr('Drag to aim, lift to cast.', 'Point to aim, click to cast.'))
+        + (TEACH.fit ? ` Aim for the two ringed ${minWord(TEACH.fit[0].color)}: a third breaks them.` : '') },
+    { k: 'break', when: () => castN > 0 && !stats.pops && !shots.length, done: () => stats.pops > 0, pair: true, max: 20,
+      text: () => 'Three or more touching stones of one mineral break. ' + (TEACH.fit ? 'Your stone would break the two ringed.' : 'The aim line rings what a cast would break.') },
+    { k: 'quota', when: () => stats.pops > 0 && score < target * .8, max: 7, glow: 'bar', text: () => `Fill the bar to meet the quota before your <b>${stonesLeft()}</b> stones run out or the tribute reaches the altar.` },
+    { k: 'power', when: () => powerReady() && !shooter.power.lots, done: () => TEACH.did.power, max: 14, text: () => `Breaking stones has charged <b>${esc(shooter.power.name)}</b>. ${tapOr('Tap your engine', 'Click your engine, or press Q,')} to use it.` },
+    { k: 'combo', when: () => stats.bestCombo > 1, max: 6.5, text: () => 'A combo: the gap closed on matching stones, and they broke too. Each step pays more than the last.' },
+    { k: 'swap', when: () => !isWheel() && ahead() > 0 && !law('stern') && !TEACH.fit && TEACH.fit2, done: () => TEACH.did.swap, max: 9, glow: 'queue', text: () => `Your next stone fits better. ${tapOr('Tap it under “Ahead”', 'Press Space or right-click')} to swap.` },
+    { k: 'gaze', when: () => headFrac() > .55 && !law('effacer'), max: 8, text: () => `In the gods’ Gaze, the teal light, a break pays more the nearer the altar it is, up to ×${GAZE_TOP}. Let the tribute come, if you dare.` },
+    { k: 'aside', when: () => round > 1 && !isWheel() && !law('stern') && !TEACH.fit && !TEACH.fit2 && asidesLeft() > 0 && drawPile.length > 2, done: () => TEACH.did.aside, max: 9, glow: 'btn-aside', text: () => 'Neither stone fits? <b>Set aside</b> puts the loaded one at the bottom of your reliquary, twice a rite.' },
+    { k: 'law', when: () => curOverseer && roundT > 5, max: 8, text: () => `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides, and its law holds until this rite ends. Pause to read it again.` },
+  ];
+  function teachHide(seen) {
+    const h = TEACH.cur; if (!h) return;
+    if (seen) seeTip('h:' + h.k);
+    TEACH.cur = null; TEACH.wait = 1.4; $('teach').hidden = true; if (h.glow) $(h.glow).classList.remove('taught');
+  }
+  function teachTick(dt) {
+    if (TEACH.run && powerReady() && !shooter.power.lots) TEACH.run.ready = true;
+    const h = TEACH.cur;
+    if (TEACH.off || state !== 'play') { if (h) teachHide(TEACH.t > 3); return; }
+    if ((TEACH.look -= dt) <= 0) { // which stones in hand would break something now
+      TEACH.look = .3;
+      const need = k => (h && h.k === k) || (!h && !tipSeen('h:' + k));
+      if (['cast', 'break', 'swap', 'aside'].some(need)) { TEACH.fit = pairFor(queue[0]); TEACH.fit2 = ahead() > 0 ? pairFor(queue[1]) : null; }
+      if (h) { const t = h.text(); if (TEACH.said !== t) { $('teach').innerHTML = t; TEACH.said = t; } }
+    }
+    if (h) {
+      TEACH.t += dt;
+      if (h.pair && TEACH.fit) for (const b of TEACH.fit.slice(0, 2)) b.hint = .9;
+      if (h.done && h.done()) teachHide(true); else if (h.max && TEACH.t > h.max) teachHide(true);
+      return;
+    }
+    TEACH.wait -= dt; if (!$('toast').hidden) return;
+    // casting comes first, then what a break is, then the rest as their moments come, clear of the banners
+    const n = HINTS.find(x => !tipSeen('h:' + x.k) && x.when()); if (!n || (!n.first && (TEACH.wait > 0 || banners.length || !tipSeen('h:cast') || (!stats.pops && n.k !== 'break')))) return;
+    TEACH.cur = n; TEACH.t = 0; TEACH.did = {}; TEACH.look = 0; TEACH.said = ''; if (n.k === 'power') seeTip('ready:' + shooter.id);
+    $('teach').innerHTML = TEACH.said = n.text(); $('teach').hidden = false; if (n.glow) $(n.glow).classList.add('taught');
+  }
+  const teachLabel = () => { $('btn-hints').textContent = TEACH.off || HINTS.every(h => tipSeen('h:' + h.k)) ? 'Show the first hints again' : 'Turn the first hints off'; };
+  function teachSwitch() {
+    const again = TEACH.off || HINTS.every(h => tipSeen('h:' + h.k));
+    if (again) { tipsSeen = tipsSeen.filter(k => !k.startsWith('h:') && k !== 'lost'); TEACH.off = false; seeTip('h:again'); /* (this saves the shorter list) */ } else { TEACH.off = true; teachHide(false); seeTip('h:off'); }
+    teachLabel();
+  }
+  // After a loss, one thing to try next time, if this harvest shows one; the two plain ones only for a device's first three losses.
+  function nextTime() {
+    if (external) return '';
+    const u = TEACH.run || {}, pw = shooter.power, n = tipsSeen.filter(k => k === 'lost').length, room = 5 - charms.length;
+    if (n < 6) seeTip('lost');
+    if (pw && !pw.lots && u.ready && !u.power) return `${pw.name} was ready and never used. When your engine glows, tap it.`;
+    if (money >= 15 && room > 1) return `You still held ${FAV}${money}, with room for ${room} more instruments. The Antechamber is where a harvest is won.`;
+    if (n >= 3) return '';
+    if (loseWhy === 'altar') return 'Any break buys time: the stones ahead of it halt until the rest catch up.';
+    if (!u.swap && !u.aside) return 'You never swapped or set a stone aside. The right stone for the moment saves two others.';
+    return 'Let some breaks wait for the teal light: near the altar they pay up to double.';
+  }
 
   // ---------- Sound (22.12.2026) ----------
   // Every sound is made in code. Each is drawn once, a few takes of it, into short buffers soon after the page opens
@@ -4670,7 +4781,7 @@
   // ---------- Update ----------
   function update(dt) {
     recoil = Math.max(0, recoil - dt * 6);
-    warnLow();
+    warnLow(); if (!external) teachTick(dt);
     clockT += dt;
     for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= .985; p.rot += p.vr * dt; }
     parts = parts.filter(p => p.t < p.life);
@@ -6067,11 +6178,9 @@
   $('btn-pause-bag').addEventListener('click', () => openBag('view'));
   $('btn-howto').addEventListener('click', () => {
     const r = $('pause-rules');
-    if (!r.innerHTML) r.innerHTML = document.querySelector('#ov-title .rules').innerHTML +
-      (coarse ? '<li>Drag anywhere on the board to aim and lift to cast; the scrying glass in a corner shows where it will land. Lift over the engine to cancel, or tap it to use its power.</li>'
-              : '<li>Click the engine or press Q to use its power. B shows your reliquary; Esc pauses.</li>');
     r.hidden = !r.hidden; $('btn-howto').textContent = r.hidden ? 'How to play' : 'Hide the rules';
   });
+  $('btn-hints').addEventListener('click', () => { teachSwitch(); });
   $('btn-abandon').addEventListener('click', abandonRun);
   // sound: the mute buttons (title and pause), the two volumes, and a tap under everything that can be pressed
   for (const id of ['btn-mute', 'btn-sound']) $(id).addEventListener('click', toggleSound);
