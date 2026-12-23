@@ -65,7 +65,7 @@
   .val { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
   .money .val { color: var(--accent-hi); }
   .goal .nums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-  .goal .nums .val { font-size: 16px; }
+  .goal .nums .val { font-size: 16px; white-space: nowrap; } /* (a second line would push the board down) */
   .bar { height: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: box-shadow .3s; }
   .bar.near { box-shadow: 0 0 12px rgba(163, 243, 230, .55); }
   .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-hi)); transition: width .15s; }
@@ -288,6 +288,7 @@
     #ov-title { background: radial-gradient(ellipse at 30% 40%, #1d1719 0%, var(--bg) 70%); }
   }
   @media (max-width: 460px) {
+    .hud { grid-template-columns: 1fr auto auto; row-gap: 8px; } .hud .goal { grid-column: 1 / -1; order: 3; }
     .val { font-size: 16px; }
     .charm { font-size: 10px; padding: 6px 3px; }
     .controls button { padding: 8px 10px; font-size: 13px; }
@@ -756,9 +757,9 @@
   // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
   // sprays 3 deep and the Sluice 2 more, not 2 and 1 (211226-04): Ichor's kit +2.5 rites → +4.3
   const SPRAY_REACH = 3, SLUICE = 2, FONT_EVERY = 1, FLUX_REACH = 3, CHANT_FAVOR = 2;
-  // Hunger: the Gullet gives +1 Favor for every GULLET_PER stones devoured this rite (4, not 1, since 211226-04: Hunger's
-  // kit +11.1 rites → +7.2).
-  const GULLET_PER = 4;
+  // Hunger: the Gullet gives +1 Favor for every GULLET_PER stones devoured this rite (3; 1 made Hunger's
+  // kit worth +11 rites, 211226-04), and a break with Carrion in it MAW_FAVOR for each stone it devours.
+  const GULLET_PER = 3, MAW_FAVOR = 2;
   // Growth: a Geode yields its stone only in a break of GEODE_MIN or more.
   const GEODE_MIN = 4;
   // Change: a stone mutates as it regrows with chance MUT_BASE, MUT_GRAFT times that with the Wild Graft (×3, not ×5,
@@ -802,13 +803,13 @@
     // Arming; and Hunger's stone is Carrion, its offering Rotting: the god feeds beside it, so stones no longer eat
     // stones, and the name Maw stays with the engine (keys unchanged, so saves load).
     primed:    { name: 'Bomb',      colored: true,  cost: 5, desc: `While it sits in the tribute its blast grows: 1 stone on each side, 1 more every ${PRIME_BEATS} heartbeats, up to ${PRIME_MAX}. When it breaks, or a break touches it, it blows apart the stones around it.` },
-    maw:       { name: 'Carrion',   colored: true,  cost: 5, desc: 'When it breaks, Hunger comes to feed: the stone on each side of its group is devoured, of any mineral, and Carrion devoured draws Hunger on.' },
+    maw:       { name: 'Carrion',   colored: true,  cost: 5, desc: `When it breaks, Hunger comes to feed: the stone on each side of its group is devoured, of any mineral, for +${MAW_FAVOR} Favor each, and Carrion devoured draws Hunger on.` },
     spore:     { name: 'Spore',     colored: true,  cost: 5, desc: 'When it breaks, the stones on each side of the gap bud a raw stone of their own mineral into it, which can make new groups.' },
     // Wave 2 of the gods (20.12.2026)
     rime:      { name: 'Rime',      colored: true,  cost: 5, desc: `While it sits in the tribute it freezes a stone touching it each heartbeat, up to ${RIME_MAX}. A frozen stone banks ${RIME0} Shards, and half the Shards of every break beside it, paid when it breaks. A cast of another mineral that lands on a frozen stone shatters its whole frozen block.` },
     // Heart and Sinew (21.12.2026, 211226-01; the Pantheon draft's kits)
-    heartstone:{ name: 'Heartstone', colored: true, cost: 4, desc: 'When it breaks, Heart’s pulse rises 2.' },
-    tendon:    { name: 'Tendon',    colored: true,  cost: 5, desc: 'When it breaks, its gap snaps shut at once, whatever the minerals on each side, and the next break counts one more step of the combo.' },
+    heartstone:{ name: 'Heartstone', colored: true, cost: 4, desc: 'When it breaks, Heart’s pulse rises 3.' },
+    tendon:    { name: 'Tendon',    colored: true,  cost: 5, desc: 'When it breaks, its gap snaps shut at once, whatever the minerals on each side, and the next break counts two more steps of the combo.' },
     flux:      { name: 'Flux',      colored: true,  cost: 5, desc: `When it breaks, the ${FLUX_REACH} stones on each side of the gap turn a random mineral, one for each side, and any group that makes breaks at once.` },
     acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `It is etched itself, and while it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. Each etched stone gives the break it is in ×${ETCH_X} Shards.` },
     // Alloys (23.12.2026): a stone of two minerals, grown together. It matches either (see ALT)
@@ -824,7 +825,7 @@
   const ALT = Object.fromEntries(Object.keys(KINDS).filter(k => KINDS[k].pair).map(k => [k, KINDS[k].pair[1]]));
   const ofMin = (b, c) => b.color === c || (ALT[b.kind] !== undefined && ALT[b.kind] === c);
   const kindColor = (kind, color) => KINDS[kind].colored ? color : KINDS[kind].pair ? KINDS[kind].pair[0] : null;
-  const SYNC_BEATS = 8; // the Syncope
+  const SYNC_BEATS = 6; // the Syncope
   const SHOP_KINDS = Object.keys(KINDS).filter(k => k !== 'plain' && k !== 'obsidian');
   const OBS_SHARDS = 50, OBS_MULT = 3;
 
@@ -878,7 +879,7 @@
   // and then the pulse starts again from 0.
   // A frenzy at 6, not 8 (211226-03): at 8 the Madman frenzied 1.7 times a run with Heartstones; at 6, 4.4.
   // +2 Favor a point, not +1 (211226-04): Heart's kit +3.0 rites → +5.4.
-  const PULSE_MAX = 6, PULSE_FAVOR = 2, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
+  const PULSE_MAX = 6, PULSE_FAVOR = 3, FRENZY_BEATS = 4, FRENZY_FAVOR = 3;
   const CHANT_SIZES = [3, 4, 5, 6], CHANT_NAMES = { 3: 'Triad', 4: 'Tetrad', 5: 'Pentad', 6: 'Throng' };
   const CHANT_SHARDS = 3, CHANT_MULT = { 3: .5, 4: 1, 5: 1.5, 6: 2 }, CASCADE_FAVOR = 1;
   const chantSize = core => Math.max(3, Math.min(6, core));
@@ -1083,8 +1084,8 @@
     // Heart and Sinew (21.12.2026, 211226-01)
     pacemaker:  { cost: 4, name: 'Pacemaker',     desc: 'Heart’s pulse never falls.' },
     adrenal:    { cost: 6, r: 2, name: 'Adrenal',       desc: 'A frenzy lasts twice as long, and gives ×3 Favor, not ×2.' },
-    ratchet:    { cost: 7, r: 2, name: 'Ratchet',       desc: '+1 Favor on every break for each step of a combo made in this rite.',
-                  add: B => B.f(B.steps) },
+    ratchet:    { cost: 7, r: 2, name: 'Ratchet',       desc: '+2 Favor on every break for each step of a combo made in this rite.',
+                  add: B => B.f(2 * B.steps) },
     // The Boons, instruments since 21.12.2026 (211226-01), when Covenants took their place after the Overseen rites
     hand:       { cost: 3, name: 'Open Hand',     desc: 'The first miss in each rite comes back to your reliquary.' },
     plenty:     { cost: 5, r: 2, name: 'Plenty',        desc: '+1 ware in every Antechamber.' },
@@ -1109,8 +1110,8 @@
                   add: B => B.f(B.t.cord) },
     altarstone: { cost: 8, r: 3, name: 'Altar Stone', desc: c => `An instrument you sell is offered to the gods instead: it pays nothing, but every break gets +1 Favor for each Lot it would have brought, for the rest of the harvest.` + (c && c.n ? ` Now +${c.n}.` : ''), badge: c => c.n ? '+' + c.n : '',
                   add: (B, p) => B.f(p.st.n || 0) },
-    glassidol:  { cost: 8, r: 3, name: 'Glass Idol', desc: c => `×2.5 Favor on every break. Each miss cracks it, and the third crack shatters it for good.` + (c && c.n ? ` It has ${c.n} crack${c.n > 1 ? 's' : ''}.` : ''), badge: c => c.n ? c.n + '/3' : '',
-                  mul: B => B.x(2.5),
+    glassidol:  { cost: 8, r: 3, name: 'Glass Idol', desc: c => `×2.25 Favor on every break. Each miss cracks it, and the third crack shatters it for good.` + (c && c.n ? ` It has ${c.n} crack${c.n > 1 ? 's' : ''}.` : ''), badge: c => c.n ? c.n + '/3' : '',
+                  mul: B => B.x(2.25),
                   miss: c => { c.n = (c.n || 0) + 1; label(CX, CY - 74, c.n < 3 ? 'THE IDOL CRACKS' : 'THE IDOL SHATTERS', '#cfe4ff', 14, 1.4, true); sfx(c.n < 3 ? 'crack' : 'shatter'); if (c.n >= 3) loseCharm(c); } },
     standin:    { cost: 6, r: 2, name: 'Stand-in',  desc: 'When raw tribute would reach the altar, it is offered in your place: it is destroyed, and the tribute is driven far back.' },
     bell:       { cost: 6, r: 2, name: 'First Bell', desc: 'The first break of each rite scores twice more.', badge: () => T.nth ? '' : 'ready',
@@ -1125,7 +1126,7 @@
     rennet:     { cost: 6, r: 2, name: 'Rennet',    desc: 'Hunger eats on through etched stones until it has eaten a whole one.' },
     shrapnel:   { cost: 5, name: 'Shrapnel',        desc: 'Each Dense stone in a blast carries it 1 stone further on each side.' },
     boiler:     { cost: 6, r: 2, name: 'Boiler',    desc: 'Fire burns frozen stones of any mineral, and each pays its bank three times over.' },
-    redthread:  { cost: 6, r: 2, name: 'Red Thread', desc: 'A gap that closes on a sprayed stone counts one more step of the combo.' },
+    redthread:  { cost: 6, r: 2, name: 'Red Thread', desc: 'A gap that closes on a sprayed stone counts two more steps of the combo.' },
     purse:      { cost: 4, name: 'Open Purse',      desc: () => `+1 Favor on every break for every ${FAV}4 you spent in the last Antechamber.` + (spentNow >= 4 ? ` Now +${spentNow / 4 | 0}.` : ''), badge: () => spentNow >= 4 ? '+' + (spentNow / 4 | 0) : '',
                   add: B => B.f(B.spent / 4 | 0) },
     // The content run's wave 2 (23.12.2026)
@@ -1159,7 +1160,7 @@
     rust:       { cost: 5, name: 'Rust',            desc: 'Etched stones count as Dense: +30 Shards each, and whatever works on Dense stones works on them.' },
     frostcharge: { cost: 6, r: 2, name: 'Frost Charge', desc: 'A blast that reaches a frozen stone shatters its whole frozen block.' },
     lampfat:    { cost: 6, r: 2, name: 'Lamp Fat',  desc: 'Fire burns sprayed stones of any mineral, each for twice its Shards.' },
-    livewire:   { cost: 6, r: 2, name: 'Live Wire', desc: 'Each step of a combo past the first sends out an arc of lightning.' },
+    livewire:   { cost: 6, r: 2, name: 'Live Wire', desc: 'Each step of a combo past the first sends out 2 arcs of lightning.' },
     // The content run's wave 3 (23.12.2026)
     scales:     { cost: 5, r: 2, name: 'Even Scales', desc: () => '+8 Favor on every break while your reliquary holds as many stones of each mineral.' + (bag.length ? ` Now: ${evenScales() ? 'even' : 'uneven'}.` : ''), badge: () => evenScales() ? 'even' : 'off',
                   add: B => evenScales() && B.f(8) },
@@ -1176,8 +1177,8 @@
                   mul: B => !B.burn && B.x(1 + B.t.cast.left / 30) },
     alms:       { cost: 4, name: 'Alms Bowl',         desc: `A break from the third step of a combo on earns ${FAV}1, up to ${FAV}3 a rite.`, badge: c => c.r ? c.r + '/3' : '',
                   mul: (B, p) => !B.burn && B.casc >= 3 && (p.st.r || 0) < 3 && B.lot(1), after: (B, p) => { if (!B.burn && B.casc >= 3 && (p.st.r || 0) < 3) p.st.r = (p.st.r || 0) + 1; } },
-    bones:      { cost: 4, name: 'Thrown Bones',      desc: '+0 to +7 Favor on every break. The bones fall as they fall.',
-                  add: B => B.f(DRY ? (DRY.pops == null ? 3.5 : 0) : rng(rk('bones')) * 8 | 0) },
+    bones:      { cost: 4, name: 'Thrown Bones',      desc: '+0 to +6 Favor on every break. The bones fall as they fall.',
+                  add: B => B.f(DRY ? (DRY.pops == null ? 3 : 0) : rng(rk('bones')) * 7 | 0) },
     weighted:   { cost: 6, r: 2, name: 'Weighted Bones', desc: 'Every “1 in” chance of your stones, instruments and glyphs comes up twice as often, the bad ones too.' },
     offtally:   { cost: 6, r: 2, name: 'Tally of Rites', desc: () => '+1 Favor on every break for every 3 offerings you have performed this harvest.' + (stats.offs > 2 ? ` Now +${stats.offs / 3 | 0}.` : ''), badge: () => stats.offs > 2 ? '+' + (stats.offs / 3 | 0) : '',
                   add: B => B.f((stats.offs || 0) / 3 | 0) },
@@ -1282,7 +1283,7 @@
   // seconds to bud, its Favor ceiling and which of its stones bud (every second one); the Writ Press's quota factor,
   // how long a Reprieve drives the tribute back (an Ebb's worth), the smallest break that prints a writ and the most
   // writs a rite.
-  const FLARE_T = 6, VEIN_CHANCE = 1 / 8, VEIN_X = 3, VEIN_DULL = 1, BUD_DELAY = 3, BUD_CAP = 3, BUD_EVERY = 3, PRESS_QUOTA = 1, REPRIEVE_T = 1.1, WRIT_MIN = 3, WRIT_CAP = 5, WRIT_FAVOR = .5, WRIT_BIG = 4; // (WRIT_FAVOR: what each writ of the rite adds to every break; WRIT_BIG: a break of so many prints one outside the Gaze too)
+  const FLARE_T = 6, VEIN_CHANCE = 1 / 8, VEIN_X = 3, VEIN_DULL = 1, BUD_DELAY = 3, BUD_CAP = 3, BUD_EVERY = 3, PRESS_QUOTA = 1, REPRIEVE_T = 1.1, WRIT_MIN = 3, WRIT_CAP = 5, WRIT_FAVOR = 1, WRIT_BIG = 4; // (WRIT_FAVOR: what each writ of the rite adds to every break; WRIT_BIG: a break of so many prints one outside the Gaze too)
   // the Prayer Wheel's chambers and reload seconds, what a full turn pays (all cast; every one broke a group) and the Favor it leaves for the rite
   const WHEEL_N = 6, WHEEL_RELOAD = 2.5, TURN_PAY = 1, TURN_PAY_ALL = 2, TURN_FAVOR = 1;
   // the Lamprey's bites per latched stone, and the Favor each stone eaten adds to the next break
@@ -1295,7 +1296,7 @@
   // stone it has cored; the Smelter's seconds of heat, Shards a degree, most degrees and how far a cast heats; the Gilded Tongue's Favor on what
   // it plucked; the stones the Maw eats for +1 Favor, and what it swallows at once and how often each counts; the Censer's bend (one turn of this
   // radius), how near a path censes and the Favor and most Lots of incense; the Lotcaster's sight, stake and winnings, and the Favor while its sign holds.
-  const CORE_SHARDS = 12, HOT_T = 4, HOT_SHARDS = 12, HOT_MAX = 3, HOT_REACH = 3, TASTE_X = 1.5, MEAL = 120, SWALLOW = 5, SWALLOW_X = 3,
+  const CORE_SHARDS = 15, HOT_T = 4, HOT_SHARDS = 15, HOT_MAX = 3, HOT_REACH = 3, TASTE_X = 1.5, MEAL = 120, SWALLOW = 5, SWALLOW_X = 3,
     BEND = 260, CENSE_R = D * 1.4, SMOKE_R = D * 3, CENSE_FAVOR = .5, CENSE_MIN = 3, CENSE_CAP = 2, LOT_SIGHT = 2, STAKE = 2, STAKE_PAY = 8, SIGN_X = 1.3;
   const SHOOTERS = [
     { id: 'pit', name: 'Pit Cannon', family: 'Starter', body: ['#e3c48a', '#8a6634', '#2a1d10'],
@@ -1315,7 +1316,7 @@
       text: `A ring of rasping teeth on a muscular stalk, sheathed in hammered gold and hung with prayer beads. Passive: its stones latch where they land, and on each heartbeat a latched stone swallows a stone beside it (the one toward the altar if it can), up to ${LATCH_BITES}; the gaps it leaves can close into combos. Each stone eaten adds +${FED_FAVOR} Favor to your next break. It eats what you built too, though never Obsidian. Power: every latched stone eats at once, on both sides.` },
     { id: 'press', name: 'Writ Press', family: 'Ritual', body: ['#efe3c6', '#8a7350', '#2a2014'],
       power: { name: 'Reprieve', lots: 4, desc: 'Drives the tribute back.' },
-      text: `A screw press of iron and bone that prints writs on vellum thin as skin. Passive: every break of ${WRIT_BIG} or more stones, and every break the Gaze falls on, prints a writ, ${FAV}1, up to ${FAV}${WRIT_CAP} a rite, and each writ adds +½ Favor to every later break of the rite${PRESS_QUOTA > 1 ? `; but quotas are ${pctOf(PRESS_QUOTA - 1)} higher` : ''}. Power: spend ${FAV}4, then ${FAV}1 more each time in a run, to drive the tribute back.` },
+      text: `A screw press of iron and bone that prints writs on vellum thin as skin. Passive: every break of ${WRIT_BIG} or more stones, and every break the Gaze falls on, prints a writ, ${FAV}1, up to ${FAV}${WRIT_CAP} a rite, and each writ adds +${WRIT_FAVOR} Favor to every later break of the rite${PRESS_QUOTA > 1 ? `; but quotas are ${pctOf(PRESS_QUOTA - 1)} higher` : ''}. Power: spend ${FAV}4, then ${FAV}1 more each time in a run, to drive the tribute back.` },
     { id: 'wheel', name: 'Prayer Wheel', family: 'Ritual', body: ['#f3dc94', '#9a6a2a', '#2e1c0a'],
       power: { name: 'Spin', charge: 16, desc: 'The wheel reloads at once; the stones still in it go to the bottom of your reliquary.' },
       text: `A drum of six prayer chambers on a pillar, spun by a pair of grafted hands. It loads six stones and you choose which to cast; once all are spent it reloads, in ${WHEEL_RELOAD} seconds. It cannot set stones aside or see further ahead. Passive: casting all six of a load earns ${FAV}${TURN_PAY}, or ${FAV}${TURN_PAY_ALL} if every one of them broke a group, and adds +${TURN_FAVOR} Favor to every break for the rest of the rite. Power: reload at once; the stones still in the wheel go to the bottom of your reliquary.` },
@@ -1445,7 +1446,7 @@
     { name: 'Ordeal of Toll', desc: `Every ware and bundle costs ${FAV}1 more.` },
     { name: 'Ordeal of Binding', desc: 'From cycle 2 on, the vow before each Greater rite is demanded, not offered.' },
     { name: 'Ordeal of Haste', desc: 'The tribute crawls a fifth faster.' },
-    { name: 'Ordeal of Conjunction', desc: 'Two envoys preside over the last rite, each with its law.' },
+    { name: 'Ordeal of Conjunction', desc: 'From cycle 6 on, two envoys preside over each Overseen rite, each with its law.' },
   ];
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
   let ordeal = 0; // this harvest's
@@ -1584,9 +1585,9 @@
   const bg = document.createElement('canvas');
   const resize = () => {
     const css = cv.getBoundingClientRect().width || W;
-    const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 2 : 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3); // as sharp as the screen is: a phone shows 3 pixels a point, and fewer would be stretched
     uiK = Math.max(1, Math.min(1.7, 520 / css));
-    const px = Math.max(300, Math.min(1500, Math.round(css * dpr))); // (the pictures hold no more detail than that)
+    const px = Math.max(300, Math.min(1800, Math.round(css * dpr))); // (the pictures hold no more detail than that)
     if (px === cv.width) return;
     cv.width = cv.height = px; K = px / W; KEPT.clear(); WORDS.clear(); unseen = 0;
     buildBg();
@@ -2115,17 +2116,18 @@
       const on = live();
       if (on !== wasLive) { wasLive = on; under.hidden = !on; cv.classList.toggle('over', on); drawn = ''; if (!on) { if (want('board')) buildBg(); else get('board').then(buildBg, () => {}); } }
       if (!on) return false;
-      const [every, sharp] = PACE[rung], w = Math.round(Math.min(1200, cv.width) * sharp), now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
+      const every = PACE[rung], w = cv.width, now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
       if (under.width !== w) { under.width = under.height = w; drawn = ''; }
       if (now !== drawn && (!drawn || last - drawnAt >= every)) { belt.draw(front, amp); drawn = now; drawnAt = last; } // (a rite at rest is not drawn over and over)
       under.style.transform = shX || shY ? `translate(${shX / 6}%,${shY / 6}%)` : '';
       return true;
     };
     A.floor = () => A.on ? floorIm || want('board') : null; // the still board, for the scrying glass
-    // How often (at least so many milliseconds apart) and how finely the belt is drawn, a step down at a time for a device that cannot keep up: sixty times
-    // a second; thirty, where a phone starts (the wave is broad and slow: it does not show); then at three fifths of the resolution; and last it lies still.
+    // How often the belt is drawn, at least so many milliseconds apart, a step down at a time for a device that cannot keep up: sixty times a second; thirty,
+    // where a phone starts (the wave is broad and slow: it does not show); twenty; and last it lies still. It is always as sharp as the board: a belt drawn
+    // coarser was faster too, and looked it (Alex, 23.12.2026).
     // A device that shows 30 frames a second whatever it is asked, as a phone saving power does, gains nothing from a step, and takes it back.
-    const PACE = [[12, 1], [28, 1], [28, .6]]; let rung = coarse ? 1 : 0, n = 0, since = 0, slow = 0, before = 0, settled = false;
+    const PACE = [12, 28, 44]; let rung = coarse ? 1 : 0, n = 0, since = 0, slow = 0, before = 0, settled = false;
     const lieStill = () => { const f = () => { belt = null; buildBg(); }; get('board').then(f, f); }; // (only once the still board is there to take its place)
     const pace = (now, gap) => {
       if (settled || !live() || state !== 'play' || external || gap > 1.5) { n = 0; since = now; slow = 0; return; }
@@ -3034,7 +3036,7 @@
     const gapL = near(balls[lo - 1], grp[0]) ? balls[lo - 1] : null, gapR = near(grp[n - 1], balls[lo]) ? balls[lo] : null;
     let struck = 0, chained = 0; const hitX = []; // stones the arcs destroyed; Charged stones among them, each discharging in turn
     if (!nogrp && chargedBy('spark')) for (let z = 6; z > 0; z--) { arcs.push(ARC0); arcSrc.push('a:spark'); }
-    if (!nogrp && cascade > 1 && has('livewire')) { for (let z = cnt('livewire'); z > 0; z--) { arcs.push(ARC0); arcSrc.push('i:livewire'); } fired.add('livewire'); }
+    if (!nogrp && cascade > 1 && has('livewire')) { for (let z = 2 * cnt('livewire'); z > 0; z--) { arcs.push(ARC0); arcSrc.push('i:livewire'); } fired.add('livewire'); }
     if (arcs.length && !nogrp) {
       // Chain lightning (191226-04): each arc strikes a stone of the break's mineral, a Charged one if there is any, and a
       // Charged stone struck sends out its own arcs. Which plain stone is struck is chance: a preview takes the first
@@ -3123,11 +3125,11 @@
     // Heart: a break this heartbeat, and Heartstones and Ventricles raise the pulse (not in a frenzy)
     if (!DRY && !willReject) {
       beatBroke = true;
-      if (!frenzy) { const v = 2 * grp.filter(b => b.kind === 'heartstone').length + touched.filter(g => g.key === 'ventricle').length; pulse += v;
+      if (!frenzy) { const v = 3 * grp.filter(b => b.kind === 'heartstone').length + touched.filter(g => g.key === 'ventricle').length; pulse += v;
         if (v) for (const g of touched) if (g.key === 'ventricle') g.flare = 1; }
     }
     // Sinew: a Tendon's gap snaps shut, and the next break counts one more step
-    if (!nogrp && grp.some(b => b.kind === 'tendon')) { if (gapR && gapL) gapR.snap = true; if (!DRY) stepBonus++; }
+    if (!nogrp && grp.some(b => b.kind === 'tendon')) { if (gapR && gapL) gapR.snap = true; if (!DRY) stepBonus += 2; }
     if (cascade > 1 && !burn) {
       mult += cascade - 1; lF('combo', cascade - 1);
       // the Cascade Chant: a break in a combo gets CHANT_SHARDS a stone and CASCADE_FAVOR a step of the combo, per level
@@ -3143,7 +3145,8 @@
     if (eaten && !DRY) flowTrig(cause + '>devour', eaten, 0);
     if (eaten && cov('hunger')) { mult += 2 * eaten; lF('v:hunger', 2 * eaten); }
     if (eaten && mlv('feast')) { mult += 2 * mlv('feast') * eaten; lF('c:feast', 2 * mlv('feast') * eaten); notes.push(['FEAST +' + 2 * mlv('feast') * eaten, '#f0d68a']); }
-    else if (eaten && grp.some(b => b.kind === 'maw')) notes.push(['DEVOURED ' + eaten, '#f0d68a']);
+    // Carrion: +MAW_FAVOR for each stone its break devours
+    if (eaten && grp.some(b => b.kind === 'maw')) { mult += MAW_FAVOR * eaten; lF('s:maw', MAW_FAVOR * eaten); if (!mlv('feast')) notes.push(['DEVOURED +' + MAW_FAVOR * eaten, '#f0d68a']); }
     // Heart's pulse: PULSE_FAVOR per point, ×2 sworn to Heart; the Frenzy Chant; Sinew's Ratchet
     if (pulse > 0 && holdsGod('heart')) { const p = PULSE_FAVOR * pulse, v = p * (cov('heart') ? 2 : 1); mult += v; lF('pulse', p); if (v > p) lF('v:heart', v - p); }
     if (frenzy > 0 && mlv('frenzy')) { mult += FRENZY_FAVOR * mlv('frenzy'); lF('c:frenzy', FRENZY_FAVOR * mlv('frenzy')); notes.push(['FRENZY · LV ' + manners.frenzy, '#ff6b8a']); }
@@ -3639,7 +3642,7 @@
   // A gap has closed at stone i: the stones meet, and a Knot whose stretch it closed on makes a break there one more step.
   function closeGap(i) {
     const kn = lit().find(g => g.key === 'knot' && Math.abs(balls[i].pos - sockS(g.socket)) <= STRETCH);
-    const thr = has('redthread') && (balls[i].spray || (i > 0 && balls[i - 1].spray)) ? cnt('redthread') : 0;
+    const thr = has('redthread') && (balls[i].spray || (i > 0 && balls[i - 1].spray)) ? 2 * cnt('redthread') : 0;
     knotNow = (kn ? 1 : 0) + thr;
     const n = balls.length; sfx('snap', { x: balls[i].x }); checkMatch(i);
     if (balls.length < n && !DRY) { if (kn) kn.flare = 1; if (thr) pulseCharms(new Set(['redthread'])); }
@@ -4498,7 +4501,8 @@
   // overseers are drawn from all of them without repeats until all have presided, then reshuffled.
   function seedOverseers() {
     runOverseers = [...shuffle([...OV_REGULAR], 'overseers').slice(0, CYCLES - 1), rand(OV_FINAL, 'overseers')].map(id => ({ id, color: rng('overseers') * 4 | 0 }));
-    if (ordeal >= 6) { const f = runOverseers[CYCLES - 1]; f.also = rand(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); } // (the Ordeal of Conjunction: one of the twelve you have not met. Two of the three finals at once won 10% of the careful bot's runs)
+    // the Ordeal of Conjunction: from cycle 6 on a second envoy each, one of the five this harvest does not meet otherwise
+    if (ordeal >= 6) { const rest = shuffle(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); for (const o of runOverseers.slice(CYCLES - 3)) o.also = rest.pop(); }
   }
   function nextOverseer() {
     if (!ovBag.length) {
