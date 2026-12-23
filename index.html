@@ -1827,7 +1827,7 @@
     };
     A.overseer = look => {
       const id = curOverseer.id, O = D.overseers[id], im = want('ov-' + id); if (!im) return true; // (it arrives in a moment)
-      const act = reduceMotion ? 0 : A.acted, sw = Math.sin(Math.PI * act), t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, id === 'averted' ? 0 : A.miss, .8 * A.acted), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
+      const act = reduceMotion ? 0 : A.acted, sw = Math.sin(Math.PI * act), t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, A.miss, .8 * A.acted), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
       // a miss: it looks at you
       const you = A.miss > .25 || A.seen > 0, tx = you ? 0 : (look[0] - OX) / OZ, ty = you ? 0 : (look[1] - OY) / OZ; gazeX += (tx - gazeX) * .16; gazeY += (ty - gazeY) * .16;
       const seen = shown(); want('behind');
