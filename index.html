@@ -86,8 +86,8 @@
     font-size: 13px; line-height: 1.4; color: var(--dim); pointer-events: none; text-align: left; }
   .toast b { color: var(--ink); }
   /* the first hints: the same place, larger, on a slab of stone; what a hint is about glows */
-  .teach { color: var(--ink); font-size: clamp(12.5px, 2.1vh, 17px); line-height: 1.35; text-align: center; text-wrap: balance; padding: 9px 16px 11px; z-index: 3; animation: teachin .35s ease-out; } .toast:not([hidden]) + .teach { display: none; }
-  @keyframes teachin { from { opacity: 0; transform: translate(-50%, 10px); } }
+  .teach { grid-area: charms; align-self: start; min-height: 100%; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, 2.1vh, 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
+  @keyframes teachin { from { opacity: 0; transform: translateY(8px); filter: brightness(1.8); } } .teach:not([hidden]) ~ :is(.info, .lastcast) { visibility: hidden; }
   .taught { animation: taught .7s ease-in-out infinite alternate; }
   @keyframes taught { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 7px rgba(127, 245, 228, .95)); } }
   .t-only, .m-only { display: none; } .coarse .t-only, body:not(.coarse) .m-only { display: inline; }
@@ -452,7 +452,7 @@
   .turn { display: flex; flex-direction: column; align-items: center; } .drawn .baggrid.rites .turn img { width: 44px; height: 44px; } .drawn .baggrid.rites .turn img:first-child { width: 30px; height: 30px; }
   .turn i { width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid #c9a24a; border-bottom: 0; margin: 1px 0 2px; }
   .drawn .baggrid:not(.rites) { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); } .drawn .baggrid:not(.rites) img { width: 34px; height: 34px; margin: -3px 0; }
-  .drawn .teach { background: var(--stone); border: 0; border-radius: 0; border-image: var(--slab); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); padding: 9px 16px 12px; }
+  .drawn .teach { background: var(--stone); border: 0; border-radius: 0; border-image: var(--slab); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); padding: 12px 18px 14px; }
   .drawn button.markbtn[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; }
   .drawn .baggrid button.chosen, .drawn .shooter[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; filter: brightness(1.25); }
   .dpic { display: none; } @container (min-height: 520px) { .drawn .dpic { display: block; float: left; width: clamp(96px, 22cqmin, 170px); margin: -2px 14px 4px -4px; } }
@@ -495,7 +495,6 @@
 
   <div class="stage">
     <div class="toast" id="toast" role="status" hidden></div>
-    <div class="toast teach" id="teach" role="status" hidden></div>
     <canvas id="under" aria-hidden="true" hidden></canvas>
     <canvas id="c" aria-label="Ritual floor: tribute stones spiral along a conduit toward the altar, with your engine on the dais in the middle"></canvas>
 
@@ -624,6 +623,7 @@
   </div>
 
   <div class="charms" id="charms"></div>
+  <div class="teach" id="teach" role="status" hidden></div>
   <div class="lastcast none" id="lastcast" aria-live="off"></div>
   <p class="info" id="info"></p>
 </div>
@@ -1691,7 +1691,7 @@
     let wasLive = false;
     A.ground = () => { // draws the belt; false when the still board is to be drawn instead
       const on = live();
-      if (on !== wasLive) { wasLive = on; under.hidden = !on; cv.classList.toggle('over', on); drawn = ''; if (!on) { want('board'); get('board').then(buildBg, () => {}); } }
+      if (on !== wasLive) { wasLive = on; under.hidden = !on; cv.classList.toggle('over', on); drawn = ''; if (!on) { if (want('board')) buildBg(); else get('board').then(buildBg, () => {}); } }
       if (!on) return false;
       const w = Math.round(cv.width * sharp), now = w + '|' + front.toFixed(2) + '|' + amp.toFixed(3);
       if (under.width !== w) under.width = under.height = w;
@@ -1703,13 +1703,14 @@
     // A device that cannot keep up gets the belt at half the resolution; if even that is slow, the belt lies still. One that shows 30
     // frames a second whatever it is asked, as a phone saving power does, gains nothing from that and keeps it sharp.
     let n = 0, since = 0, slow = 0, before = 0, settled = false;
+    const lieStill = () => { const f = () => { belt = null; }; get('board').then(f, f); }; // (only once the still board is there to take its place)
     const pace = (now, gap) => {
       if (settled || !live() || state !== 'play' || external || gap > 1.5) { n = 0; since = now; slow = 0; return; }
       n++; if (now - since < 2500) return;
       const fps = n / (now - since) * 1000; n = 0; since = now; A.fps = Math.round(fps);
       if (!before) { slow = fps < 24 ? 2 : fps < 44 ? slow + 1 : 0; if (slow > 1) { before = fps; sharp = .5; slow = 0; } return; }
       if (++slow < 2) return;
-      if (fps > before * 1.15) { if (fps < 32) belt = null; } else if (before > 27) sharp = 1; else belt = null;
+      if (fps > before * 1.15) { if (fps < 32) lieStill(); } else if (before > 27) sharp = 1; else lieStill();
       settled = true;
     };
     // Called once a frame, before anything is drawn.
@@ -4406,7 +4407,7 @@
   };
 
   // ---------- First hints (23.12.2026) ----------
-  // The first rites teach themselves as they are played: one line at a time over the foot of the board, each waiting for the moment it is about,
+  // The first rites teach themselves as they are played: one line at a time beside the board (over the slots for instruments, which are empty then), each waiting for the moment it is about,
   // what it speaks of glowing, and gone once the player has done it or has had time to read it. Nothing stops or slows for them, no rule changes,
   // and each comes once on a device (the pause menu can bring them all back). The test bot sees none, and nothing here draws from the seeded streams.
   const TEACH = { cur: null, t: 0, wait: 1, look: 0, fit: null, fit2: null, off: tipSeen('h:off'), did: {}, run: null };
@@ -4432,7 +4433,7 @@
     { k: 'power', when: () => powerReady() && !shooter.power.lots, done: () => TEACH.did.power, max: 14, text: () => `Breaking stones has charged <b>${esc(shooter.power.name)}</b>. ${tapOr('Tap your engine', 'Click your engine, or press Q,')} to use it.` },
     { k: 'combo', when: () => stats.bestCombo > 1, max: 6.5, text: () => 'A combo: the gap closed on matching stones, and they broke too. Each step pays more than the last.' },
     { k: 'swap', when: () => !isWheel() && ahead() > 0 && !law('stern') && !TEACH.fit && TEACH.fit2, done: () => TEACH.did.swap, max: 9, glow: 'queue', text: () => `Your next stone fits better. ${tapOr('Tap it under “Ahead”', 'Press Space or right-click')} to swap.` },
-    { k: 'gaze', when: () => headFrac() > .55 && !law('effacer'), max: 8, text: () => `In the gods’ Gaze, the teal light, a break pays more the nearer the altar it is, up to ×${GAZE_TOP}. Let the tribute come, if you dare.` },
+    { k: 'gaze', when: () => headFrac() > .55, max: 8, text: () => `In the gods’ Gaze, the teal light, a break pays more the nearer the altar it is, up to ×${GAZE_TOP}. Let the tribute come, if you dare.` },
     { k: 'aside', when: () => round > 1 && !isWheel() && !law('stern') && !TEACH.fit && !TEACH.fit2 && asidesLeft() > 0 && drawPile.length > 2, done: () => TEACH.did.aside, max: 9, glow: 'btn-aside', text: () => 'Neither stone fits? <b>Set aside</b> puts the loaded one at the bottom of your reliquary, twice a rite.' },
     { k: 'law', when: () => curOverseer && roundT > 5, max: 8, text: () => `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides, and its law holds until this rite ends. Pause to read it again.` },
   ];
@@ -4449,7 +4450,7 @@
       TEACH.look = .3;
       const need = k => (h && h.k === k) || (!h && !tipSeen('h:' + k));
       if (['cast', 'break', 'swap', 'aside'].some(need)) { TEACH.fit = pairFor(queue[0]); TEACH.fit2 = ahead() > 0 ? pairFor(queue[1]) : null; }
-      if (h) { const t = h.text(); if (TEACH.said !== t) { $('teach').innerHTML = t; TEACH.said = t; } }
+      if (h) { const t = h.text(); if (TEACH.said !== t) { $('teach').innerHTML = `<span>${t}</span>`; TEACH.said = t; } }
     }
     if (h) {
       TEACH.t += dt;
@@ -4461,7 +4462,7 @@
     // casting comes first, then what a break is, then the rest as their moments come, clear of the banners
     const n = HINTS.find(x => !tipSeen('h:' + x.k) && x.when()); if (!n || (!n.first && (TEACH.wait > 0 || banners.length || !tipSeen('h:cast') || (!stats.pops && n.k !== 'break')))) return;
     TEACH.cur = n; TEACH.t = 0; TEACH.did = {}; TEACH.look = 0; TEACH.said = ''; if (n.k === 'power') seeTip('ready:' + shooter.id);
-    $('teach').innerHTML = TEACH.said = n.text(); $('teach').hidden = false; if (n.glow) $(n.glow).classList.add('taught');
+    TEACH.said = n.text(); $('teach').innerHTML = `<span>${TEACH.said}</span>`; $('teach').hidden = false; if (n.glow) $(n.glow).classList.add('taught');
   }
   const teachLabel = () => { $('btn-hints').textContent = TEACH.off || HINTS.every(h => tipSeen('h:' + h.k)) ? 'Show the first hints again' : 'Turn the first hints off'; };
   function teachSwitch() {
@@ -4469,7 +4470,7 @@
     if (again) { tipsSeen = tipsSeen.filter(k => !k.startsWith('h:') && k !== 'lost'); TEACH.off = false; seeTip('h:again'); /* (this saves the shorter list) */ } else { TEACH.off = true; teachHide(false); seeTip('h:off'); }
     teachLabel();
   }
-  // After a loss, one thing to try next time, if this harvest shows one; the two plain ones only for a device's first three losses.
+  // After a loss, one thing to try next time, if this harvest shows one; the plain ones only for a device's first three losses.
   function nextTime() {
     if (external) return '';
     const u = TEACH.run || {}, pw = shooter.power, n = tipsSeen.filter(k => k === 'lost').length, room = 5 - charms.length;
@@ -4477,6 +4478,7 @@
     if (pw && !pw.lots && u.ready && !u.power) return `${pw.name} was ready and never used. When your engine glows, tap it.`;
     if (money >= 15 && room > 1) return `You still held ${FAV}${money}, with room for ${room} more instruments. The Antechamber is where a harvest is won.`;
     if (n >= 3) return '';
+    if (stats.pops < 4) return 'Look for two touching stones of one mineral and cast a third of it at them. The aim line rings what will break.';
     if (loseWhy === 'altar') return 'Any break buys time: the stones ahead of it halt until the rest catch up.';
     if (!u.swap && !u.aside) return 'You never swapped or set a stone aside. The right stone for the moment saves two others.';
     return 'Let some breaks wait for the teal light: near the altar they pay up to double.';
