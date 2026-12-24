@@ -2008,7 +2008,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '1fd63fdfe7'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '50e9e8c72d'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2374,9 +2374,9 @@
       if (m.body) put(m.x, m.y, m.z, 0, () => part(im, S[m.kind + '-body'], -72, 26 + breath, 144, 64));
       m.eyes = () => put(m.x, m.y + breath * .5, m.z, 0, () => D.minions[m.kind][i].forEach((a, j) => {
         const [x, y, v] = a.map((p, z) => mix(p, D.minions[m.kind][i + 1][j][z], u)); if (v < .05) return;
-        const tallTop = m.kind === 'tall' && j === 2;
-        glow(x, y, 9, TEAL, .42 * v * m.lit); ctx.fillStyle = `rgba(150,255,236,${Math.min(1, .5 * v * m.lit)})`;
-        ctx.beginPath(); ctx.ellipse(x, y, tallTop ? .8 : 2.1 * v, tallTop ? 2.3 : .75, 0, 0, TAU); ctx.fill();
+        const slot = m.kind === 'tall' && j === 2, small = m.kind === 'broad' ? j > 1 ? .4 : .7 : 1; // the slot in the one's brow; the other's upper pair
+        glow(x, y, 9 * small, TEAL, .42 * v * m.lit * small); ctx.fillStyle = `rgba(150,255,236,${Math.min(1, .5 * v * m.lit)})`;
+        ctx.beginPath(); ctx.ellipse(x, y, slot ? .8 : 2.6 * v * small, slot ? 2.6 : .8 * (small + .2), 0, 0, TAU); ctx.fill();
       }));
     };
     A.crowd = () => { // a dark they bring with them, then they, then the dark again up to their chins, then their eyes
@@ -6169,7 +6169,7 @@
       const taken = glyphs.find(g => g.socket === i);
       if (taken && (!placing || !placing.glyph)) return; // moving a glyph: every socket is a choice (a taken one swaps)
       ctx.beginPath(); ctx.arc(k.x, k.y, D / 2 + 9, 0, TAU);
-      ctx.lineWidth = 3; ctx.strokeStyle = `rgba(163,243,230,${.4 + .5 * pulse})`; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,200,120,${.45 + .5 * pulse})`; ctx.stroke();
     });
   }
   // the count a glyph keeps, at the foot of its sign
