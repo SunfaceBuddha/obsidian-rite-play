@@ -224,11 +224,11 @@ window.makeMusic = (() => {
   Object.assign(SEAT, { second: [.34, .66, .26] }); LINE.second = { ...LINE.flutel, air: .6, top: 2100, shake: [4.2, 10] };
   const CHOIR = { om: 'chl', oma: 'chm', omd: 'chm' };
 
-  // tape: the decoded samples; I: where each lies (voices.py). `skip`: how much silence the decoder put before them, found by the click they open with
+  // tape: the decoded samples; I: where each lies (voices.py). `skip`: how much silence the decoder put before them, found by the click they open with (the first loud thing on the tape, not the loudest: the great drum that follows may be louder)
   // how loud each piece is set, so that the halls match and the rooms lie a little under them (measured with perform.js; 1 where not named)
   const LEVEL = { acid: 0.69, blast: 0.69, change: 0.80, cool: 0.75, elec: 0.74, fire: 0.64, growth: 0.77, heart: 0.70, hunger: 0.65, ichor: 0.69, last: 0.66, lose: 0.73, metal: 0.73, room: 0.70, sinew: 0.74, title: 0.64, win: 0.69 };
   const make = (ctx, out, tape, I, all = false) => { // all: no limit to the voices (for a recording)
-    const d0 = tape.getChannelData(0); let k = 0; { let top = 0; for (let i = 0; i < Math.min(d0.length, tape.sampleRate * .3 | 0); i++) if (Math.abs(d0[i]) > top) { top = Math.abs(d0[i]); k = i; } } const skip = k / tape.sampleRate - .02;
+    const d0 = tape.getChannelData(0); let k = 0; { const n = Math.min(d0.length, tape.sampleRate * .3 | 0); while (k < n && Math.abs(d0[k]) < .4) k++; let top = 0; for (let i = k; i < k + tape.sampleRate * .002; i++) if (Math.abs(d0[i]) > top) { top = Math.abs(d0[i]); k = i; } } const skip = k / tape.sampleRate - .02;
     const hall = ctx.createConvolver(), wet = ctx.createGain(), sum = ctx.createDynamicsCompressor(), sr = ctx.sampleRate;
     { // the hall: stone, long and dark. Its first echoes come apart, its last seconds are only low
       const n = sr * 4.2 | 0, b = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const a = b.getChannelData(c); let l = 0, m = 0; for (let i = sr * .022 | 0; i < n; i++) { const t = i / sr, w = Math.random() * 2 - 1, g = .02 + .46 * Math.exp(-t * 2.4); l += (w - l) * g; m += (l - m) * .012; a[i] = (l - m) * Math.exp(-t * 1.7) * (1 - Math.exp(-(t - .022) * 60)); }

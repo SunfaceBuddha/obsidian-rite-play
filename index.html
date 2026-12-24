@@ -1181,12 +1181,12 @@
     fourleaf:   { cost: 4, name: 'Augury',        desc: 'A cast that spends a Vigil leaves half its steps behind for the next.' },
     greenhouse: { cost: 4, name: 'Fertile Seam',  desc: 'A Geode’s stone joins your reliquary for good, as a special stone of its mineral.' },
     conductor:  { cost: 6, r: 2, name: 'Storm Rod',     desc: `Charged lightning arcs to ${ARCS + 2} stones instead of ${ARCS}.` },
-    goldstd:    { cost: 4, name: 'Votive Law',    desc: '+3 Favor for every Votive stone in a broken group.',
-                  add: B => B.f(3 * B.gilded) },
+    goldstd:    { cost: 4, name: 'Votive Law',    desc: '+4 Favor for every Votive stone in a broken group.',
+                  add: B => B.f(4 * B.gilded) },
     collector:  { cost: 6, r: 2, name: 'Collector',     desc: '+1 Favor for every 4 special (non-raw) stones you hold.',
                   add: B => B.f(Math.floor(bag.filter(m => m.kind !== 'plain').length / 4)) },
-    bigbang:    { cost: 6, r: 2, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×3 Favor.',
-                  mul: B => B.bomb && !B.shatter && B.x(3) },
+    bigbang:    { cost: 6, r: 2, name: 'Fault Line',    desc: 'Ruptures blast 3 stones on each side, and every blast scores ×4 Favor.',
+                  mul: B => B.bomb && !B.shatter && B.x(4) },
     // Batch 2: the mutation dial, high and zero.
     graft:      { cost: 6, r: 2, name: 'Wild Graft',    desc: `Your stones mutate ${MUT_GRAFT} times as often as they regrow.` },
     chimera:    { cost: 8, r: 3, name: 'Chimera',       desc: '+1 Favor for every mutation this harvest.',
@@ -2255,7 +2255,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '9bd98b4259'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '3dc2e3b2c4'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
