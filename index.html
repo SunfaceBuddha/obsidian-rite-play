@@ -2257,7 +2257,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = 'ae169c16a2'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'f86f8fe627'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -5895,7 +5895,7 @@
         `Instruments: ${list(charms.map(charmName))}`, `Glyphs: ${list(glyphs.map(glyphName))}`, `Ampoules: ${list(vials.map(k => VIALS[k].name))}`, `Stones: ${tally(bag.map(m => KINDS[m.kind].name))}`, `Levels ${levels.join('.')} · Chants ${chants.join('.')}`,
         `Rites (refined/quota): ${list((stats.chron || []).map((c, i) => c && `${i + 1}: ${Math.round(c.s)}/${c.q}`).filter(Boolean))}`, ...(src.length ? ['What the score came from: ' + src.join(', ')] : []));
     }
-    L.push(`Device: ${innerWidth}×${innerHeight} at ${devicePixelRatio}, ${coarse ? 'touch' : 'mouse'}, text ×${textX}, art ${ART.on ? 'drawn' : 'plain'}, sound ${SND.set.off ? 'off' : 'on'}${paceLine()} · ${navigator.userAgent}`, `Faults: ${faults.length ? faults.join(' | ') : 'none'}`);
+    L.push(`Device: ${innerWidth}×${innerHeight} at ${devicePixelRatio}, ${coarse ? 'touch' : 'mouse'}, text ×${textX}, art ${ART.on ? 'drawn' : 'plain'}, sound ${SND.set.off ? 'off' : 'on' + SND.health}${paceLine()} · ${navigator.userAgent}`, `Faults: ${faults.length ? faults.join(' | ') : 'none'}`);
     if (run && lastSave) L.push('SAVE ' + lastSave);
     return L.join('\n');
   }
@@ -6401,7 +6401,9 @@
     }
     const save = () => { try { if (store) store.setItem(KEY, JSON.stringify(set)); } catch (e) {} vols(); };
     setTimeout(prepare, 700);
-    return { get music() { return MU; }, play, brk, pull, amen, STAR, duck, get later() { return later; }, set later(v) { later = v; brkAt = -1; }, set cap(v) { cap = v; }, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed, get rate() { return ac && ac.sampleRate; } };
+    return { get music() { return MU; }, play, brk, pull, amen, STAR, duck, get later() { return later; }, set later(v) { later = v; brkAt = -1; }, set cap(v) { cap = v; }, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed,
+      // for the report: does this device keep up with the sound? A gap in it is heard as a crackle (Chrome counts them; elsewhere only the rate and the delay are known)
+      get health() { if (!ac) return ''; const p = ac.playbackStats || ac.playoutStats, n = p && (p.underrunEvents ?? p.fallbackFramesEvents); return ` ${ac.sampleRate / 1000} kHz ${Math.round(1000 * ((ac.baseLatency || 0) + (ac.outputLatency || 0)))} ms${n == null ? '' : `, ${n} gaps`}`; }, get rate() { return ac && ac.sampleRate; } };
   })();
   const sfx = SND.play;
   // each engine's voice: which cast it makes, and how high
