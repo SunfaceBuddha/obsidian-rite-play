@@ -24,6 +24,7 @@
     --line: #3b3236;
     --ink: #ece3d2;
     --dim: #a39886;
+    --sh: linear-gradient(#5a5663, #1d1a22 22%, #1d1a22 78%, #08070a); --sh-ink: #f3ead8; --fa: linear-gradient(#ffcf86, #e0852e 22%, #e0852e 78%, #8a4310); --fa-ink: #1c0d04; /* the tablets of Shards and Favor */
     --accent: #3cc9b5;
     --accent-hi: #a3f3e6;
     --display: "Tektur", "Impact", "Arial Black", sans-serif;
@@ -55,8 +56,8 @@
   .lc-sub { float: right; }
   .lc-eq { color: var(--ink); display: flex; align-items: center; gap: 5px; }
   .lc-eq i { font: 700 12px/18px var(--display); color: #fff; border-radius: 4px; padding: 0 6px; }
-  .lc-eq .sh { background: #2f6fd1; } .lc-eq .fa { background: #d8402f; }
-  .lc-why { margin-top: 3px; color: var(--ink); } /* Shards blue, Favor red, as in the boxes; multipliers gold */
+  .lc-eq .sh, .rk-row small .sh { background: var(--sh); color: var(--sh-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); } .lc-eq .fa, .rk-row small .fa { background: var(--fa); color: var(--fa-ink); text-shadow: none; }
+  .lc-why { margin-top: 3px; color: var(--ink); } /* Shards and Favor as on their tablets; multipliers gold */
   .lc-why span { white-space: nowrap; } .lc-why .s { color: #9cc0ff; } .lc-why .f { color: #ff9a80; } .lc-why .x { color: #f0c860; }
   .hud { grid-area: hud; } .stage { grid-area: stage; } .controls { grid-area: controls; } .charms { grid-area: charms; } .info { grid-area: info; }
   .hud, .controls, .charms { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -93,9 +94,10 @@
   @keyframes rkin { from { opacity: 0; } } @keyframes rkrow { from { opacity: 0; transform: translateY(6px); } } @keyframes rksum { from { opacity: 0; transform: scale(1.7); } }
   .rk { width: min(76%, 420px); background: #17121c; border: 1px solid var(--line); padding: clamp(10px, 3.2vh, 22px) clamp(14px, 4vh, 28px); font-variant-numeric: tabular-nums; }
   .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 5.4vh, 30px); line-height: 1.15; margin: 0 0 clamp(4px, 1.6vh, 12px); text-align: center; color: var(--accent-hi); text-wrap: balance; }
+  .rk-go { display: block; margin: clamp(6px, 2.2vh, 16px) auto 0; padding: clamp(6px, 1.9vh, 12px) 2.2em; font-size: clamp(14px, 4vh, 19px); animation: rkrow .22s ease-out; }
   .rk-row { display: grid; grid-template-columns: 5.4em auto minmax(0, 1fr); gap: .6em; align-items: baseline; font-size: clamp(12px, 3.5vh, 17px); line-height: 1.62; animation: rkrow .22s ease-out; }
   .rk-row b { font-family: var(--display); color: var(--ink); } .rk-row b.lots, .rk-sum { color: var(--accent-hi); } .rk-row span { color: var(--dim); } .rk-row small { font-size: .82em; color: var(--dim); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rk-row small i { font: 700 1em/1.5 var(--display); color: #fff; border-radius: 4px; padding: 0 .4em; margin: 0 .15em; } .rk-row .sh { background: #2f6fd1; } .rk-row .fa { background: #d8402f; } .rk-row .rk-over { color: #f0c860; padding: 0; margin: 0; }
+  .rk-row small i { font: 700 1em/1.5 var(--display); color: #fff; border-radius: 4px; padding: 0 .4em; margin: 0 .15em; } .rk-row .rk-over { color: #f0c860; padding: 0; margin: 0; }
   .rk-sum { font: 700 clamp(22px, 7.4vh, 42px)/1.1 var(--display); text-align: center; margin-top: clamp(3px, 1.4vh, 10px); animation: rksum .22s cubic-bezier(.2, 1.4, .4, 1); }
   .taught { animation: taught .7s ease-in-out infinite alternate; }
   @keyframes taught { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 7px rgba(127, 245, 228, .95)); } }
@@ -419,7 +421,8 @@
     padding: clamp(5px, 1.6cqmin, 12px) clamp(7px, 2cqmin, 14px); font-size: clamp(10.5px, 3.1cqmin, 14px); line-height: 1.35; color: var(--dim); }
   .shop-detail b { color: var(--ink); }
   .shop-detail .dk { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; }
-  .shop-detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .shop-detail { display: flex; flex-direction: column; } .shop-detail .sd-tx { flex: none; }
+  .shop-detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; order: 1; flex: none; align-items: center; }
   .shop-detail .acts button { font-size: clamp(11px, 3.1cqmin, 14px); padding: clamp(4px, 1.4cqmin, 8px) clamp(8px, 2.4cqmin, 14px); }
   .shop-detail .hint { font-size: .9em; opacity: .8; }
   .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: pointer; background: none; }
@@ -480,7 +483,7 @@
   .drawn .bar { height: 16px; box-sizing: border-box; padding: 4px 5px; background: none; border: 1px solid transparent; border-radius: 0; border-image: var(--sk-track) 24 fill / 6px; }
   .drawn .fill { border-radius: 1px; }
   .drawn .shop-detail { background: var(--pit); border-color: transparent; border-radius: 0; border-image: var(--slab); padding: clamp(9px, 2.6cqmin, 18px) clamp(12px, 3.2cqmin, 22px); }
-  @container (max-height: 520px) { .drawn .shop-detail .acts { position: sticky; bottom: calc(-1 * clamp(9px, 2.6cqmin, 18px)); margin: 5px -4px 0; padding: 3px 4px 6px; background: linear-gradient(90deg, rgba(30, 24, 22, .96) 55%, rgba(30, 24, 22, 0)); align-items: center; } }
+  @container (max-height: 520px) { .shop-detail { display: block; } .shop-detail .acts { float: right; justify-content: flex-end; max-width: 52%; margin: 0 0 4px 12px; } .shop-detail .acts .hint { display: none; } } /* a low screen: the buttons in the corner, the text round them (24.12.2026: they lay over its second line) */
   .drawn .shop-head { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); } .drawn .shop-head .reward, .drawn .shop-head .next, .drawn .spine-lbl { color: #cdbfa9; }
   .drawn .spine { background: var(--sk-strip) center / 100% 100%; border: 0; border-radius: 2px; padding: 0; gap: 0; }
   .drawn .sock { height: clamp(42px, 14.5cqmin, 92px); padding: 0; background: var(--sk-mount) center / auto 96% no-repeat; border: 0; border-radius: 0; color: #d8c9b2; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
@@ -4656,7 +4659,8 @@
     if ((ctx.globalAlpha = said(ARR_IN + .3)) > 0) wrapText(lawText(curOverseer), CX, 366 + 60 * uiK, 16.5, Math.min(430, 540 / uiK), '#ece3d2');
     ctx.globalAlpha = 1;
   }
-  // The reckoning (23.12.2026): when the quota is met, what the rite came to, a line at a time, and what it pays. A tap moves on.
+  // The reckoning (23.12.2026): when the quota is met, what the rite came to, a line at a time, and what it pays. It waits for its
+  // button (24.12.2026, Alex); only when the game goes to the background does it move on by itself, as a rite is saved in the Antechamber.
   let reck = null, riteBest = null;
   const payout = () => { // (what endRound pays; see the notes there)
     const base = Math.max(0, (ordeal >= 1 && slotOf(round) === 0 ? 0 : RITE_PAY[slotOf(round)]) - (cov('hunger') ? 1 : 0)), interest = Math.min(has('deeptithe') ? 10 : 5, Math.floor(money / 5)), disc = Math.min(5, Math.floor(stonesLeft() / 4)), gilt = charms.filter(c => c.fin === 'gilt').length;
@@ -4671,18 +4675,20 @@
       p.disc && [`<span>Unspent</span><b class="lots">${FAV}${p.disc}</b>`, `for ${left} stones left`],
       vow && (vow.pay.p === 'lots' ? [`<span>Vow</span><b class="lots">${FAV}${vow.pay.n}</b>`, 'kept'] : [`<span>Vow</span><b>kept</b>`, 'brings ' + vowFor(vow)]),
       p.gilt && [`<span>Gilt</span><b class="lots">${FAV}${p.gilt}</b>`, 'gilt instruments']].filter(Boolean);
-    const el = $('reckon'); el.innerHTML = `<div class="rk"><h2>${curOverseer ? `${esc(OVERSEERS[curOverseer.id].name)} is appeased` : 'Quota met'}</h2>${rows.map(r => `<div class="rk-row" hidden>${r[0]}<small>${r[1]}</small></div>`).join('')}<div class="rk-sum" hidden>+${FAV}${p.sum + (vow && vow.pay.n || 0)}</div></div>`;
-    el.hidden = false; reck = { t: 0, n: 0, at: .55, els: [...el.querySelectorAll('.rk-row, .rk-sum')], cut: false };
+    const el = $('reckon'); el.innerHTML = `<div class="rk"><h2>${curOverseer ? `${esc(OVERSEERS[curOverseer.id].name)} is appeased` : 'Quota met'}</h2>${rows.map(r => `<div class="rk-row" hidden>${r[0]}<small>${r[1]}</small></div>`).join('')}<div class="rk-sum" hidden>+${FAV}${p.sum + (vow && vow.pay.n || 0)}</div><button class="primary rk-go" id="rk-go" hidden>Continue</button></div>`;
+    el.hidden = false; reck = { t: 0, n: 0, at: .55, els: [...el.querySelectorAll('.rk-row, .rk-sum')], cut: false, go: false };
   }
   function reckonTick(dt) { // one line after another, and a rest to read them
     reck.t += dt;
     while (reck.n < reck.els.length && (reck.cut || reck.t >= reck.at)) {
       const e = reck.els[reck.n++]; e.hidden = false; reck.at += e.nextElementSibling && e.nextElementSibling.className === 'rk-sum' ? .34 : .24;
-      if (e.className === 'rk-sum') { sfx('quota', { v: .8 }); reck.till = reck.t + (reck.cut ? .5 : 1.5); } else if (!reck.cut) sfx(e.querySelector('.lots') ? 'coin' : 'pay', { v: .7 });
+      if (e.className === 'rk-sum') { sfx('quota', { v: .8 }); reck.till = reck.t + .3; } else if (!reck.cut) sfx(e.querySelector('.lots') ? 'coin' : 'pay', { v: .7 });
     }
-    return reck.till && reck.t >= reck.till;
+    if (reck.till && reck.t >= reck.till && $('rk-go').hidden) $('rk-go').hidden = false;
+    return reck.go;
   }
-  const reckonCut = () => { if (!reck || reck.t < .5) return; if (reck.till) reck.till = 0.01; else reck.cut = true; };
+  const reckonCut = () => { if (reck && reck.t >= .5) reck.cut = true; }; // a tap beside the button only brings the rest of the lines at once
+  const reckonGo = () => { if (reck && reck.till && !$('rk-go').hidden) { sfx('click'); reck.go = true; $('rk-go').disabled = true; } };
   function closeReckon() { reck = null; $('reckon').hidden = true; }
   // Things to know that need no place on the board (23.12.2026) are said in the sidebar, where the first hints stand, one at a time.
   let asides_ = [], asideT = 0;
@@ -5213,7 +5219,7 @@
     $('btn-reroll').disabled = money < rerollCost || state === 'place';
     $('btn-next').disabled = state === 'place';
     if (shopSel && shopSel[0] === 'c' && !ownedItem(shopSel)) shopSel = null;
-    $('shop-detail').innerHTML = shopDetail();
+    { const el = $('shop-detail'); el.innerHTML = `<div class="sd-tx">${shopDetail()}</div>`; const acts = el.querySelector('.acts'); if (acts) el.prepend(acts); el.scrollTop = 0; } // (the buttons stand first, so that on a low screen the text can flow round them)
     if (state === 'shop') setNext(round + 1); // (a Mask bought or sold changes what the next rite asks)
     renderCharms(); renderVials();
     saveShop();
@@ -6687,6 +6693,7 @@
       if (on) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,4,8,.8)'; ctx.stroke(); }
     }
   }
+  const SH_TAB = ['#5a5663', '#1d1a22', '#08070a', '#8d8798'], SH_INK = '#f3ead8', FA_TAB = ['#ffcf86', '#e0852e', '#8a4310', '#2a1204'], FA_INK = '#1c0d04'; // light, body, foot, rim; the same in the style sheet (--sh, --fa)
   function drawTallies() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const tl of tallies) {
@@ -6703,11 +6710,11 @@
         const keepK = uiK; uiK = 1; // the boxes are already scaled; stop outlinedText scaling twice
         ctx.save(); ctx.translate(tl.x, tl.y); ctx.scale(sc, sc);
         ctx.globalAlpha = 1 - join * .6;
-        // two tablets of cut stone, lapis for the Shards and cinnabar for the Favor: lit along the top edge, dark along the foot
+        // two tablets: volcanic glass for the Shards, ember gold for the Favor (24.12.2026; they were blue and red, as in another game, and as two of the minerals)
         const slab = (x, w, hi, mid, lo, rim) => { rrect(x, -15, w, 30, 4); ctx.fillStyle = fillOf('slab ' + mid, () => { const q = ctx.createLinearGradient(0, -15, 0, 15); q.addColorStop(0, hi); q.addColorStop(.16, mid); q.addColorStop(.8, mid); q.addColorStop(1, lo); return q; }); ctx.fill(); ctx.strokeStyle = rim; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x + 4, -13, w - 8, 1.2); };
-        slab(-cw - gapX, cw, '#5c93e0', '#2b62ba', '#173a78', '#07142a'); slab(gapX, mw, '#ee7460', '#c43626', '#701a10', '#2a0905');
-        ctx.font = '700 16px Tektur, Impact, sans-serif'; ctx.fillStyle = '#fff';
-        ctx.fillText(cTxt, -cw / 2 - gapX, 1); ctx.fillText(mTxt, mw / 2 + gapX, 1);
+        slab(-cw - gapX, cw, ...SH_TAB); slab(gapX, mw, ...FA_TAB);
+        ctx.font = '700 16px Tektur, Impact, sans-serif'; ctx.fillStyle = SH_INK;
+        ctx.fillText(cTxt, -cw / 2 - gapX, 1); ctx.fillStyle = FA_INK; ctx.fillText(mTxt, mw / 2 + gapX, 1);
         outlinedText('×', 0, 1, 15, '#f3ead8', 3);
         if (tl.mult >= 10 && !reduceMotion && Math.random() < .5) {
           parts.push({ x: tl.x + mw / 2 * sc, y: tl.y - 12, vx: (Math.random() - .5) * 30, vy: -60 - Math.random() * 50, life: .45, t: 0,
@@ -7241,7 +7248,7 @@
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
-    if (reck && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); reckonCut(); return; }
+    if (reck && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if ($('rk-go').hidden) reckonCut(); else reckonGo(); return; }
     if (arr && state === 'play' && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); arriveCut(); return; }
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
     else if (e.key === 'x' || e.key === 'X') setAside();
@@ -7259,7 +7266,9 @@
     else if ((e.key === 'f' || e.key === 'F') && fsOK) toggleFull();
   });
 
-  $('reckon').addEventListener('pointerdown', reckonCut);
+  $('reckon').addEventListener('pointerdown', e => { if (!e.target.closest('.rk-go')) reckonCut(); });
+  $('reckon').addEventListener('click', e => { if (e.target.closest('.rk-go')) reckonGo(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && reck && state === 'clear') { balls = []; endRound(); } });
   $('shooters').addEventListener('click', e => {
     const b = e.target.closest('[data-sh]'); if (!b) return;
     pickedShooter = b.dataset.sh; renderShooters();
