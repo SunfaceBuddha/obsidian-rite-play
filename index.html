@@ -380,6 +380,7 @@
   .sock .gn i { width: clamp(7px, 2.3cqmin, 11px); height: clamp(7px, 2.3cqmin, 11px); }
   .sock .gn img { width: clamp(13px, 4.4cqmin, 24px); height: clamp(13px, 4.4cqmin, 24px); margin: -3px 0; }
   .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
+  .charm.kin { outline: 2px solid rgba(243, 200, 120, .7); outline-offset: -1px; } .sock.kin .gn { filter: drop-shadow(0 0 3px #f3c878) drop-shadow(0 0 7px #f3c878); } .nb { white-space: nowrap; } .kins { color: var(--accent-hi); font-size: .93em; } .charm .ck { display: none; } .app.shopping .charm .ck { display: block; position: absolute; left: 4px; top: 4px; font-size: 13px; line-height: 1; pointer-events: none; }
   .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
   @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(243, 200, 120, 0); } to { box-shadow: 0 0 10px rgba(243, 200, 120, .7); } }
@@ -4542,8 +4543,9 @@
   function overseerOfCycle(c) { while (runOverseers.length < c) runOverseers.push(nextOverseer()); return runOverseers[c - 1]; }
   const hallOf = r => OVERSEERS[overseerOfCycle(cycleOf(r)).id].god || 'last', hallName = r => { const g = OVERSEERS[overseerOfCycle(cycleOf(r)).id].god; return g ? `Hall of ${GODS[g].name}` : 'The Last Hall'; };
   const overseerFor = r => slotOf(r) === 2 ? overseerOfCycle(cycleOf(r)) : null;
-  const overseerLine = r => {
+  const overseerLine = (r, bare) => {
     const c = cycleOf(r), ov = overseerOfCycle(c), name = `<b>${esc(OVERSEERS[ov.id].name)}</b>`;
+    if (bare) return `${name} ${slotOf(r) === 2 ? 'decrees' : 'will decree'}: ${esc(lawText(ov))}`; // (its rite and quota stand on the line above the wares)
     const head = `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).`;
     return slotOf(r) === 2 ? `${head} Overseen by ${name}: ${esc(lawText(ov))}` : `${head} This cycle's overseer: ${name}, who will decree: ${esc(lawText(ov))}`;
   };
@@ -4592,7 +4594,7 @@
   function setNext(r) {
     const ov = overseerOfCycle(cycleOf(r)), el = $('shop-next');
     el.innerHTML = `Next: ${esc(riteName(r))}, quota ${quotaFor(r).toLocaleString()} · <b>${esc(OVERSEERS[ov.id].name)}${ov.also ? ' and one more' : ''}</b>`;
-    el.dataset.full = overseerLine(r); ART.hallWant(hallOf(r));
+    el.dataset.full = overseerLine(r); el.dataset.law = overseerLine(r, 1); ART.hallWant(hallOf(r));
   }
   function startRound() {
     vow = vowOffer && vowOffer.on && !vowVoid(vowOffer) ? vowOffer : null; vowOffer = null;
@@ -5120,7 +5122,7 @@
       const c = charms[i];
       if (!c) { html += '<div class="charm empty"><span class="cn">empty</span></div>'; continue; }
       const pic = ART.thingURL(c.key, c.color), tag = pic ? `<img class="cpic" src="${pic}" alt="">` : c.color != null ? `<span class="tag" style="background:${COLORS[c.color].fill}"></span>` : '';
-      html += `<div class="charm${c.fin ? ' fin ' + c.fin : ''}${off(i) ? ' silenced' : ''}${shopSel === 'c' + i ? ' sel' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}<span class="cn${(n => n > 9 ? ' wx' : n > 7 ? ' wl' : '')(Math.max(...charmName(c).split(/[ -]/).map(w => w.length)))}">${pic ? '' : marks('charm', c.key, 'gmi')}${esc(charmName({ ...c, fin: null }))}</span></div>`;
+      html += `<div class="charm${c.fin ? ' fin ' + c.fin : ''}${off(i) ? ' silenced' : ''}${shopSel === 'c' + i ? ' sel' : kinTo('charm', c.key) ? ' kin' : ''}" tabindex="0" data-i="${i}" data-key="${c.key === 'lens' ? 'lens' + i : c.key}">${tag}${pic ? `<span class="ck">${marks('charm', c.key, 'gmi')}</span>` : ''}<span class="cn${(n => n > 9 ? ' wx' : n > 7 ? ' wl' : '')(Math.max(...charmName(c).split(/[ -]/).map(w => w.length)))}">${pic ? '' : marks('charm', c.key, 'gmi')}${esc(charmName({ ...c, fin: null }))}</span></div>`;
     }
     el.innerHTML = html; renderBadges();
   }
@@ -5186,7 +5188,7 @@
       const desc = o.type === 'glyph' ? glyphDesc(o) : o.type === 'charm' ? charmDesc(o) : o.type === 'bundle' ? (BUNDLES[o.bt] || BUNDLES.shape).desc
         : '';
       const where = o.type === 'charm' ? 'to your instruments' : o.type === 'glyph' ? 'to a socket' : 'up onto the Antechamber';
-      return `${shopPic(o)}<span class="dk">${wareKind(o)}${o.type === 'glyph' || o.type === 'charm' ? godTag(o.type, o.key) : ''}</span><br><b>${esc(o.type === 'bundle' ? BUNDLES[o.bt].name : wareName(o))}</b>: ${esc(desc)}${kindNote(desc)}${o.envoy ? ` <i>Offered by ${esc(OVERSEERS[o.by].name)}, envoy of ${esc(GODS[o.envoy].name)}.</i>` : ''}${o.mine ? ` <i>From your gods: you hold pieces of ${esc(GODS[o.mine].name)}.</i>` : ''}
+      return `${shopPic(o)}<span class="dk">${wareKind(o)}${o.type === 'glyph' || o.type === 'charm' ? godTag(o.type, o.key) : ''}</span>${kinSay()}<br><b>${esc(o.type === 'bundle' ? BUNDLES[o.bt].name : wareName(o))}</b>: ${esc(desc)}${kindNote(desc)}${o.envoy ? ` <i>Offered by ${esc(OVERSEERS[o.by].name)}, envoy of ${esc(GODS[o.envoy].name)}.</i>` : ''}${o.mine && !kinSay() ? ` <i>From your gods: you hold stones of ${esc(GODS[o.mine].name)}.</i>` : ''}
         <div class="acts"><button data-act="buy" ${why ? 'disabled' : ''}>${why || verb + ' ' + FAV + o.cost}</button>${why ? '' : `<span class="hint">or drag it ${where}</span>`}</div>`;
     }
     if (k === 'n') return $('shop-next').dataset.full || '';
@@ -5197,9 +5199,19 @@
     if (k && k[0] === 'v') { const it = ownedItem(k); if (it) return `${shopPic({ type: 'covenant', god: sworn })}<span class="dk">Your Covenant · ${godMark(sworn, 'gmi')}${GODS[sworn].name}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}`; }
     shopSel = null;
     if (!external && !TEACH.off && !tipSeen('h:shop')) return `<b>The Antechamber.</b> Spend Lots (${FAV}) here; every ${FAV}5 you keep pays ${FAV}1 after a rite, up to ${FAV}5. <b>Instruments</b> work all harvest, <b>glyphs</b> on their stretch of the conduit; of a <b>bundle</b> you keep one thing. ${coarse ? 'Tap' : 'Click'} anything to read it.`;
-    return `${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
-      + `<br>${$('shop-next').dataset.full || ''}`
+    return buildSay() + ($('shop-next').dataset.law || '')
+      + `<br>${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
       + (sworn ? `<br>Sworn: <button class="covtag" data-own="v">${godMark(sworn, 'gmi')}Covenant of ${esc(GODS[sworn].name)}</button>` : '');
+  }
+  // What goes together (24.12.2026): the gods of the thing you read in the Antechamber; what you own of the same gods is ringed and named, and at rest the panel says what your build is made of.
+  const selGods = () => { const k = shopSel, i = k ? +k.slice(1) : 0; if (!k) return []; if (k === 'wb') return covOffer ? [covOffer.god] : []; if (k === 'v') return sworn ? [sworn] : [];
+    if (k[0] === 'w') { const o = offers[i]; return o && (o.type === 'charm' || o.type === 'glyph') ? godsOf(o.type, o.key) : o && o.type === 'covenant' ? [o.god] : []; } return k[0] === 'c' && charms[i] ? godsOf('charm', charms[i].key) : k[0] === 'g' && glyphs[i] ? godsOf('glyph', glyphs[i].key) : []; };
+  const kinTo = (t, k) => state === 'shop' && !!shopSel && (G => godsOf(t, k).some(g => G.includes(g)))(selGods());
+  const kinSay = () => { const own = [...charms.filter(c => kinTo('charm', c.key)).map(c => CHARMS[c.key].name), ...glyphs.filter(g => kinTo('glyph', g.key)).map(g => GLYPHS[g.key].name + ' glyph')]; return own.length ? `<br><span class="kins">Same god as your ${esc(own.slice(0, 3).join(', '))}${own.length > 3 ? ` and ${own.length - 3} more` : ''}</span>` : ''; };
+  function buildSay() {
+    const n = {}, st = {}; for (const c of charms) for (const g of godsOf('charm', c.key)) n[g] = (n[g] || 0) + 1; for (const x of glyphs) for (const g of godsOf('glyph', x.key)) n[g] = (n[g] || 0) + 1; for (const m of bag) for (const g of godsOf('kind', m.kind)) st[g] = (st[g] || 0) + 1;
+    const G = Object.keys(GODS).filter(g => n[g] || st[g] > 2).sort((a, b) => (n[b] || 0) * 3 + (st[b] || 0) - (n[a] || 0) * 3 - (st[a] || 0)), one = g => `<span class="nb">${godMark(g, 'gmi')}${GODS[g].name} ${[n[g] || '', st[g] ? `${n[g] ? '+' : ''}${st[g]} ${st[g] > 1 ? 'stones' : 'stone'}` : ''].filter(Boolean).join(' ')}</span>`;
+    return G.length ? `<b>Your build:</b> ${G.slice(0, 4).map(one).join(' · ')}${G.length > 4 ? ` · ${G.length - 4} more` : ''}<br>` : '';
   }
   function renderShop() {
     for (const o of offers) if (o.type === 'charm' || o.type === 'glyph') found(o.type, o.key, 1); if (covOffer) found('god', covOffer.god, 1); foundHeld(2);
@@ -5221,7 +5233,7 @@
     $('spine').innerHTML = SOCKETS.map((f, si) => {
       const gi = glyphs.findIndex(x => x.socket === si), g = glyphs[gi];
       const can = pl && (placing.glyph ? glyphs[gi] !== placing.glyph : !g);
-      return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
+      return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) + (kinTo('glyph', g.key) ? ' kin' : '') : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
         aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn">${ART.signURL(g.key) ? `<img src="${ART.signURL(g.key)}" alt="">` : `<i style="background:${GLYPHS[g.key].color}"></i>`}<span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${esc(GLYPHS[g.key].name)}</span></span>`
         : ''}<span class="pct">${socketPct(si)}%</span></button>`;
     }).join('');
