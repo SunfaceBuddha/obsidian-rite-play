@@ -380,7 +380,7 @@
   .sock .gn i { width: clamp(7px, 2.3cqmin, 11px); height: clamp(7px, 2.3cqmin, 11px); }
   .sock .gn img { width: clamp(13px, 4.4cqmin, 24px); height: clamp(13px, 4.4cqmin, 24px); margin: -3px 0; }
   .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
-  .charm.kin { outline: 2px solid rgba(243, 200, 120, .7); outline-offset: -1px; } .sock.kin .gn { filter: drop-shadow(0 0 3px #f3c878) drop-shadow(0 0 7px #f3c878); } .nb { white-space: nowrap; } .kins { color: var(--accent-hi); font-size: .93em; } .charm .ck { display: none; } .app.shopping .charm .ck { display: block; position: absolute; left: 4px; top: 4px; font-size: 13px; line-height: 1; pointer-events: none; }
+  .charm.kin { outline: 2px solid rgba(243, 200, 120, .7); outline-offset: -1px; } .sock.kin .gn { filter: drop-shadow(0 0 3px #f3c878) drop-shadow(0 0 7px #f3c878); } .nb { white-space: nowrap; } @media (max-height: 430px) { .nb:nth-of-type(n+3) .nn { display: none; } } .kins { color: var(--accent-hi); font-size: .93em; } .charm .ck { display: none; } .app.shopping .charm .ck { display: block; position: absolute; left: 4px; top: 4px; font-size: 13px; line-height: 1; pointer-events: none; }
   .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
   @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(243, 200, 120, 0); } to { box-shadow: 0 0 10px rgba(243, 200, 120, .7); } }
@@ -5210,7 +5210,7 @@
   const kinSay = () => { const own = [...charms.filter(c => kinTo('charm', c.key)).map(c => CHARMS[c.key].name), ...glyphs.filter(g => kinTo('glyph', g.key)).map(g => GLYPHS[g.key].name + ' glyph')]; return own.length ? `<br><span class="kins">Same god as your ${esc(own.slice(0, 3).join(', '))}${own.length > 3 ? ` and ${own.length - 3} more` : ''}</span>` : ''; };
   function buildSay() {
     const n = {}, st = {}; for (const c of charms) for (const g of godsOf('charm', c.key)) n[g] = (n[g] || 0) + 1; for (const x of glyphs) for (const g of godsOf('glyph', x.key)) n[g] = (n[g] || 0) + 1; for (const m of bag) for (const g of godsOf('kind', m.kind)) st[g] = (st[g] || 0) + 1;
-    const G = Object.keys(GODS).filter(g => n[g] || st[g] > 2).sort((a, b) => (n[b] || 0) * 3 + (st[b] || 0) - (n[a] || 0) * 3 - (st[a] || 0)), one = g => `<span class="nb">${godMark(g, 'gmi')}${GODS[g].name} ${[n[g] || '', st[g] ? `${n[g] ? '+' : ''}${st[g]} ${st[g] > 1 ? 'stones' : 'stone'}` : ''].filter(Boolean).join(' ')}</span>`;
+    const G = Object.keys(GODS).filter(g => n[g] || st[g] > 2).sort((a, b) => (n[b] || 0) * 3 + (st[b] || 0) - (n[a] || 0) * 3 - (st[a] || 0)), one = g => `<span class="nb">${godMark(g, 'gmi')}<span class="nn">${GODS[g].name} </span>${[n[g] || '', st[g] ? `${n[g] ? '+' : ''}${st[g]} ${st[g] > 1 ? 'stones' : 'stone'}` : ''].filter(Boolean).join(' ')}</span>`;
     return G.length ? `<b>Your build:</b> ${G.slice(0, 4).map(one).join(' · ')}${G.length > 4 ? ` · ${G.length - 4} more` : ''}<br>` : '';
   }
   function renderShop() {
