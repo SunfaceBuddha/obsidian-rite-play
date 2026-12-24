@@ -5255,7 +5255,7 @@
     { name: 'Ampoules', t: 'vial', keys: () => Object.keys(VIALS), pic: k => ART.thingURL('v_' + k), nm: k => VIALS[k].name, say: k => VIALS[k].desc },
     { name: 'Gods', t: 'god', keys: () => Object.keys(GODS), pic: k => warePic({ type: 'covenant', god: k }), nm: k => GODS[k].name, say: k => `Its Covenant: ${covDesc(k)}` },
     { name: 'Envoys', t: 'envoy', keys: () => Object.keys(OVERSEERS), nm: k => OVERSEERS[k].name, say: k => `${lawText({ id: k, color: 0 })} ${(m => m ? `You have met it ${m[0] === 1 ? 'once' : m[0] + ' times'} and appeased it ${m[1] === 0 ? 'never' : m[1] === 1 ? 'once' : m[1] + ' times'}.` : '')(profile.met[k])}` },
-    { name: 'Engines', t: 'engine', keys: () => SHOOTERS.map(s => s.id), pic: k => rigPreview(k), nm: k => SHOOTERS.find(s => s.id === k).name, say: k => { const r = profile.eng[k], s = SHOOTERS.find(s => s.id === k); return s.text + (r && r.n ? ` Harvests: ${r.n}, finished: ${r.w}. Farthest cycle: ${r.c}. Best cast: ${r.b.toLocaleString()}.` : ''); } },
+    { name: 'Engines', t: 'engine', keys: () => SHOOTERS.map(s => s.id), pic: k => rigPreview(k), nm: k => SHOOTERS.find(s => s.id === k).name, say: k => { const r = profile.eng[k], s = SHOOTERS.find(s => s.id === k); return s.text + (r && r.n ? ` Harvests: ${r.n}, finished: ${r.w}. Farthest cycle: ${r.c}.${r.o > 0 ? ` Hardest ordeal finished: ${ROMAN[r.o]}.` : ''}` : ''); } },
   ];
   const lvOf = (t, k) => t === 'engine' && !engineOpen(k) ? 0 : profile.found[t + ':' + k] || (t === 'engine' ? 1 : 0);
   function openCodex() { cxSel = null; renderCodex(); $('ov-codex').hidden = false; }
