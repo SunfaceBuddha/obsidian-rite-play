@@ -1,6 +1,6 @@
 // Offline support for the hosted build. tools/deploy.sh stamps VERSION on every deploy,
 // so each new build gets a fresh cache and the old one is dropped.
-const VERSION = '5a98b89-202612240951';
+const VERSION = 'fcc8f23-202612240957';
 const CACHE = 'obsidian-rite-' + VERSION;
 // The art and the music (some 32 MB) have a cache of their own, named by its fingerprint, so that a new build of the game does not fetch it again.
 const ART = 'obsidian-rite-art-9bd98b4259';

@@ -132,7 +132,7 @@
   .title-ov .sdetail { font-size: 13px; line-height: 1.45; color: var(--dim); text-align: left; align-self: stretch; max-width: none; min-height: 3.2em; }
   .title-ov .sdetail b { color: var(--ink); }
   .title-ov .start-row { justify-content: center; }
-  .title-ov .savedesc { font-size: 12px; color: var(--dim); margin: 6px 0 0; text-align: center; }
+  .title-ov .savedesc { flex: 1 0 100%; max-width: none; font-size: 12px; color: var(--dim); margin: 0; text-align: inherit; }
   /* Seeded harvests (211226-03): a small fold under the start buttons. */
   .dayrow { display: flex; align-items: center; align-self: stretch; gap: 10px; } .dayrow p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); text-align: left; } .dayrow p b { color: var(--ink); } @media (max-width: 960px) { .dayrow p { font-size: 11.5px; line-height: 1.25; } .dayrow .lg { display: none; } } .ov .dayrow button { flex: none; padding: 6px 12px; min-height: 38px; font-size: 12.5px; }
   .seedbox { font-size: 12px; color: var(--dim); align-self: center; text-align: center; }
@@ -195,7 +195,7 @@
     .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, 1.2vw, 11px); line-height: 1.1; gap: 0; }
     .title-ov .shooter .rigimg { width: 40px; height: 40px; margin: -1px 0; } .title-ov .shooter .stype { display: none; }
     .title-ov .shooter .fam { display: none; }
-    .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; } .drawn .title-ov .start-row { width: fit-content; background: linear-gradient(transparent, rgba(16, 11, 11, .92) 8px); border-radius: 4px; }
+    .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; } .drawn .title-ov .start-row { background: linear-gradient(rgba(16, 11, 11, 0), #100b0b 12px); padding-top: 14px; }
   }
   .ov { margin: auto; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
@@ -632,14 +632,14 @@
         <div class="ordeal" id="ordeal" hidden><button data-od="-1" aria-label="An easier ordeal">‹</button><p id="ordeal-say" aria-live="polite"></p><button data-od="1" aria-label="A harder ordeal">›</button></div>
         <div class="dayrow"><button id="btn-day"></button><p id="day-say"></p><button id="btn-tracks" aria-pressed="true"></button></div>
         <div class="row start-row">
-          <button class="primary" id="btn-continue" hidden>Continue the harvest</button>
+          <p class="savedesc" id="save-desc" hidden></p>
+          <button class="primary" id="btn-continue" hidden>Continue</button>
           <button class="primary" id="btn-start">Begin the rite</button>
           <button id="btn-codex">Codex</button>
           <button id="btn-full" class="sndbtn" aria-label="Play full screen" title="Play full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
           <button id="btn-sound" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
           <button id="btn-marks" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
         </div>
-        <p class="savedesc" id="save-desc" hidden></p>
         <details class="seedbox" id="seedbox">
           <summary>Play a seed</summary>
           <div class="row seed-row">
@@ -4760,7 +4760,7 @@
     const d = readSave();
     $('btn-continue').hidden = !d; $('save-desc').hidden = !d;
     $('btn-start').classList.toggle('primary', !d);
-    $('btn-start').textContent = d ? 'Begin a new harvest' : 'Begin the rite';
+    $('btn-start').textContent = d ? 'New harvest' : 'Begin the rite';
     $('btn-seeded').textContent = 'Begin seeded'; renderDay();
     abandonArmed = 0;
     if (!d) { let old = 0; try { old = JSON.parse(store.getItem(SAVE_KEY)).v; } catch (e) {} // a harvest from before the rules changed: say why it is gone, until a new one takes its place
@@ -4768,7 +4768,7 @@
     if (d) {
       const sh = SHOOTERS.find(s => s.id === d.shooter);
       const where = d.at === 'shop' ? `in the Antechamber after the ${riteName(d.round).toLowerCase()}` : `at the ${riteName(d.round).toLowerCase()}`;
-      $('save-desc').textContent = `Saved harvest: ${sh.name}, cycle ${cycleOf(d.round)}${d.endless ? ' (endless)' : ''}, ${where}, ${FAV}${d.money}.`;
+      $('save-desc').textContent = `Saved: ${sh.name}, cycle ${cycleOf(d.round)}${d.endless ? ' (endless)' : ''}, ${where}, ${FAV}${d.money}.`;
     }
   }
   function beginNew() {
