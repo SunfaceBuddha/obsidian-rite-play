@@ -212,7 +212,7 @@
   body.benching .stage::after { content: 'Test harvest'; position: absolute; left: 8px; bottom: 6px; z-index: 3; font-size: 11px; letter-spacing: .06em; color: var(--dim); pointer-events: none; }
   .ov p { margin: 0; line-height: 1.5; color: var(--dim); max-width: 44ch; }
   .rules { text-align: left; font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 1.1em; max-width: 46ch; }
-  .rules li + li { margin-top: 3px; } .more { text-align: left; font-size: 13px; } .more summary { cursor: pointer; padding: 8px 0; color: var(--accent-hi); } .more .rules { padding-left: 1.1em; }
+  .rules li + li { margin-top: 3px; } .more { text-align: left; font-size: 13px; } .more summary { cursor: pointer; padding: 8px 0; color: var(--accent-hi); } .more .rules { padding-left: 1.1em; } .more p { margin: 0 0 14px; color: var(--dim); } .more a { color: var(--accent-hi); }
   button {
     font-family: var(--body); font-weight: 700; font-size: 14px; color: var(--ink);
     background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
@@ -748,6 +748,8 @@
           <li><b>Finishes.</b> An instrument in a colored frame has one: the same instrument, with something more.</li>
           <li class="mk"><b>Minerals.</b> If the colors are hard to tell apart, the button with four shapes, beside the one for sound, marks each mineral with a sign.</li>
         </ul></details>
+        <details class="more"><summary>Who plays</summary>
+        <p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir of MuseScore General by S. Christian Collins and others (MIT), and Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its three voices are in <i>art/music-by-sa.mp3</i>, under the same license). In full: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></details>
         <button id="btn-hints"></button>
         </div>
         <div class="pause-list" id="pause-list"></div>
@@ -859,8 +861,8 @@
   // each Dense stone held, and the Forge Chant FORGE_SHARDS a stone, per level, to breaks with a metal stone in them.
   const METAL = ['steel', 'anchor', 'lance'], ANVIL_SHARDS = 40, FORGE_SHARDS = 10;
   // Corrosion: an Acid stone etches the nearest stone within ACID_REACH of it each heartbeat, up to ACID_MAX; an etched
-  // stone gives its break ×ETCH_X Shards, and the Etch Chant ETCH_SHARDS for each one, per level.
-  const ACID_REACH = 4, ACID_MAX = 6, ETCH_X = 2, ETCH_SHARDS = 15;
+  // stone gives its break ×ETCH_X Shards, two ×3, three ×4 (they multiplied one another until 24.12.2026: 1 harvest in 65 had a break of over a million, against a last quota of 79,000), and the Etch Chant ETCH_SHARDS for each one, per level.
+  const ACID_REACH = 4, ACID_MAX = 6, ETCH_X = 2, ETCH_SHARDS = 25, etchX = n => 1 + n * (ETCH_X - 1) * (cov('acid') ? 2 : 1);
   // Ichor: a Bleeding stone sprays its mineral SPRAY_REACH stones deep on each side of its gap (SLUICE more with the Sluice); the
   // Font turns every FONT_EVERY-th tribute stone crossing it to your last break's mineral. Change: a Flux stone turns
   // FLUX_REACH stones on each side of its gap to random minerals. Their Chants give CHANT_FAVOR for each such stone a break holds.
@@ -922,7 +924,7 @@
     heartstone:{ name: 'Heartstone', colored: true, cost: 4, desc: 'When it breaks, Heart’s pulse rises 3.' },
     tendon:    { name: 'Tendon',    colored: true,  cost: 5, desc: 'When it breaks, its gap snaps shut at once, whatever the minerals on each side, and the next break counts two more steps of the combo.' },
     flux:      { name: 'Flux',      colored: true,  cost: 5, desc: `When it breaks, the ${FLUX_REACH} stones on each side of the gap turn a random mineral, one for each side, and any group that makes breaks at once.` },
-    acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `It is etched itself, and while it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. Each etched stone gives the break it is in ×${ETCH_X} Shards.` },
+    acid:      { name: 'Acid',      colored: true,  cost: 5, desc: `It is etched itself, and while it sits in the tribute it etches the nearest stone around it, one a heartbeat, up to ${ACID_MAX}. An etched stone gives the break it is in ×${ETCH_X} Shards, two give ×3, three ×4.` },
     // Alloys (23.12.2026): a stone of two minerals, grown together. It matches either (see ALT)
     bloodstone:{ name: 'Bloodstone', colored: false, pair: [0, 2], cost: 5, desc: 'Cinnabar and Jade in one stone. It matches either.' },
     lapis:     { name: 'Lapis',     colored: false, pair: [1, 3], cost: 5, desc: 'Azurite and Pyrite in one stone. It matches either.' },
@@ -1135,9 +1137,9 @@
   const COVS = {
     elec:   { power: 'Charged stones store charge twice as fast, and each one arcs to one more stone.', cost: 'Every eighth heartbeat the tribute leaps one stone ahead.', leg: 'thunder' },
     fire:   { power: 'Embers heat twice as fast, fire walks two stones a heartbeat, and the Kiln gives ×3 Favor, not ×2.', cost: 'Every 12th stone you cast in a rite burns up in flight.', leg: 'pyreheart' },
-    blast:  { power: 'Every blast reaches one stone further on each side (Ruptures, Bombs and the Sapper’s Mark), and Bombs grow twice as fast.', cost: '1 tribute stone in 20 hides a charge, marked by its fuse: a break with one in it yields nothing, and the blast takes one more stone on each side.', leg: 'grand' },
+    blast:  { power: 'Every blast reaches one stone further on each side (Ruptures, Bombs and the Sapper’s Mark), and Bombs grow twice as fast.', cost: '1 tribute stone in 30 hides a charge, marked by its fuse: a break with one in it yields nothing, and the blast takes one more stone on each side.', leg: 'grand' },
     cool:   { power: 'Stasis holds the tribute 10 seconds, not 5; a Ward drives it back twice a rite; frozen stones bank twice as much.', cost: 'Your engine’s power charges a quarter slower.', leg: 'rimecrown' },
-    acid:   { power: 'Etched stones give ×3 Shards, not ×2, and Brittle stones never shatter for good.', cost: 'Your glyphs are dark in every Lesser rite.', leg: 'fortis' },
+    acid:   { power: 'Etched stones count twice: one gives ×3 Shards, two ×5. Brittle stones never shatter for good.', cost: 'Your glyphs are dark in every Lesser rite.', leg: 'fortis' },
     metal:  { power: 'Dense stones give +60 Shards, not +30; Ballast slows the tribute 40%, not 25%; Great Tithe and Full Reliquary count double.', cost: 'Every miss burns 1 more stone from your reliquary.', leg: 'throne' },
     hunger: { power: 'Every stone devoured gives +2 Favor to its break, and the Hunger glyph grows twice as fast.', cost: `Hunger eats ${FAV}1 of every rite’s pay.`, leg: 'feast' },
     growth: { power: 'What grows grows twice: a Geode gives twice the stones, a Twin lands as 3, a Spore buds twice on each side.', cost: 'With every eighth stone you cast, a raw stone grows between two stones of the same mineral and parts them.', leg: 'hive' },
@@ -1296,7 +1298,7 @@
     lampfat:    { cost: 6, r: 2, name: 'Lamp Fat',  desc: 'Fire burns sprayed stones of any mineral, each for twice its Shards.' },
     livewire:   { cost: 6, r: 2, name: 'Live Wire', desc: 'Each step of a combo past the first sends out 2 arcs of lightning.' },
     // machine and flesh (24.12.2026): each lets one god's thing do another's work
-    fireweed:   { cost: 5, name: 'Fireweed',        desc: '1 bud in 3 comes up as an Ember of its mineral.' },
+    fireweed:   { cost: 5, name: 'Fireweed',        desc: '1 bud in 2 comes up as an Ember of its mineral.' },
     mordant:    { cost: 6, r: 2, name: 'Mordant',   desc: `The first ${MORDANT} stones an Acid stone etches take its mineral.` },
     coldblood:  { cost: 6, r: 2, name: 'Cold Blood', desc: 'Heart’s pulse does not fall while you hold a Vigil, and rises 1 for each step of it that a cast spends.' },
     rimeskin:   { cost: 8, r: 3, name: 'Rime Skin', desc: `A stone cast out of a Vigil of ${RIMESKIN_AT} steps or more takes the mineral it hits.`, badge: () => state === 'play' && vigil() >= RIMESKIN_AT ? 'now' : '' },
@@ -1368,7 +1370,7 @@
     blastoil: { name: 'Blasting Oil', god: 'blast', color: '#ffcf4a', desc: 'The 6 stones nearest the altar are blown apart.', can: () => someStones(),
       use() { const hi = balls.length - 1; let lo = hi; while (lo > 0 && hi - lo < 5 && balls[lo - 1].pos >= 0 && touching(lo - 1, lo)) lo--; const b = balls[(lo + hi) >> 1]; burst(b.x, b.y, '#ffcf4a', 30, true); flash = Math.max(flash, .25); sfx('blast', { x: b.x }); cascade = 0; pop(lo, hi, { bomb: true, by: 'a:blastoil' }); } },
     rimewater: { name: 'Rime Water', god: 'cool',   color: '#bfe9ff', desc: 'The tribute stands still for 8 seconds.', use() { freezeT = Math.max(freezeT, 8); sfx('stasis'); } },
-    etchwater: { name: 'Etching Water', god: 'acid', color: '#c9e88a', desc: 'The 4 stones nearest the altar are etched: each gives the break it is in ×2 Shards.', can: () => nearAltarStones(1, b => !b.etch && b.kind !== 'obsidian' && b.kind !== 'acid').length > 0,
+    etchwater: { name: 'Etching Water', god: 'acid', color: '#c9e88a', desc: 'The 4 stones nearest the altar are etched: one gives the break it is in ×2 Shards, two ×3, three ×4.', can: () => nearAltarStones(1, b => !b.etch && b.kind !== 'obsidian' && b.kind !== 'acid').length > 0,
       use() { onStones(nearAltarStones(4, b => !b.etch && b.kind !== 'obsidian' && b.kind !== 'acid'), '#c9e88a', b => { b.etch = 'a:etchwater'; }); sfx('fizz'); } },
     quicksilver: { name: 'Quicksilver', god: 'metal', color: '#d5dee8', n: 3, desc: 'Your next 3 breaks get ×2 Shards.', mul: B => B.xs(2) },
     bile:   { name: 'Bile',          god: 'hunger', color: '#d8c04a', n: 1, desc: 'Hunger devours the 3 stones nearest the altar, and your next break gets +4 Favor for each.', can: () => someStones(),
@@ -1730,7 +1732,7 @@
   // Such a cast begins no Trance, so nobody has both at once.
   const lean = fam => { let n = 0; const of = g => GODS[g].fam === fam; for (const c of charms) if (godsOf('charm', c.key).some(of)) n++; for (const x of glyphs) if (godsOf('glyph', x.key).some(of)) n++; return n; };
   // Devotion (24.12.2026, Alex's yes to an edge for committing to a god): the third instrument or glyph of one god gives every break ×1.25 Shards, the fifth ×1.5,
-  // for a god of the machine; +3 and +6 Favor for one of the flesh (×1.25 and ×1.5 Favor at first: with one god of the flesh even-handed bots won 77% of 30 harvests, with one of the machine 23% of 22). A piece of two gods counts for both, so a build with a god on each side can have it twice. At first
+  // for a god of the machine; +3 and +6 Favor for one of the flesh (×1.25 and ×1.5 Favor at first: with one god of the flesh even-handed bots won 77% of 30 harvests, with one of the machine 23% of 22; ×1.4 and ×1.8 Shards did not help the machine's focused builds, 45% in 312 harvests before and after, only the Architect, who takes the best of all six, 57% to 63). A piece of two gods counts for both, so a build with a god on each side can have it twice. At first
   // it was one step more on the god's road, and whoever bought the best pieces of any god won 46% against 31% with one god and 23% with one of each side.
   const tallyG = {}, godTally = () => { for (const g in GODS) tallyG[g] = 0; for (const c of charms) for (const g of godsOf('charm', c.key)) tallyG[g]++; for (const x of glyphs) for (const g of godsOf('glyph', x.key)) tallyG[g]++; return tallyG; };
   const DEVOTE = [3, 5], DEVOTE_X = [1, 1.25, 1.5], DEVOTE_F = [0, 3, 6], devoteN = n => DEVOTE.filter(d => n >= d).length, devoteX = n => DEVOTE_X[devoteN(n)], devoteF = n => DEVOTE_F[devoteN(n)];
@@ -1760,7 +1762,7 @@
       desc: 'Your own stones in a break that touches its stretch come back to your reliquary, to be cast again in this rite.' },
     cond:   { name: 'Conductor', cost: 5, color: '#fff36b', scoring: true,
       desc: `Breaks that touch its stretch arc lightning to 2 more stones of their mineral anywhere on the conduit (+${ARC0} Shards each).` },
-    sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast one more stone on each side, of any mineral.' },
+    sapper: { name: "Sapper's Mark", cost: 5, color: '#ffb347', scoring: true, desc: 'Breaks that touch its stretch blast two more stones on each side, of any mineral.' },
     font:   { name: 'Font', cost: 5, color: '#b08cff',
       desc: () => `Every ${['', '', 'second ', 'third ', 'fourth '][FONT_EVERY]}tribute stone of another mineral that crosses it takes the mineral of your last break` + (lastCol != null ? ` (${COLORS[lastCol].name}).` : '.') },
     forge:  { name: 'Forge Mark', cost: 6, r: 2, color: '#b8c4d0', scoring: true, desc: 'Breaks that touch its stretch get ×2 Shards.',
@@ -1799,7 +1801,7 @@
     knot:   { name: 'Knot', cost: 5, color: '#e9c46a', scoring: true, desc: 'A gap that closes on its stretch counts one more step of the combo.' },
     // machine and flesh (24.12.2026)
     stormvein: { name: 'Storm Vein', cost: 6, r: 2, color: '#c8b0ff', scoring: true, desc: 'Breaks that touch its stretch bleed onto the stone on each side of the gap, and arc lightning to 1 more stone of their mineral.' },
-    embermouth: { name: 'Ember Mouth', cost: 5, color: '#ff9a5a', desc: 'Fire burns every stone on its stretch, of any mineral, and each counts as devoured.' },
+    embermouth: { name: 'Ember Mouth', cost: 5, color: '#ff9a5a', desc: 'Fire burns every stone on its stretch, of any mineral, at twice the heat, and each counts as devoured.' },
     triphammer: { name: 'Trip Hammer', cost: 5, color: '#e0a0a8', scoring: true, desc: 'Breaks that touch its stretch raise Heart’s pulse 1 more, and 1 more again for each Dense stone in them.' },
     rotbed: { name: 'Rot Bed', cost: 5, color: '#b6d070', scoring: true, desc: 'A break that touches its stretch etches the stone on each side of the gap, and each etched stone in it buds a raw stone into the gap.' },
     coldsnap: { name: 'Cold Snap', cost: 5, color: '#bfe4f0', scoring: true, desc: 'A frozen stone that breaks or shatters on its stretch snaps the gap shut, whatever the minerals, and the next break counts two more steps of the combo.' },
@@ -2255,7 +2257,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '3dc2e3b2c4'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'ae169c16a2'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2279,7 +2281,7 @@
     const get = n => asked[n] ||= (CUT.test(n) ? bitmap(n).catch(() => image(n)) : image(n)).then(im => I[n] = im);
     const own = n => bitmap(n).catch(() => get(n));
     const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
-    A.want = n => { if (D) want(n); }; Object.defineProperty(A, 'music', { get: () => D && D.music && { at: D.music, url: 'art/music.mp3' + (ART_V && '?v=' + ART_V) } }); A.hasRig = id => !!(D && D.engines[id]);
+    A.want = n => { if (D) want(n); }; Object.defineProperty(A, 'music', { get: () => D && D.music && { at: D.music, urls: window.makeMusic.TAPES.map(n => 'art/' + n + (ART_V && '?v=' + ART_V)) } }); A.hasRig = id => !!(D && D.engines[id]);
     A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
     A.start = async () => {
@@ -3090,7 +3092,7 @@
     else color = pickU(chainColors, u[1]);
     let kind = has('gildtide') && u[3] < odds() * cnt('gildtide') / 6 ? 'gilded' : has('tinder') && u[4] < odds() * cnt('tinder') / TINDER ? 'ember' : 'plain';
     if (has('chimthrone') && rng(rk('hollow')) < odds() / 6) { kind = 'hollow'; color = null; } // the Chimera Throne
-    const dud = law('sapper') ? 1 / 12 : cov('blast') ? 1 / 20 : 0; // the Sapper's hidden charges
+    const dud = law('sapper') ? 1 / 12 : cov('blast') ? 1 / 30 : 0; // the Sapper's hidden charges
     const [x, y] = pp(pos);
     return { color, kind, pos, dp: pos, x, y, ref: null, ...(isOf('prospector') && u[5] < VEIN_CHANCE ? { vein: true } : {}), ...(dud && rng(rk('dud')) < dud ? { dud: true } : {}) };
   }
@@ -3189,12 +3191,12 @@
     const av = fk * cnt('avalanche'), dev = (b, n) => { if (!DRY) b.dev = n < av ? 'i:avalanche' : giz ? 'i:gizzard' : 's:maw'; };
     for (let n = 0; eatL > 0 && canL(); n++) { lo--; eatL--; eaten++; dev(balls[lo], n); if (balls[lo].kind === 'maw') eatL += fk; else if (rennet(balls[lo])) eatL++; }
     for (let n = 0; eatR > 0 && canR(); n++) { hi++; eatR--; eaten++; dev(balls[hi], n); if (balls[hi].kind === 'maw') eatR += fk; else if (rennet(balls[hi])) eatR++; }
-    // Sapper's Mark (wave 1): a break that touches its stretch blasts one more stone on each side
+    // Sapper's Mark (wave 1): a break that touches its stretch blasts two more stones on each side (one until 24.12.2026)
     for (const gl of lit()) if (gl.key === 'sapper') {
       const sp = sockS(gl.socket);
       let on = false; for (let i = g.lo; i <= g.hi; i++) if (Math.abs(balls[i].pos - sp) <= STRETCH) { on = true; break; }
       if (!on) continue;
-      for (let z = cov('blast') ? 2 : 1; z > 0; z--) { if (canL()) { lo--; sapped++; if (!DRY) balls[lo].dev = 'g:sapper'; } if (canR()) { hi++; sapped++; if (!DRY) balls[hi].dev = 'g:sapper'; } }
+      for (let z = cov('blast') ? 3 : 2; z > 0; z--) { if (canL()) { lo--; sapped++; if (!DRY) balls[lo].dev = 'g:sapper'; } if (canR()) { hi++; sapped++; if (!DRY) balls[hi].dev = 'g:sapper'; } }
       if (!DRY) gl.flare = 1;
     }
     pop(lo, hi, { col: g.col, extra: eaten + sapped, eaten, sapped });
@@ -3501,7 +3503,7 @@
     work('mul', B); mult *= B.xf; shards *= B.xsh; cash += B.cash;
     // the Writ Press: a break of WRIT_MIN or more prints a writ, ◈1, up to WRIT_CAP a rite
     if (isOf('press') && core >= (gazed ? WRIT_MIN : WRIT_BIG) && writs < WRIT_CAP) { cash += 1; lC('e:press', 1); if (!DRY) writs++; notes.push(['WRIT ' + FAV + '1', '#efe3c6']); }
-    if (etched.length) { const ex = cov('acid') ? 3 : ETCH_X; shards *= ex ** etched.length; for (const b of etched) { lX(b.etch || 's:acid', ETCH_X); lX('v:acid', ex / ETCH_X); } notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + +(ex ** etched.length).toFixed(1), '#c9e88a']); }
+    if (etched.length) { const x = etchX(etched.length), y = 1 + etched.length * (ETCH_X - 1); shards *= x; for (const b of etched) lX(b.etch || 's:acid', y ** (1 / etched.length)); lX('v:acid', x / y); notes.push([(etched.length > 1 ? etched.length + ' ETCHED' : 'ETCHED') + ' ×' + x, '#c9e88a']); }
     if (!DRY && omens) { const o = omens, was = signKept(); if (!nogrp) { o.size = Math.max(o.size, core); if (opts.col != null) o.cols.add(opts.col); } o.deep = Math.max(o.deep, cascade); if (gazed && !burn) o.gaze++; if (!was && signKept()) signTrue(); }
     if (!DRY && shards >= 500) feat('bore'); if (!DRY && cascade >= 4) feat('tongue');
     // the Vows that weigh on a break
@@ -3749,7 +3751,7 @@
     }
   }
   // a bud's kind: 1 in 3 is a special stone with the Wild Bed (chance is not foretold)
-  const budKind = () => !DRY && has('fireweed') && rng(rk('weed')) < cnt('fireweed') / 3 * odds() ? 'ember' : !DRY && has('wildbed') && rng(rk('wild')) < cnt('wildbed') / 2 * odds() ? pickU(COLORED_SPECIALS, rng(rk('wild'))) : 'plain';
+  const budKind = () => !DRY && has('fireweed') && rng(rk('weed')) < cnt('fireweed') / 2 * odds() ? 'ember' : !DRY && has('wildbed') && rng(rk('wild')) < cnt('wildbed') / 2 * odds() ? pickU(COLORED_SPECIALS, rng(rk('wild'))) : 'plain';
   function work(stage, B) { for (const p of B.ps ||= acting()) { const h = p.def[stage]; if (h) { B.p = p; h(B, p); } } }
 
   // ---------- Wave 1: what a break sets off (19.12.2026) ----------
@@ -3815,7 +3817,7 @@
         const i = balls.indexOf(b); if (i < 0 || b.pos < 0) continue;
         burst(b.x, b.y, '#ff9a3c', 6);
         if (b.kind === 'ember' && !b.fired) { flowTrig('burn>burn', 1, 0); pop(i, i, { fire: Math.round(b.heat || HEAT0), col: b.color, by: 'burn', walk: f.walk }); } // it burns, and its fire starts
-        else if (b.color != null && b.kind !== 'obsidian' && lit().some(g => g.key === 'embermouth' && Math.abs(b.pos - sockS(g.socket)) <= STRETCH && (g.flare = 1))) { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: b.color, by: f.by, walk: f.walk, eaten: 1 }); } // the Ember Mouth
+        else if (b.color != null && b.kind !== 'obsidian' && lit().some(g => g.key === 'embermouth' && Math.abs(b.pos - sockS(g.socket)) <= STRETCH && (g.flare = 1))) { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: 2 * f.heat, col: b.color, by: f.by, walk: f.walk, eaten: 1 }); } // the Ember Mouth
         else if (b.spray && b.color != null && b.kind !== 'obsidian' && has('lampfat')) { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: 2 * f.heat, col: b.color, by: f.by, walk: f.walk }); } // Lamp Fat
         else if (b.frozen != null && b.color !== f.col && has('boiler') && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: b.color, by: f.by, walk: f.walk }); } // the Boiler
         else if ((ofMin(b, f.col) || (has('pyreheart') && b.color != null)) && b.kind !== 'obsidian') { stats.burned = (stats.burned || 0) + 1; pop(i, i, { fire: f.heat, col: f.col, by: f.by, walk: f.walk }); }
@@ -6377,7 +6379,8 @@
     let MU = null, tape = null, wasNear = false, wasState = '', wasRound = 0;
     function music() {
       if (!MU) { if (tape || !(set.m > 0) || set.off || !ART.on || !window.makeMusic || !ART.music) return; tape = 'coming'; const c = ac;
-        fetch(ART.music.url).then(r => { if (!r.ok) throw Error('no music'); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); })).then(b => { if (c === ac && dk) MU = window.makeMusic(c, dk.mBus, b, ART.music.at); }).catch(() => { tape = 'none'; }); return; }
+        const get = u => fetch(u).then(r => { if (!r.ok) throw Error('no music'); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }));
+        const [most, few] = ART.music.urls; Promise.all([get(most), get(few).catch(() => null)]).then(b => { if (c === ac && dk) MU = window.makeMusic(c, dk.mBus, b.filter(Boolean), ART.music.at); }).catch(() => { tape = 'none'; }); return; } // (without the second file others stand in for its three players)
       const rite = state === 'play' || state === 'clear' || state === 'lose', hf = rite ? Math.max(0, Math.min(1, headFrac())) : 0;
       const want = state === 'title' ? 'title' : state === 'over' ? (runWon ? 'win' : 'lose') : rite || state === 'paused' ? hallOf(round) : 'room';
       if (want !== MU.id) MU.play(want, want === 'lose' || want === 'win' ? 1.2 : 2.4);
@@ -6391,7 +6394,7 @@
     function ambience() {
       if (!drone) { if (!hiss) return; startDrone(); farAt = ac.currentTime + 4; }
       const t = ac.currentTime, rite = state === 'play' || state === 'clear', hf = rite ? Math.min(1, headFrac()) : 0, seen = rite && curOverseer;
-      drone.bed.gain.setTargetAtTime((state === 'paused' ? .12 : rite ? .55 + .3 * hf : .38) * (MU && set.m > 0 ? .3 : 1), t, 1.2); // (the music has drones of its own)
+      drone.bed.gain.setTargetAtTime((state === 'paused' ? .12 : rite ? .55 + .3 * hf : .38) * (MU && set.m > 0 ? 0 : 1), t, 1.2); // (under the music it is silent: the same hum in every hall is what Alex heard as "the same whirr in the background", 24.12.2026)
       drone.lp.frequency.setTargetAtTime(rite ? 320 + 420 * Math.max(0, hf - .4) : 260, t, 1.5);
       drone.wrong.gain.setTargetAtTime(seen ? .09 : 0, t, 2); dk.mBus.gain.setTargetAtTime(set.off ? 0 : set.m ** 1.5 * (state === 'paused' ? .6 : 1.5), t, .5);
       if (t > farAt && state !== 'paused') { const name = FAR[Math.random() * FAR.length | 0]; farAt = t + rnd(8, 20); if (set.a && !set.off && bank[name]) voice(ac, dk, name, { far: true, x: rnd(-.6, .6), v: rnd(.6, 1) }, t); }
