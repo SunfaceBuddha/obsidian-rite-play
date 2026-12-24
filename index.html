@@ -4070,10 +4070,11 @@
     if (armed === 'lash') { // the tongue goes out in a cast's place: no stone is spent, and no law counts it
       shots.push(newProjectile(aim, { kind: 'plain', color: null }, SHOT_SPEED)); armed = null; cascade = 0; toll = 0; seamLeft = 1; castFresh = true; chainN = 0; cool = .16; rigFireFx(); sfx('castb', { r: .7 }); return;
     }
+    const said = isLob() ? evalLob(aimPt[0], aimPt[1], queue[0]) : evalShot(aim, queue[0]); // what the aim line shows: the cast keeps the side it was promised (see onHit)
     const info = castInfo(), top = queue.shift(), it = resolveMirror(top);
     if (it.kind !== 'frost' && it.kind !== 'rewind' && it.kind !== 'obsidian') lastFired = { kind: it.kind === 'chameleon' ? 'plain' : it.kind, color: it.color };
     const shot = isLob() ? newLob(it) : newProjectile(aim, it, SHOT_SPEED);
-    shot.info = info; if (isWheel()) shot.turn = turnId; if (armed) { shot.with = armed; armed = null; } omens.casts++;
+    shot.info = info; if (said && !said.miss && balls[said.j]) shot.said = { b: balls[said.j], after: said.after }; if (isWheel()) shot.turn = turnId; if (armed) { shot.with = armed; armed = null; } omens.casts++;
     const burnEvery = law('kindler') ? 4 : cov('fire') ? 12 : 0;
     castN++; lawCast();
     if (burnEvery && castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
@@ -4292,7 +4293,8 @@
       label(hb.x, hb.y - 20, 'EBB', '#d2bfff', 16, 1.2, true);
       return done(false);
     }
-    done(land(it, j, sideAfter(j, s.x, s.y, s.lag), s.x, s.y, s.laps, s.plunge));
+    // a cast that meets a stone almost dead on could join it on the other side than the aim line showed (about 1 in 25, 24.12.2026): it goes where it was shown
+    done(land(it, j, s.said && s.said.b === hb ? s.said.after : sideAfter(j, s.x, s.y, s.lag), s.x, s.y, s.laps, s.plunge));
   }
   // A Rupture blows apart the stone it hits and up to 2 on each side (3 with Fault Line).
   function blast(j) {
