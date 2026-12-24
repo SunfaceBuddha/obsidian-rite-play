@@ -201,6 +201,15 @@
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
   .ov h1 { font-size: clamp(30px, 8vw, 46px); color: var(--name); text-transform: uppercase; letter-spacing: .08em; }
   .ov h2 { font-size: 22px; }
+  /* the report and the test bench */
+  #ov-report textarea { width: 100%; box-sizing: border-box; resize: vertical; font: 14px/1.4 inherit; font-family: inherit; color: var(--ink); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  #ov-report #rep-text { font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
+  #ov-bench .ov { max-width: 760px; gap: 8px; align-items: stretch; text-align: left; } .bn-top { display: flex; gap: 8px; align-items: center; } .bn-top h2 { flex: 1; } #bn-say { min-height: 1.4em; margin: 0; color: var(--dim); font-size: 13px; max-width: none; }
+  .bn { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; } .bn > b { flex: 0 0 48px; color: var(--accent); font-size: 13px; } .bn label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--dim); } .bn .wide { flex: 1 1 200px; } .bn .wide select { width: 100%; }
+  .bn select { min-height: 40px; max-width: 100%; color: var(--ink); background: #1c1617; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; } .bn button, .bn-top button { min-height: 40px; padding: 6px 12px; } .bn button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-hi); }
+  #bn-ord, #bn-ov, #bn-belt, #bn-god { width: 132px; } @media (max-height: 430px) { #ov-bench .ov { gap: 5px; padding-block: 8px; } .bn select, .bn button, .bn-top button { min-height: 36px; padding-block: 3px; } #ov-bench h2 { margin: 0; } }
+  .testing { color: var(--accent); }
+  body.benching .stage::after { content: 'Test harvest'; position: absolute; left: 8px; bottom: 6px; z-index: 3; font-size: 11px; letter-spacing: .06em; color: var(--dim); pointer-events: none; }
   .ov p { margin: 0; line-height: 1.5; color: var(--dim); max-width: 44ch; }
   .rules { text-align: left; font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 1.1em; max-width: 46ch; }
   .rules li + li { margin-top: 3px; } .more { text-align: left; font-size: 13px; } .more summary { cursor: pointer; padding: 8px 0; color: var(--accent-hi); } .more .rules { padding-left: 1.1em; }
@@ -284,7 +293,7 @@
     kbd { display: none; }
   }
   @media (max-width: 560px), (max-height: 560px) {
-    #ov-bag, #ov-title, #ov-pause, #ov-over {
+    #ov-bag, #ov-title, #ov-pause, #ov-over, #ov-bench, #ov-report {
       position: fixed; z-index: 20; border-radius: 0; background: rgba(12, 9, 11, .97);
       padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -486,7 +495,7 @@
   body { --hall: transparent; } /* the light of the hall the cycle is in (ART.enter) */
   body.drawn { --slab: var(--sk-slab) 66 / 15px round; --block: var(--sk-block) 42 / 9px round; --hot: var(--sk-hot) 42 fill / 9px; --niche: var(--sk-niche) 60 / 15px round; --nicheg: var(--sk-nicheg) 60 / 15px round; --bare: var(--sk-bare) 60 / 12px round;
     --stone: var(--sk-stone) 0 0 / 200px; --pit: var(--sk-pit) 0 0 / 200px; --room: linear-gradient(rgba(9, 6, 7, .68), rgba(9, 6, 7, .8)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover fixed; --line: #4a4039; --dim: #b8ab96; }
-  .drawn #ov-title, .drawn #ov-pause, .drawn #ov-bag, .drawn #ov-over { background: var(--room); }
+  .drawn #ov-title, .drawn #ov-pause, .drawn #ov-bag, .drawn #ov-over, .drawn #ov-bench, .drawn #ov-report { background: var(--room); }
   .drawn #ov-over { background: var(--end, var(--room)); position: fixed; inset: 0; z-index: 40; border-radius: 0; } /* the disc on the wall stands open, and the words lie in the black behind it (ART.end) */
   .drawn #ov-over .ov { max-width: 700px; } .drawn .held { gap: 6px; } .drawn .held span { flex: 1 1 52px; max-width: 68px; } @media (max-height: 420px) { .drawn .held { gap: 4px; } .drawn .held span { flex-basis: 40px; } .drawn #ov-over .ov #over-text { max-width: min(88%, 64ch); } }
   @media (max-height: 380px) { .drawn #ov-over .ov { max-width: 600px; gap: 5px; } .drawn #ov-over .ov p { font-size: 12.5px; line-height: 1.3; } .drawn #ov-over .held img { height: 44px; } .drawn #ov-over h1 { font-size: 22px; } }
@@ -525,7 +534,7 @@
   .door:hover, .door:focus-visible { border-color: var(--accent); filter: brightness(1.15); transform: translateY(-2px); }
   .door .in { position: relative; min-height: clamp(150px, 46vmin, 430px); background-color: #191112; background-size: cover; background-position: 50% 42%; }
   .door .in::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(6, 3, 4, .66) 100%), linear-gradient(transparent 58%, rgba(13, 9, 10, .96) 100%); }
-  .door .fc { position: absolute; z-index: 1; left: clamp(4px, 1.6vmin, 16px); bottom: clamp(-10px, -1vmin, -4px); width: clamp(84px, 25vmin, 210px); aspect-ratio: 1; background-size: 500% 300%; filter: drop-shadow(0 3px 8px #000); -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); }
+  .door .fc { position: absolute; z-index: 1; left: clamp(4px, 1.6vmin, 16px); bottom: clamp(-10px, -1vmin, -4px); width: clamp(84px, 25vmin, 210px); aspect-ratio: 1; background-size: 500% 300%; filter: drop-shadow(0 3px 8px #000); --m: linear-gradient(transparent, #000 7%, #000 84%, transparent 99%), linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
   .door .hn { position: absolute; z-index: 1; right: clamp(8px, 2vmin, 18px); bottom: clamp(3px, 1vmin, 10px); left: clamp(92px, 27vmin, 230px); text-align: right; font-weight: 700; font-size: clamp(15px, 3.8vmin, 28px); line-height: 1.1; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
   .door .hn small { display: block; font-weight: 500; font-size: clamp(11.5px, 2.4vmin, 16px); color: var(--dim); }
   .door .tx { padding: clamp(8px, 2vmin, 18px) clamp(9px, 2.2vmin, 20px) clamp(9px, 2.2vmin, 18px); font-size: clamp(12.5px, 2.3vmin, 17px); line-height: 1.36; }
@@ -702,6 +711,8 @@
           <button id="btn-pause-bag">Your reliquary</button>
           <button id="btn-howto">How to play</button>
           <button id="btn-abandon">Abandon harvest</button>
+          <button id="btn-report">Report</button>
+          <button id="btn-bench" hidden>Test bench</button>
         </div>
         <div class="soundrow">
           <button id="btn-mute" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
@@ -743,6 +754,29 @@
       </div>
     </div>
 
+    <!-- The report and the test bench (24.12.2026) -->
+    <div class="overlay" id="ov-report" hidden>
+      <div class="ov">
+        <h2>Report</h2>
+        <p>What felt off, or good? Your words come first, then where your harvest stands, so that this moment can be looked at again. Nothing is sent: copy it and paste it where you like.</p>
+        <textarea id="rep-note" rows="2" placeholder="For example: the aim line jumped as I let go" aria-label="What felt off, or good"></textarea>
+        <div class="row"><button class="primary" id="btn-rep-copy">Copy the report</button><button id="btn-rep-close">Close</button></div>
+        <textarea id="rep-text" rows="7" readonly aria-label="The report"></textarea>
+      </div>
+    </div>
+    <div class="overlay" id="ov-bench" hidden>
+      <div class="ov bench">
+        <div class="bn-top"><h2>Test bench</h2><button id="bn-close">Close</button><button id="bn-end">End the test</button></div>
+        <p id="bn-say" aria-live="polite"></p>
+        <div class="bn"><b>Begin</b><label>Engine <select id="bn-eng"></select></label><label>Ordeal <select id="bn-ord"></select></label><button data-bn="begin">New test harvest</button></div>
+        <div class="bn"><b>Go to</b><label>Cycle <select id="bn-cyc"></select></label><label>Rite <select id="bn-rite"></select></label><label>Overseer <select id="bn-ov"></select></label><label>Belt <select id="bn-belt"></select></label><button data-bn="go">Go there</button></div>
+        <div class="bn"><b>Build</b><label>Of <select id="bn-god"></select></label><button data-bn="deal">Deal a build for this cycle</button></div>
+        <div class="bn"><b>Piece</b><label class="wide"><select id="bn-piece" aria-label="Piece"></select></label><button data-bn="give">Give</button><button data-bn="strip">Take all pieces away</button></div>
+        <div class="bn"><b>Rite</b><button data-bn="lots">+50 Lots</button><button data-bn="charge">Fill the power</button><button data-bn="stones">All stones back</button><button data-bn="half">Half the quota</button><button data-bn="met">Meet the quota</button></div>
+        <div class="bn"><b>Keep</b><button data-bn="safe" aria-pressed="false">The altar takes no one</button><button data-bn="speed"></button></div>
+      </div>
+    </div>
+
     <div class="overlay" id="ov-codex" hidden>
       <div class="cx">
         <div class="cx-top"><h2>Codex</h2><div class="cx-tabs" id="cx-tabs" role="tablist"></div><button id="btn-codex-close">Close</button></div>
@@ -763,6 +797,7 @@
           <button class="primary" id="btn-once">Once more</button>
           <button id="btn-again">Engines</button>
           <button id="btn-codex2">Codex</button>
+          <button id="btn-report2">Report</button>
           <button id="btn-endless" hidden>Keep harvesting</button>
         </div>
       </div>
@@ -1583,14 +1618,15 @@
   // 390 50/58/35% (56% for the Architect at 12% a step), 420 the Madman 56% and the Newcomer 23%.
   // Ordeals (23.12.2026): harder harvests for those who have finished one. Each keeps the rules of those before it; finishing a harvest at the
   // highest open one opens the next. None hardens by numbers alone but the second and the fifth; the others change what you decide.
+  const STONES_PER = 5; // the stones of each mineral a harvest begins with (under the Ordeal of Dearth, one fewer of two of them)
   const ORDEALS = [
     { name: 'No ordeal', desc: 'The harvest as it is.' },
     { name: 'Ordeal of Fasting', desc: 'Lesser rites pay no Lots.' },
     { name: 'Ordeal of Appetite', desc: 'Quotas climb faster from cycle to cycle.' },
     { name: 'Ordeal of Toll', desc: `Every ware and bundle costs ${FAV}1 more.` },
-    { name: 'Ordeal of Binding', desc: 'From cycle 2 on, the vow before each Greater rite is demanded, not offered, and brings nothing.' },
-    { name: 'Ordeal of Haste', desc: 'The tribute crawls a fifth faster.' },
+    { name: 'Ordeal of Binding', desc: 'From cycle 5 on, the vow before each Greater rite is demanded, not offered, and brings nothing.' },
     { name: 'Ordeal of Conjunction', desc: 'From cycle 6 on, two envoys preside over each Overseen rite, each with its law.' },
+    { name: 'Ordeal of Dearth', desc: `You begin with ${4 * STONES_PER - 2} stones, not ${4 * STONES_PER}: one less ${COLORS[1].name} and one less ${COLORS[3].name}.` },
   ];
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
   let ordeal = 0; // this harvest's
@@ -1697,7 +1733,7 @@
   // for a god of the machine; +3 and +6 Favor for one of the flesh (×1.25 and ×1.5 Favor at first: with one god of the flesh even-handed bots won 77% of 30 harvests, with one of the machine 23% of 22). A piece of two gods counts for both, so a build with a god on each side can have it twice. At first
   // it was one step more on the god's road, and whoever bought the best pieces of any god won 46% against 31% with one god and 23% with one of each side.
   const tallyG = {}, godTally = () => { for (const g in GODS) tallyG[g] = 0; for (const c of charms) for (const g of godsOf('charm', c.key)) tallyG[g]++; for (const x of glyphs) for (const g of godsOf('glyph', x.key)) tallyG[g]++; return tallyG; };
-  const DEVOTE = [3, 5], DEVOTE_X = .25, DEVOTE_F = 3, devoteN = n => DEVOTE.filter(d => n >= d).length, devoteX = n => 1 + DEVOTE_X * devoteN(n), devoteF = n => DEVOTE_F * devoteN(n);
+  const DEVOTE = [3, 5], DEVOTE_X = [1, 1.25, 1.5], DEVOTE_F = [0, 3, 6], devoteN = n => DEVOTE.filter(d => n >= d).length, devoteX = n => DEVOTE_X[devoteN(n)], devoteF = n => DEVOTE_F[devoteN(n)];
   const devoteSay = (g, n) => GODS[g].fam === 'machine' ? `×${devoteX(n)} Shards` : `+${devoteF(n)} Favor`;
   const godPieces = g => charms.filter(c => godsOf('charm', c.key).includes(g)).length + glyphs.filter(x => godsOf('glyph', x.key).includes(g)).length;
   const gazeAt = (f, lens, lure) => gaze(f, lure ? LURE_FROM : GAZE_FROM, lens ? LENS_TOP : lure ? LURE_TOP : GAZE_TOP);
@@ -2941,10 +2977,9 @@
   // (the Vessel 6, plus 3 specials), each rite you can cast each stone once, and a rite whose stones run out is lost.
   // Stones as tension (14.12.2026, Alex: "Let's do A"): a reliquary of 20 (was 32) and a reserve of up to 4 (was 8), so a
   // rite gives about 24 stones (was about 40).
-  const STONES_PER = 5;
   function starterBag() {
     const b = [];
-    for (let c = 0; c < 4; c++) for (let i = 0; i < STONES_PER; i++) b.push({ kind: 'plain', color: c });
+    for (let c = 0; c < 4; c++) for (let i = 0; i < STONES_PER - (ordeal >= 6 && c % 2 ? 1 : 0); i++) b.push({ kind: 'plain', color: c });
     return b;
   }
 
@@ -3081,7 +3116,7 @@
     if (!rushDone) return 260;
     let v = SPEED0 + SPEED_STEP * (cycleOf(round) - 1 + slotOf(round) / 3);
     v *= 1 + Math.min(roundT / 160, .9);
-    if (vigil() > VG_SLOW) v *= .5 ** cnt('molasses'); if (vowed('haste')) v *= 1.25; if (ordeal >= 5) v *= 1.2;
+    if (vigil() > VG_SLOW) v *= .5 ** cnt('molasses'); if (vowed('haste')) v *= 1.25;
     if (!cov('ichor')) v *= 1.2 ** cnt('cannon');
     let anchors = 0; for (const b of balls) if (b.kind === 'anchor' && b.pos >= 0) anchors++;
     if (anchors) v *= Math.max(.4, 1 - (cov('metal') ? .4 : .25) * anchors);
@@ -3690,6 +3725,7 @@
   function loseCharm(c) { const i = charms.indexOf(c); if (i < 0) return; charms.splice(i, 1); trance = Math.min(trance, trMax()); if (awake) awake = wake(); renderCharms(); hud(); }
   // the Stand-in, offered in your place: whether one was held to give
   function standIn() {
+    if (bench && bench.safe) { rewindT = STANDIN_T; nearAltar = false; return true; }
     const c = charms.find((x, i) => x.key === 'standin' && !off(i)); if (!c) return false;
     loseCharm(c); rewindT = STANDIN_T; stats.standins = (stats.standins || 0) + 1; flash = Math.max(flash, .5); shake = Math.max(shake, 10); sfx('gulp'); sfx('ebb', { at: .15 });
     banners.push({ text: 'OFFERED IN YOUR PLACE', sub: 'The Stand-in is gone; the tribute falls back', color: ACC, t: 0, life: 2 }); nearAltar = false; return true;
@@ -4661,10 +4697,17 @@
   // The profile (21.12.2026): what lasts between runs. For now, the legendaries that runs won sworn have unlocked.
   const PROFILE_KEY = 'obsidian-rite-profile';
   const profile = (() => { try { const p = JSON.parse(store && store.getItem(PROFILE_KEY)); if (p && Array.isArray(p.legends)) return p; } catch (e) {} return { legends: [] }; })();
-  const saveProfile = () => { try { if (store) store.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} };
+  const saveProfile = () => { try { if (store && !bench) store.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} };
   // What you have found (23.12.2026), for the Codex: 1 seen on offer or met, 2 held, played or appeased, 3 held to the end of a finished
   // harvest. Bots leave no trace. met counts each overseer's visits and defeats; eng keeps each engine's harvests and records.
   profile.found ||= {}; profile.met ||= {}; profile.eng ||= {};
+  // A test harvest (24.12.2026), from the test bench: everything is open in it and nothing of it is kept. The profile, the hints seen and the
+  // player's own saved harvest are as they were once it ends. bench: { prof, tips: what to put back; safe: the altar takes no one; speed }
+  let bench = null, lastSave = '';
+  function benchOn() { if (!bench) { bench = { prof: JSON.stringify(profile), tips: [...tipsSeen], safe: false, speed: 1 }; document.body.classList.add('benching'); } }
+  function benchOff() {
+    if (!bench) return; const b = bench; bench = null; for (const k of Object.keys(profile)) delete profile[k]; Object.assign(profile, JSON.parse(b.prof)); tipsSeen = b.tips; trackForced = null; lastSave = ''; document.body.classList.remove('benching');
+  }
   let foundNew = false;
   function found(t, k, lv) { const id = t + ':' + k; if (external || (profile.found[id] || 0) >= lv) return; profile.found[id] = lv; foundNew = true; }
   function foundHeld(lv) {
@@ -4674,12 +4717,12 @@
   }
   const foundDone = () => { if (foundNew) { foundNew = false; saveProfile(); } };
   // the Ordeals: the highest one open (one above the highest finished, with any engine), and the one picked on the title screen
-  const openOrdeal = () => external ? 9 : Math.min(ORDEALS.length - 1, Math.max(-1, ...Object.values(profile.eng).map(r => r.o ?? (r.w ? 0 : -1))) + 1);
+  const openOrdeal = () => external || bench ? 9 : Math.min(ORDEALS.length - 1, Math.max(-1, ...Object.values(profile.eng).map(r => r.o ?? (r.w ? 0 : -1))) + 1);
   let pickedOrdeal = Math.max(0, profile.pick | 0);
   const engRec = id => profile.eng[id] ||= { n: 0, w: 0, c: 0, b: 0 };
   // a harvest that ends, or a rite that is met, goes into the engine's records; says which of them it broke
   function record(end) {
-    if (external || endless) return []; const r = engRec(shooter.id), out = [], best = Math.max(0, ...(stats.chron || []).map(c => c && c.b || 0)), cyc = cycleOf(round);
+    if (external || endless || bench) return []; const r = engRec(shooter.id), out = [], best = Math.max(0, ...(stats.chron || []).map(c => c && c.b || 0)), cyc = cycleOf(round);
     if (end) { if (r.n && (end === 'win' ? !r.w : cyc > r.c)) out.push(end === 'win' ? 'first harvest finished' : 'farthest cycle'); r.n++; if (end === 'win') { r.w++; if (!seededRun) { if (r.w > 1 && ordeal > (r.o ?? 0)) out.push(`${ORDEALS[ordeal].name} finished`); r.o = Math.max(r.o ?? 0, ordeal); } } }
     if (end && runDay) { const now = { on: runDay, r: round, w: end === 'win' ? 1 : 0, l: stonesLeft() }, old = profile.day && profile.day.on === runDay ? profile.day : null, v = q => q.w * 1e6 + q.r * 1e3 + (q.w ? q.l : 0); if (!old || v(now) > v(old)) { profile.day = now; if (old) out.push('best of the day'); } }
     r.b = Math.max(r.b, best); r.c = Math.max(r.c, cyc); saveProfile(); return out;
@@ -4689,7 +4732,7 @@
     if (endless) return; const b = riteBest; (stats.chron ||= [])[round - 1] = { q: target, s: score, ...(b && b.gain > 0 ? { b: b.gain, by: b.by || '' } : {}), ov: overseerOfCycle(cycleOf(round)).id };
   }
   // An engine's feat, done once, opens it for good (answer 36); not in a seeded harvest, and the bots have them all.
-  const engineOf = id => SHOOTERS.find(s => s.id === id), engineOpen = id => external || !engineOf(id).lock || (profile.engs || []).includes(id);
+  const engineOf = id => SHOOTERS.find(s => s.id === id), engineOpen = id => external || bench || !engineOf(id).lock || (profile.engs || []).includes(id);
   function feat(id) {
     if (external || seededRun || state === 'title' || engineOpen(id)) return;
     (profile.engs ||= []).push(id); saveProfile(); (stats.opened ||= []).push(id); sfx('chord', {});
@@ -4716,10 +4759,10 @@
     if (at === 'shop') Object.assign(d, { doors, offers, rerollCost, bundle, rite: rite && rite.o,
       bundleBt, placeFree: placing && placing.free ? placing.free : null,
       shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML });
-    try { store.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) {}
+    lastSave = JSON.stringify(d); if (!bench) try { store.setItem(SAVE_KEY, lastSave); } catch (e) {}
   }
   const saveShop = () => { if (state === 'shop' || state === 'place') saveRun('shop'); };
-  function clearSave() { try { if (store) store.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { if (store && !bench) store.removeItem(SAVE_KEY); } catch (e) {} }
   function readSave() {
     if (!store) return null;
     try { const d = JSON.parse(store.getItem(SAVE_KEY)); return d && d.v === SAVE_VERSION && SHOOTERS.some(s => s.id === d.shooter) ? d : null; } catch (e) { return null; }
@@ -4808,9 +4851,9 @@
   // ---------- Round flow ----------
   function newRun(gift) { // gift: a piece, or a list of pieces, the bot's impact runs give for free (see grant)
     shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    round = 1; money = 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; armed = null; lastFired = null; runWon = false;
+    ordeal = Math.min(pickedOrdeal, openOrdeal()); round = 1; money = 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; armed = null; lastFired = null; runWon = false;
     runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; runDay = nextDay; nextDay = ''; streams = {}; flow = flowNew();
-    ordeal = Math.min(pickedOrdeal, openOrdeal()); runOverseers = []; ovBag = []; vow = vowOffer = doors = null; seedOverseers();
+    runOverseers = []; ovBag = []; vow = vowOffer = doors = null; seedOverseers();
     TEACH.run = {}; stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; vials = []; placing = null; ash = 0; castSum = null; riteLog = []; lastLog = []; renderCast();
     levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; manners = MANNER_START(); bundle = null; rite = null; sworn = null; taboo = null; covOffer = null; discardPile = []; drawPile = []; reserve = [];
@@ -4837,7 +4880,7 @@
   function seedOverseers() {
     runOverseers = [...shuffle([...OV_REGULAR], 'overseers').slice(0, CYCLES - 1), rand(OV_FINAL, 'overseers')].map(id => ({ id, color: rng('overseers') * 4 | 0 }));
     // the Ordeal of Conjunction: from cycle 6 on a second envoy each, one of the five this harvest does not meet otherwise
-    if (ordeal >= 6) { const rest = shuffle(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); for (const o of runOverseers.slice(CYCLES - 3)) o.also = rest.pop(); }
+    if (ordeal >= 5) { const rest = shuffle(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); for (const o of runOverseers.slice(CYCLES - 3)) o.also = rest.pop(); }
   }
   function nextOverseer() {
     if (!ovBag.length) {
@@ -4902,7 +4945,7 @@
   // Vows (23.12.2026): before every Greater rite from cycle 2 on you may bind yourself to play it under a harder rule, for a reward that is
   // named beforehand and paid when its quota is met. Each has a weight of 1 or 2, and the reward follows the weight. One is offered at a time,
   // it can be taken back until the rite begins, and it lasts that rite alone. (Lesser rites are plain; Overseen rites have a law.)
-  const VOW_FROM = 2, WANT = 6;
+  const VOW_FROM = 2, VOW_DUE = 5, WANT = 6; // (offered from cycle 2 on; demanded from 5 on, under the Ordeal of Binding)
   const VOWS = {
     haste:   { name: 'Vow of Haste',    w: 1, desc: () => 'the tribute crawls a quarter faster' },
     silence: { name: 'Vow of Silence',  w: 1, desc: () => 'your engine’s power sleeps', ok: () => !!shooter.power },
@@ -4919,7 +4962,7 @@
     vial:  { only: 1, say: o => `an ampoule, ${VIALS[o.key].name}`, ok: () => vials.length < VIAL_MAX, pay: o => vials.push(o.key) },
     chant: { only: 1, say: o => `the ${CHANT_NAMES[o.z]} Chant, a level higher`, pay: o => { chants[o.z - 2]++; } },
     fin:   { only: 2, say: o => `a finish for your ${o.on}: ${FINISH[o.fin].name}, ${FINISH[o.fin].what}`, ok: () => charms.some(c => !c.fin), pay: o => { const c = charms.find(c => c.key === o.key && !c.fin); if (c) c.fin = o.fin; else money += 6; } },
-    piece: { only: 2, say: o => `the ${o.nm}, free, in the next Antechamber`, pay: o => { offers.push({ ...o.o, cost: 0, sold: false, vow: true }); } },
+    piece: { only: 2, say: o => `the ${o.nm}, free, in the next Antechamber`, pay: o => { offers.push({ ...o.o, cost: 0, sold: false, vow: 'door' }); } },
     none:  { only: 9, say: () => 'nothing', pay: () => {} }, // (demanded, under the Ordeal of Binding)
   };
   let away = 0, vow = null, vowOffer = null; // the one this rite is played under, and the one on offer (its on: taken)
@@ -4934,7 +4977,7 @@
     if (p === 'chant') { const n = stats.sizes || [], a = CHANT_SIZES.map(z => n[z - 2] || 0); pay.z = CHANT_SIZES[a.indexOf(Math.max(...a))]; }
     if (p === 'fin') { const c = rand(charms.filter(c => !c.fin), sk); pay.key = c.key; pay.on = charmName(c); pay.fin = rand(['forged', 'living', 'glass'], sk); }
     if (p === 'piece') { const k = rand(charmKeys().filter(k => !CHARMS[k].leg && rarOf('charm', k) > 1 && !charms.some(c => c.key === k)), sk); pay.o = { type: 'charm', key: k, color: k === 'lens' ? 0 : null }; pay.nm = charmName(pay.o); }
-    o.pay = pay; if (ordeal >= 4) { o.on = o.due = true; o.pay = { p: 'none' }; } vowOffer = o;
+    o.pay = pay; if (ordeal >= 4 && cycleOf(r) >= VOW_DUE) { o.on = o.due = true; o.pay = { p: 'none' }; } vowOffer = o;
   }
   const vowSay = o => `<b>${VOWS[o.id].name}.</b> In the next rite, ${esc(VOWS[o.id].desc(o))}. ${o.due ? 'It is demanded, and brings nothing.' : `If you meet the quota: <b>${esc(VOW_PAY[o.pay.p].say(o.pay))}</b>.`}`;
   const vowFor = o => ({ lots: `${FAV}${o.pay.n}`, vial: 'an ampoule', chant: 'a Chant level', fin: 'a finish', piece: 'an instrument', none: 'nothing' })[o.pay.p];
@@ -5613,7 +5656,7 @@
       const k = o === 'cov' ? 'wb' : 'w' + i, w = o === 'cov' ? wareOf('wb') : o;
       const cls = w.type === 'bundle' ? ' bund' : w.type === 'covenant' ? ' cov' : w.envoy ? ' envoy' : w.mine ? ' mine' : '';
       return `<button class="ware${cls}${w.type === 'charm' && w.fin ? ' fin ' + w.fin : ''}${o.sold ? ' sold' : ''}${i === justBought ? ' justbought' : ''}${sel(k)}" data-ware="${k}" ${o.sold ? 'disabled' : ''}
-        aria-label="${esc(wareKind(w) + ': ' + wareName(w) + ', ' + FAV + w.cost)}">${wareIcon(w)}${w.mine || w.vow || (w.type === 'charm' && w.fin) ? `<span class="wo${w.fin ? ' f' : ''}">${w.vow ? 'Your vow' : w.mine ? 'Your gods' + (w.fin ? ' · ' : '') : ''}${w.type === 'charm' && w.fin ? FINISH[w.fin].name : ''}</span>` : ''}<span class="wt"><span class="wk">${wareKind(w)}</span>
+        aria-label="${esc(wareKind(w) + ': ' + wareName(w) + ', ' + FAV + w.cost)}">${wareIcon(w)}${w.mine || w.vow || (w.type === 'charm' && w.fin) ? `<span class="wo${w.fin ? ' f' : ''}">${w.vow === 'door' ? 'A gift' : w.vow ? 'Your vow' : w.mine ? 'Your gods' + (w.fin ? ' · ' : '') : ''}${w.type === 'charm' && w.fin ? FINISH[w.fin].name : ''}</span>` : ''}<span class="wt"><span class="wk">${wareKind(w)}</span>
         <span class="wn">${w.type === 'glyph' && w.key === 'trans' ? `Transmute <i style="color:${COLORS[w.pair[0]].fill}">●</i>→<i style="color:${COLORS[w.pair[1]].fill}">●</i>` : esc(w.fin ? wareName({ ...w, fin: null }) : wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : w.type === 'covenant' ? 'Swear' : FAV + w.cost}</span></span></button>`;
     };
     $('offers').innerHTML = offers.map(ware).join('') + (wareOf('wb') ? ware('cov') : '');
@@ -5776,7 +5819,7 @@
     saveShop();
   }
   function showOverlay(id, keepOthers) {
-    if (!keepOthers) for (const o of ['ov-title', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors']) $(o).hidden = true;
+    if (!keepOthers) for (const o of ['ov-title', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors', 'ov-bench', 'ov-report']) $(o).hidden = true;
     if (!keepOthers || id === 'ov-bag') $('ov-pause').hidden = true;
     if (id) $(id).hidden = false;
   }
@@ -5802,11 +5845,11 @@
     renderPause();
     $('pause-rules').hidden = true; $('pause-rules').querySelector('details').open = false; $('btn-howto').textContent = 'How to play'; teachLabel();
     abandonAt = 0; $('btn-abandon').textContent = 'Abandon harvest';
-    showOverlay('ov-pause', true);
+    $('btn-bench').hidden = !bench && !benchKnown(); showOverlay('ov-pause', true);
   }
   function renderPause() {
     const ov = curOverseer && OVERSEERS[curOverseer.id];
-    $('pause-where').innerHTML = `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. ` + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
+    $('pause-where').innerHTML = (bench ? '<b class="testing">Test harvest: nothing here is kept.</b> ' : '') + `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. ` + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
       `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${riteSize} stones left.` +
       `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}${paceLine()}</span>`;
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div class="pr">${r}</div>`).join('') : '';
@@ -5828,15 +5871,100 @@
     if (Date.now() - abandonAt > 4000) { abandonAt = Date.now(); $('btn-abandon').textContent = 'Tap again to abandon'; return; }
     pauseOpen = false; clearSave();
     balls = []; shots = []; queue = []; banners = []; floats = []; tallies = [];
-    $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null;
+    benchOff(); $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null;
     setTrack('spiral'); if (bgOf !== TK.id) buildBg(); ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo();
+  }
+
+  // ---------- The report ----------
+  // Text to paste to whoever makes the game: the player's words, where the harvest stands, the device, any script fault, and the save as the
+  // rite (or the Antechamber) began, from which tools/report.js opens the same moment again, on the same version of the game.
+  const SELF = document.currentScript, faults = []; let repBack = null, version = '';
+  addEventListener('error', e => { if (e.message && faults.length < 5) faults.push(`${e.message} (${e.lineno || 0}:${e.colno || 0})`); });
+  addEventListener('unhandledrejection', e => { if (faults.length < 5) faults.push(String(e.reason && e.reason.message || e.reason)); });
+  // the version, told by the script itself: no two versions of the game share it (tools/report.js finds the commit)
+  function versionOf(src) { let h = 0x811c9dc5; for (const c of src.replace(/const ART_V = '[^']*';/, '')) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(16).padStart(8, '0'); }
+  function reportText(note = '') {
+    const list = a => a.length ? a.join(', ') : 'none', tally = a => list(Object.entries(a.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).map(([k, n]) => n > 1 ? `${k} ×${n}` : k));
+    const run = state !== 'title' && runSeed, L = [`OBSIDIAN RITE REPORT · version ${version ||= SELF ? versionOf(SELF.textContent) : '?'} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`]; if (note.trim()) L.push('“' + note.trim() + '”');
+    if (run) {
+      const src = flow ? Object.entries(flow.src).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${Math.round(v).toLocaleString()}`) : [];
+      L.push(`${bench ? 'TEST HARVEST · ' : ''}${shooter.name} · Ordeal ${ordeal} · seed ${runSeed}${seededRun ? ' (typed)' : ''} · cycle ${cycleOf(round)}, ${riteName(round).toLowerCase()} (rite ${round}) · ${state === 'over' ? runWon ? 'won' : 'lost' : pauseOpen ? 'paused' : state} · belt ${TK.name}`,
+        `Refined ${Math.round(score)} of ${target} · stones left ${stonesLeft()} of ${riteSize} · Lots ${money} · tribute at ${Math.round(headFrac() * 100)}% · Vigil ${vgMax()} deep, Trance ${trMax()} deep${curOverseer ? ' · ' + OVERSEERS[curOverseer.id].name : ''}${vow ? ' · Vow: ' + VOWS[vow.id].name : ''}${sworn ? ' · sworn to ' + GODS[sworn].name : ''}`,
+        `Instruments: ${list(charms.map(charmName))}`, `Glyphs: ${list(glyphs.map(glyphName))}`, `Ampoules: ${list(vials.map(k => VIALS[k].name))}`, `Stones: ${tally(bag.map(m => KINDS[m.kind].name))}`, `Levels ${levels.join('.')} · Chants ${chants.join('.')}`,
+        `Rites (refined/quota): ${list((stats.chron || []).map((c, i) => c && `${i + 1}: ${Math.round(c.s)}/${c.q}`).filter(Boolean))}`, ...(src.length ? ['What the score came from: ' + src.join(', ')] : []));
+    }
+    L.push(`Device: ${innerWidth}×${innerHeight} at ${devicePixelRatio}, ${coarse ? 'touch' : 'mouse'}, text ×${textX}, art ${ART.on ? 'drawn' : 'plain'}, sound ${SND.set.off ? 'off' : 'on'}${paceLine()} · ${navigator.userAgent}`, `Faults: ${faults.length ? faults.join(' | ') : 'none'}`);
+    if (run && lastSave) L.push('SAVE ' + lastSave);
+    return L.join('\n');
+  }
+  const repFill = () => { $('rep-text').value = reportText($('rep-note').value); };
+  function openReport(from) { repBack = from; repFill(); $('btn-rep-copy').textContent = 'Copy the report'; showOverlay('ov-report', true); }
+  async function copyReport() {
+    repFill(); const box = $('rep-text'); let ok = false; try { await navigator.clipboard.writeText(box.value); ok = true; } catch (e) { box.focus(); box.select(); box.setSelectionRange(0, box.value.length); try { ok = document.execCommand('copy'); } catch (e) {} }
+    $('btn-rep-copy').textContent = ok ? 'Copied' : 'Press and hold below to copy';
+  }
+
+  // ---------- The test bench ----------
+  // For whoever tests the game: five quick taps on “Paused” or on the title open it, or the key ` ; after the first time it has a button in the
+  // pause menu. All it does happens in a test harvest (benchOn), so nothing of the player's own is touched.
+  const BENCH_KEY = 'obsidian-rite-bench', benchKnown = () => { try { return !!(store && store.getItem(BENCH_KEY)); } catch (e) { return false; } };
+  // what the bots hold by each cycle (499 harvests, 24.12.2026): instruments, glyphs, levels, Chant levels, special stones
+  const DEALT = [[0, 1, 0, 0, 3], [2, 1, 1, 0, 3], [3, 2, 1, 1, 5], [4, 3, 1, 1, 9], [5, 3, 2, 2, 12], [5, 3, 3, 3, 17], [5, 3, 5, 4, 20], [5, 3, 5, 4, 25]];
+  const benchSay = s => { $('bn-say').textContent = s; };
+  function openBench() {
+    if (!['title', 'play', 'paused', 'shop'].includes(state) || !$('ov-bench').hidden) return; if (state === 'play') openPause();
+    try { if (store) store.setItem(BENCH_KEY, '1'); } catch (e) {} $('btn-bench').hidden = false;
+    const opts = (id, list, now) => { $(id).innerHTML = list.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join(''); if (now != null) $(id).value = now; }, by = (a, b) => a[1] < b[1] ? -1 : 1, title = state === 'title';
+    opts('bn-eng', SHOOTERS.map(s => [s.id, s.name]), title ? pickedShooter : shooter.id); opts('bn-ord', ORDEALS.map((o, i) => [i, i ? `${ROMAN[i]}: ${o.name.replace(/^The Ordeal of /, '')}` : 'none']), title ? 0 : ordeal);
+    opts('bn-cyc', Array.from({ length: CYCLES }, (_, i) => [i + 1, i + 1]), title ? 1 : Math.min(CYCLES, cycleOf(round))); opts('bn-rite', [1, 2, 3].map(i => [i, i]), title ? 1 : slotOf(round) + 1);
+    opts('bn-ov', [['', 'as drawn'], ...Object.entries(OVERSEERS).map(([k, o]) => [k, o.name + (o.final ? ' (last)' : '')]).sort(by)]); opts('bn-belt', [['', 'as the hall has it'], ...TRACKS.ids.map(k => [k, TRACKS.of(k).name])], trackForced || '');
+    opts('bn-god', [['', 'any gods'], ...Object.entries(GODS).map(([k, g]) => [k, g.name])]);
+    const group = (t, name, T, keys, say) => `<optgroup label="${name}">${keys.map(k => [k, say(k)]).sort(by).map(([k, n]) => `<option value="${t}:${k}">${esc(n)}</option>`).join('')}</optgroup>`;
+    $('bn-piece').innerHTML = group('charm', 'Instruments', CHARMS, Object.keys(CHARMS), k => charmName({ key: k, color: 0 })) + group('glyph', 'Glyphs', GLYPHS, Object.keys(GLYPHS), k => GLYPHS[k].name) + group('stone', 'Stones, three of a kind', KINDS, SHOP_KINDS, k => KINDS[k].name) + group('vial', 'Ampoules', VIALS, Object.keys(VIALS), k => VIALS[k].name) + group('covenant', 'Covenants', COVS, Object.keys(COVS), k => GODS[k].name);
+    benchShow(); benchSay(bench ? 'A test harvest is on. Nothing in it is kept.' : title ? 'Whatever you do here starts a test harvest. Nothing in it is kept, and your own stays as it is.' : 'Whatever you do here turns this into a test harvest. Your own waits as it was when this rite began.');
+    showOverlay('ov-bench', true);
+  }
+  function benchShow() { const b = document.querySelector('[data-bn="safe"]'); b.setAttribute('aria-pressed', !!(bench && bench.safe)); document.querySelector('[data-bn="speed"]').textContent = `Speed ×${bench ? bench.speed : 1}`; $('bn-end').hidden = !bench; }
+  function closeBench() { $('ov-bench').hidden = true; if (state === 'paused' && pauseOpen) renderPause(); }
+  function benchStones() { for (const s of shots) toDiscard(s.it); shots = []; discardPile = []; queue = []; drawPile = shuffle([...bag], 'bench'); riteSize = Math.max(riteSize, drawPile.length); emptyT = 0; if (isWheel()) wheelT = 0; fillQueue(); }
+  function benchStart() { const was = [pickedShooter, pickedOrdeal]; pickedShooter = $('bn-eng').value; pickedOrdeal = +$('bn-ord').value; pauseOpen = false; newRun(); [pickedShooter, pickedOrdeal] = was; }
+  function benchRite() { pauseOpen = false; doors = bundle = rite = placing = null; startRound(); }
+  function benchDeal(god) {
+    const [ni, ng, lv, ch, ns] = DEALT[Math.min(CYCLES, cycleOf(round)) - 1], pick = a => a[Math.random() * a.length | 0], mix = a => a.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const pool = (t, T) => { const open = Object.keys(T).filter(k => !T[k].leg), own = open.filter(k => god && godsOf(t, k).includes(god)), rest = open.filter(k => !own.includes(k) && (!god || !godsOf(t, k).length)); return [...mix(own), ...mix(rest)]; };
+    charms = []; glyphs = []; vials = []; bag = bag.map(m => ({ ...m, kind: 'plain', color: m.color ?? Math.random() * 4 | 0 })); while (bag.length < 20 + cycleOf(round)) bag.push({ kind: 'plain', color: bag.length % 4 });
+    for (const k of pool('charm', CHARMS).slice(0, ni)) grant({ t: 'charm', key: k, color: Math.random() * 4 | 0 }); for (const k of pool('glyph', GLYPHS).slice(0, ng)) grant({ t: 'glyph', key: k });
+    const kinds = SHOP_KINDS.filter(k => god && godsOf('kind', k).includes(god)); for (let i = 0; i < ns; i++) grant({ t: 'stone', key: kinds.length && i % 2 ? pick(kinds) : pick(SHOP_KINDS), color: i % 4, n: 1 });
+    levels = [1, 1, 1, 1]; chants = [1, 1, 1, 1, 1]; levels[0] += Math.ceil(lv / 2); levels[1] += lv >> 1; for (let i = 0; i < ch; i++) chants[i % 2]++;
+  }
+  const BENCH = {
+    begin() { benchStart(); return 'A new test harvest.'; },
+    go() {
+      const ov = $('bn-ov').value, last = ov && OVERSEERS[ov].final, c = last ? CYCLES : +$('bn-cyc').value, n = ov ? 3 : +$('bn-rite').value; trackForced = $('bn-belt').value || null; endless = false; round = (c - 1) * 3 + n;
+      if (ov) runOverseers[c - 1] = { ...runOverseers[c - 1], id: ov }; benchRite(); return `Cycle ${c}, rite ${n}${ov ? ': ' + OVERSEERS[ov].name : ''}. Close the bench to play it.`;
+    },
+    deal() { const g = $('bn-god').value; benchDeal(g); benchRite(); return `Dealt, about as much as a harvest holds by cycle ${cycleOf(round)}: ${[...charms.map(charmName), ...glyphs.map(glyphName)].join(', ') || 'stones only'}.`; },
+    give() { const [t, k] = $('bn-piece').value.split(':'), n = $('bn-piece').selectedOptions[0].textContent; if (t === 'vial') { if (vials.length >= 2) vials.shift(); vials.push(k); renderVials(); return n + ' is yours.'; } return grant({ t, key: k }) ? n + (t === 'stone' ? ': three of your plain stones are this kind now.' : ' is yours.') : 'No free socket for it.'; },
+    strip() { charms = []; glyphs = []; vials = []; renderVials(); return 'No instruments, glyphs or ampoules.'; },
+    lots() { money += 50; return `◈${money}.`; },
+    charge() { if (!shooter.power || !shooter.power.charge) return 'This engine’s power needs no charge.'; charge = shooter.power.charge; return 'The power is ready.'; },
+    stones() { benchStones(); return `All ${bag.length} stones are back.`; },
+    half() { score = Math.max(score, Math.ceil(target / 2)); return 'Half the quota is refined.'; },
+    met() { if (state === 'paused') { pauseOpen = false; state = 'play'; } if (state !== 'play') return 'No rite is under way.'; score = Math.max(score, target); $('ov-bench').hidden = $('ov-pause').hidden = true; endRound(); return ''; },
+    safe() { bench.safe = !bench.safe; return bench.safe ? 'The tribute falls back when it reaches the altar, and spent stones return.' : 'The altar takes you again.'; },
+    speed() { const S = [1, 2, 4, .25, .5]; bench.speed = S[(S.indexOf(bench.speed) + 1) % S.length]; return `Time runs at ×${bench.speed}.`; },
+  };
+  function benchDo(what) {
+    const fresh = !bench && state === 'title', mid = !bench && !fresh; benchOn(); if ((fresh || state === 'title') && what !== 'begin') benchStart();
+    const say = BENCH[what](); if (state === 'play' && what !== 'met') { openPause(); showOverlay('ov-bench', true); } if (state === 'shop') renderShop();
+    if (awake && state !== 'shop') awake = wake(); renderCharms(); renderQueue(); hud(); benchShow(); benchSay((mid ? 'This is a test harvest now; your own waits as this rite began. ' : '') + say);
   }
 
   // ---------- One-time tips ----------
   const TIP_KEY = 'obsidian-rite-tips';
   let tipsSeen = (() => { try { return JSON.parse(store && store.getItem(TIP_KEY)) || []; } catch (e) { return []; } })();
   const tipSeen = k => tipsSeen.includes(k);
-  const seeTip = k => { tipsSeen.push(k); try { if (store) store.setItem(TIP_KEY, JSON.stringify(tipsSeen)); } catch (e) {} };
+  const seeTip = k => { tipsSeen.push(k); try { if (store && !bench) store.setItem(TIP_KEY, JSON.stringify(tipsSeen)); } catch (e) {} };
   const defaultInfo = () => {
     if (state === 'title') return setInfo('Choose your engine. Each one changes how a run plays.');
     let t = curOverseer && state !== 'over' ? `<b>${esc(OVERSEERS[curOverseer.id].name)}</b> presides: ${esc(lawText(curOverseer))} `
@@ -6514,7 +6642,8 @@
     // A1: once the reliquary is spent, nothing is in flight and no gap is closing, the rite is lost.
     if (!queue.length && !shots.length && !closing && !(wheelT > 0)) {
       emptyT += dt;
-      if (emptyT >= EMPTY_GRACE) {
+      if (emptyT >= EMPTY_GRACE && bench && bench.safe) benchStones();
+      else if (emptyT >= EMPTY_GRACE) {
         loseWhy = 'empty'; stats.empties = (stats.empties || 0) + 1;
         banners.push({ text: 'RELIQUARY EMPTY', sub: 'The tribute rushes to the altar', color: '#ff6a4d', t: 0, life: 1.6 });
         lose();
@@ -7808,6 +7937,8 @@
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === '`') { if ($('ov-bench').hidden) openBench(); else closeBench(); return; }
+    if (!$('ov-bench').hidden || !$('ov-report').hidden) { if (e.key === 'Escape') { if (!$('ov-bench').hidden) closeBench(); else $('btn-rep-close').click(); } return; }
     if (reck && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if ($('rk-go').hidden) reckonCut(); else reckonGo(); return; }
     if (arr && state === 'play' && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); arriveCut(); return; }
     if (e.code === 'Space') { if (state === 'play') e.preventDefault(); swap(); }
@@ -7878,7 +8009,7 @@
   $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
   $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
   $('btn-continue').addEventListener('click', resumeRun);
-  $('btn-again').addEventListener('click', () => { $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); defaultInfo(); });
+  $('btn-again').addEventListener('click', () => { benchOff(); $('btn-endless').hidden = true; state = 'title'; curOverseer = null; awake = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); defaultInfo(); });
   $('ordeal').addEventListener('click', e => { const b = e.target.closest('[data-od]'); if (!b) return; pickedOrdeal += +b.dataset.od; profile.pick = pickedOrdeal; saveProfile(); renderShooters(); });
   $('btn-once').addEventListener('click', () => { $('btn-endless').hidden = true; clearSave(); newRun(); });
   $('over-path').addEventListener('click', e => { const b = e.target.closest('[data-cyc]'); if (b) { pathSel = pathSel === +b.dataset.cyc ? null : +b.dataset.cyc; $('over-path').classList.add('still'); renderPath(); } });
@@ -7905,6 +8036,14 @@
   });
   $('btn-hints').addEventListener('click', () => { teachSwitch(); });
   $('btn-abandon').addEventListener('click', abandonRun);
+  // the report and the test bench
+  $('btn-report').addEventListener('click', () => openReport('ov-pause')); $('btn-report2').addEventListener('click', () => openReport('ov-over'));
+  $('rep-note').addEventListener('input', repFill); $('btn-rep-copy').addEventListener('click', copyReport); $('btn-rep-close').addEventListener('click', () => { $('ov-report').hidden = true; if (repBack) $(repBack).hidden = false; });
+  $('btn-bench').addEventListener('click', openBench); $('bn-close').addEventListener('click', closeBench);
+  $('bn-end').addEventListener('click', () => { if (state === 'shop') { state = 'paused'; } $('ov-bench').hidden = true; abandonAt = Date.now(); abandonRun(); });
+  $('ov-bench').addEventListener('click', e => { const b = e.target.closest('[data-bn]'); if (b) benchDo(b.dataset.bn); });
+  $('bn-ov').addEventListener('change', () => { const o = OVERSEERS[$('bn-ov').value]; if (o) { $('bn-rite').value = 3; if (o.final) $('bn-cyc').value = CYCLES; } });
+  for (const h of [document.querySelector('#ov-pause h2'), document.querySelector('#ov-title h1')]) { let n = 0, at = 0; h.addEventListener('click', () => { const now = Date.now(); n = now - at < 800 ? n + 1 : 1; at = now; if (n >= 5) { n = 0; openBench(); } }); }
   // sound: the mute buttons (title and pause), the two volumes, and a tap under everything that can be pressed
   for (const id of ['btn-mute', 'btn-sound']) $(id).addEventListener('click', toggleSound);
   const showMarks = () => { for (const id of ['btn-marks', 'btn-marks2']) $(id).setAttribute('aria-pressed', marksOn); };
@@ -8071,7 +8210,7 @@
     let dt = Math.min((now - last) / 1000, 1 / 20); last = now;
     if (!external && !ART.busy()) {
       if (hitStop > 0 && !reduceMotion) { hitStop -= dt; dt *= .15; }
-      update(dt);
+      if (bench && bench.speed !== 1) for (let d = dt * bench.speed; d > 1e-4; d -= 1 / 20) update(Math.min(d, 1 / 20)); else update(dt);
     }
     if (!covered()) draw(); SND.tick(now);
     const pb = state !== 'play'; if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
@@ -8087,6 +8226,7 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
+    bench: { get on() { return bench; }, open: openBench, do: benchDo, report: reportText, versionOf }, // (the test bench and the report)
     get s() { return { vigil: vigil(), vigilMax: vgMax(), tranceMax: trMax(), ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), away, armed, staked, hot: balls.filter(b => hotOf(b) && !b.tempered).length, head: headFrac(), left: stonesLeft(), asides: asidesLeft(), reserve: reserve.length, riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, money, balls, queue, charms, bag, shots, wastes, met, beatN, falter: falter(), due: dueNow(), owed: owed.length, eaten: [eatenG.size, ...eatenL], cool, offers, charge, pulse, frenzy, trance, trBest, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
     takeOver() { external = true; }, get track() { return TK.id; }, set track(id) { trackForced = id; }, get trackName() { return TK.name; }, tracks: TRACKS.ids, snd: SND, art: ART, get vow() { return vowOffer && !vowVoid(vowOffer) ? { id: vowOffer.id, w: vowOffer.w, pay: vowOffer.pay.p, on: !!vowOffer.on } : null; }, takeVow,
