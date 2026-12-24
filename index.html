@@ -25,8 +25,7 @@
     --ink: #ece3d2;
     --dim: #a39886;
     --sh: linear-gradient(#5a5663, #1d1a22 22%, #1d1a22 78%, #08070a); --sh-ink: #f3ead8; --fa: linear-gradient(#ffcf86, #e0852e 22%, #e0852e 78%, #8a4310); --fa-ink: #1c0d04; /* the tablets of Shards and Favor */
-    --accent: #3cc9b5;
-    --accent-hi: #a3f3e6;
+    --accent: #c9812f; --accent-hi: #f3c878; --name: #f0dcae; --lot: #6fd6c6; --lot-lo: #2fa396; /* gold is the accent; turquoise only for Lots and the main button (24.12.2026) */
     --display: "Tektur", "Impact", "Arial Black", sans-serif;
     --body: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: dark;
@@ -64,11 +63,11 @@
   .hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: end; }
   .lbl { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
   .val { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
-  .money .val { color: var(--accent-hi); }
+  .money .val { color: var(--lot); }
   .goal .nums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
   .goal .nums .val { font-size: 16px; white-space: nowrap; } /* (a second line would push the board down) */
   .bar { height: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: box-shadow .3s; }
-  .bar.near { box-shadow: 0 0 12px rgba(163, 243, 230, .55); }
+  .bar.near { box-shadow: 0 0 12px rgba(243, 200, 120, .55); }
   .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-hi)); transition: width .15s; }
   .stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1; }
   /* Pause: beside your Lots (22.12.2026; it sat in the board's top-right corner, on the overseer's face). Its place stays
@@ -93,10 +92,10 @@
   .reckon { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(6, 3, 5, .86), rgba(6, 3, 5, .5)); cursor: pointer; animation: rkin .3s ease-out; } .reckon[hidden], .rk [hidden] { display: none !important; }
   @keyframes rkin { from { opacity: 0; } } @keyframes rkrow { from { opacity: 0; transform: translateY(6px); } } @keyframes rksum { from { opacity: 0; transform: scale(1.7); } }
   .rk { width: min(76%, 420px); background: #17121c; border: 1px solid var(--line); padding: clamp(10px, 3.2vh, 22px) clamp(14px, 4vh, 28px); font-variant-numeric: tabular-nums; }
-  .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 5.4vh, 30px); line-height: 1.15; margin: 0 0 clamp(4px, 1.6vh, 12px); text-align: center; color: var(--accent-hi); text-wrap: balance; }
+  .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 5.4vh, 30px); line-height: 1.15; margin: 0 0 clamp(4px, 1.6vh, 12px); text-align: center; color: var(--name); text-wrap: balance; }
   .rk-go { display: block; margin: clamp(6px, 2.2vh, 16px) auto 0; padding: clamp(6px, 1.9vh, 12px) 2.2em; font-size: clamp(14px, 4vh, 19px); animation: rkrow .22s ease-out; }
   .rk-row { display: grid; grid-template-columns: 5.4em auto minmax(0, 1fr); gap: .6em; align-items: baseline; font-size: clamp(12px, 3.5vh, 17px); line-height: 1.62; animation: rkrow .22s ease-out; }
-  .rk-row b { font-family: var(--display); color: var(--ink); } .rk-row b.lots, .rk-sum { color: var(--accent-hi); } .rk-row span { color: var(--dim); } .rk-row small { font-size: .82em; color: var(--dim); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-row b { font-family: var(--display); color: var(--ink); } .rk-row b.lots, .rk-sum { color: var(--lot); } .rk-row span { color: var(--dim); } .rk-row small { font-size: .82em; color: var(--dim); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rk-row small i { font: 700 1em/1.5 var(--display); color: #fff; border-radius: 4px; padding: 0 .4em; margin: 0 .15em; } .rk-row .rk-over { color: #f0c860; padding: 0; margin: 0; }
   .rk-sum { font: 700 clamp(22px, 7.4vh, 42px)/1.1 var(--display); text-align: center; margin-top: clamp(3px, 1.4vh, 10px); animation: rksum .22s cubic-bezier(.2, 1.4, .4, 1); }
   .taught { animation: taught .7s ease-in-out infinite alternate; }
@@ -162,7 +161,7 @@
     .title-ov .intro h1 { font-size: clamp(26px, 4.4vw, 50px); }
     .title-ov .intro p { font-size: clamp(12px, 1.5vw, 16px); }
     .title-ov .rules { font-size: clamp(11.5px, 1.25vw, 14px); padding-left: 1.2em; }
-    .title-ov .shooters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .title-ov .shooters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .title-ov .shooter .sname { font-size: 12px; }
     .title-ov .pick { align-items: stretch; }
     .title-ov .start-row { justify-content: flex-start; }
   }
@@ -194,11 +193,11 @@
     .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, 1.2vw, 11px); line-height: 1.1; gap: 0; }
     .title-ov .shooter .rigimg { width: 40px; height: 40px; margin: -1px 0; } .title-ov .shooter .stype { display: none; }
     .title-ov .shooter .fam { display: none; }
-    .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; }
+    .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; } .drawn .title-ov .start-row { width: fit-content; background: linear-gradient(transparent, rgba(16, 11, 11, .92) 8px); border-radius: 4px; }
   }
   .ov { margin: auto; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
-  .ov h1 { font-size: clamp(30px, 8vw, 46px); color: var(--accent-hi); text-transform: uppercase; letter-spacing: .08em; }
+  .ov h1 { font-size: clamp(30px, 8vw, 46px); color: var(--name); text-transform: uppercase; letter-spacing: .08em; }
   .ov h2 { font-size: 22px; }
   .ov p { margin: 0; line-height: 1.5; color: var(--dim); max-width: 44ch; }
   .rules { text-align: left; font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 1.1em; max-width: 46ch; }
@@ -211,11 +210,11 @@
   button:hover:not(:disabled) { border-color: var(--accent); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
-  button.primary { background: var(--accent); color: #04201c; border-color: var(--accent); font-family: var(--display); font-weight: 700; font-size: 16px; padding: 12px 22px; letter-spacing: .03em; }
-  button.primary:hover { background: var(--accent-hi); }
+  button.primary { background: var(--lot-lo); color: #04201c; border-color: var(--lot-lo); font-family: var(--display); font-weight: 700; font-size: 16px; padding: 12px 22px; letter-spacing: .03em; }
+  button.primary:hover { background: var(--lot); }
   kbd { font-family: var(--body); font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  @keyframes glow { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 14px rgba(163, 243, 230, .7); } }
+  @keyframes glow { from { box-shadow: 0 0 0 rgba(243, 200, 120, 0); } to { box-shadow: 0 0 14px rgba(243, 200, 120, .7); } }
   .queue { display: flex; gap: 6px; align-items: center; margin-left: auto; }
   .queue img { width: 26px; height: 26px; border-radius: 50%; display: block; }
   .queue .q { flex: none; background: none; border: 0; padding: 2px; border-radius: 50%; cursor: default; }
@@ -229,7 +228,7 @@
   .queue .q { position: relative; }
   .queue .q.mut { animation: mutglow .5s ease-in-out 4 alternate; }
   @keyframes mutglow { from { box-shadow: 0 0 0 rgba(143, 227, 107, 0); } to { box-shadow: 0 0 12px rgba(143, 227, 107, .95); } }
-  .queue .lv { position: absolute; right: -4px; bottom: -3px; font: 700 10px/13px var(--display); background: var(--accent-hi); color: #04201c; border-radius: 6px; padding: 0 3px; pointer-events: none; }
+  .queue .lv { position: absolute; right: -4px; bottom: -3px; font: 700 10px/13px var(--display); background: var(--accent-hi); color: #1d1206; border-radius: 6px; padding: 0 3px; pointer-events: none; }
   .charms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .charm {
     background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 6px;
@@ -247,18 +246,18 @@
   .info { min-height: 2.8em; font-size: 13px; line-height: 1.45; color: var(--dim); margin: 0; }
   .info b { color: var(--ink); }
   .detail { font-size: 13px; line-height: 1.45; color: var(--ink); margin: 0; max-width: 52ch; }
-  .detail b { color: var(--accent-hi); }
+  .detail b { color: var(--name); }
   @keyframes bought { 0% { transform: scale(1); } 40% { transform: scale(1.08); border-color: var(--accent-hi); } 100% { transform: scale(1); } }
   .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .kn { display: block; font-size: .9em; opacity: .82; margin-top: 4px; font-weight: 400; }
   .kn b { font-weight: 700; }
   #btn-bag.low { color: #ff6a4d; border-color: #ff6a4d; }
   .reward { font-size: 13px; color: var(--dim); line-height: 1.6; }
-  .reward b { color: var(--accent-hi); font-family: var(--display); font-weight: 700; }
+  .reward b.lots { color: var(--lot); } .reward b { color: var(--name); font-family: var(--display); font-weight: 700; }
   .baggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; width: 100%; }
   .baggrid button { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px; text-align: left; }
   .baggrid img { width: 24px; height: 24px; flex: none; }
-  .baggrid button.chosen { border-color: var(--accent-hi); background: #1b2626; box-shadow: 0 0 0 1px var(--accent-hi) inset; }
+  .baggrid button.chosen { border-color: var(--accent-hi); background: #2a2016; box-shadow: 0 0 0 1px var(--accent-hi) inset; }
   .baggrid button:disabled { opacity: .35; }
   .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .baggrid.rites button { flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px; font-size: 12px; line-height: 1.35; }
@@ -275,7 +274,7 @@
   .shooter .sname { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
   .shooter .rigimg { width: 56px; height: 56px; flex: none; margin: -4px 0 -4px -4px; }
   .shooter .stype { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-hi); }
-  .shooter[aria-pressed="true"] { border-color: var(--accent-hi); background: #1b2626; box-shadow: 0 0 0 1px var(--accent-hi) inset; }
+  .shooter[aria-pressed="true"] { border-color: var(--accent-hi); background: #2a2016; box-shadow: 0 0 0 1px var(--accent-hi) inset; }
   @media (pointer: coarse) {
     .controls button { min-height: 44px; }
     .queue img { width: 32px; height: 32px; }
@@ -360,7 +359,7 @@
   .shop-head { position: relative; } .shop-head:has(> .vowtab:not([hidden])) { padding-right: clamp(104px, 33cqmin, 176px); }
   .vowtab { position: absolute; right: 0; top: 0; bottom: 0; width: clamp(98px, 31cqmin, 168px); display: flex; align-items: center; gap: 7px; padding: 3px 8px; font-size: clamp(10px, 2.9cqmin, 13px); line-height: 1.15; text-align: left; } .vowtab small { display: block; color: #d9b98a; font-weight: 400; }
   .vowtab i { flex: none; width: clamp(14px, 5cqmin, 24px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #8a6a3c; box-shadow: inset 0 0 0 2px #1a1210; } .vowtab.on i { border-color: #ffcf8a; background: radial-gradient(#ffb04a, #7a2a08); box-shadow: 0 0 8px rgba(255, 170, 70, .7); } .vowtab.sel { outline: 2px solid var(--accent); }
-  .shop-head .next b { color: var(--accent-hi); font-family: var(--body); }
+  .shop-head .next b { color: var(--name); font-family: var(--body); }
   .shop-head .next:focus-visible { outline: 2px solid var(--accent-hi); }
   .spine-wrap { display: flex; flex-direction: column; gap: 2px; }
   .spine-lbl { display: flex; justify-content: space-between; font-size: clamp(8px, 2.3cqmin, 11px); }
@@ -382,7 +381,7 @@
   .sock.full { border-style: solid; color: var(--ink); background: var(--panel); }
   .sock.sel, .ware.sel, .charm.sel { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
   .sock.can, [data-drag="glyph"] .sock:not(.full), [data-drag="ownglyph"] .sock { border-color: var(--accent-hi); animation: sockpulse .9s ease-in-out infinite alternate; }
-  @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(163, 243, 230, 0); } to { box-shadow: 0 0 10px rgba(163, 243, 230, .7); } }
+  @keyframes sockpulse { from { box-shadow: 0 0 0 rgba(243, 200, 120, 0); } to { box-shadow: 0 0 10px rgba(243, 200, 120, .7); } }
   .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.4cqmin, 10px); }
   .shelf.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* nothing in the third column (22.12.2026) */
   .shelf.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -394,11 +393,11 @@
   .ware .wk { font-size: .72em; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
   /* (22.12.2026: the price beside the kind, so a long name has two lines instead of an ellipsis) */
   .ware .wn { order: 3; flex: 0 0 100%; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .ware .wp { order: 2; color: var(--accent-hi); font-family: var(--display); font-size: .95em; }
+  .ware .wp { order: 2; color: var(--lot); font-family: var(--display); font-size: .95em; }
   .ware.sold { opacity: .3; }
-  .ware.cov { border-color: var(--accent); background: linear-gradient(180deg, #16201f, var(--panel)); }
+  .ware.cov { border-color: var(--accent); background: linear-gradient(180deg, #211a14, var(--panel)); }
   .ware.envoy { border-color: var(--accent); border-style: dashed; }
-  .ware .wo { position: absolute; left: 50%; top: 0; transform: translate(-50%, -45%); font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: #10201d; background: var(--accent); border-radius: 6px; padding: 0 5px; }
+  .ware .wo { position: absolute; left: 50%; top: 0; transform: translate(-50%, -45%); font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: #1d1206; background: var(--accent-hi); border-radius: 6px; padding: 0 5px; }
   .ware.mine { border-color: var(--accent); }
   .ware.justbought { animation: bought .35s ease-out; }
   .ico { width: clamp(16px, 5.5cqmin, 38px); height: clamp(16px, 5.5cqmin, 38px); display: flex; align-items: center; justify-content: center; flex: none; }
@@ -413,7 +412,7 @@
   .ico { position: relative; }
   .gm { position: absolute; left: -6px; top: -6px; width: 52%; height: 52%; border-radius: 50%; background: #17121c; box-shadow: 0 0 0 1px rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
   .gm svg { width: 70%; height: 70%; display: block; }
-  .rar { font-style: normal; color: #9fd0ff; } .rar.r3 { color: #ff9a62; } .rar.r4 { color: #a3f3e6; }
+  .rar { font-style: normal; color: #9fd0ff; } .rar.r3 { color: #ff9a62; } .rar.r4 { color: #ffe9a8; }
   .ico .rar { position: absolute; left: -6px; bottom: -4px; font-size: 9px; line-height: 1; letter-spacing: -.12em; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
   .gmi { display: inline-flex; width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: 3px; }
   .gmi svg { width: 100%; height: 100%; display: block; }
@@ -427,7 +426,7 @@
   .shop-detail .hint { font-size: .9em; opacity: .8; }
   .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: pointer; background: none; }
   .shop-drop { grid-row: 1 / 3; grid-column: 1; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 12px;
-    border: 2px dashed var(--accent-hi); background: rgba(12, 30, 28, .92); color: var(--accent-hi); font-family: var(--display); font-size: clamp(13px, 4.5cqmin, 22px); }
+    border: 2px dashed var(--accent-hi); background: rgba(34, 24, 12, .92); color: var(--accent-hi); font-family: var(--display); font-size: clamp(13px, 4.5cqmin, 22px); }
   .shop-drop.over, .app [data-dropover] { background: rgba(30, 70, 64, .95); }
   #charms.over, [data-drag="charm"] #charms .charm.empty { border-color: var(--accent-hi); }
   [data-drag="charm"] #charms { outline: 2px dashed var(--accent-hi); outline-offset: 3px; border-radius: 10px; }
@@ -439,7 +438,7 @@
   /* Drawn rooms (23.12.2026): once the art is there (body.drawn), every menu stands before the temple's wall and is cut from its stone. The frames are
      nine-slice pictures laid over the border box (border-image does not move anything), so sizes and tap targets stay those of the rules above. */
   .pick > .sdetail, .pick > .ordeal { flex: none; } .ordeal { display: flex; align-items: center; gap: 8px; width: 100%; } .ov .ordeal p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--dim); text-align: center; } .ordeal b { color: #ffcf8a; } .ordeal button { padding: 5px 12px; font-size: 17px; line-height: 1; } .ordeal span { opacity: .75; }
-  .shooter { position: relative; } .shooter.shut .rigimg { filter: brightness(.16) contrast(.9); } .shooter.shut .sname { color: var(--dim); } .won { position: absolute; right: 7px; top: 5px; font: 700 12px/1 var(--display); color: #ffcf8a; text-shadow: 0 0 6px rgba(255, 170, 60, .8); }
+  .shooter { position: relative; } .shooter.shut .rigimg { filter: brightness(.07) contrast(1.3) drop-shadow(0 0 1px rgba(243, 200, 120, .75)) drop-shadow(0 0 5px rgba(201, 129, 47, .35)); } .shooter.shut .sname { color: #a98a55; } .shooter.shut em { font-style: normal; letter-spacing: .22em; margin-right: -.22em; } .sealed { grid-column: 1 / -1; margin: 3px 0 -2px; font-size: 11.5px; line-height: 1.2; color: var(--dim); text-align: left; } .sealed b { font-family: var(--display); font-weight: 700; color: #c9a25a; letter-spacing: .06em; } .won { position: absolute; right: 7px; top: 5px; font: 700 12px/1 var(--display); color: #ffcf8a; text-shadow: 0 0 6px rgba(255, 170, 60, .8); }
   /* the end of a harvest: its cycles, and what carried it */
   .path { display: flex; justify-content: center; gap: 4px; } #over-path { align-self: stretch; }
   .cyc, .drawn button.cyc:not(.q) { flex: 1 1 40px; max-width: 74px; padding: 0; background: none; border: 0; border-image: none; border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: cyc .35s ease-out backwards; animation-delay: calc(.12s * var(--i) + .25s); }
@@ -448,12 +447,12 @@
   .cyc.shut, .cyc.shut:disabled { opacity: .42; } .cyc.shut .face { background: #0a0708; } .cyc.sel .face { box-shadow: 0 0 0 2px var(--accent); }
   .cyc span { display: flex; gap: 4px; } .bead { width: 9px; height: 9px; border-radius: 50%; background: #1b1512; box-shadow: inset 0 0 0 1px #4a4039; }
   .bead.h1 { background: #a8762e; } .bead.h2 { background: #ffc24d; box-shadow: 0 0 5px rgba(255, 190, 80, .6); } .bead.h3 { background: #d6fff7; box-shadow: 0 0 7px rgba(130, 255, 235, .95); } .bead.cut { background: #d8331f; box-shadow: 0 0 7px rgba(255, 60, 30, .9); }
-  .ov p.path-say, .ov p.told { margin: 5px 0 0; font-size: 13px; line-height: 1.35; text-align: center; color: var(--dim); max-width: none; } .path-say b, .told b { color: var(--ink); font-weight: 600; } .ov p.rec { color: var(--accent-hi); }
+  .ov p.path-say, .ov p.told { margin: 5px 0 0; font-size: 13px; line-height: 1.35; text-align: center; color: var(--dim); max-width: none; } .path-say b, .told b { color: var(--ink); font-weight: 600; } .ov p.rec { color: var(--accent-hi); } .ov p.opens { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px; margin: 3px 0 1px; color: var(--accent-hi); font-weight: 600; } .opens[hidden] { display: none !important; } .opens b { font-family: var(--display); color: var(--name); letter-spacing: .03em; } .opens span { display: flex; align-items: center; gap: 5px; } .opens img { width: 30px; height: 30px; }
   .held em { display: block; font-style: normal; color: var(--accent-hi); margin-top: 2px; } .held em::before { content: ''; display: block; height: 3px; width: calc(100% * var(--v)); margin: 0 auto 1px; background: var(--accent); border-radius: 2px; }
   /* the Codex */
   #ov-codex { position: fixed; z-index: 45; border-radius: 0; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #0d090a; } .drawn #ov-codex { background: var(--room); }
   .cx { flex: 1; min-width: 0; max-width: 1080px; margin: 0 auto; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(200px, 30%, 300px); gap: 8px 14px; height: 100%; }
-  .cx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .cx-top h2 { margin: 0; } .cx-tabs { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .cx-tabs button { white-space: nowrap; padding: 6px 9px; font-size: 13px; } .cx-tabs small { color: var(--dim); } .cx-tabs button[aria-selected="true"] { color: var(--accent-hi); }
+  .cx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .cx-top h2 { margin: 0; } .cx-tabs { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .cx-tabs button { white-space: nowrap; padding: 6px 9px; font-size: 13px; } @media (max-width: 960px) { .cx-top { gap: 8px; } .cx-tabs { gap: 3px; } .cx-tabs button { padding: 6px 4px; font-size: 11.5px; } .cx-tabs button[aria-selected="false"] small { display: none; } } .cx-tabs small { color: var(--dim); } .cx-tabs button[aria-selected="true"] { color: var(--accent-hi); }
   .cx-grid { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); grid-auto-rows: min-content; gap: 5px; padding: 3px; overscroll-behavior: contain; }
   .cxi, .drawn button.cxi:not(.q) { aspect-ratio: 1; min-width: 0; padding: 3px; display: flex; align-items: center; justify-content: center; border: 1px solid #3a312b; border-image: none; border-radius: 6px; background: rgba(8, 5, 6, .62); } .cxi img { width: 100%; height: 100%; object-fit: contain; } .cxi b { font-size: 10px; font-weight: 500; overflow-wrap: anywhere; }
   .cxi.lv0 img, .cxi.lv0 .face, .cx-say .lv0 { filter: brightness(0) invert(.86) sepia(.4); opacity: .17; } .cxi.lv1 { opacity: .8; } .drawn button.cxi.lv3:not(.q) { border-color: #d9a94a; box-shadow: 0 0 6px rgba(230, 170, 70, .45); } .drawn button.cxi.sel:not(.q) { outline: 2px solid var(--accent); }
@@ -469,7 +468,7 @@
     --stone: var(--sk-stone) 0 0 / 200px; --pit: var(--sk-pit) 0 0 / 200px; --room: linear-gradient(rgba(9, 6, 7, .68), rgba(9, 6, 7, .8)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover fixed; --line: #4a4039; --dim: #b8ab96; }
   .drawn #ov-title, .drawn #ov-pause, .drawn #ov-bag, .drawn #ov-over { background: var(--room); }
   .drawn #ov-over { background: var(--end, var(--room)); position: fixed; inset: 0; z-index: 40; border-radius: 0; } /* the disc on the wall stands open, and the words lie in the black behind it (ART.end) */
-  .drawn #ov-over .ov { max-width: 700px; } .drawn .held { gap: 6px; } .drawn .held span { flex: 1 1 52px; max-width: 68px; }
+  .drawn #ov-over .ov { max-width: 700px; } .drawn .held { gap: 6px; } .drawn .held span { flex: 1 1 52px; max-width: 68px; } @media (max-height: 420px) { .drawn .held { gap: 4px; } .drawn .held span { flex-basis: 40px; } .drawn #ov-over .ov #over-text { max-width: min(88%, 64ch); } }
   @media (max-height: 380px) { .drawn #ov-over .ov { max-width: 600px; gap: 5px; } .drawn #ov-over .ov p { font-size: 12.5px; line-height: 1.3; } .drawn #ov-over .held img { height: 44px; } .drawn #ov-over h1 { font-size: 22px; } }
   body.drawn::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(9, 6, 7, .72), rgba(9, 6, 7, .8)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover; }
   body.drawn:has(.app.shopping)::before { background: linear-gradient(rgba(9, 6, 7, .36), rgba(9, 6, 7, .5)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover; }
@@ -526,8 +525,8 @@
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
     .drawn .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr)); } .drawn .baggrid.rites .bp img { width: 60px; height: 60px; } .drawn .baggrid.rites button.drawnpick { padding: 9px 14px 13px 11px; font-size: 11.5px; line-height: 1.3; display: block; } .drawn .drawnpick .bp { float: left; margin: 0 7px 2px 0; } .drawn .drawnpick .bt { display: block; } .drawn .drawnpick .bt > b { min-height: 22px; } .drawn #ov-bag .ov p { font-size: 13px; }
     .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: min-content; font-size: clamp(8.5px, 1.45vw, 11px); overflow-wrap: normal; }
-    .drawn .app:not(.shopping) .cn.wl, .drawn .app:not(.shopping) .cn.wx { font-size: 9px; margin-left: -7px; position: relative; letter-spacing: -.02em; } .drawn .app:not(.shopping) .cn.wx { font-size: 8px; } /* a long word never breaks in two */
-    .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(50dvh - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
+    .drawn .app:not(.shopping) .cn.wl, .drawn .app:not(.shopping) .cn.wx { font-size: 9px; letter-spacing: -.03em; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) { gap: 1px; padding-inline: 0; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) .cpic { width: 22px; margin-left: -5px; } .drawn .app:not(.shopping) .cn.wx { font-size: 8px; } /* a long word never breaks in two */
+    .drawn .app.shopping #btn-bag { white-space: nowrap; padding-inline: 4px; font-size: 12.5px; } .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(50dvh - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
   }
   /* Touch devices held upright: the game is landscape only, so ask the player to turn the device. */
   #rotate {
@@ -552,7 +551,7 @@
 
 <div id="rotate" role="alert">
   <b>Obsidian Rite</b>
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#3cc9b5" stroke-width="3"/><circle cx="32" cy="50" r="2.5" fill="#3cc9b5"/></svg>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#c9812f" stroke-width="3"/><circle cx="32" cy="50" r="2.5" fill="#c9812f"/></svg>
   <p>Turn your device sideways</p>
   <small>The rite is performed in landscape.</small>
 </div>
@@ -690,14 +689,15 @@
       <div class="ov">
         <h1 id="over-title">Offered</h1>
         <p id="over-text"></p>
+        <p class="opens" id="over-opens" hidden></p>
         <div id="over-path" hidden></div>
         <div class="pause-list over-build" id="over-build"></div>
         <p class="next-time" id="over-next" hidden></p>
         <div class="row">
-          <button class="primary" id="btn-endless" hidden>Keep harvesting</button>
           <button class="primary" id="btn-once">Once more</button>
           <button id="btn-again">Engines</button>
           <button id="btn-codex2">Codex</button>
+          <button id="btn-endless" hidden>Keep harvesting</button>
         </div>
       </div>
     </div>
@@ -734,7 +734,7 @@
     { name: 'Jade',     fill: '#2fae7a', light: '#a3f0cc', dark: '#0d4a32', glyph: 'tri' },
     { name: 'Pyrite',   fill: '#dcae38', light: '#fff0b0', dark: '#6e4c08', glyph: 'square' },
   ];
-  const ACC = '#a3f3e6';          // alien light: the gods' color
+  const ACC = '#f0dcae', LOT = '#6fd6c6', GAZE_C = '#a3f3e6'; // pale gold for what is told on the board; turquoise for Lots; and the Gaze's own light
   const FAV = '◈';                // Lots, the run's currency (12.12.2026; Favor now names what was Mult)
 
   // ---------- Stone kinds ----------
@@ -1513,7 +1513,7 @@
   const GLYPHS = {
     kiln:   { name: 'Kiln', cost: 7, r: 2, color: '#ff8a4a', scoring: true, desc: 'Breaks that touch its stretch get ×2 Favor.',
       mul: (B, p) => { if (B.on(p.st)) { B.x(2); B.x(cov('fire') ? 1.5 : 1, 'v:fire'); B.note('KILN ×' + (cov('fire') ? 3 : 2)); } } },
-    tithe:  { name: 'Tithe Mark', cost: 4, color: '#a3f3e6', scoring: true, desc: `Breaks that touch its stretch earn ${FAV}1.`,
+    tithe:  { name: 'Tithe Mark', cost: 4, color: '#6fd6c6', scoring: true, desc: `Breaks that touch its stretch earn ${FAV}1.`,
       mul: (B, p) => B.on(p.st) && B.lot(1) },
     hunger: { name: 'Hunger', cost: 6, r: 2, color: '#e2453a', scoring: true,
       desc: g => `Grows +1 Favor each time a group of 5 or more breaks touching its stretch, and adds its Favor to every break anywhere. Now +${(g && g.n) || 0}.`,
@@ -2436,7 +2436,7 @@
         const r = (placing ? 11 : 6.5) * z;
         stamp('socket ' + placing, r + 2 * z, x, y, g => {
           g.beginPath(); g.arc(0, 0, r, 0, TAU); const q = g.createRadialGradient(0, r * .25, r * .1, 0, 0, r); q.addColorStop(0, placing ? '#2fae9c' : '#050304'); q.addColorStop(1, placing ? '#0f4a42' : '#1c1412'); g.fillStyle = q; g.fill();
-          g.lineWidth = 2 * z; g.strokeStyle = '#1a1210'; g.stroke(); g.lineWidth = 1.2 * z; g.strokeStyle = placing ? '#a3f3e6' : '#8f7f69'; g.stroke();
+          g.lineWidth = 2 * z; g.strokeStyle = '#1a1210'; g.stroke(); g.lineWidth = 1.2 * z; g.strokeStyle = placing ? '#f3c878' : '#8f7f69'; g.stroke();
         });
         if (placing) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(String(i + 1), x, y + 1, 13, '#e6fffb', 3); }
         return;
@@ -2444,7 +2444,7 @@
       const spent = g.key === 'ward' && (g.used || 0) >= (cov('cool') ? 2 : 1);
       if (hint != null && GLYPHS[g.key].scoring && Math.abs(hint - k.s) <= STRETCH + D) {
         const p = 1 + .1 * Math.sin(performance.now() / 90);
-        ctx.beginPath(); ctx.arc(x, y, 15 * z * p, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.9)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 15 * z * p, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(243,200,120,.95)'; ctx.stroke();
       }
       A.sign(g.key, x, y, z, unlit(g) ? 0 : g.flare || 0, unlit(g) || spent);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2992,7 +2992,7 @@
         else if (b.kind === 'lucky' && !DRY) { // chance is not foretold
           const k = (1 + cnt('fourleaf')) * odds(), u = Rk(rk('omen'), 2);
           if (u[0] < k / 3) { mult += 8; lF(by || 's:lucky', 8); lucky = true; notes.push(['OMEN +8', '#7cf29a']); if (k > 1) fired.add('fourleaf'); }
-          if (u[1] < k / 6) { cash += 2; lC(by || 's:lucky', 2); lucky = true; notes.push(['OMEN ' + FAV + '2', ACC]); if (k > 1) fired.add('fourleaf'); }
+          if (u[1] < k / 6) { cash += 2; lC(by || 's:lucky', 2); lucky = true; notes.push(['OMEN ' + FAV + '2', LOT]); if (k > 1) fired.add('fourleaf'); }
         }
       }
     }
@@ -3210,7 +3210,7 @@
         // the flow record: the Gaze where the break is, the Flare's part (as if at the altar), and the Lens's or Lure's
         const x0 = gazeAt(mid.pos / L, false, false), x1 = flareT > 0 ? gazeAt(1, false, false) : x0;
         lX('b:gaze', x0); lX('e:pit', x1 / x0); lX(lens ? 'g:eye' : 'g:lure', x / x1); if (!DRY) for (const g of [lens, lure]) if (g) g.flare = 1;
-        notes.push(['GAZE ×' + x.toFixed(1), lens ? GLYPHS.eye.color : lure ? GLYPHS.lure.color : ACC]);
+        notes.push(['GAZE ×' + x.toFixed(1), lens ? GLYPHS.eye.color : lure ? GLYPHS.lure.color : GAZE_C]);
       }
     }
     // the instruments and glyphs that multiply, pay Lots or count the break again (their mul hooks)
@@ -4051,12 +4051,15 @@
     burstRuns(idx, 'e:mortar');
     return idx.length > 0;
   }
+  // (by the stones themselves, not their places: one blast can take stones out further along, and the places shift; 24.12.2026)
   function burstRuns(idx, by) {
-    for (let e = idx.length - 1; e >= 0;) {
-      let st = e;
-      while (st > 0 && idx[st - 1] === idx[st] - 1 && touching(idx[st - 1], idx[st])) st--;
-      pop(idx[st], idx[e], { bomb: true, by });
-      e = st - 1;
+    const left = new Set(idx.map(i => balls[i]));
+    for (let e = balls.length - 1; ; e = Math.min(e, balls.length) - 1) {
+      while (e >= 0 && !left.has(balls[e])) e--;
+      if (e < 0) return;
+      let st = e; while (st > 0 && left.has(balls[st - 1]) && touching(st - 1, st)) st--;
+      for (let i = st; i <= e; i++) left.delete(balls[i]);
+      pop(st, e, { bomb: true, by }); e = balls.length;
     }
   }
   function newLob(it) {
@@ -4098,7 +4101,7 @@
     const back = returnsLeft() > 0 && s.it.m && (bag.includes(s.it.m) || s.it.m.temp);
     omens.miss++; wastes++; stats.wastes = (stats.wastes || 0) + 1; sfx('miss', { x }); ART.miss = 1; T = { ...T, cord: 0, miss: T.miss + 1, fresh: false }; for (const c of charms.filter((c, i) => CHARMS[c.key].miss && !off(i))) CHARMS[c.key].miss(c);
     if (s.turn) turnDone(s.turn, false);
-    if (back) { returnStone(s.it.m); label(x, y, 'RETURNED', '#a3f3e6', 13, 1.1, true); }
+    if (back) { returnStone(s.it.m); label(x, y, 'RETURNED', ACC, 13, 1.1, true); }
     else label(x, y, 'MISS', '#ff8a6a', 13, 1, true);
     const burnN = (law('stern') ? 2 : 0) + (cov('metal') ? 1 : 0); // the Girder's law, and Metal's Covenant
     if (burnN) {
@@ -4382,7 +4385,7 @@
   // a harvest that ends, or a rite that is met, goes into the engine's records; says which of them it broke
   function record(end) {
     if (external || endless) return []; const r = engRec(shooter.id), out = [], best = Math.max(0, ...(stats.chron || []).map(c => c && c.b || 0)), cyc = cycleOf(round);
-    if (end) { if (r.n && best > r.b) out.push('best cast'); if (r.n && (end === 'win' ? !r.w : cyc > r.c)) out.push(end === 'win' ? 'first harvest finished' : 'farthest cycle'); r.n++; if (end === 'win') { r.w++; if (!seededRun) { if (r.w > 1 && ordeal > (r.o ?? 0)) out.push(`${ORDEALS[ordeal].name} finished`); r.o = Math.max(r.o ?? 0, ordeal); } } }
+    if (end) { if (r.n && (end === 'win' ? !r.w : cyc > r.c)) out.push(end === 'win' ? 'first harvest finished' : 'farthest cycle'); r.n++; if (end === 'win') { r.w++; if (!seededRun) { if (r.w > 1 && ordeal > (r.o ?? 0)) out.push(`${ORDEALS[ordeal].name} finished`); r.o = Math.max(r.o ?? 0, ordeal); } } }
     r.b = Math.max(r.b, best); r.c = Math.max(r.c, cyc); saveProfile(); return out;
   }
   // the chronicle of a harvest, a line for each rite: its quota, what was refined, its best cast and what drove that cast, and who presided
@@ -4398,7 +4401,11 @@
   }
   let engNews = []; // (opened in the Antechamber: told as the next rite begins)
   const newsOf = id => say('A new engine: ' + engineOf(id).name, `${engineOf(id).lock} Done. It waits on the title screen for your next harvest.`, '#f0dca0', 6);
-  const openedNote = () => (stats.opened || []).length ? ` ${stats.opened.map(id => engineOf(id).name).join(' and ').replace(/^/, 'The ')} ${stats.opened.length > 1 ? 'are' : 'is'} open to you now.` : '';
+  // what a harvest has opened for good, on its last page: an Ordeal, a legendary, engines (24.12.2026)
+  function tellOpened(more = []) {
+    const all = [...(stats.opened || []).map(id => `${ART.on ? `<img src="${rigPreview(id)}" alt="">` : ''}The ${esc(engineOf(id).name)}`), ...more.filter(Boolean).map(esc)];
+    $('over-opens').hidden = !all.length; $('over-opens').innerHTML = `<b>Open to you now</b> ${all.map(t => `<span>${t}</span>`).join('')}`;
+  }
   function unlockLegend(key) {
     if (!CHARMS[key] || profile.legends.includes(key)) return false;
     profile.legends.push(key);
@@ -4719,8 +4726,8 @@
       $('over-title').textContent = 'The harvest is complete';
       const leg = sworn && !external && !seededRun ? COVS[sworn].leg : null, fresh = leg && unlockLegend(leg);
       $('over-text').textContent =
-        `${shooter.name} completed all ${CYCLES} cycles${ordeal ? ` under the ${ORDEALS[ordeal].name}` : ''}. The gods are sated, for now.` + (opened ? ` The ${ORDEALS[opened].name} is open to you.` : '')
-        + (fresh ? ` Kept to the end, your Covenant with ${GODS[sworn].name} unlocks the ${CHARMS[leg].name}: from now on the Antechamber may offer it.` : '') + openedNote() + seedNote();
+        `${shooter.name} completed all ${CYCLES} cycles${ordeal ? ` under the ${ORDEALS[ordeal].name}` : ''}. The gods are sated, for now.` + (fresh ? ` You kept your Covenant with ${GODS[sworn].name} to the end.` : '') + seedNote();
+      tellOpened([opened ? `The ${ORDEALS[opened].name}` : '', fresh ? `The ${CHARMS[leg].name}, in the Antechamber` : '']);
       $('btn-endless').hidden = false;
       renderBuild(broke); showOverlay('ov-over');
       return;
@@ -4736,7 +4743,7 @@
     for (const c of charms) if (c.key === 'shapeless') reshape(c);
     money += base + interest + disc + gilt; flowLots('in', 'gilt', gilt); flowLots('in', 'rite', base); flowLots('in', 'hoard', interest); flowLots('in', 'unspent', disc);
     $('shop-title').textContent = curOverseer ? `${OVERSEERS[curOverseer.id].name} is appeased` : `${riteName(round)} accepted`;
-    $('shop-reward').innerHTML = `<b>+${FAV}${base + interest + disc + gilt}</b>: rite ${FAV}${base}, hoard ${FAV}${interest}, unspent stones ${FAV}${disc}${gilt ? `, gilt ${FAV}${gilt}` : ''}`
+    $('shop-reward').innerHTML = `<b class="lots">+${FAV}${base + interest + disc + gilt}</b>: rite ${FAV}${base}, hoard ${FAV}${interest}, unspent stones ${FAV}${disc}${gilt ? `, gilt ${FAV}${gilt}` : ''}`
       + (reserve.length ? ` · ${reserve.length} in reserve` : '');
     const kept = vow; vow = null; setNext(round + 1);
     // the envoy's offer (211226-01): its god's Covenant after the Overseen rites of cycles 1 to COV_UNTIL while you have
@@ -4802,9 +4809,9 @@
     $('over-title').textContent = 'Offered';
     $('over-text').textContent = (loseWhy === 'empty'
       ? `Your reliquary ran dry in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`
-      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.` + openedNote() + seedNote();
+      : `Raw tribute reached the altar in the ${riteName(round).toLowerCase()} of cycle ${cycleOf(round)}, with`) + ` ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined. You were offered to the gods in ${loseWhy === 'empty' ? 'the tribute’s' : 'its'} place.`  + seedNote();
     $('btn-endless').hidden = true;
-    renderBuild(record('lose')); showOverlay('ov-over');
+    renderBuild(record('lose')); tellOpened(); showOverlay('ov-over');
     const tip = nextTime(); $('over-next').hidden = !tip; $('over-next').textContent = tip && 'Next time: ' + tip;
   }
 
@@ -5134,7 +5141,7 @@
   }
   // What the Antechamber's panel reads: shopSel is 'w<i>' (a ware), 'wb' (the Covenant on offer), 'c<i>' (an instrument
   // you hold), 'g<i>' (a glyph you set), 'v' (your Covenant) or 'n' (the next rite); null shows the default.
-  const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#3cc9b5', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff', vial: '#7fd8c8' };
+  const BUNDLE_HUE = { stone: '#cfc4b8', shape: '#c9a25a', hymn: '#f0c860', charm: '#d99ad0', glyph: '#9d8cff', vial: '#7fd8c8' };
   function wareIcon(o) {
     const pic = ART.on && warePic(o);
     if (pic) return `<span class="ico pic"><img src="${pic}" alt="">${o.type === 'charm' || o.type === 'glyph' ? marks(o.type, o.key, 'gm') + rarMark(o.type, o.key) : ''}</span>`;
@@ -5186,7 +5193,7 @@
     if (k && k[0] === 'g') { const it = ownedItem(k); if (it) return `${shopPic({ type: 'glyph', key: glyphs[+k.slice(1)].key })}<span class="dk">Your glyph${godTag('glyph', glyphs[+k.slice(1)].key)}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}<div class="acts">${it.acts}</div><span class="hint">Drag it to another socket to move it.</span>`; }
     if (k && k[0] === 'v') { const it = ownedItem(k); if (it) return `${shopPic({ type: 'covenant', god: sworn })}<span class="dk">Your Covenant · ${godMark(sworn, 'gmi')}${GODS[sworn].name}</span><br><b>${esc(it.name)}</b>: ${esc(it.desc)}${kindNote(it.desc)}`; }
     shopSel = null;
-    if (!external && !TEACH.off && !tipSeen('h:shop')) return `<b>The Antechamber.</b> Spend Lots (${FAV}) here; every ${FAV}5 you keep pays ${FAV}1 after a rite, up to ${FAV}5. <b>Instruments</b> work for the whole harvest, <b>glyphs</b> on their stretch of the conduit, and a <b>bundle</b> shows a few things of which you keep one. ${coarse ? 'Tap' : 'Click'} anything to read it.`;
+    if (!external && !TEACH.off && !tipSeen('h:shop')) return `<b>The Antechamber.</b> Spend Lots (${FAV}) here; every ${FAV}5 you keep pays ${FAV}1 after a rite, up to ${FAV}5. <b>Instruments</b> work all harvest, <b>glyphs</b> on their stretch of the conduit; of a <b>bundle</b> you keep one thing. ${coarse ? 'Tap' : 'Click'} anything to read it.`;
     return `${coarse ? 'Tap' : 'Click'} anything to read it; drag a ware where it goes to buy it.`
       + `<br>${$('shop-next').dataset.full || ''}`
       + (sworn ? `<br>Sworn: <button class="covtag" data-own="v">${godMark(sworn, 'gmi')}Covenant of ${esc(GODS[sworn].name)}</button>` : '');
@@ -5199,7 +5206,7 @@
       const cls = w.type === 'bundle' ? ' bund' : w.type === 'covenant' ? ' cov' : w.envoy ? ' envoy' : w.mine ? ' mine' : '';
       return `<button class="ware${cls}${w.type === 'charm' && w.fin ? ' fin ' + w.fin : ''}${o.sold ? ' sold' : ''}${i === justBought ? ' justbought' : ''}${sel(k)}" data-ware="${k}" ${o.sold ? 'disabled' : ''}
         aria-label="${esc(wareKind(w) + ': ' + wareName(w) + ', ' + FAV + w.cost)}">${wareIcon(w)}${w.mine || w.vow || (w.type === 'charm' && w.fin) ? `<span class="wo${w.fin ? ' f' : ''}">${w.vow ? 'Your vow' : w.mine ? 'Your gods' + (w.fin ? ' · ' : '') : ''}${w.type === 'charm' && w.fin ? FINISH[w.fin].name : ''}</span>` : ''}<span class="wt"><span class="wk">${wareKind(w)}</span>
-        <span class="wn">${esc(w.fin ? wareName({ ...w, fin: null }) : wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : w.type === 'covenant' ? 'Swear' : FAV + w.cost}</span></span></button>`;
+        <span class="wn">${w.type === 'glyph' && w.key === 'trans' ? `Transmute <i style="color:${COLORS[w.pair[0]].fill}">●</i>→<i style="color:${COLORS[w.pair[1]].fill}">●</i>` : esc(w.fin ? wareName({ ...w, fin: null }) : wareName(w))}</span><span class="wp">${o.sold ? (w.type === 'bundle' ? 'Opened' : 'Sold') : w.type === 'covenant' ? 'Swear' : FAV + w.cost}</span></span></button>`;
     };
     $('offers').innerHTML = offers.map(ware).join('') + (wareOf('wb') ? ware('cov') : '');
     const low = offers.filter(o => o.type === 'bundle' || o.envoy).length + (wareOf('wb') ? 1 : 0);
@@ -5246,20 +5253,21 @@
     const k = cxSel, lv = k && lvOf(P.t, k), n = CODEX.reduce((a, p) => a + cnt(p), 0), all = CODEX.reduce((a, p) => a + p.keys().length, 0);
     const tag = k && (P.t === 'charm' || P.t === 'glyph') ? `${P.name.slice(0, -1)}${godTag(P.t, k)}` : k && P.t === 'envoy' ? (OVERSEERS[k].god ? `Envoy of ${GODS[OVERSEERS[k].god].name}` : 'Envoy of all twelve gods') : P.name.slice(0, -1);
     $('cx-say').innerHTML = !k ? `<b>${n} of ${all}</b> found. What you have not met yet stands in shadow; a gold rim marks what you held to the end of a finished harvest.`
-      : (P.t === 'envoy' && ART.on ? `<i class="face big${lv ? '' : ' lv0'}" style="${faceAt(k)}"></i>` : ART.on && P.pic(k) ? `<img class="big${lv ? '' : ' lv0'}" src="${P.pic(k)}" alt="">` : '') + `<span class="dk">${tag}</span><br>` + (lv ? `<b>${esc(P.nm(k))}</b><br>${esc(P.say(k))}` : P.t === 'engine' ? `<b>${esc(P.nm(k))}.</b> Closed to you still. To open it: ${esc(engineOf(k).lock.replace(/^./, c => c.toLowerCase()))}` : leg(k) ? `<b>Not yet seen.</b> Finish a harvest sworn to ${esc(GODS[CHARMS[k].leg].name)}, and the Antechamber may offer it.` : `<b>Not yet ${P.t === 'envoy' ? 'met' : 'seen'}.</b>`);
+      : (P.t === 'envoy' && ART.on ? `<i class="face big${lv ? '' : ' lv0'}" style="${faceAt(k)}"></i>` : ART.on && P.pic(k) ? `<img class="big${lv ? '' : ' lv0'}" src="${P.pic(k)}" alt="">` : '') + `<span class="dk">${tag}</span><br>` + (lv ? `<b>${esc(P.nm(k))}</b><br>${esc(P.say(k))}` : P.t === 'engine' ? `<b>A sealed engine.</b> Its name is told to whoever opens it: ${esc(engineOf(k).lock.replace(/^./, c => c.toLowerCase()))}` : leg(k) ? `<b>Not yet seen.</b> Finish a harvest sworn to ${esc(GODS[CHARMS[k].leg].name)}, and the Antechamber may offer it.` : `<b>Not yet ${P.t === 'envoy' ? 'met' : 'seen'}.</b>`);
   }
   function renderShooters() {
     if (!RIG_AS[pickedShooter] || ART.hasRig(pickedShooter)) ART.want('eng-' + pickedShooter);
     // the short rules' pictures, once the art is there
     if (ART.on) for (const li of document.querySelectorAll('.brief li')) {
-      const k = li.dataset.pic, u = k === 'stone' ? spriteURL(0, 'plain') : k === 'altar' ? ART.file('altar') : k === 'gaze' ? ART.signURL('eye') : k === 'engine' ? rigPreview(pickedShooter) : ART.thingURL('bcharm');
+      const k = li.dataset.pic, u = k === 'stone' ? spriteURL(0, 'plain') : k === 'altar' ? ART.file('altar') : k === 'gaze' ? ART.signURL('eye') : k === 'engine' ? rigPreview(engineOpen(pickedShooter) ? pickedShooter : 'pit') : ART.thingURL('bcharm');
       if (!u) continue;
       let im = li.querySelector('.bpic img'); if (!im) { li.innerHTML = `<span class="bpic"><img alt=""></span><span>${li.innerHTML}</span>`; im = li.querySelector('img'); }
       if (im.getAttribute('src') !== u) im.src = u;
     }
-    const FAM = ['Starter', 'Mechanical', 'Biological', 'Ritual'];
-    $('shooters').innerHTML = [...SHOOTERS].sort((a, b) => FAM.indexOf(a.family) - FAM.indexOf(b.family)).map(s => !engineOpen(s.id) ?
-      `<button class="shooter shut" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}" aria-label="${esc(s.name)}, closed"><span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span></button>` :
+    const FAM = ['Starter', 'Mechanical', 'Biological', 'Ritual'], shut = SHOOTERS.filter(s => !engineOpen(s.id)), row = [...SHOOTERS].sort((a, b) => shut.includes(a) - shut.includes(b) || FAM.indexOf(a.family) - FAM.indexOf(b.family));
+    $('shooters').innerHTML = row.map(s => shut.includes(s) ?
+      (s === row[SHOOTERS.length - shut.length] ? `<p class="sealed"><b>Sealed.</b> ${shut.length > 1 ? 'Each opens' : 'It opens'} to a feat, for good.</p>` : '') +
+      `<button class="shooter shut" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}" aria-label="A sealed engine. To open it: ${esc(s.lock)}"><span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt=""><em>???</em></span></button>` :
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
         <span class="stype"><span class="fam">${esc(s.family)} · </span>${esc(s.power.name)}</span>${(r => r && r.w ? `<i class="won" title="Finished${r.o ? ' under Ordeal ' + ROMAN[r.o] : ''}">${r.o ? ROMAN[r.o] : '◆'}</i>` : '')(profile.eng[s.id])}</button>`).join('');
@@ -5268,7 +5276,7 @@
       for (const b of $('ordeal').querySelectorAll('button')) b.disabled = +b.dataset.od < 0 ? o <= 0 : o >= top; }
     const cur = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
     const open = engineOpen(cur.id); $('btn-start').disabled = !open;
-    $('shooter-desc').innerHTML = open ? `<b>${esc(cur.name)}.</b> <span class="looks">${esc(cur.text.slice(0, cur.text.indexOf('. ') + 2))}</span>${esc(cur.text.slice(cur.text.indexOf('. ') + 2))}${kindNote(cur.text)}` : `<b>${esc(cur.name)}</b>, a ${cur.family.toLowerCase()} engine. Closed to you still. To open it: <b>${esc(cur.lock.replace(/^./, c => c.toLowerCase()))}</b>${cur.id === 'maw' ? ` So far: ${(profile.stones || 0).toLocaleString()}.` : ''}`;
+    $('shooter-desc').innerHTML = open ? `<b>${esc(cur.name)}.</b> <span class="looks">${esc(cur.text.slice(0, cur.text.indexOf('. ') + 2))}</span>${esc(cur.text.slice(cur.text.indexOf('. ') + 2))}${kindNote(cur.text)}` : `<b>A sealed engine</b>, ${cur.family.toLowerCase()}. Its name is told to whoever opens it: <b>${esc(cur.lock.replace(/^./, c => c.toLowerCase()))}</b>${cur.id === 'maw' ? ` So far: ${(profile.stones || 0).toLocaleString()}.` : ''}`;
   }
   // A picture of what an open bundle offers, or '' where the art is not there: the thing itself, a raw stone beside what it becomes, or the rite.
   function choicePic(o) {
@@ -6179,8 +6187,8 @@
       if (!g) {
         // an empty socket: a bone knob on the spine
         ctx.beginPath(); ctx.arc(k.sx, k.sy, r * (placingNow ? .85 : .55), 0, TAU);
-        ctx.fillStyle = placingNow ? '#3cc9b5' : '#3d332b'; ctx.fill();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = placingNow ? '#a3f3e6' : '#7d6f5c'; ctx.stroke();
+        ctx.fillStyle = placingNow ? '#c9812f' : '#3d332b'; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = placingNow ? '#f3c878' : '#7d6f5c'; ctx.stroke();
         if (placingNow) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(String(i + 1), k.sx, k.sy + 1, 13, '#04201c', 0); }
         return;
       }
@@ -6188,7 +6196,7 @@
       if (fl > 0) { ctx.globalAlpha = fl * .6; ctx.beginPath(); ctx.arc(k.sx, k.sy, r * (1.2 + (1 - fl) * 1.2), 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke(); ctx.globalAlpha = 1; }
       if (hint != null && GLYPHS[g.key].scoring && Math.abs(hint - k.s) <= STRETCH + D) {
         const p = 1 + .15 * Math.sin(performance.now() / 90);
-        ctx.beginPath(); ctx.arc(k.sx, k.sy, (r + 5) * p, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(163,243,230,.9)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(k.sx, k.sy, (r + 5) * p, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(243,200,120,.95)'; ctx.stroke();
       }
       // a tether from the sign to its socket on the spine
       ctx.beginPath(); ctx.moveTo(k.sx, k.sy); ctx.lineTo(k.x + (k.sx - k.x) * .45, k.y + (k.sy - k.y) * .45);
@@ -6399,12 +6407,12 @@
   // The aim guide: the cast's line, and with a good one the stone it would hit and every stone it would break, the first break in its color
   // and the cascade in gold
   function drawGuide(ev, good) {
-    ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5; ctx.strokeStyle = good ? 'rgba(163,243,230,.9)' : 'rgba(243,234,216,.28)';
+    ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5; ctx.strokeStyle = good ? 'rgba(255,232,184,.95)' : 'rgba(243,234,216,.28)';
     ctx.beginPath(); for (const [x, y] of ev.path) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
     if (!good) return;
     const b = balls[ev.j], ring = (m, r, w, col) => { ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, TAU); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
-    ring(b, (R + 4) * (1 + .12 * Math.sin(performance.now() / 90)), 2, 'rgba(163,243,230,.85)');
-    for (let i = 0; i < ev.marks.length; i += 2) ev.marks[i + 1] > 1 ? ring(ev.marks[i], R - 1, 2.5, 'rgba(255,213,107,.9)') : ring(ev.marks[i], R - 1, 2, 'rgba(163,243,230,.85)');
+    ring(b, (R + 4) * (1 + .12 * Math.sin(performance.now() / 90)), 2, 'rgba(255,232,184,.95)');
+    for (let i = 0; i < ev.marks.length; i += 2) ev.marks[i + 1] > 1 ? ring(ev.marks[i], R - 1, 2.5, 'rgba(255,140,50,.95)') : ring(ev.marks[i], R - 1, 2, 'rgba(255,232,184,.95)');
   }
 
   // The altar throbs on every heartbeat, harder as the head comes near, and glows once it is close
@@ -6458,7 +6466,7 @@
       if (isLob() && ev) { // the mark where the lob will come down; a Shell's reach shown around it
         const ok = !ev.miss;
         ctx.beginPath(); ctx.arc(ev.x, ev.y, shellArmed ? SHELL_R : R + 3, 0, TAU); ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-        ctx.strokeStyle = ok ? (shellArmed ? 'rgba(255,207,74,.85)' : 'rgba(163,243,230,.8)') : 'rgba(255,138,106,.7)'; ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = ok ? (shellArmed ? 'rgba(255,150,60,.9)' : 'rgba(255,232,184,.9)') : 'rgba(255,138,106,.7)'; ctx.stroke(); ctx.setLineDash([]);
         if (!ok) { ctx.beginPath(); ctx.moveTo(ev.x - 6, ev.y - 6); ctx.lineTo(ev.x + 6, ev.y + 6); ctx.moveTo(ev.x + 6, ev.y - 6); ctx.lineTo(ev.x - 6, ev.y + 6); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,138,106,.8)'; ctx.stroke(); }
       }
       const good = ev && !ev.miss && ev.pops > 0;
@@ -6641,9 +6649,9 @@
     drawMarble(lx, ly, it.kind === 'prism' || it.kind === 'twin' ? null : it.color, it.kind, z, .6, 0, ev.it);
     ctx.restore();
     ctx.beginPath(); ctx.arc(lx, ly, LENS_R, 0, TAU); ctx.lineWidth = 3;
-    ctx.strokeStyle = good ? 'rgba(163,243,230,.95)' : 'rgba(236,227,210,.55)'; ctx.stroke();
+    ctx.strokeStyle = good ? 'rgba(255,232,184,.95)' : 'rgba(236,227,210,.55)'; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (good) outlinedText(`${ev.size}`, lx + LENS_R * .72, ly - LENS_R * .72, 14, '#a3f3e6', 4);
+    if (good) outlinedText(`${ev.size}`, lx + LENS_R * .72, ly - LENS_R * .72, 14, ACC, 4);
     if (good) previewLabel(lx, ly + LENS_R * (ly > H / 2 ? -1.28 : 1.28), ev);
     ctx.restore();
   }
@@ -6655,7 +6663,7 @@
     x = Math.max(56 * uiK, Math.min(W - 56 * uiK, x)); y = Math.max(16 * uiK, Math.min(H - 30 * uiK, y));
     if (ev.rejected && ev.pops === 1) outlinedText(ev.rejected, x, y, 13, '#ff8a6a', 4);
     else {
-      outlinedText('+' + ev.gain.toLocaleString(), x, y, 15, '#a3f3e6', 4);
+      outlinedText('+' + ev.gain.toLocaleString(), x, y, 15, ACC, 4);
       if (ev.pops > 1) outlinedText(`${ev.pops} BREAKS`, x, y + 16 * uiK, 11, '#ffd56b', 3);
     }
     ctx.restore();
@@ -7329,7 +7337,7 @@
   $('btn-endless').addEventListener('click', () => {
     endless = true; $('btn-endless').hidden = true;
     state = 'shop'; rerollCost = 2; money += 6; genOffers(); renderShop();
-    $('shop-title').textContent = 'The endless harvest'; $('shop-reward').innerHTML = `The gods grant <b>+${FAV}6</b>. Quotas keep climbing.`;
+    $('shop-title').textContent = 'The endless harvest'; $('shop-reward').innerHTML = `The gods grant <b class="lots">+${FAV}6</b>. Quotas keep climbing.`;
     setNext(round + 1); curOverseer = null;
     showOverlay('ov-shop'); hud(); saveShop();
   });
