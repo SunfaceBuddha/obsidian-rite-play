@@ -2257,7 +2257,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = 'f86f8fe627'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'bcb281fd31'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -6075,7 +6075,7 @@
   // ---------- Sound (22.12.2026) ----------
   // Every sound is made in code. Each is drawn once, a few takes of it, into short buffers soon after the page opens
   // (BOOK), and playing one is then a single buffer: cheap on a phone. The palette is what the rite is made of: stone,
-  // bone, wet flesh, iron, bowls, breath. There is no music, only a low drone with far-off voices and bowls under it.
+  // bone, wet flesh, iron, bowls, breath. Under them is the music (tools/music), or, where it cannot play, a low drone; far-off voices and bowls come now and then.
   // Nothing here reads or moves the seeded streams (rng), and nothing plays for a preview (DRY) or the test bot.
   const SND = (() => {
     const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -6281,15 +6281,15 @@
     // ---- playing
     let ac = null, drone = null, live = 0, farAt = 0, ticked = 0, trace = null; const lastAt = {};
     function chamber(c) { // the echo of a stone hall: noise that dies away, darker as it goes
-      const n = c.sampleRate * 2.4 | 0, b = c.createBuffer(2, n, c.sampleRate); // at the device's own rate: an echo at another is refused
-      for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const u = i / n, k = .5 - .44 * Math.sqrt(u); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * (1 - u) ** 3.2 * (i < 700 ? i / 700 : 1); } }
+      const n = c.sampleRate * 2.4 | 0, m = c.sampleRate * 1.7 | 0, b = c.createBuffer(2, m, c.sampleRate); // at the device's own rate: an echo at another is refused. It would be 2.4 s long, but its end cannot be heard and has to be computed
+      for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < m; i++) { const u = i / n, k = .5 - .44 * Math.sqrt(u); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * (1 - u) ** 3.2 * (i < 700 ? i / 700 : 1) * Math.min(1, (m - i) / c.sampleRate * 3) * 561.4 / c.sampleRate; } }
       return b;
     }
     // the mixing desk, also used by the test that mixes a play-through offline
     function desk(c) {
       const k = c.createDynamicsCompressor(); k.threshold.value = -12; k.knee.value = 10; k.ratio.value = 4.5; k.attack.value = .003; k.release.value = .16;
       const out = c.createGain(); out.gain.value = .82; k.connect(out); out.connect(c.destination);
-      const rv = c.createConvolver(); rv.buffer = chamber(c); const rg = c.createGain(); rg.gain.value = .9; rv.connect(rg); rg.connect(k);
+      const rv = c.createConvolver(); rv.normalize = false; rv.buffer = chamber(c); const rg = c.createGain(); rg.gain.value = .9; rv.connect(rg); rg.connect(k);
       const g = to => { const x = c.createGain(); x.connect(to); return x; }, sBus = g(k), sWet = g(rv);
       return { comp: k, sBus, sWet, under: g(sBus), underWet: g(sWet), aBus: g(k), aWet: g(rv), mBus: g(k) };
     }
@@ -6349,21 +6349,23 @@
     function startDrone() {
       const g = (v, to) => { const x = ac.createGain(); x.gain.value = v; x.connect(to); return x; }, bed = g(0, dk.aBus), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = .7;
       bed.connect(dk.aWet); lp.connect(bed);
-      const osc = (f, v, w, to) => { const s = ac.createOscillator(); s.type = w; s.frequency.value = f; const k = g(v, to); s.connect(k); s.start(); return k; };
-      const lfo = (f, v, p) => { const s = ac.createOscillator(); s.frequency.value = f; const k = ac.createGain(); k.gain.value = v; s.connect(k); k.connect(p); s.start(); };
+      const all = [], osc = (f, v, w, to) => { const s = ac.createOscillator(); all.push(s); s.type = w; s.frequency.value = f; const k = g(v, to); s.connect(k); s.start(); return k; };
+      const lfo = (f, v, p) => { const s = ac.createOscillator(); all.push(s); s.frequency.value = f; const k = ac.createGain(); k.gain.value = v; s.connect(k); k.connect(p); s.start(); };
       osc(73.42, .16, 'sawtooth', lp); osc(73.8, .14, 'sawtooth', lp); osc(110.2, .08, 'sawtooth', lp); osc(36.7, .2, 'sine', lp); const wrong = osc(77.8, 0, 'sawtooth', lp);
       lfo(.043, 90, lp.frequency);
-      const s = ac.createBufferSource(); s.buffer = hiss; s.loop = true; const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 430; b.Q.value = .8; const br = g(.05, bed); s.connect(b); b.connect(br); s.start(); lfo(.09, .035, br.gain); lfo(.061, 120, b.frequency);
-      drone = { bed, lp, wrong };
+      const s = ac.createBufferSource(); all.push(s); s.buffer = hiss; s.loop = true; const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 430; b.Q.value = .8; const br = g(.05, bed); s.connect(b); b.connect(br); s.start(); lfo(.09, .035, br.gain); lfo(.061, 120, b.frequency);
+      drone = { bed, lp, wrong, all };
     }
+    function stopDrone(t) { const d = drone; drone = null; d.bed.gain.setTargetAtTime(0, t, .6); for (const s of d.all) s.stop(t + 5); d.all[0].onended = () => { d.bed.disconnect(); }; }
     const vols = () => { if (!dk) return; const s = set.off ? 0 : set.s ** 1.5 * 1.3, a = set.off ? 0 : set.a ** 1.5, t = ac.currentTime;
-      dk.sBus.gain.setTargetAtTime(s, t, .02); dk.sWet.gain.setTargetAtTime(s, t, .02); dk.aBus.gain.setTargetAtTime(a, t, .05); dk.aWet.gain.setTargetAtTime(a, t, .05); dk.mBus.gain.setTargetAtTime(set.off ? 0 : set.m ** 1.5 * 1.5, t, .05); };
+      dk.sBus.gain.setTargetAtTime(s, t, .02); dk.sWet.gain.setTargetAtTime(s, t, .02); dk.aBus.gain.setTargetAtTime(a, t, .05); dk.aWet.gain.setTargetAtTime(a, t, .05); dk.mBus.gain.setTargetAtTime(set.off ? 0 : set.m ** 1.5 * 1.5, t, .05); musicAt = -1; };
     // browsers let a page sound only after a tap or a key
     function wake() {
       if (!AC || external || trace || broken) return; prepare();
       if (!ac) {
         try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} // on an iPhone: mix with the player's own music, and keep to the silent switch
-        try { ac = new AC({ latencyHint: 'interactive' }); dk = desk(ac); vols(); } catch (e) { broke(e); return; }
+        // the smallest buffer ('interactive') can leave a phone a few thousandths of a second for each piece of sound, and what comes too late is a gap, heard as static. More than this would be felt as a delay after a tap
+        try { ac = new AC({ latencyHint: .02 }); dk = desk(ac); vols(); } catch (e) { broke(e); return; }
       }
       if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
     }
@@ -6376,7 +6378,7 @@
       try { ambience(); } catch (e) { broke(e); }
     }
     // the music (24.12.2026; tools/music): which piece belongs to where we are, and what the players are told of the rite
-    let MU = null, tape = null, wasNear = false, wasState = '', wasRound = 0;
+    let MU = null, musicAt = -1, tape = null, wasNear = false, wasState = '', wasRound = 0;
     function music() {
       if (!MU) { if (tape || !(set.m > 0) || set.off || !ART.on || !window.makeMusic || !ART.music) return; tape = 'coming'; const c = ac;
         const get = u => fetch(u).then(r => { if (!r.ok) throw Error('no music'); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }));
@@ -6389,14 +6391,15 @@
       const near = state === 'play' && hf > .8; if (near && !wasNear) MU.cue('near'); if (!near ? hf < .7 : true) wasNear = near;
       if (state === 'play' && (wasRound !== round || wasState === 'title')) { wasRound = round; if (curOverseer) MU.cue('envoy'); else if (slotOf(round) === 0) MU.cue('begin'); }
       if (state !== wasState) { if (state === 'clear' && curOverseer) MU.cue('won'); if (state === 'lose') MU.cue('lost'); wasState = state; }
-      MU.tick();
+      MU.tick(.3);
     }
     function ambience() {
-      if (!drone) { if (!hiss) return; startDrone(); farAt = ac.currentTime + 4; }
       const t = ac.currentTime, rite = state === 'play' || state === 'clear', hf = rite ? Math.min(1, headFrac()) : 0, seen = rite && curOverseer;
-      drone.bed.gain.setTargetAtTime((state === 'paused' ? .12 : rite ? .55 + .3 * hf : .38) * (MU && set.m > 0 ? 0 : 1), t, 1.2); // (under the music it is silent: the same hum in every hall is what Alex heard as "the same whirr in the background", 24.12.2026)
-      drone.lp.frequency.setTargetAtTime(rite ? 320 + 420 * Math.max(0, hf - .4) : 260, t, 1.5);
-      drone.wrong.gain.setTargetAtTime(seen ? .09 : 0, t, 2); dk.mBus.gain.setTargetAtTime(set.off ? 0 : set.m ** 1.5 * (state === 'paused' ? .6 : 1.5), t, .5);
+      // the drone is for a hall without music. Under music it is not even played: the same hum everywhere is what Alex heard as "the same whirr in the background", and unheard it still kept the whole echo of the desk at work (24.12.2026)
+      const alone = !(set.m > 0) || tape === 'none' || !ART.on; if (!farAt) farAt = t + 4;
+      if (!alone && drone) stopDrone(t); if (alone && !drone && hiss) startDrone();
+      if (drone) { drone.bed.gain.setTargetAtTime(state === 'paused' ? .12 : rite ? .55 + .3 * hf : .38, t, 1.2); drone.lp.frequency.setTargetAtTime(rite ? 320 + 420 * Math.max(0, hf - .4) : 260, t, 1.5); drone.wrong.gain.setTargetAtTime(seen ? .09 : 0, t, 2); }
+      const loud = set.off ? 0 : set.m ** 1.5 * (state === 'paused' ? .6 : 1.5); if (loud !== musicAt) dk.mBus.gain.setTargetAtTime(musicAt = loud, t, .5);
       if (t > farAt && state !== 'paused') { const name = FAR[Math.random() * FAR.length | 0]; farAt = t + rnd(8, 20); if (set.a && !set.off && bank[name]) voice(ac, dk, name, { far: true, x: rnd(-.6, .6), v: rnd(.6, 1) }, t); }
     }
     const save = () => { try { if (store) store.setItem(KEY, JSON.stringify(set)); } catch (e) {} vols(); };
