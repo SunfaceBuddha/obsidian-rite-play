@@ -1,9 +1,9 @@
 // Offline support for the hosted build. tools/deploy.sh stamps VERSION on every deploy,
 // so each new build gets a fresh cache and the old one is dropped.
-const VERSION = '1e8fc3e-202612252152';
+const VERSION = '5ac022c-202612252210';
 const CACHE = 'obsidian-rite-' + VERSION;
 // The art, the music and the sounds (some 37 MB) have a cache of their own, named by its fingerprint, so that a new build of the game does not fetch it again.
-const ART = 'obsidian-rite-art-89c27ba002';
+const ART = 'obsidian-rite-art-ac4e72117c';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -33,8 +33,8 @@ self.addEventListener('fetch', e => {
     }))));
     return;
   }
-  // Fonts and the app's own files: cache first, fill the cache on first use.
-  if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+  // The app's own files: cache first, fill the cache on first use.
+  if (url.origin === location.origin) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(k => k.put(req, c)); }
       return r;

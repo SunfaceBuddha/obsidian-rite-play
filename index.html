@@ -15,8 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Obsidian Rite, a browser roguelike with a chain of stones. You aim an engine at the middle of a temple floor, match three raw stones of one mineral before they reach the altar, and build a machine of instruments and glyphs between rites. Dark carved stone, bone and metal, with temple music. For phone and computer. Also: marble shooter, ball and chain game, Zuma meets Balatro.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700&family=Sora:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="art/fonts.css">
 <style>
   /* Layout: a basalt altar floor. HUD strip, square board with overlays, controls, instrument rack. One deliberate dark look. */
   /* On a computer everything grows with the window (25.12.2026): the page is laid out as on a screen about 690 points high and enlarged by --ui (fitUI, below), so
@@ -35,7 +34,7 @@
     color-scheme: dark;
   }
   @supports (height: 1dvh) { :root { --dvh: calc(1dvh / var(--ui)); } }
-  html { zoom: var(--ui); } html, body { height: 100%; }
+  html { zoom: var(--ui); } html, body { height: 100%; } html, body, body * { touch-action: pan-x pan-y; } /* (two fingers must not zoom the page away from under the game: the size of everything is a setting) */
   body {
     margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body);
     padding-top: max(12px, env(safe-area-inset-top, 0px));
@@ -46,7 +45,7 @@
     overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
   }
   /* Portrait: board on top, controls below. The board fills the width, capped so the HUD and controls stay in view. */
-  .app {
+  .app { position: relative;
     display: grid; gap: 10px; justify-content: center;
     grid-template-columns: min(100%, max(300px, calc(calc(100 * var(--vh)) - 230px)), 900px);
     grid-template-columns: min(100%, max(300px, calc(calc(100 * var(--dvh)) - 230px)), 900px);
@@ -55,7 +54,7 @@
   /* What the latest scoring cast came to, and why (22.12.2026) */
   .lastcast { grid-area: cast; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--dim); font-variant-numeric: tabular-nums; }
   .lastcast.none, .app.shopping .lastcast { display: none; }
-  .tm { text-decoration: underline dotted rgba(233, 203, 140, .75); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: var(--press, help); color: inherit; } .tm:focus-visible { outline: 1px solid var(--accent-hi); }
+  .tm { text-decoration: underline dotted #b69f6e; /* (not see-through: Safari would leave the line out where the text has a shadow) */ text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: var(--press, help); color: inherit; } .tm:focus-visible { outline: 1px solid var(--accent-hi); }
   #termtip { position: fixed; z-index: 90; padding: 9px 13px 10px; font-size: clamp(12.5px, calc(3.3 * var(--vh)), 15px); line-height: 1.42; color: #e9dfca; background: #1a120f; border: 1px solid #8a6c45; border-radius: 3px; box-shadow: inset 0 0 0 3px #1a120f, inset 0 0 0 4px rgba(138, 108, 69, .45), 0 10px 26px rgba(0, 0, 0, .75); pointer-events: none; text-align: left; } #termtip[hidden] { display: none; } #termtip b { font-family: var(--display); color: var(--accent-hi); margin-right: .3em; }
   .cvl { display: block; margin-top: .3em; } .cvl > em { font: 700 .82em/1 var(--display); letter-spacing: .04em; color: var(--accent-hi); margin-right: .5em; }
   .lc-top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -123,7 +122,7 @@
     font-size: 13px; line-height: 1.4; color: var(--dim); pointer-events: none; text-align: left; }
   .toast b { color: var(--ink); }
   /* the first hints: the same place, larger, on a slab of stone; what a hint is about glows */
-  .teach { grid-area: charms; align-self: start; min-height: 100%; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, calc(2.1 * var(--vh)), 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
+  .teach { grid-area: charms; position: absolute; inset: 0 0 auto; min-height: 100%; /* (laid over the rack: as a part of the grid it made the whole column longer in Safari) */ display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, calc(2.1 * var(--vh)), 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
   @keyframes teachin { from { opacity: 0; transform: translateY(8px); filter: brightness(1.8); } } .teach:not([hidden]) ~ :is(.info, .lastcast) { visibility: hidden; }
   .reckon { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(6, 3, 5, .86), rgba(6, 3, 5, .5)); cursor: var(--press, pointer); animation: rkin .3s ease-out; } .reckon[hidden], .rk [hidden] { display: none !important; }
   @keyframes rkin { from { opacity: 0; } } @keyframes rkrow { from { opacity: 0; transform: translateY(6px); } } @keyframes rksum { from { opacity: 0; transform: scale(1.7); } }
@@ -892,7 +891,7 @@ fitUI(); addEventListener('resize', fitUI);
         <div class="st-body" id="set-body"></div>
       </div>
     </div>
-    <template id="credits"><p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></template>
+    <template id="credits"><p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). The letters are Tektur and Sora (SIL Open Font License). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></template>
 
     <!-- The introduction's own ends (25.12.2026): held back, eaten, or let in -->
     <div class="overlay" id="ov-intro" hidden>
@@ -2438,7 +2437,7 @@ fitUI(); addEventListener('resize', fitUI);
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '89c27ba002'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'ac4e72117c'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -6343,10 +6342,11 @@ fitUI(); addEventListener('resize', fitUI);
     if (state === 'paused' && score > 0 && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); $('btn-leave').textContent = 'This rite begins anew: tap again'; setTimeout(() => { $('btn-leave').textContent = 'To the title'; }, 4000); return; }
     leaveAt = 0; if (state === 'shop') saveShop(); if (intro) { guideStop(); intro = false; } toTitle();
   }
+  let atTitle = null; // what waits for the title: a new version of the game (see the offline worker)
   function toTitle() {
     pauseOpen = false; balls = []; shots = []; queue = []; banners = []; floats = []; bigs = []; tallies = [];
     benchOff(); state = 'title'; curOverseer = null; awake = null;
-    setTrack('spiral'); if (bgOf !== TK.id) buildBg(); ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo();
+    setTrack('spiral'); if (bgOf !== TK.id) buildBg(); ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo(); if (atTitle) setTimeout(atTitle, 0);
   }
 
   // ---------- Settings (25.12.2026) ----------
@@ -8780,12 +8780,13 @@ fitUI(); addEventListener('resize', fitUI);
     if (state === 'place') { const [x, y] = toLocal(e); placeAt(glyphUnder(x, y)); return; }
     if (arr) { arriveCut(); return; }
     if (state !== 'play') return;
-    if (e.button === 2) { e.preventDefault(); swap(); return; }
+    if (e.button === 2) { e.preventDefault(); swap(); return; } if (e.button > 0) return; // (the wheel and the side buttons cast nothing)
     const [x, y] = toLocal(e);
     const onLauncher = Math.hypot(x - CX, y - CY) < 40;
     if (e.pointerType === 'mouse') {
       if (onLauncher) engineTap(); else { setAim(e); fire(); }
     } else {
+      if (cv._touch && !e.isPrimary) return; // one finger aims; a second one, or a palm, does not take the aim over
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       cv._touch = { onLauncher, id: e.pointerId, x, y, lens: null };
       if (!onLauncher) setAim(e);
@@ -8793,15 +8794,15 @@ fitUI(); addEventListener('resize', fitUI);
   });
   // Touch: drag to aim, lift to fire. Lifting over the launcher cancels; a tap on the launcher uses the power.
   cv.addEventListener('pointerup', e => {
-    const t = cv._touch; cv._touch = null;
-    if (state !== 'play' || e.pointerType === 'mouse' || !t || t.id !== e.pointerId) return;
+    const t = cv._touch; if (!t || t.id !== e.pointerId) return; cv._touch = null;
+    if (state !== 'play' || e.pointerType === 'mouse') return;
     const [x, y] = toLocal(e);
     const near = Math.hypot(x - CX, y - CY) < 40;
     if (t.onLauncher) { if (near) engineTap(); }
     else if (!near) { setAim(e); fire(); }
   });
-  cv.addEventListener('pointercancel', () => { cv._touch = null; });
-  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointercancel', e => { if (cv._touch && cv._touch.id === e.pointerId) cv._touch = null; });
+  cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); // (iOS: no zooming with two fingers)
   addEventListener('keydown', e => {
     if (guideHolds()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) guideTap(); } else if (e.key === 'Escape') openPause(); else if (e.key !== 'Tab') e.preventDefault(); return; }
     if (e.key === 'Escape' && !$('ov-set').hidden && $('ov-report').hidden) { closeSet(); return; } if (e.key === 'Escape' && !$('ov-codex').hidden) { $('ov-codex').hidden = true; return; }
@@ -8869,7 +8870,7 @@ fitUI(); addEventListener('resize', fitUI);
     // Updates: each deploy changes sw.js. Coming back to the app checks for one; when a new build takes over,
     // the page reloads at once on the title screen, or the next time the player returns to it, never mid-rite.
     let reg = null, updateReady = false;
-    const reloadIfIdle = () => { if (updateReady && state === 'title') location.reload(); };
+    const reloadIfIdle = atTitle = () => { if (updateReady && state === 'title') location.reload(); };
     addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; }).catch(() => {}));
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { updateReady = true; reloadIfIdle(); } });
@@ -8968,14 +8969,14 @@ fitUI(); addEventListener('resize', fitUI);
   let drag = null;
   const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? { sock: el.closest('#spine .sock'), charms: el.closest('#charms'), charm: el.closest('.charm[data-i]'), up: el.closest('#shop-drop') } : {}; };
   document.addEventListener('pointerdown', e => {
-    if (state !== 'shop' || (e.button || 0) > 0) return;
+    if (state !== 'shop' || (e.button || 0) > 0) return; if (drag) { if (drag.on && !e.isPrimary) return; if (drag.on) endDrag(e, true); }
     const el = e.target.closest('#offers .ware:not([disabled]), #spine .sock.full, #charms .charm[data-i]'); if (!el) return;
     let what = el.classList.contains('charm') ? 'owncharm' : 'ownglyph';
     if (el.dataset.ware) { const o = wareOf(el.dataset.ware); if (!o || wareBlock(o)) return; what = o.type === 'bundle' || o.type === 'covenant' ? 'up' : o.type; }
     drag = { el, what, x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, ghost: null };
   });
   addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag || e.pointerId !== drag.id) return; if (e.pointerType === 'mouse' && !e.buttons) { endDrag(e, true); return; } // (let go where the page could not see it)
     if (!drag.on) {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
       drag.on = true;
