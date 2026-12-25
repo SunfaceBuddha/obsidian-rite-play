@@ -51,7 +51,7 @@
   /* What the latest scoring cast came to, and why (22.12.2026) */
   .lastcast { grid-area: cast; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--dim); font-variant-numeric: tabular-nums; }
   .lastcast.none, .app.shopping .lastcast { display: none; }
-  .tm { text-decoration: underline dotted rgba(233, 203, 140, .75); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; color: inherit; } .tm:focus-visible { outline: 1px solid var(--accent-hi); }
+  .tm { text-decoration: underline dotted rgba(233, 203, 140, .75); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: var(--press, help); color: inherit; } .tm:focus-visible { outline: 1px solid var(--accent-hi); }
   #termtip { position: fixed; z-index: 90; padding: 9px 13px 10px; font-size: clamp(12.5px, 3.3vh, 15px); line-height: 1.42; color: #e9dfca; background: #1a120f; border: 1px solid #8a6c45; border-radius: 3px; box-shadow: inset 0 0 0 3px #1a120f, inset 0 0 0 4px rgba(138, 108, 69, .45), 0 10px 26px rgba(0, 0, 0, .75); pointer-events: none; text-align: left; } #termtip[hidden] { display: none; } #termtip b { font-family: var(--display); color: var(--accent-hi); margin-right: .3em; }
   .cvl { display: block; margin-top: .3em; } .cvl > em { font: 700 .82em/1 var(--display); letter-spacing: .04em; color: var(--accent-hi); margin-right: .5em; }
   .lc-top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -96,7 +96,7 @@
   /* the first hints: the same place, larger, on a slab of stone; what a hint is about glows */
   .teach { grid-area: charms; align-self: start; min-height: 100%; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, 2.1vh, 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
   @keyframes teachin { from { opacity: 0; transform: translateY(8px); filter: brightness(1.8); } } .teach:not([hidden]) ~ :is(.info, .lastcast) { visibility: hidden; }
-  .reckon { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(6, 3, 5, .86), rgba(6, 3, 5, .5)); cursor: pointer; animation: rkin .3s ease-out; } .reckon[hidden], .rk [hidden] { display: none !important; }
+  .reckon { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(6, 3, 5, .86), rgba(6, 3, 5, .5)); cursor: var(--press, pointer); animation: rkin .3s ease-out; } .reckon[hidden], .rk [hidden] { display: none !important; }
   @keyframes rkin { from { opacity: 0; } } @keyframes rkrow { from { opacity: 0; transform: translateY(6px); } } @keyframes rksum { from { opacity: 0; transform: scale(1.7); } }
   .rk { width: min(76%, 420px); background: #17121c; border: 1px solid var(--line); padding: clamp(10px, 3.2vh, 22px) clamp(14px, 4vh, 28px); font-variant-numeric: tabular-nums; }
   .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 5.4vh, 30px); line-height: 1.15; margin: 0 0 clamp(4px, 1.6vh, 12px); text-align: center; color: var(--name); text-wrap: balance; }
@@ -142,7 +142,7 @@
   /* Seeded harvests (211226-03): a small fold under the start buttons. */
   .dayrow { display: flex; align-items: center; align-self: stretch; gap: 10px; } .dayrow p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); text-align: left; } .dayrow p b { color: var(--ink); } @media (max-width: 960px) { .dayrow p { font-size: 11.5px; line-height: 1.25; } .dayrow .lg { display: none; } } .ov .dayrow button { flex: none; padding: 6px 12px; min-height: 38px; font-size: 12.5px; }
   .seedbox { font-size: 12px; color: var(--dim); align-self: center; text-align: center; }
-  .seedbox summary { cursor: pointer; padding: 4px 8px; }
+  .seedbox summary { cursor: var(--press, pointer); padding: 4px 8px; }
   .seedbox[open] summary { color: var(--ink); }
   .seedbox .seed-row { margin-top: 6px; }
   .seedbox input { font: 700 16px var(--body); letter-spacing: .12em; text-transform: uppercase; width: 13ch; padding: 8px 10px; box-sizing: border-box; color: var(--ink);
@@ -218,14 +218,14 @@
   body.benching .stage::after { content: 'Test harvest'; position: absolute; left: 8px; bottom: 6px; z-index: 3; font-size: 11px; letter-spacing: .06em; color: var(--dim); pointer-events: none; }
   .ov p { margin: 0; line-height: 1.5; color: var(--dim); max-width: 44ch; }
   .rules { text-align: left; font-size: 13px; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 1.1em; max-width: 46ch; }
-  .rules li + li { margin-top: 3px; } .more { text-align: left; font-size: 13px; } .more summary { cursor: pointer; padding: 8px 0; color: var(--accent-hi); } .more .rules { padding-left: 1.1em; } .more p { margin: 0 0 14px; color: var(--dim); } .more a { color: var(--accent-hi); }
+  .rules li + li { margin-top: 3px; } .more { text-align: left; font-size: 13px; } .more summary { cursor: var(--press, pointer); padding: 8px 0; color: var(--accent-hi); } .more .rules { padding-left: 1.1em; } .more p { margin: 0 0 14px; color: var(--dim); } .more a { color: var(--accent-hi); }
   button {
     font-family: var(--body); font-weight: 700; font-size: 14px; color: var(--ink);
     background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
-    padding: 10px 14px; cursor: pointer;
+    padding: 10px 14px; cursor: var(--press, pointer);
   }
   button:hover:not(:disabled) { border-color: var(--accent); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:disabled { opacity: .45; cursor: var(--point, not-allowed); }
   button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
   button.primary { background: var(--lot-lo); color: #04201c; border-color: var(--lot-lo); font-family: var(--display); font-weight: 700; font-size: 16px; padding: 12px 22px; letter-spacing: .03em; }
   button.primary:hover { background: var(--lot); }
@@ -234,8 +234,8 @@
   @keyframes glow { from { box-shadow: 0 0 0 rgba(243, 200, 120, 0); } to { box-shadow: 0 0 14px rgba(243, 200, 120, .7); } }
   .queue { display: flex; gap: 6px; align-items: center; margin-left: auto; }
   .queue img { width: 26px; height: 26px; border-radius: 50%; display: block; }
-  .queue .q { flex: none; background: none; border: 0; padding: 2px; border-radius: 50%; cursor: default; }
-  .queue .q.pick { cursor: pointer; }
+  .queue .q { flex: none; background: none; border: 0; padding: 2px; border-radius: 50%; cursor: var(--point, default); }
+  .queue .q.pick { cursor: var(--press, pointer); }
   /* the Prayer Wheel's six stones fill the row, without the words (22.12.2026: the last ones ran off a phone's screen) */
   .queue.wheel { gap: 6px; } .queue.wheel .lbl { display: none; }
   .queue .q.pick:hover { outline: 2px solid var(--accent); }
@@ -250,7 +250,7 @@
   .charm {
     background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 6px;
     font-size: 12px; font-weight: 700; min-height: 46px; display: flex; flex-direction: column; justify-content: center;
-    align-items: center; text-align: center; gap: 3px; cursor: help; min-width: 0; overflow-wrap: anywhere;
+    align-items: center; text-align: center; gap: 3px; cursor: var(--press, help); min-width: 0; overflow-wrap: anywhere;
     transition: transform .15s, border-color .15s;
   }
   .charm { position: relative; } .cbadge { position: absolute; right: 2px; top: 2px; font: 700 10px/1.25 var(--body, inherit); font-style: normal; color: var(--accent-hi); background: rgba(8, 6, 8, .82); border-radius: 5px; padding: 0 4px; pointer-events: none; max-width: 90%; overflow: hidden; white-space: nowrap; } .charm.fin .cn, .ware.fin .wn { text-shadow: 0 1px 2px #000, 0 0 6px var(--fin); } .ware .wo.f { background: var(--fin); z-index: 2; } .cbadge { z-index: 2; } .charm.fin::after, .ware.fin::after { content: ''; position: absolute; inset: 3px; pointer-events: none; border: 2px solid var(--fin); border-radius: 3px; box-shadow: inset 0 0 14px color-mix(in srgb, var(--fin) 60%, transparent), 0 0 5px color-mix(in srgb, var(--fin) 50%, transparent); opacity: .9; } .drawn .app.shopping .charm.fin::after, .drawn .ware.fin::after { inset: 6px 6px 7px; } .fin.forged { --fin: #a9bccb; } .fin.living { --fin: #d8605a; } .fin.gilt { --fin: #e6b53f; } .fin.glass { --fin: #8a6fd6; }
@@ -260,7 +260,7 @@
   .charm .tag { width: 10px; height: 10px; border-radius: 50%; }
   .charm { container-type: inline-size; } .charm .cn.wl { font-size: min(1em, 17.4cqi); } .charm .cn.wx { font-size: min(1em, 14.2cqi); } /* (24.12.2026: a long word shrinks to its card and never breaks; wl: 8 or 9 letters, wx: more) */
   .charm.silenced { opacity: .35; text-decoration: line-through; }
-  .charm.empty { border-style: dashed; color: var(--dim); font-weight: 400; cursor: default; }
+  .charm.empty { border-style: dashed; color: var(--dim); font-weight: 400; cursor: var(--point, default); }
   .info { min-height: 2.8em; font-size: 13px; line-height: 1.45; color: var(--dim); margin: 0; }
   .info b { color: var(--ink); }
   .detail { font-size: 13px; line-height: 1.45; color: var(--ink); margin: 0; max-width: 52ch; }
@@ -386,7 +386,7 @@
   .shop-head h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; font-size: clamp(14px, 5cqmin, 24px); line-height: 1.1;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shop-head .reward { font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shop-head .next { all: unset; cursor: pointer; display: block; color: var(--dim); font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3;
+  .shop-head .next { all: unset; cursor: var(--press, pointer); display: block; color: var(--dim); font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shop-head { position: relative; } .shop-head:has(> .vowtab:not([hidden])) { padding-right: clamp(104px, 33cqmin, 176px); }
   .vowtab { position: absolute; right: 0; top: 0; bottom: 0; width: clamp(98px, 31cqmin, 168px); display: flex; align-items: center; gap: 7px; padding: 3px 8px; font-size: clamp(10px, 2.9cqmin, 13px); line-height: 1.15; text-align: left; } .vowtab small { display: block; color: #d9b98a; font-weight: 400; }
@@ -457,7 +457,7 @@
   .shop-detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; order: 1; flex: none; align-items: center; }
   .shop-detail .acts button { font-size: clamp(11px, 3.1cqmin, 14px); padding: clamp(4px, 1.4cqmin, 8px) clamp(8px, 2.4cqmin, 14px); }
   .shop-detail .hint { font-size: .9em; opacity: .8; }
-  .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: pointer; background: none; }
+  .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: var(--press, pointer); background: none; }
   .shop-drop { grid-row: 1 / 3; grid-column: 1; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 12px;
     border: 2px dashed var(--accent-hi); background: rgba(34, 24, 12, .92); color: var(--accent-hi); font-family: var(--display); font-size: clamp(13px, 4.5cqmin, 22px); }
   .shop-drop.over, .app [data-dropover] { background: rgba(30, 70, 64, .95); }
@@ -467,7 +467,7 @@
   .shop-only { display: none; }
   .app.shopping .shop-only { display: block; }
   .app.shopping #btn-swap, .app.shopping #btn-aside, .app.shopping .queue { display: none; }
-  .app.shopping .charm { cursor: pointer; }
+  .app.shopping .charm { cursor: var(--press, pointer); }
   /* Drawn rooms (23.12.2026): once the art is there (body.drawn), every menu stands before the temple's wall and is cut from its stone. The frames are
      nine-slice pictures laid over the border box (border-image does not move anything), so sizes and tap targets stay those of the rules above. */
   .pick > .sdetail, .pick > .ordeal { flex: none; } .ordeal { display: flex; align-items: center; gap: 8px; width: 100%; } .ov .ordeal p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--dim); text-align: center; } .ordeal b { color: #ffcf8a; } .ordeal button { padding: 5px 12px; font-size: 17px; line-height: 1; } .ordeal span { opacity: .75; }
@@ -498,6 +498,7 @@
     .face { max-width: 46px; } .path { gap: 2px; } .cyc { gap: 3px; } .bead { width: 7px; height: 7px; } #ov-over .ov p.path-say { margin-top: 3px; } #ov-over .over-build { padding-top: 5px; gap: 3px; } .drawn #ov-over .held img { height: 36px; } .drawn #ov-over .held span { font-size: 10.5px; line-height: 1.1; }
     #ov-over .row { position: sticky; bottom: 0; justify-content: center; padding: 6px 40px 9px; background: radial-gradient(closest-side, rgba(0, 0, 0, .92) 55%, transparent); } #ov-over .row button { padding: 7px 14px; } .cxi .face { max-width: 62px; } .cx-say { font-size: 13px; padding: 6px 10px; } .cx-say .big { width: 84px; height: 84px; } }
   @media (max-aspect-ratio: 1/1) { .cx-say .big { float: left; margin: 0 10px 4px 0; } .cx { grid-template: auto minmax(0, 1fr) minmax(110px, auto) / minmax(0, 1fr); } .cx-top { flex-wrap: wrap; } .cx-tabs { order: 3; flex-basis: 100%; } }
+  body { cursor: var(--point, default); } a[href], label:has(input), select { cursor: var(--press, pointer); } /* what the mouse holds: drawn (ART.cursor), or the system's own until it is there */
   body { --hall: transparent; } /* the light of the hall the cycle is in (ART.enter) */
   body.drawn { --slab: var(--sk-slab) 66 / 15px round; --block: var(--sk-block) 42 / 9px round; --hot: var(--sk-hot) 42 fill / 9px; --niche: var(--sk-niche) 60 / 15px round; --nicheg: var(--sk-nicheg) 60 / 15px round; --bare: var(--sk-bare) 60 / 12px round;
     --stone: var(--sk-stone) 0 0 / 200px; --pit: var(--sk-pit) 0 0 / 200px; --room: linear-gradient(rgba(9, 6, 7, .68), rgba(9, 6, 7, .8)), linear-gradient(var(--hall), var(--hall)), var(--wall) center / cover fixed; --line: #4a4039; --dim: #b8ab96; }
@@ -536,7 +537,7 @@
   #doors-say { margin: 0; text-align: center; color: var(--dim); font-size: clamp(12px, 2.4vmin, 17px); }
   .doors-ov h2 { margin: 0; text-align: center; font-size: clamp(17px, 4vmin, 32px); }
   .doors { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 clamp(10px, 3vmin, 28px); }
-  .door { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: pointer; background: #0d090a; border: 2px solid #6b5a42; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8), 0 6px 22px rgba(0, 0, 0, .55); transition: border-color .15s, filter .15s, transform .15s; }
+  .door { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: var(--press, pointer); background: #0d090a; border: 2px solid #6b5a42; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8), 0 6px 22px rgba(0, 0, 0, .55); transition: border-color .15s, filter .15s, transform .15s; }
   .door:hover, .door:focus-visible { border-color: var(--accent); filter: brightness(1.15); transform: translateY(-2px); }
   .door .in { position: relative; min-height: clamp(150px, 46vmin, 430px); background-color: #191112; background-size: cover; background-position: 50% 42%; }
   .door .in::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(6, 3, 4, .66) 100%), linear-gradient(transparent 58%, rgba(13, 9, 10, .96) 100%); }
@@ -607,7 +608,7 @@
   .guide.do .g-hole { box-shadow: 0 0 0 200vmax rgba(6, 3, 5, .3), inset 0 0 0 2px rgba(240, 192, 112, .85); transition: none; } .guide.do .g-hole.none { box-shadow: none; }
   .g-box { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; width: min(440px, 54vw); transition: transform .28s; pointer-events: auto; font-size: clamp(14px, 2.35vmin, 18px); line-height: 1.42; color: var(--ink); background: #17121c; border: 1px solid var(--accent); padding: 0 clamp(10px, 2vmin, 18px) 0 0; zoom: var(--tz, 1); }
   .drawn .g-box { background: var(--stone); border: 0; border-image: none; box-shadow: 0 0 0 2px #6b5a42, 0 0 0 3px #000, 0 10px 40px #000; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); }
-  .g-box canvas { width: clamp(96px, 25vmin, 168px); height: auto; aspect-ratio: 1; background: none; border-radius: 0; cursor: default; margin: 0 -8px 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); }
+  .g-box canvas { width: clamp(96px, 25vmin, 168px); height: auto; aspect-ratio: 1; background: none; border-radius: 0; cursor: var(--point, default); margin: 0 -8px 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); }
   .g-v { display: block; margin-bottom: .55em; font-weight: 600; font-size: 1.06em; line-height: 1.36; color: var(--name); } .g-r { display: block; font-size: .93em; } .g-r b { color: var(--accent-hi); }
   .g-tx { padding: clamp(10px, 2vmin, 16px) 0 clamp(8px, 1.6vmin, 12px); align-self: center; } .g-tx p { margin: 0 0 10px; } .g-acts { display: flex; justify-content: flex-end; gap: 10px; align-items: center; } .g-acts button { min-height: 36px; padding: 6px 16px; } #g-skip { background: none; border: 0; box-shadow: none; color: var(--dim); font-size: 13px; padding: 6px 4px; margin-right: auto; }
   @media (prefers-reduced-motion: reduce) {
@@ -663,7 +664,7 @@
         <div class="shooters" id="shooters"></div>
         <p class="sdetail" id="shooter-desc" aria-live="polite"></p>
         <div class="ordeal" id="ordeal" hidden><button data-od="-1" aria-label="An easier ordeal">‹</button><p id="ordeal-say" aria-live="polite"></p><button data-od="1" aria-label="A harder ordeal">›</button></div>
-        <div class="dayrow"><button id="btn-day"></button><p id="day-say"></p><button id="btn-tracks" aria-pressed="true"></button></div>
+        <div class="dayrow"><button id="btn-day"></button><p id="day-say"></p></div>
         <div class="row start-row">
           <p class="savedesc" id="save-desc" hidden></p>
           <button class="primary" id="btn-continue" hidden>Continue</button>
@@ -754,7 +755,6 @@
         <div class="soundrow">
           <button id="btn-mute" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
           <button id="btn-marks2" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
-          <button id="btn-tracks2" class="trackbtn" aria-pressed="true"></button>
           <button id="btn-text" class="trackbtn" title="How large the words are, on the board and beside it"></button>
           <button id="btn-buzz" class="trackbtn t-only" title="Whether the phone trembles at a blast and at the last blow"></button>
           <label>Sounds <input type="range" id="vol-s" min="0" max="100" step="5"></label>
@@ -1713,6 +1713,9 @@
   // TRACKS (the art tools read this block too: tools/art/relief.js)
   // The conduit's shapes (24.12.2026). Every shape starts at the chute, (300, 32) heading right, ends at the altar, and is exactly
   // as long as the spiral, so that a place along the conduit means the same in every hall: only what lies near what, and what hides what, changes.
+  // Since 25.12.2026 no two halls share one (Alex: "can we have a unique hall for each god and use the original simple one only for the intro/teaching
+  // section?"): each says what its god does. The coil is left to the introduction and the title. The nine new ones are drawn by hand, as points a smooth
+  // line runs through; lanes lie at least 58 apart (the Fret’s 52) and no bend is tighter than 26.
   // vault: stretches (as shares of the length) roofed over with stone: the tribute under them cannot be hit, and a cast flies over them.
   // side: on which side of the conduit each glyph's sign sits (1: left of the way the tribute goes), where the shape leaves room.
   const TRACKS = (() => {
@@ -1733,13 +1736,33 @@
     const lap = (o, P) => { for (let i = 0; i < P.length - 1; i++) { const [a, r] = P[i], [b, q] = P[i + 1], d = (j, e) => { const u = P[Math.max(0, j - 1)], v = P[Math.min(P.length - 1, j + 1)]; return (v[1] - u[1]) / (v[0] - u[0]) * e; }, h = b - a, m0 = d(i, h), m1 = d(i + 1, h);
       for (let k = i ? 1 : 0; k <= 60; k++) { const t = k / 60, t2 = t * t, t3 = t2 * t, e = (a + h * t) * RAD, v = (2 * t3 - 3 * t2 + 1) * r + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * q + (t3 - t2) * m1; o.push([C + v * Math.cos(e), C + v * Math.sin(e)]); } } return o; };
     const gullet = f => lap(turn(polar(turn(polar([], -90, f, 268, 264), f, 264, 190, 1), f, 66, 190, 184), 66, 184, 112, -1), [[66, 112], [100, 112], [128, 116], [f + 22, 150], [198, 222], [226, 236], [256, 206], [290, 158], [325, 118], [352, 100], [378, 96]]);
+    const DRAWN = {
+      flame: '300,32 330,34 358,44 384,59 409,75 434,92 456,112 472,138 484,165 498,192 511,219 523,246 533,275 536,304 535,334 521,361 502,384 489,411 475,437 459,462 437,483 411,498 383,507 353,503 324,496 294,498 265,502 235,501 206,493 180,478 161,455 152,427 139,400 121,376 104,351 94,323 91,293 96,264 114,240 135,219 148,192 162,165 179,141 202,121 229,110 258,116 287,122 317,122 347,123 377,129 403,143 420,167 427,196 442,222 459,247 471,275 477,304 469,332 448,353 433,379 424,408 407,432 381,446 352,439 328,421 299,421 273,436 244,443 218,430 208,403 207,373 187,351 163,333 151,306 160,278 185,262 203,239 207,209 222,184 250,176 278,187 307,189 337,186 363,200 374,227 387,254 399,281 398,311 391,330',
+      drop: '300,32 330,34 359,42 383,59 404,81 423,103 444,125 466,146 485,169 501,194 513,222 522,250 526,280 526,310 523,340 516,369 507,398 495,425 480,451 461,474 439,494 415,512 388,526 359,535 330,540 300,542 270,543 240,540 211,533 183,521 158,506 134,487 113,466 96,441 84,414 76,385 73,355 74,325 80,296 90,268 105,241 123,218 146,198 171,182 198,169 225,156 252,143 278,127 307,122 335,133 362,146 387,162 410,181 431,203 447,229 458,257 463,286 462,316 456,346 448,374 435,401 418,426 396,447 371,463 343,473 313,477 283,479 253,477 224,469 198,455 174,437 155,414 143,387 137,357 139,327 147,299 162,273 183,251 208,235 235,222 262,210 290,197 319,196 345,211 368,230 387,253 398,281 398,311 391,330',
+      bolt: '300,32 330,33 359,38 388,47 415,60 441,75 465,93 487,114 507,136 524,160 539,187 550,214 558,243 563,273 565,303 565,333 562,363 556,392 546,420 531,446 510,467 481,476 456,462 436,439 417,416 393,398 364,400 344,421 344,450 353,479 362,507 362,537 343,559 314,564 284,561 262,542 260,513 270,484 278,455 273,427 249,410 220,414 199,436 181,459 162,483 137,499 108,493 86,474 71,448 78,419 103,403 132,395 159,384 175,359 169,330 145,314 115,312 85,309 56,302 36,281 35,251 49,225 73,208 102,213 125,232 150,249 179,257 206,247 217,219 206,192 179,181 151,170 136,145 144,116 169,102 199,102 229,106 248,128 261,155 278,180 300,200 329,201 358,192 386,198 403,222 407,252 404,281 398,311 391,330',
+      vault: '300,32 330,32 360,32 390,33 418,44 440,63 462,84 484,104 507,124 530,144 551,164 564,191 566,221 567,251 567,281 567,311 565,341 562,371 558,401 551,430 534,454 513,475 491,497 470,518 446,535 418,545 389,553 359,560 330,564 300,564 270,561 240,556 211,549 182,540 154,531 128,516 119,488 131,462 159,451 188,456 215,469 242,483 270,494 299,500 329,501 358,496 386,485 413,472 440,458 461,437 461,408 440,386 411,388 384,401 358,416 331,428 301,431 272,425 245,413 218,400 189,391 159,388 129,392 100,396 72,387 59,361 56,331 58,301 63,272 68,242 73,213 85,185 106,163 128,143 152,126 181,119 211,120 241,122 271,124 301,126 331,130 356,146 375,170 393,194 403,221 405,251 403,281 398,311 391,330',
+      runs: '300,32 330,33 359,39 388,47 416,57 441,75 462,96 484,116 507,136 527,158 539,185 545,214 552,244 558,273 562,303 566,332 567,362 564,392 551,418 523,428 496,416 485,389 482,359 484,329 486,299 486,269 483,239 477,210 461,184 439,164 417,143 390,131 361,126 331,122 301,119 271,118 241,119 211,122 182,127 152,132 125,145 104,166 83,187 67,213 61,242 59,272 57,302 57,332 57,362 64,391 79,417 99,439 117,463 136,487 157,508 184,519 214,524 244,529 273,534 303,537 333,540 363,541 392,535 409,511 412,482 404,453 379,439 349,433 320,428 290,423 261,418 231,413 204,401 193,374 190,344 188,314 187,284 189,254 207,231 235,220 263,209 292,202 322,204 350,215 376,228 395,251 399,281 398,311 391,330',
+      slough: '300,32 330,33 359,39 388,49 414,62 439,79 463,98 484,118 504,141 521,166 535,192 546,220 554,249 558,279 559,309 556,339 550,368 541,396 529,424 514,450 496,474 476,496 453,516 428,532 401,545 372,553 342,558 312,560 283,559 253,555 224,548 195,538 168,525 144,508 121,489 100,467 82,443 66,418 53,391 42,363 35,334 34,304 37,274 46,245 66,224 95,223 121,237 129,265 130,295 128,325 127,355 136,384 154,407 173,431 193,454 214,474 243,480 273,481 303,482 333,485 363,488 392,480 417,464 433,440 427,411 403,394 373,393 343,397 314,401 284,404 254,405 228,390 208,368 193,343 192,313 193,283 193,253 205,226 228,207 253,191 283,188 313,190 343,191 369,204 391,225 404,251 403,281 398,311 391,330',
+      chamber: '300,32 330,32 360,32 390,35 418,44 444,59 467,79 488,100 509,122 531,143 550,166 563,192 567,222 555,249 530,265 501,263 474,277 464,304 474,332 501,344 531,342 556,357 567,385 562,414 547,440 526,462 505,483 484,504 463,525 441,546 414,560 385,562 357,552 341,528 343,498 348,468 346,438 330,414 301,408 274,420 264,448 267,478 274,507 273,536 252,557 223,564 194,561 167,548 143,530 121,509 100,488 79,467 59,444 45,418 41,388 48,359 71,341 100,341 130,346 160,345 185,330 192,302 181,275 153,264 123,265 94,272 64,271 43,251 35,223 38,193 50,166 69,143 94,126 122,115 151,107 181,103 211,102 240,105 265,122 273,150 287,176 314,188 343,195 372,204 395,223 404,251 403,281 398,311 391,330',
+      eye: '300,32 330,33 360,37 388,47 412,65 432,87 452,110 471,133 487,158 502,184 515,211 528,238 541,265 552,293 545,321 530,348 515,373 498,398 479,422 460,445 438,466 414,483 388,497 359,507 330,513 300,515 270,514 241,508 212,498 186,484 163,465 142,444 123,420 105,397 87,373 69,348 52,324 46,295 61,269 79,245 98,222 118,199 137,176 157,154 181,135 207,122 236,113 266,109 296,110 325,114 354,122 381,135 405,154 424,177 439,203 453,229 465,257 477,284 476,314 460,339 444,364 425,388 404,409 379,425 351,436 321,441 291,442 261,438 233,429 207,413 185,393 166,370 148,346 131,321 128,292 145,267 165,245 186,224 211,208 239,197 268,190 298,189 328,195 355,206 378,226 392,252 399,281 398,311 391,330',
+      thicket: '300,32 330,33 359,40 388,46 417,50 446,58 465,81 464,110 447,134 431,159 437,188 461,205 490,198 512,178 541,175 564,193 566,223 548,245 519,254 501,277 504,307 527,325 554,336 567,362 563,391 542,412 512,411 487,396 457,397 438,420 439,449 460,470 473,497 463,525 442,546 417,562 388,560 369,537 353,512 324,505 299,519 286,547 262,563 233,558 216,534 215,504 197,481 169,476 143,490 114,494 90,476 86,447 102,423 131,413 149,390 145,360 122,342 93,346 64,349 40,332 33,303 41,274 51,246 54,216 69,191 98,185 123,199 139,225 165,240 193,231 207,206 198,178 181,153 182,124 204,104 234,105 257,124 286,129 313,118 342,116 364,135 366,164 358,193 370,219 395,235 415,257 415,287 398,311 391,330',
+    };
+    const drawn = id => { const P = DRAWN[id].split(' ').map(q => q.split(',').map(Number)), Q = [P[0], ...P, P[P.length - 1]], o = []; for (let i = 1; i < Q.length - 2; i++) { const [a, b, c, d] = Q.slice(i - 1, i + 3); for (let k = 0; k < 30; k++) { const t = k / 30, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t); o.push([f(0), f(1)]); } } o.push(P[P.length - 1]); return o; };
     const made = {}, DEF = {
-      spiral: { name: 'The Coil', make: spiral },
-      vault:  { name: 'The Vaults', make: spiral, vault: [[.305, .385], [.605, .685]] },
-      back:   { name: 'The Switchback', make: () => fit(back, 150, 230) },
-      hook:   { name: 'The Hook', make: () => fit(hook, 150, 240) },
-      fret:   { name: 'The Fret', make: () => fit(fret, 20, 110) },
-      gullet: { name: 'The Gullet', make: () => fit(gullet, 95, 150) },
+      spiral:  { name: 'The Coil', make: spiral },                         // the introduction's: the one that is easy to read
+      flame:   { name: 'The Blaze', make: () => drawn('flame') },          // Ignition: every lap licks the same way, slow up and sharp back
+      back:    { name: 'The Switchback', make: () => fit(back, 150, 230) }, // Cooling: it goes back the way it came
+      bolt:    { name: 'The Winding', make: () => drawn('bolt') },         // Electricity: the winding of a dynamo, tooth by tooth
+      vault:   { name: 'The Vaults', make: () => drawn('vault'), vault: [[.305, .385], [.605, .685]] }, // Explosivity: a quarry's galleries, roofed in two places
+      runs:    { name: 'The Gutters', make: () => drawn('runs') },         // Corrosion: long straight runs that lead down
+      fret:    { name: 'The Fret', make: () => fit(fret, 20, 110) },       // Metal: cut corners
+      gullet:  { name: 'The Gullet', make: () => fit(gullet, 95, 150) },   // Hunger: a throat and a belly
+      thicket: { name: 'The Thicket', make: () => drawn('thicket') },      // Growth: grown, not laid (a short line made to grow in a closed space)
+      drop:    { name: 'The Drop', make: () => drawn('drop') },            // Ichor: a drop inside a drop, hanging from its point
+      slough:  { name: 'The Slough', make: () => drawn('slough') },        // Mutation: round until halfway, then it turns back and comes out cut straight
+      chamber: { name: 'The Ventricles', make: () => drawn('chamber') },   // Heart: four chambers with walls between them
+      hook:    { name: 'The Hook', make: () => fit(hook, 150, 240) },      // Sinew: a cord drawn round and let go
+      eye:     { name: 'The Eye', make: () => drawn('eye') },              // the Last Hall: a lid inside a lid, and you stand in the middle
     };
     // a shape's points, one a unit of its length: x[i], y[i]
     const of = id => { if (made[id]) return made[id]; const raw = DEF[id].make(), k = LEN / long(raw), x = [raw[0][0]], y = [raw[0][1]]; let acc = 0, next = 1;
@@ -1750,11 +1773,11 @@
     const signs = (id, x, y, F) => F.map((f, k) => {
       const n = x.length - 2, s = f * n, p = q => { const i = q | 0, t = q - i; return [x[i] + (x[i + 1] - x[i]) * t, y[i] + (y[i + 1] - y[i]) * t]; }, [a, b] = p(s), [a0, b0] = p(s - 2), [a1, b1] = p(s + 2), l = Math.hypot(a1 - a0, b1 - b0) || 1, nx = -(b1 - b0) / l, ny = (a1 - a0) / l;
       const free = d => { const u = a + nx * d, v = b + ny * d; let m = Math.min(u, C * 2 - u, v, C * 2 - v) + 14; for (let i = 0; i < n; i += 6) if (Math.abs(i - s) > 70) m = Math.min(m, Math.hypot(x[i] - u, y[i] - v)); for (let q = 0; q < C; q += 10) m = Math.min(m, Math.hypot(q - u, C - R0 - v)); return Math.min(m, Math.hypot(u - C, v - C) - 32, Math.hypot(u - 387, v - 346) - 6); };
-      const side = id === 'spiral' || id === 'vault' ? (k < 3 ? -37 : 37) : free(-37) >= free(37) ? -37 : 37; return [s, a, b, nx, ny, a + nx * side, b + ny * side, side, free(side)]; });
+      const side = id === 'spiral' ? (k < 3 ? -37 : 37) : free(-37) >= free(37) ? -37 : 37; return [s, a, b, nx, ny, a + nx * side, b + ny * side, side, free(side)]; });
     return { ids: Object.keys(DEF), of, LEN };
   })();
   // END OF TRACKS
-  let TK = TRACKS.of('spiral'), LX = TK.x, LY = TK.y, lapSegs = null, gazeKey = ''; // the shape now in play
+  let TK = TRACKS.of('spiral'), LX = TK.x, LY = TK.y, lapSegs = null, gazeKey = '', tight = false; // the shape now in play (tight: it runs close under the dais)
   const L = LX.length - 2;
   // Before the shape starts, marbles roll in along a straight chute from the left edge.
   const pp = s => {
@@ -1881,7 +1904,7 @@
   // Another shape of conduit under the same rules. Everything worked out from the old one is worked out again.
   function setTrack(id) {
     if (TK.id === id && SOCK.length) return;
-    TK = TRACKS.of(id); LX = TK.x; LY = TK.y; lapSegs = null; gazeKey = '';
+    TK = TRACKS.of(id); LX = TK.x; LY = TK.y; lapSegs = null; gazeKey = ''; tight = LX.some((x, i) => i < L && Math.abs(x - CX) < 45 && LY[i] > CY && LY[i] < CY + 132);
     SOCK.splice(0, 9, ...TK.signs(SOCKETS).map(([s, x, y, nx, ny, sx, sy]) => ({ s, x, y, nx, ny, sx, sy })));
   }
   // stretches roofed with stone: a cast flies over the tribute under them
@@ -2323,7 +2346,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '073ded7924'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '12bed22396'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2333,7 +2356,7 @@
     // of all, are held unpacked (bitmap): left as they came, a phone short of memory unpacks them again and again. A bitmap is also data of our own, which
     // the graphics chip asks for whatever address the page is served from. Where the page may not fetch (opened as a file), an ordinary picture must do,
     // with one more try if it fails.
-    const CUT = /^(altar|stones|minions|glyphs|rigs|inst|behind|eng-.*|ov-.*)$/;
+    const CUT = /^(altar|stones|minions|glyphs|rigs|inst|behind|cursor|eng-.*|ov-.*)$/;
     const bitmap = n => fetch(url(n)).then(r => { if (!r.ok) throw Error('missing ' + n); return r.blob(); }).then(b => createImageBitmap(b));
     const image = n => new Promise((ok, no) => {
       const go = left => {
@@ -2348,6 +2371,23 @@
     const own = n => bitmap(n).catch(() => get(n));
     const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
     A.want = n => { if (D) want(n); }; Object.defineProperty(A, 'music', { get: () => D && D.music && { at: D.music, urls: window.makeMusic.TAPES.map(n => 'art/' + n + (ART_V && '?v=' + ART_V)) } }); Object.defineProperty(A, 'sounds', { get: () => D && D.sounds && { at: D.sounds, url: 'art/sounds.mp3' + (ART_V && '?v=' + ART_V) } }); A.hasRig = id => !!(D && D.engines[id]);
+    // What the mouse holds (25.12.2026; tools/art/cursor.js): a sight over the board, with the loaded stone's color in its groove and a light in the middle
+    // while the cast would break something, and a blade of obsidian elsewhere. They are the system's own pointer with our pictures, so they never lag behind the
+    // hand. A browser shows a large one only where all of it fits in the window, so each has a smaller one to fall back on at the edges.
+    const MOUSE = matchMedia('(any-hover: hover) and (any-pointer: fine)'), held = {}; let blades = '';
+    const holds = (cell, size, x, y, last, col, lit) => {
+      const z = devicePixelRatio || 1, k = [cell, size, z, col, lit].join(); if (held[k]) return held[k];
+      const pic = s => { const c = document.createElement('canvas'), n = c.width = c.height = Math.round(s * z), g = c.getContext('2d'), q = n / 48; g.imageSmoothingQuality = 'high';
+        if (col) { g.beginPath(); g.arc(n / 2, n / 2, 14.1 * q, 0, TAU); g.lineWidth = 5.4 * q; g.strokeStyle = '#0b0708'; g.stroke(); g.lineWidth = 3.4 * q; g.strokeStyle = col; g.stroke(); }
+        g.drawImage(I.cursor, cell * 192, 0, 192, 192, 0, 0, n, n);
+        if (lit) for (const [r, f] of [[3.4, 'rgba(11,7,8,.8)'], [2.3, '#fff3d6']]) { g.beginPath(); g.arc(n / 2, n / 2, r * q, 0, TAU); g.fillStyle = f; g.fill(); }
+        return `image-set(url(${c.toDataURL()}) ${z}x) ${Math.round(s * x)} ${Math.round(s * y)}`; };
+      try { return held[k] = [...new Set([size, Math.min(size, 32)])].map(pic).join(', ') + ', ' + last; } catch (e) { return held[k] = last; } }; // opened from the disk, a page may not make pictures of its own: the system's pointer then
+    // over: 'sight' where a cast is aimed, 'press' over something to press, else ''
+    A.cursor = (over, col, lit) => {
+      if (!A.on || !MOUSE.matches || !want('cursor')) return; const b = Math.round(clamp(innerHeight / 22, 34, 52)), k = b + '/' + devicePixelRatio;
+      if (k !== blades) { blades = k; const s = document.documentElement.style; s.setProperty('--point', holds(1, b, 1.6 / 48, 1.6 / 48, 'default')); s.setProperty('--press', holds(2, b, 1.6 / 48, 1.6 / 48, 'pointer')); }
+      const c = over === 'sight' ? holds(0, Math.round(clamp(cv.clientWidth / W * 54, 48, 104) / 4) * 4, .5, .5, 'crosshair', col, lit) : over ? 'var(--press)' : 'var(--point)'; if (c !== A.held) cv.style.cursor = A.held = c; };
     A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
     A.start = async () => {
@@ -2365,7 +2405,7 @@
         await Promise.all([ground(), get('eng-' + pickedShooter).catch(() => {}), ...['altar', 'stones', 'minions', 'glyphs', 'rigs', ...frames].map(get)]);
         A.on = true; for (const n of frames) document.body.style.setProperty('--' + n, `url("${new URL(url(n), document.baseURI).href}")`); document.body.classList.add('drawn'); // see Drawn rooms in the style sheet
       } catch (e) { belt = null; }
-      clearTimeout(late); A.waiting = false; A.changed(); if (A.on) { if (state !== 'title') A.enter(hallOf(round), TK.id); A.keep(); }
+      clearTimeout(late); A.waiting = false; A.changed(); if (A.on) { if (state !== 'title') A.enter(placeOf(round)); A.keep(); }
     };
     // Everything drawn once and kept is drawn again when the art arrives.
     A.changed = () => {
@@ -2399,19 +2439,20 @@
       ichor:  ['rgba(150,20,30,.32)',   8, '196,28,34',   [0, -62], 0, 1.7, 3.2, 'drip'], change: ['rgba(96,90,170,.3)', 16, null, [8, 6], 22, 1.7, 9, 'spore'],
       heart:  ['rgba(170,34,52,.3)',   14, '255,120,120', [0, 9], 12, 1.7, 8, 'pulse'],   sinew: ['rgba(150,104,64,.28)', 12, '226,204,170', [9, -4], 18, 1.2, 10, 'dust'],
       last:   ['rgba(150,110,30,.24)', 26, '255,224,150', [0, 0], 3, 1.1, 6, 'star'] };
-    const LIGHTS = () => (D.halls || {})[hall]; let hall = null, asking = null, floorIm = null, shaped = 'spiral', here = 'spiral', bare = false, askedAt = 0; // bare: the picture of this hall's floor cannot be had, and the simple board of its shape does instead
-    // a hall's floor has the conduit's bed, ribs and sockets baked into it, so each shape has a picture of its own (the vaults stand on the coil's)
-    const plan = t => t === 'vault' ? 'spiral' : t, floorOf = (id, t) => !id ? 'board' : 'hall-' + id + (plan(t) === 'spiral' ? '' : '-' + t);
-    A.hallWant = (id, t) => { if (D && D.halls && id) { want(floorOf(id, t)); if (plan(t) !== 'spiral') want('bed-' + t); if (t === 'vault') want('roof'); } };
-    // the floor of another shape is on its way: the rite waits for it, some seconds at most, so that the tribute never runs beside its conduit
-    A.busy = () => A.on && asking != null && asking !== hall + '|' + here && plan(asking.split('|')[1]) !== shaped && performance.now() - askedAt < 6000;
-    A.enter = (id, t = 'spiral') => { // null: the temple's own floor, as on the title screen
-      if (!A.on || !D.halls) return; const key = id + '|' + t, n = floorOf(id, t), to = plan(t); if (t === 'vault') want('roof'); if (key === asking && key === hall + '|' + here && !bare) return; asking = key; askedAt = performance.now();
-      const set = ([im, bed]) => { if (asking !== key) return; hall = id; here = t; floorIm = im; if (bare) { bare = false; wasLive = false; }
-        if (belt && !belt.lost && bed && shaped !== to) { belt.shape(to === 'spiral' ? null : TRACKS.of(to), bed); shaped = to; }
+    const LIGHTS = () => (D.halls || {})[hall]; let hall = null, asking = null, floorIm = null, shaped = null, bare = false, askedAt = 0; // shaped: whose conduit the living belt has. bare: the picture of this hall's floor cannot be had, and the simple board of its shape does instead
+    // a hall's floor has the conduit's bed, ribs and sockets baked into it, and each hall has a conduit of its own (HALL_TRACK); null: the temple's own floor
+    // with the coil, as on the title screen and in the introduction
+    const floorOf = id => id ? 'hall-' + id : 'board', bedOf = id => id ? 'bed-' + HALL_TRACK[id] : 'bed', roofedIn = id => !!id && HALL_TRACK[id] === 'vault';
+    A.hallWant = id => { if (D && D.halls && id) { want(floorOf(id)); want(bedOf(id)); if (roofedIn(id)) want('roof'); } };
+    // the floor of the next hall is on its way: the rite waits for it, some seconds at most, so that the tribute never runs beside its conduit
+    A.busy = () => A.on && asking !== hall && performance.now() - askedAt < 6000;
+    A.enter = id => {
+      if (!A.on || !D.halls) return; id = id || null; if (roofedIn(id)) want('roof'); if (id === asking && id === hall && !bare) return; asking = id; askedAt = performance.now();
+      const set = ([im, bed]) => { if (asking !== id) return; const was = hall; hall = id; floorIm = im; if (bare) { bare = false; wasLive = false; }
+        if (belt && !belt.lost && bed && shaped !== id) { belt.shape(id ? TRACKS.of(HALL_TRACK[id]) : null, bed); shaped = id; }
         document.body.style.setProperty('--hall', id && HALLS[id] ? HALLS[id][0] : 'transparent');
         if (belt && !belt.lost && im) belt.ground(im, LIGHTS()); drawn = ''; if (!live()) buildBg(); };
-      Promise.all(belt ? [own(n), shaped !== to ? own(to === 'spiral' ? 'bed' : 'bed-' + to) : null] : [get(n)]).then(set, () => { if (asking !== key || to === shaped && !bare) return; hall = id; here = t; bare = true; buildBg(); }); // (the floor stays as it is if the picture does not come and the shape is the same)
+      Promise.all(belt ? [own(floorOf(id)), shaped !== id ? own(bedOf(id)) : null] : [get(floorOf(id))]).then(set, () => { if (asking !== id) return; hall = id; bare = true; buildBg(); });
     };
     const dot = (x, y, r, style) => { ctx.fillStyle = style; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
     A.air = () => { // over the floor, under the tribute; nothing to steer by, so it needs no memory: where each is follows from the time
@@ -2488,7 +2529,7 @@
     // the same for the still board, which is one picture: a dusk that spares the conduit, the dais and the engine
     let dusk = null, duskOf = '';
     A.dusk = () => {
-      const k = dimNow(); if (!k || live()) return; const key = here + '|' + cv.width;
+      const k = dimNow(); if (!k || live()) return; const key = hall + '|' + cv.width;
       if (duskOf !== key) { duskOf = key; dusk = document.createElement('canvas'); dusk.width = dusk.height = cv.width; const g = dusk.getContext('2d'), z = cv.width / W; g.setTransform(z, 0, 0, z, 0, 0); g.fillStyle = '#0a0708'; g.fillRect(0, 0, W, H);
         g.globalCompositeOperation = 'destination-out'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 40; g.beginPath(); for (let s = 0; s <= L; s += 6) g.lineTo(...pp(s)); g.stroke(); }
       ctx.save(); ctx.globalAlpha = .46 * k; ctx.drawImage(dusk, 0, 0, W, H); ctx.restore();
@@ -5083,7 +5124,7 @@
   function genDoors(r) {
     doors = null; const c = cycleOf(r) + 1; if (slotOf(r) !== 2 || endless || c >= CYCLES) return;
     const sk = rk('doors'), plan = overseerOfCycle(c), met = new Set(runOverseers.slice(0, c).map(o => o.id)), rest = OV_REGULAR.filter(k => !met.has(k)); if (!rest.length) return;
-    const shape = k => HALL_TRACK[OVERSEERS[k].god], far = rest.filter(k => famOf(k) !== famOf(plan.id)), odd = (far.length ? far : rest).filter(k => shape(k) !== shape(plan.id)), id = rand(odd.length ? odd : far.length ? far : rest, sk), at = runOverseers.findIndex((o, i) => i >= c && o.id === id);
+    const far = rest.filter(k => famOf(k) !== famOf(plan.id)), id = rand(far.length ? far : rest, sk), at = runOverseers.findIndex((o, i) => i >= c && o.id === id);
     const kinds = shuffle(['lots', 'vial', 'chant', 'fin', 'piece'].filter(p => !VOW_PAY[p].ok || VOW_PAY[p].ok()), sk);
     doors = [{ id: plan.id, color: plan.color, at: c - 1 }, { id, color: at >= 0 ? runOverseers[at].color : rng(sk) * 4 | 0, at }].map(d => { let pay = null; while (!pay) pay = kinds.length ? doorGift(kinds.pop(), OVERSEERS[d.id].god, sk) : { p: 'lots', n: 6 }; return { ...d, pay }; });
     if (rng(sk) < .5) doors.reverse();
@@ -5107,18 +5148,21 @@
   }
   function showDoors() {
     { const first = !external && !tipSeen('doors'); $('doors-say').hidden = !first; if (first) seeTip('doors'); } // what the choice is, the first time
-    $('doors').innerHTML = doors.map((d, i) => { const O = OVERSEERS[d.id], h = O.god || 'last', t = trackForced || (tracksOn ? HALL_TRACK[h] : 'spiral'); ART.hallWant(h, t);
-      const pic = ART.on ? `background-image:${t === 'vault' ? `url(${ART.file('roof')}),` : ''}url(${ART.file(ART.floorName(h, t))});--tint:${ART.tint(h)}` : '';
+    $('doors').innerHTML = doors.map((d, i) => { const O = OVERSEERS[d.id], h = O.god || 'last', t = HALL_TRACK[h]; ART.hallWant(h);
+      const pic = ART.on ? `background-image:${t === 'vault' ? `url(${ART.file('roof')}),` : ''}url(${ART.file(ART.floorName(h))});--tint:${ART.tint(h)}` : '';
       return `<button class="door" id="door-${i}"><span class="in" style="${pic}"><span class="fc" style="${ART.on ? faceAt(d.id) : ''}"></span><span class="hn">Hall of ${esc(GODS[h].name)}<small>${esc(TRACKS.of(t).name)}</small></span></span>`
         + `<span class="tx"><p><b>${esc(O.name)}</b> will decree: ${esc(lawText(d))}</p><p>Its gift: <b>${esc(VOW_PAY[d.pay.p].say(d.pay))}</b></p></span></button>`; }).join('');
     doors.forEach((d, i) => $('door-' + i).addEventListener('click', () => openDoor(i)));
     showOverlay('ov-doors', true);
   }
-  const hallOf = r => OVERSEERS[overseerOfCycle(cycleOf(r)).id].god || 'last', hallName = r => { const g = OVERSEERS[overseerOfCycle(cycleOf(r)).id].god; return g ? `Hall of ${GODS[g].name}` : 'The Last Hall'; };
-  // The shape of the conduit in each hall (24.12.2026). With the tracks switched off every hall keeps the coil.
-  const HALL_TRACK = { fire: 'spiral', last: 'spiral', blast: 'vault', growth: 'vault', cool: 'back', change: 'back', acid: 'back', sinew: 'hook', heart: 'hook', metal: 'fret', elec: 'fret', hunger: 'gullet', ichor: 'gullet' };
-  const TRACK_KEY = 'obsidian-rite-tracks'; let tracksOn = (() => { try { return !(store && store.getItem(TRACK_KEY) === '0'); } catch (e) { return true; } })(), trackForced = null;
-  const trackOf = r => trackForced || (tracksOn ? HALL_TRACK[hallOf(r)] : 'spiral');
+  const hallOf = r => OVERSEERS[overseerOfCycle(cycleOf(r)).id].god || 'last', hallName = r => { const h = placeOf(r); return !h ? 'The Threshold' : h === 'last' ? 'The Last Hall' : `Hall of ${GODS[h].name}`; };
+  // The shape of the conduit in each hall (24.12.2026; since 25.12.2026 no two halls share one)
+  const HALL_TRACK = { fire: 'flame', cool: 'back', elec: 'bolt', blast: 'vault', acid: 'runs', metal: 'fret', hunger: 'gullet', growth: 'thicket', ichor: 'drop', change: 'slough', heart: 'chamber', sinew: 'hook', last: 'eye' };
+  // plainRite: this is the first rite of a harvest that the introduction teaches. It is held on the temple's own floor, with the plain coil and the title's music, and
+  // the god's hall opens with the second. trackForced: a conduit picked on the test bench, which brings its hall with it.
+  let plainRite = false, trackForced = null;
+  // the hall a rite is played in (null: the temple's own floor)
+  const placeOf = r => trackForced ? Object.keys(HALL_TRACK).find(h => HALL_TRACK[h] === trackForced) || null : plainRite && r === 1 ? null : hallOf(r), trackOf = r => HALL_TRACK[placeOf(r)] || 'spiral';
   const overseerFor = r => slotOf(r) === 2 ? overseerOfCycle(cycleOf(r)) : null;
   const overseerLine = (r, bare) => {
     const c = cycleOf(r), ov = overseerOfCycle(c), name = `<b>${esc(OVERSEERS[ov.id].name)}</b>`;
@@ -5172,12 +5216,12 @@
   function setNext(r) {
     const ov = overseerOfCycle(cycleOf(r)), el = $('shop-next');
     el.innerHTML = `Next: ${esc(riteName(r))}, quota ${quotaFor(r).toLocaleString()} · <b>${esc(OVERSEERS[ov.id].name)}${ov.also ? ' and one more' : ''}</b>`;
-    el.dataset.full = overseerLine(r); el.dataset.law = overseerLine(r, 1); ART.hallWant(hallOf(r), trackOf(r));
+    el.dataset.full = overseerLine(r); el.dataset.law = overseerLine(r, 1); ART.hallWant(placeOf(r));
   }
   function startRound() {
     vow = vowOffer && vowOffer.on && !vowVoid(vowOffer) ? vowOffer : null; vowOffer = null;
     target = quotaFor(round); if (vowed('measure')) target = nice(target * 1.5); curOverseer = overseerFor(round);
-    resetLaws(); crackN = -1; cracked = false; seals = SEALS_OF(round); sealN = crackedN = sealK = 0; sealCast = glassCast = -1; voice(0); awake = wake(); setTrack(trackOf(round)); ART.enter(hallOf(round), TK.id); if (TK.id !== bgOf) buildBg();
+    resetLaws(); crackN = -1; cracked = false; seals = SEALS_OF(round); sealN = crackedN = sealK = 0; sealCast = glassCast = -1; voice(0); awake = wake(); plainRite = round === 1 && !guideOff() && !told('rite'); if (plainRite) stats.plain = 1; setTrack(trackOf(round)); ART.enter(placeOf(round)); if (TK.id !== bgOf) buildBg();
     foundHeld(2); if (curOverseer && !external) { (profile.met[curOverseer.id] ||= [0, 0])[0]++; foundNew = true; found('envoy', curOverseer.id, 1); foundDone(); }
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; bigs = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = vgHeld = 0; rewindT = 0; pulling = false; roundT = 0; rushDone = false; cascade = 0; chainN = 0; drawCount = 0; cool = 0;
@@ -5368,7 +5412,7 @@
     const g = markOf(), me = { e: shooter.id, g };
     $('end-say').textContent = `${shooter.name} fed them through all ${CYCLES} cycles${ordeal ? ` under the ${ORDEALS[ordeal].name}` : ''}. Now they turn to you.`;
     $('end-rest-say').textContent = `They make you one of their own. In every harvest from now on you stand among those at the foot of the altar, ${g ? `wearing the mark of ${GODS[g].name}, whose gifts brought you here` : `known by ${shooter.name}, which brought you here`}.`;
-    const floor = ART.on ? `background-image:url(${ART.file(ART.floorName('last', 'spiral'))});--tint:${ART.tint('last')}` : '';
+    const floor = ART.on ? `background-image:url(${ART.file(ART.floorName('last'))});--tint:${ART.tint('last')}` : '';
     for (const id of ['end-rest', 'end-on']) $(id).querySelector('.in').style.cssText = floor;
     if (ART.on) { $('ends').querySelector('.al').style.backgroundImage = `url(${ART.file('altar')})`; ART.portrait($('end-you'), me); }
     showOverlay('ov-end', true);
@@ -6305,6 +6349,8 @@
       { at: 'offers', say: () => said('They pay for what they are fed. We never learned what the Lots were cut from.', 'Buy here. An <b>instrument</b> works by itself for the whole harvest; a <b>bundle</b> lets you keep one thing out of it. Later it is your build that feeds them, and not your aim alone.') },
       { at: 'btn-recall', when: () => !$('btn-recall').hidden, say: () => said('What you have spent is not gone. It lies in the dark and listens for its name.', '<b>Recall</b> brings back five spent stones. Its price rises each time.') },
       { at: 'btn-next', say: () => said('Leave something in the bowl. An empty hand is noticed.', `Every ${FAV}5 you keep pays ${FAV}1 after the next rite. Go on when you are done.`) } ] },
+    { k: 'hall', when: () => state === 'play' && round === 2 && stats.plain && rushDone && !arr, steps: [
+      { say: () => said('That was the threshold. Now you are let in.', `Each cycle is held in the <b>hall</b> of one god. No two belts run alike, and the one who presides here comes ${slotOf(round) === 1 ? 'with the next rite' : 'soon'}.`) } ] },
     { k: 'glyph', when: () => (state === 'play' && glyphs.length > 0 && rushDone && !arr) || (state === 'place'), steps: [
       { at: () => state === 'place' ? 'spine' : glyphs.length ? [SOCK[glyphs[0].socket].x, SOCK[glyphs[0].socket].y, 40] : null, say: () => state === 'place' ? said('Cut it deep. The conduit keeps what is written in it.', 'A <b>glyph</b> puts its <b>sign</b> on tribute that crosses it: on every second or third stone, and at the altar’s own socket on every one.') : said('It writes on whatever crawls over it, and what it writes stays.', 'Some tribute now carries your glyph’s <b>sign</b>, a colored mark on the rim. Break a marked stone, anywhere, and the glyph does its work. Two different rings in one break pay half as much again.') } ] },
     { k: 'overseer', when: () => state === 'play' && !!curOverseer && rushDone && !arr, steps: [
@@ -6767,7 +6813,7 @@
         const get = u => fetch(u).then(r => { if (!r.ok) throw Error('no music'); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }));
         const [most, few] = ART.music.urls; Promise.all([get(most), get(few).catch(() => null)]).then(b => { if (c === ac && dk) MU = window.makeMusic(c, dk.mBus, b.filter(Boolean), ART.music.at); }).catch(() => { tape = 'none'; }); return; } // (without the second file others stand in for its three players)
       const rite = state === 'play' || state === 'clear' || state === 'lose', hf = rite ? Math.max(0, Math.min(1, headFrac())) : 0;
-      const want = state === 'title' ? 'title' : state === 'over' ? (runWon ? 'win' : 'lose') : rite || state === 'paused' ? hallOf(round) : 'room';
+      const want = state === 'title' ? 'title' : state === 'over' ? (runWon ? 'win' : 'lose') : rite || state === 'paused' ? placeOf(round) || 'title' : 'room';
       if (want !== MU.id) MU.play(want, want === 'lose' || want === 'win' ? 1.2 : 2.4);
       const low = state === 'play' && stonesLeft() <= 3 ? .18 : 0;
       MU.set({ bpm: bpm(), beat: state === 'play' && rushDone && freezeT <= 0 && !external ? beatPh : null, heat: state === 'paused' ? 0 : Math.min(1, hf * 1.12 + low), trance: rite ? trance / ROAD_DEEP : 0, who: curOverseer && OVERSEERS[curOverseer.id].final ? curOverseer.id : null }); // (who: the last hall has a voice for each of the six who may close a harvest)
@@ -7388,8 +7434,9 @@
   // The aim guide: the cast's line, and with a good one the stone it would hit and every stone it would break, the first break in its color
   // and the cascade in gold
   function drawGuide(ev, good) {
-    ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.lineWidth = good ? 2.5 : 1.5; ctx.strokeStyle = good ? 'rgba(255,232,184,.95)' : 'rgba(243,234,216,.28)';
-    ctx.beginPath(); for (const [x, y] of ev.path) ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+    // on a dark casing, so that it can be followed over any floor (25.12.2026)
+    ctx.setLineDash([3, 7]); ctx.lineCap = 'round'; ctx.beginPath(); for (const [x, y] of ev.path) ctx.lineTo(x, y);
+    ctx.lineWidth = good ? 5 : 4; ctx.strokeStyle = 'rgba(8,5,6,.6)'; ctx.stroke(); ctx.lineWidth = good ? 2.5 : 2; ctx.strokeStyle = good ? 'rgba(255,232,184,.95)' : 'rgba(243,234,216,.62)'; ctx.stroke(); ctx.setLineDash([]);
     if (!good) return;
     const b = balls[ev.j], ring = (m, r, w, col) => { ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, TAU); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
     ring(b, (R + 4) * (1 + .12 * Math.sin(performance.now() / 90)), 2, 'rgba(255,232,184,.95)');
@@ -8123,8 +8170,7 @@
       const pulse = low && !reduceMotion && state === 'play' ? 1 + .12 * Math.max(0, Math.sin(performance.now() / 140)) : 1;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       outlinedText(String(n), CX, CY + 62, 15 * pulse, low ? '#ff6a4d' : '#ece3d2', 4);
-      const tight = TK.id === 'hook' || TK.id === 'gullet'; // (there the conduit runs close under the dais: the counts take the word's place)
-      if (!tight) { ctx.globalAlpha = .75; outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1; }
+      if (!tight) { ctx.globalAlpha = .75; /* (where the conduit runs close under the dais the counts take the word's place) */ outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1; }
       // Playtest 12.12.2026: what is left of each mineral, as a small stone and a count
       const by = leftByMineral(), y2 = CY + 62 + (tight ? 14.5 : 23.5) * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5;
       by.forEach((v, c) => {
@@ -8313,7 +8359,15 @@
   };
   const setAim = e => { const [x, y] = toLocal(e); aimPt = [x, y]; if (Math.hypot(x - CX, y - CY) > 8) aim = aimAt(x, y); return [x, y]; };
   const glyphUnder = (x, y) => SOCK.findIndex(k => Math.hypot(x - k.sx, y - k.sy) < 24 || Math.hypot(x - k.x, y - k.y) < 22);
+  let mouse = null; // where the mouse stands on the board
+  cv.addEventListener('pointerleave', () => { mouse = null; });
+  const hold = () => { // what it holds there
+    if (!mouse) { ART.cursor(''); return; } const it = queue[0], onRig = Math.hypot(mouse[0] - CX, mouse[1] - CY) < 40;
+    if (state === 'play' && !arr && !onRig) ART.cursor('sight', !it ? '#2a2322' : it.color != null ? COLORS[it.color].fill : '#efe6d6', !!(aimEv && aimEv.good));
+    else ART.cursor((state === 'play' && !arr) || (state === 'place' && glyphUnder(...mouse) >= 0) ? 'press' : '');
+  };
   cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') mouse = toLocal(e);
     if (state === 'play') {
       const [x, y] = setAim(e);
       if (cv._touch && cv._touch.id === e.pointerId) { cv._touch.x = x; cv._touch.y = y; }
@@ -8461,9 +8515,6 @@
   const showMarks = () => { for (const id of ['btn-marks', 'btn-marks2']) $(id).setAttribute('aria-pressed', marksOn); };
   for (const id of ['btn-marks', 'btn-marks2']) $(id).addEventListener('click', () => { marksOn = !marksOn; try { if (store) store.setItem(MARK_KEY, marksOn ? '1' : '0'); } catch (e) {} showMarks(); ART.changed(); });
   showMarks();
-  const showTracks = () => { for (const id of ['btn-tracks', 'btn-tracks2']) { $(id).setAttribute('aria-pressed', tracksOn); $(id).textContent = tracksOn ? 'Tracks: six shapes' : 'Tracks: the coil only'; $(id).title = 'Whether each hall has a conduit of its own shape. It changes from the next rite on.'; } };
-  for (const id of ['btn-tracks', 'btn-tracks2']) $(id).addEventListener('click', () => { tracksOn = !tracksOn; try { if (store) store.setItem(TRACK_KEY, tracksOn ? '1' : '0'); } catch (e) {} showTracks(); });
-  showTracks();
   // how large the words are, and whether the phone trembles (24.12.2026)
   const showText = () => { document.documentElement.style.setProperty('--tz', textX); $('btn-text').textContent = 'Text: ' + ['normal', 'large', 'largest'][TEXTS.indexOf(textX)]; $('btn-buzz').textContent = 'Tremble: ' + (buzzOn ? 'on' : 'off'); $('btn-buzz').setAttribute('aria-pressed', buzzOn); };
   $('btn-text').addEventListener('click', () => { textX = TEXTS[(TEXTS.indexOf(textX) + 1) % TEXTS.length]; try { if (store) store.setItem(TEXT_KEY, textX); } catch (e) {} showText(); resize(true); });
@@ -8625,7 +8676,7 @@
       if (bench && bench.speed !== 1) for (let d = dt * bench.speed; d > 1e-4; d -= 1 / 20) update(Math.min(d, 1 / 20)); else if (!guideHolds()) update(dt);
       guideTick(dt);
     }
-    if (!covered()) draw(); SND.tick(now);
+    if (!covered()) draw(); hold(); SND.tick(now);
     const pb = state !== 'play'; if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
   }
   addEventListener('resize', resize); addEventListener('resize', () => requestAnimationFrame(fitNames));
