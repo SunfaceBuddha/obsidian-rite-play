@@ -8608,13 +8608,13 @@ fitUI(); addEventListener('resize', fitUI);
       const pulse = low && !reduceMotion && state === 'play' ? 1 + .12 * Math.max(0, Math.sin(performance.now() / 140)) : 1;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       outlinedText(String(n), CX, CY + 62, 15 * pulse, low ? '#ff6a4d' : '#ece3d2', 4);
-      if (!tight) { ctx.globalAlpha = .75; /* (where the conduit runs close under the dais the counts take the word's place) */ outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1; }
+      if (!tight) { ctx.globalAlpha = .9; /* (where the conduit runs close under the dais the counts take the word's place) */ outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 8.8, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1; }
       // Playtest 12.12.2026: what is left of each mineral, as a small stone and a count
-      const by = leftByMineral(), y2 = CY + 62 + (tight ? 14.5 : 23.5) * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5, off = Math.min(0, 350 - CX - 1.5 * gap - (5.5 + 2.8 * String(by[3]).length) * uiK); // (off: on a small screen the row moves over, clear of the altar)
+      const by = leftByMineral(), y2 = CY + 62 + (tight ? 14.5 : 24.5) * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5, off = Math.min(0, 350 - CX - 1.5 * gap - (5.5 + 3.1 * String(by[3]).length) * uiK); // (off: on a small screen the row moves over, clear of the altar)
       by.forEach((v, c) => {
         const x = CX + off + (c - mid) * gap;
         drawMarble(x - 4.5 * uiK, y2, c, 'plain', .27 * uiK, v ? 1 : .35);
-        ctx.globalAlpha = v ? 1 : .45; outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8, '#ece3d2', 3); ctx.globalAlpha = 1;
+        ctx.globalAlpha = v ? 1 : .45; outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8.8, '#ece3d2', 3); ctx.globalAlpha = 1;
       });
       // and, when the rite holds any, the special stones left (any kind but Raw; those with a mineral count there too), as a star
       if (spec) {
@@ -9161,7 +9161,7 @@ fitUI(); addEventListener('resize', fitUI);
     pick(id, o) { pickedShooter = id; if (o != null) pickedOrdeal = o; },
     setCharge(v) { charge = v; }, setMoney(v) { money = v; }, freeze(t) { freezeT = t; }, tap: () => engineTap(),
     forceOverseer(id, color = 0) { curOverseer = id ? { id, color } : null; renderQueue(); defaultInfo(); },
-    setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = aimAt(x, y); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, recall, recallCost, spent: () => state === 'shop' && slotOf(round) < 2 ? spentStones().length : 0, usePower,
+    get aim() { return aim; }, setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = aimAt(x, y); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, recall, recallCost, spent: () => state === 'shop' && slotOf(round) < 2 ? spentStones().length : 0, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, godsOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
     resume: () => resumeRun(), kindColor, charmKeys: () => Object.keys(CHARMS), glyphKeys: () => Object.keys(GLYPHS), hooked: (t, k) => { const d = (t === 'charm' ? CHARMS : GLYPHS)[k]; return !!(d.add || d.mul || d.after); }, swear, get covOffer() { return covOffer; }, get sworn() { return sworn; }, get taboo() { return taboo; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k),
