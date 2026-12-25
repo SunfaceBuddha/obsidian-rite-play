@@ -5030,8 +5030,20 @@
   function clearSave(k = SAVE_KEY) { try { if (store && !bench) store.removeItem(k); } catch (e) {} }
   function readSave(k = SAVE_KEY) {
     if (!store) return null;
-    try { const d = JSON.parse(store.getItem(k)); return d && d.v === SAVE_VERSION && SHOOTERS.some(s => s.id === d.shooter) ? d : null; } catch (e) { return null; }
+    try { const d = JSON.parse(store.getItem(k)); return d && d.v === SAVE_VERSION && whole(d) ? d : null; } catch (e) { return null; }
   }
+  // Is every part there that a harvest cannot go on without, and of the right kind (25.12.2026)? A file can be damaged on a disk or by a sync, and a damaged one made Continue do nothing.
+  function whole(d) {
+    const all = (a, f) => Array.isArray(a) && a.every(x => x && f(x)), obj = o => o == null || typeof o === 'object' && !Array.isArray(o), col = c => c == null || Number.isInteger(c) && !!COLORS[c], num = (n, lo) => Number.isFinite(n) && n >= lo;
+    return SHOOTERS.some(s => s.id === d.shooter) && ['rite', 'shop', 'end'].includes(d.at) && Number.isInteger(d.round) && num(d.round, 1) && num(d.money, 0) && all(d.bag, m => typeof m.kind === 'string' && col(m.color)) && all(d.charms, c => typeof c.key === 'string' && col(c.color)) && all(d.glyphs, g => typeof g.key === 'string')
+      && Array.isArray(d.levels) && d.levels.every(n => num(n, 0)) && d.levels.length === COLORS.length && (d.chants == null || Array.isArray(d.chants) && d.chants.every(n => num(n, 0))) && obj(d.manners) && Object.values(d.manners || {}).every(n => num(n, 0)) && (d.vials == null || Array.isArray(d.vials)) && all(d.runOverseers, o => !!OVERSEERS[o.id] && col(o.color)) && Array.isArray(d.ovBag) && !!d.stats && obj(d.stats) && obj(d.streams)
+      && (d.at !== 'shop' || all(d.offers, o => typeof o.type === 'string'));
+  }
+  // Continue. Should a harvest still not come back, the title says so instead of standing there
+  function continueRun() {
+    try { resumeRun(); } catch (e) { console.warn('The saved harvest could not go on', e); toTitle(); damaged(); }
+  }
+  const damaged = () => { $('btn-continue').hidden = true; $('btn-start').classList.add('primary'); $('save-desc').hidden = false; $('save-desc').textContent = 'Your saved harvest is damaged, so it cannot go on. Everything you had opened is still yours.'; };
   function resumeRun(d = readSave()) {
     if (!d) { renderSaveRow(); return; }
     intro = !!d.intro; if (intro) { introWait(); for (const k of d.told || []) GD.told.add(k); } else pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
@@ -5048,7 +5060,7 @@
     bag = d.bag; charms = d.charms.filter(c => CHARMS[c.key]); levels = d.levels; chants = d.chants || [1, 1, 1, 1, 1]; manners = { ...MANNER_START(), ...(d.manners || {}) }; sworn = d.sworn || null; taboo = d.taboo ?? null; covOffer = d.covOffer && d.covOffer.god ? d.covOffer : null; ash = d.ash || 0; recalls = d.recalls || 0;
     // a save from before 21.12.2026: its Boons become instruments (beyond the five, for that run), Slow Tide is gone
     for (const k of d.covenants || []) { const key = OLD_BOONS[k]; if (key && !charms.some(c => c.key === key)) charms.push({ key, color: null, cost: CHARMS[key].cost }); }
-    glyphs = d.glyphs.map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
+    glyphs = d.glyphs.filter(g => GLYPHS[g.key]).map(g => ({ ...g, flare: 0 })); runOverseers = d.runOverseers; ovBag = d.ovBag; stats = d.stats;
     flow = d.flow ? { ...flowNew(), ...d.flow } : null; castSum = null; renderCast(); runSeed = d.seed || newSeed(); streams = d.streams || {}; seededRun = !!d.seeded; runDay = d.day || ''; // a save from before seeds (20.12.2026) gets a new one
     placing = null; bundle = null; rite = null; discardPile = []; drawPile = [];
     ordeal = d.ordeal || 0; vow = null; vowOffer = d.vow && VOWS[d.vow.id] ? d.vow : null;
@@ -5073,8 +5085,8 @@
     { const due = introDue(), half = !!readSave(INTRO_KEY); $('btn-intro').hidden = due; $('btn-intro').textContent = half ? 'Go on with the introduction' : 'Introduction'; if (due && (half || d)) $('btn-start').textContent = half ? 'Go on with the introduction' : 'The introduction'; }
     $('btn-seeded').textContent = 'Begin seeded'; renderDay();
     abandonArmed = 0;
-    if (!d) { let old = 0; try { old = JSON.parse(store.getItem(SAVE_KEY)).v; } catch (e) {} // a harvest from before the rules changed: say why it is gone, until a new one takes its place
-      if (old && old < SAVE_VERSION) { $('save-desc').hidden = false; $('save-desc').textContent = 'The rules have changed since your saved harvest, so it cannot go on. Everything you had opened is still yours.'; } }
+    if (!d) { let old = 0; try { const t = store.getItem(SAVE_KEY); if (t) { old = SAVE_VERSION; old = JSON.parse(t).v; } } catch (e) {} // a harvest from before the rules changed: say why it is gone, until a new one takes its place
+      if (old && !(old < SAVE_VERSION)) damaged(); else if (old) { $('save-desc').hidden = false; $('save-desc').textContent = 'The rules have changed since your saved harvest, so it cannot go on. Everything you had opened is still yours.'; } }
     if (d) {
       const sh = SHOOTERS.find(s => s.id === d.shooter);
       const where = d.at === 'end' ? 'complete; the gods wait for your answer' : d.at === 'shop' ? `in the Antechamber after the ${riteName(d.round).toLowerCase()}` : `at the ${riteName(d.round).toLowerCase()}`;
@@ -8703,7 +8715,7 @@
   $('btn-seeded').addEventListener('click', beginSeeded); $('btn-day').addEventListener('click', beginDay);
   $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
   $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
-  $('btn-continue').addEventListener('click', () => resumeRun()); $('btn-intro').addEventListener('click', beginIntro);
+  $('btn-continue').addEventListener('click', continueRun); $('btn-intro').addEventListener('click', beginIntro);
   $('in-go').addEventListener('click', () => introDo(0)); $('in-on').addEventListener('click', () => introDo(1)); $('in-off').addEventListener('click', () => introDo(2));
   $('btn-again').addEventListener('click', () => { benchOff(); state = 'title'; curOverseer = null; awake = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); defaultInfo(); });
   $('ordeal').addEventListener('click', e => { const b = e.target.closest('[data-od]'); if (!b) return; pickedOrdeal += +b.dataset.od; profile.pick = pickedOrdeal; saveProfile(); renderShooters(); });
@@ -8944,7 +8956,7 @@
     setAim(a) { aim = a; }, setAimPt(x, y) { aimPt = [x, y]; aim = aimAt(x, y); }, evalLob, lobTargets, fire, swap, loadSlot, setAside, evalShot, buy, nextRound, newRun, reroll, recall, recallCost, spent: () => state === 'shop' && slotOf(round) < 2 ? spentStones().length : 0, usePower,
     place: placeAt, sellGlyph, get glyphs() { return glyphs; }, sockets: SOCKETS,
     openBundle, takeOffering, performRite: (stones) => rite && performRite(rite.o, stones), get rite() { return rite && rite.o; }, get levels() { return levels; }, get chants() { return chants; }, get manners() { return manners; }, offerManner: k => OFFERINGS[k] && OFFERINGS[k].manner, godOf, godsOf, get toll() { return toll; }, offerSize: k => OFFERINGS[k] && OFFERINGS[k].size, chantMult: z => CHANT_MULT[z],
-    swear, get covOffer() { return covOffer; }, get sworn() { return sworn; }, get taboo() { return taboo; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k),
+    resume: () => resumeRun(), kindColor, charmKeys: () => Object.keys(CHARMS), glyphKeys: () => Object.keys(GLYPHS), hooked: (t, k) => { const d = (t === 'charm' ? CHARMS : GLYPHS)[k]; return !!(d.add || d.mul || d.after); }, swear, get covOffer() { return covOffer; }, get sworn() { return sworn; }, get taboo() { return taboo; }, offerKind: k => OFFERINGS[k] && OFFERINGS[k].kind, offerType: k => offType(k),
     moveCharm, room: o => room(o), useVial, get vials() { return vials; }, vialOf: k => VIALS[k], yoked, glyphCap: () => glyphCap(), legendary: k => !!(CHARMS[k] && CHARMS[k].leg), judge, get tally() { return T; }, unlock: k => unlockLegend(k), get legends() { return profile.legends; },
     sell, get runOverseers() { return runOverseers; }, godFam: id => GODS[id] ? GODS[id].fam : null,
     // seeds (20.12.2026): seed(s) makes the next new run use seed s; newRun(gift) starts one with a piece for free (see grant)
@@ -8968,7 +8980,7 @@
       engines: SHOOTERS.map(s => ({ key: s.id, name: s.name, family: s.family, lock: s.lock, text: s.text, power: s.power ? { name: s.power.name, charge: s.power.charge, lots: s.power.lots } : null })),
       stones: Object.entries(KINDS).map(([k, v]) => ({ key: k, god: godOf('kind', k) ? GODS[godOf('kind', k)].name : '', name: v.name, cost: v.cost, mineral: v.colored, desc: v.desc, sold: SHOP_KINDS.includes(k) })),
       instruments: Object.keys(CHARMS).map(k => ({ key: k, god: godsOf('charm', k).map(g => GODS[g].name).join(', '), rarity: RARITY[rarOf('charm', k)], name: charmName({ key: k, color: 0 }).replace(COLORS[0].name, '(Mineral)'), cost: CHARMS[k].cost, leg: !!CHARMS[k].leg,
-        desc: charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
+        desc: k === 'rivers' ? charmDesc({ key: k, color: 0 }) : charmDesc({ key: k, color: 0 }).replace(COLORS[0].name, 'its mineral') })),
       glyphs: Object.entries(GLYPHS).map(([k, g]) => ({ key: k, god: godsOf('glyph', k).map(g => GODS[g].name).join(', '), rarity: RARITY[rarOf('glyph', k)], name: g.name, cost: g.cost, desc: typeof g.desc === 'function' ? g.desc(null) : g.desc })),
       offerings: Object.keys(OFFERINGS).map(k => { const o = { key: k, color: 0 }; return { name: offName(o).replace(COLORS[0].name, '(a mineral)'),
         desc: OFFERINGS[k].gdesc || offDesc(o).replace(COLORS[0].name, 'that mineral') }; }),
