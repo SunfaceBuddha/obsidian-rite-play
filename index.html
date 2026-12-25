@@ -786,8 +786,8 @@
           <li><b>Finishes.</b> An instrument in a colored frame has one: the same instrument, with something more.</li>
           <li class="mk"><b>Minerals.</b> If the colors are hard to tell apart, the button with four shapes, beside the one for sound, marks each mineral with a sign.</li>
         </ul></details>
-        <details class="more"><summary>Who plays</summary>
-        <p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and acid, bellows, furnace and flints by canakinsound, cribbler, iankath, 16FThumaF and Za-Games (CC0). In full: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></details>
+        <details class="more"><summary>Who plays, and whose sounds</summary>
+        <p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></details>
         <button id="btn-hints"></button>
         </div>
         <div class="pause-list" id="pause-list"></div>
@@ -2323,7 +2323,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '9d16e5dc4d'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '073ded7924'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2347,7 +2347,7 @@
     const get = n => asked[n] ||= (CUT.test(n) ? bitmap(n).catch(() => image(n)) : image(n)).then(im => I[n] = im);
     const own = n => bitmap(n).catch(() => get(n));
     const want = n => { if (!asked[n]) get(n).catch(() => {}); return I[n]; }; // the picture, or nothing yet
-    A.want = n => { if (D) want(n); }; Object.defineProperty(A, 'music', { get: () => D && D.music && { at: D.music, urls: window.makeMusic.TAPES.map(n => 'art/' + n + (ART_V && '?v=' + ART_V)) } }); A.hasRig = id => !!(D && D.engines[id]);
+    A.want = n => { if (D) want(n); }; Object.defineProperty(A, 'music', { get: () => D && D.music && { at: D.music, urls: window.makeMusic.TAPES.map(n => 'art/' + n + (ART_V && '?v=' + ART_V)) } }); Object.defineProperty(A, 'sounds', { get: () => D && D.sounds && { at: D.sounds, url: 'art/sounds.mp3' + (ART_V && '?v=' + ART_V) } }); A.hasRig = id => !!(D && D.engines[id]);
     A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
     A.start = async () => {
@@ -2981,13 +2981,13 @@
   const canRecall = () => state === 'shop' && slotOf(round) < 2 && spentStones().length > 0;
   function recall() {
     if (!canRecall() || money < recallCost()) return;
-    const c = recallCost(); spend(c); flowLots('out', 'recall', c); recalls++; for (const m of shuffle(spentStones(), rk('recall' + recalls)).slice(0, RECALL_N)) { m.sp = 0; m.rb = 1; }
+    const c = recallCost(); spend(c); flowLots('out', 'recall', c); recalls++; for (const m of shuffle(spentStones(), rk('recall' + recalls)).slice(0, RECALL_N)) { delete m.sp; m.rb = 1; }
     renderShop(); hud(); sfx('bud');
   }
   // one spent stone comes back into the rite under way (a shattered Obsidian gives it)
   function giveBack() {
     const pool = undealt.filter(m => m.sp && bag.includes(m)); const m = discardPile.length ? rand(discardPile, rk('give')) : pool.length ? rand(pool, rk('give')) : null; if (!m) return null;
-    m.sp = 0; const i = undealt.indexOf(m); if (i >= 0) undealt.splice(i, 1); returnStone(m); away = undealt.length; return m;
+    delete m.sp; const i = undealt.indexOf(m); if (i >= 0) undealt.splice(i, 1); returnStone(m); away = undealt.length; return m;
   }
   const asidesLeft = () => has('blindfold') || vowed('blindness') ? 0 : ASIDES - asides;
   const tempStone = r => ({ kind: r.kind, color: r.color, temp: true });
@@ -5198,7 +5198,7 @@
     // a stone saved was worth nothing. Now what you cast stays spent (m.sp) until the overseer is appeased, so a stone saved is one more for the rites to
     // come; at least SPENT_FLOOR stand ready, the rest of them called back at random.
     if (slotOf(round) === 0 || POT) for (const m of bag) if (m.sp) { delete m.sp; m.rb = 1; }
-    { const back = shuffle(bag.filter(m => m.sp), rk('back')); let n = bag.length - back.length; while (n < SPENT_FLOOR && back.length) { const m = back.pop(); m.sp = 0; m.rb = 1; n++; } }
+    { const back = shuffle(bag.filter(m => m.sp), rk('back')); let n = bag.length - back.length; while (n < SPENT_FLOOR && back.length) { const m = back.pop(); delete m.sp; m.rb = 1; n++; } }
     const muts = ripen(bag.filter(m => m.rb)); for (const m of bag) delete m.rb;
     undealt = drawPile.filter(m => m.sp); drawPile = drawPile.filter(m => !m.sp); if (POT) undealt = drawPile.splice(0, Math.max(0, drawPile.length - DEAL));
     if (vowed('want')) undealt.push(...drawPile.splice(0, Math.min(WANT, Math.max(0, drawPile.length - 4)))); away = undealt.length;
@@ -6382,8 +6382,10 @@
   }
 
   // ---------- Sound (22.12.2026) ----------
-  // Every sound is made in code. Each is drawn once, a few takes of it, into short buffers soon after the page opens
-  // (BOOK), and playing one is then a single buffer: cheap on a phone. The palette is what the rite is made of: stone,
+  // Each sound is drawn once, a few takes of it, into short buffers soon after the page opens (BOOK), and playing one is then
+  // a single buffer: cheap on a phone. Those a temple can really make are drawn with recordings (REAL, 25.12.2026): stone that
+  // breaks, black glass, ice, an arc, fire, flesh, a heart. What has to be in key, and the weight under a blow, is made in code,
+  // and so is everything where the recordings (art/sounds.mp3) cannot be had. The palette is what the rite is made of: stone,
   // bone, wet flesh, iron, bowls, breath. Under them is the music (tools/music), or, where it cannot play, a low drone; far-off voices and bowls come now and then.
   // Nothing here reads or moves the seeded streams (rng), and nothing plays for a preview (DRY) or the test bot.
   const SND = (() => {
@@ -6554,6 +6556,65 @@
       stir:   [2, 4, .3, 1, 1, (c, o, t) => { const w = warm(c, o, 3); tone(c, w, t, { a: 1.2, d: 2.2, g: .4, w: 'sawtooth', f: [62, 70, 57], lp: [200, 760, 200] }); air(c, o, t + .3, { a: 1, d: 2, g: 1.2, f: [260, 560, 340, 500, 240], q: 7 }); }],
       drip:   [3, .3, .2, 1, 1, (c, o, t) => tone(c, o, t, { a: .002, d: .05, g: .6, f: [rnd(900, 1300), rnd(1500, 1900)] })],
     };
+    // Real recordings (25.12.2026; tools/music/sounds.py): cut.at says where on the tape each piece lies. `i` picks one of a kind, r is how fast it runs
+    // (lower is larger), d how soon it dies, a how it comes in, from and len which part of it, f a filter [type, Hz]
+    let cut = null;
+    const real = (c, o, t, name, i, { g = 1, r = 1, a = 0, d = 0, from = 0, len = 9, f } = {}) => {
+      const L = cut.at[name], [z, l] = L[i % L.length], n = Math.min(len, l - from), s = c.createBufferSource(), e = c.createGain(), end = t + n / r; s.buffer = cut.tape; s.playbackRate.value = r;
+      if (a) { e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(g, t + a); } else e.gain.setValueAtTime(g, t);
+      if (d) e.gain.setTargetAtTime(.0001, t + a, d / 3); if (from + n < l) { const u = Math.max(t + a, end - .03); if (!d) { e.gain.setValueAtTime(g, u); e.gain.linearRampToValueAtTime(.0001, end); } }
+      if (f) { const b = c.createBiquadFilter(); b.type = f[0]; b.frequency.value = f[1]; s.connect(b); b.connect(e); } else s.connect(e);
+      e.connect(o); s.start(t, cut.skip + z + from, n);
+    };
+    // name: [takes, seconds, how loud against the same sound made in code, drawing]
+    const REAL = {
+      crush:  [8, .6, .6, (c, o, t, i) => { const r = rnd(1.22, 1.42); real(c, o, t, 'blow', 0, { g: .8, r, d: .17 }); real(c, o, t + .012, 'rubble', i, { g: .7, r: rnd(1.15, 1.35), d: .22 }); real(c, o, t + rnd(.01, .03), 'knock', i, { g: .4, r: rnd(.9, 1.2) }); thud(c, o, t, 170, 64, .1, .3); }],
+      crush2: [6, .85, .75, (c, o, t, i) => { const r = rnd(1.02, 1.14); real(c, o, t, 'blow', 0, { g: .9, r, d: .28 }); real(c, o, t + .02, 'rubble', i + 1, { g: .7, r: rnd(1, 1.15), d: .34 }); real(c, o, t + .06, 'rubble', i + 4, { g: .5, r: rnd(1.05, 1.25), d: .34 }); real(c, o, t + .015, 'knock', i + 2, { g: .4, r: rnd(.8, 1) }); thud(c, o, t, 155, 50, .18, .4); }],
+      crush3: [4, 1.3, .75, (c, o, t, i) => { const r = rnd(.84, .92); real(c, o, t, 'blow', 0, { g: .95, r, d: .5 }); real(c, o, t + .05, 'blow', 0, { g: .4, r: r * 1.35, d: .3 }); real(c, o, t + .03, 'rubble', 6 + i % 2, { g: .75, r: rnd(.86, .96), d: .7 }); real(c, o, t + .16, 'rubble', i, { g: .45, r: rnd(1, 1.15), d: .5 }); thud(c, o, t, 140, 40, .3, .45); }],
+      tick:   [6, .16, .77, (c, o, t, i) => { real(c, o, t, 'knock', i, { g: .8, r: rnd(1.25, 1.6), d: .09 }); real(c, o, t + .004, 'rubble', i, { g: .5, r: 1.5, len: .16, d: .08 }); }],
+      land:   [6, .22, .61, (c, o, t, i) => { real(c, o, t, 'knock', [1, 3, 4, 2, 1, 4][i], { g: 1, r: [1.12, 1, .94, 1.2, 1.3, 1.08][i], d: .16 }); ring(c, o, t, STONE, rnd(820, 1100), .16); thud(c, o, t, 180, 110, .04, .2); }],
+      snap:   [4, .3, .6, (c, o, t, i) => { real(c, o, t, 'knock', 0, { g: .7, r: rnd(.86, .98) }); real(c, o, t + .034, 'knock', 1 + i, { g: 1, r: rnd(.78, .9), d: .22 }); thud(c, o, t + .03, 160, 84, .08, .3); }],
+      swap:   [3, .22, .77, (c, o, t, i) => { real(c, o, t, 'knock', 3 + i % 2, { g: .6, r: 1.35, d: .08 }); real(c, o, t + .055, 'knock', 1 + i, { g: .6, r: 1.6, d: .08 }); }],
+      aside:  [2, .3, 1.04, (c, o, t, i) => { real(c, o, t, 'knock', 3 + i, { g: .8, r: .86, d: .16 }); air(c, o, t + .02, { a: .02, d: .12, g: .3, f: [1200, 400] }); }],
+      shed:   [4, .5, 1.34, (c, o, t, i) => { real(c, o, t, 'rubble', i, { g: 1, r: 1.45, d: .3, a: .01, f: ['highpass', 700] }); }],
+      // glass and ice; the notes in them stay in key
+      brittle: [4, .8, 1.2, (c, o, t, i) => { real(c, o, t, 'glass', i, { g: 1, r: [1.12, 1, 1, 1.25][i] }); real(c, o, t + .03, 'glass', 2, { g: .5, r: rnd(1.05, 1.3) }); ring(c, o, t, GLASS, 1568, .22, .8); for (let k = 0; k < 4; k++) ring(c, o, t + .03 + Math.random() * .2, GLASS, rnd(2400, 5000), rnd(.05, .12), rnd(.2, .5)); }],
+      obsidian: [3, 1.8, .85, (c, o, t, i) => { real(c, o, t, 'blow', 0, { g: .55, r: 1.1, d: .3 }); real(c, o, t, 'glass', 0, { g: 1, r: [.72, .78, .68][i] }); real(c, o, t + .03, 'glass', 1, { g: .8, r: [.8, .74, .86][i] }); real(c, o, t + .24, 'glass', 2, { g: .5, r: rnd(.75, .95) }); real(c, o, t + .42, 'glass', 2, { g: .3, r: rnd(.95, 1.2) }); thud(c, o, t, 170, 48, .3, .5); [587.3, 622.3, 1174.7, 1661].forEach((f, k) => ring(c, o, t, GLASS, f, .3 - k * .04, 2)); ring(c, o, t, BELL, 146.8, .4, 1.2); }],
+      crack:  [3, .4, .99, (c, o, t, i) => { real(c, o, t, 'glass', 2, { g: .8, r: [.8, .9, .72][i] }); real(c, o, t + .012, 'ice', i, { g: .7, r: 1.2, len: .2, d: .16 }); ring(c, o, t, GLASS, rnd(980, 1150), .25, .5); }],
+      freeze: [3, .8, .95, (c, o, t, i) => { real(c, o, t, 'lake', 0, { g: 1, r: 1.5 + .12 * i, d: .6, a: .004 }); real(c, o, t + .05, 'ice', 1, { g: .5, r: 1.5 }); for (let k = 0; k < 9; k++) { const u = k / 9; ring(c, o, t + u * .34 + rnd(0, .015), ICE, 1500 + 2600 * u + rnd(-200, 200), .05 + .1 * u, .16); } ring(c, o, t + .36, GLASS, 2349.3, .3, .7); }],
+      thaw:   [3, .8, .76, (c, o, t, i) => { real(c, o, t, 'ice', i, { g: 1, r: 1.12, d: .4 }); ring(c, o, t, ICE, 880, .3, .7); [1760, 2349.3, 2793.8].forEach((f, k) => ring(c, o, t + .03 + k * .04, GLASS, f, .22, .8)); }],
+      shatter: [3, 1.2, .54, (c, o, t, i) => { real(c, o, t, 'ice', [0, 2, 0][i], { g: 1, r: [1, .95, .88][i] }); real(c, o, t + .01, 'glass', 1, { g: .7, r: rnd(.95, 1.1) }); real(c, o, t + .14, 'ice', 2, { g: .5, r: 1.15, d: .4 }); real(c, o, t + .2, 'lake', 0, { g: .4, r: 1.25, d: .7 }); thud(c, o, t, 220, 66, .14, .45); ring(c, o, t, ICE, 660, .3, 1.4); for (let k = 0; k < 7; k++) ring(c, o, t + .05 + Math.random() * .4, GLASS, rnd(1500, 5000), rnd(.06, .16), rnd(.3, .7)); }],
+      // the arc
+      arc:    [6, .4, .83, (c, o, t, i) => { real(c, o, t, 'arc', i, { g: 1, r: [1.1, 1.2, 1.15, 1.3, 1.3, 1.05][i], d: .24, f: ['highpass', 420] }); air(c, o, t, { a: .0008, d: .02, g: 1.3, f: [2600], q: .5 }); tone(c, warm(c, o, 3), t, { d: .14, g: .22, w: 'sawtooth', f: [232, 196], lp: [5200, 900] }); }],
+      jolt:   [3, .8, .87, (c, o, t, i) => { real(c, o, t, 'arc', i, { g: 1.1, d: .34 }); tone(c, warm(c, o, 3), t + .05, { d: .26, g: .35, w: 'sawtooth', f: [196, 98], lp: [4600, 500] }); thud(c, o, t + .05, 190, 56, .2, .5); ring(c, o, t + .05, IRON, 392, .3, .9); }],
+      thunder: [2, 1.7, .77, (c, o, t, i) => { const w = warm(c, o, 3); real(c, o, t, 'arc', i, { g: 1, r: .8, d: .3 }); real(c, o, t + .02, 'blow', 0, { g: .8, r: .5 }); air(c, w, t, { a: .01, d: 1.1, g: .9, type: 'lowpass', f: [2600, 700, 900, 300] }); tone(c, w, t, { d: .8, g: .4, f: [130, 41] }); real(c, o, t + .3, 'arc', 3, { g: .35, r: .9, d: .3 }); }],
+      // fire: a spark from the flint, then the furnace; and a fuse
+      fire:   [3, 1.2, 1.19, (c, o, t, i) => { const w = warm(c, o, 2.5); real(c, o, t, 'spark', i, { g: .9 }); real(c, o, t + .03, 'roar', i, { g: 1.5, r: [1.1, 1.2, 1.3][i], a: .07, d: 1 }); air(c, w, t + .02, { a: .05, d: .4, g: .6, type: 'lowpass', f: [500, 3200, 700] }); tone(c, w, t, { a: .03, d: .3, g: .4, f: [80, 150, 52] }); real(c, o, t + .06, 'fuse', i, { g: .4, r: .8, a: .05, d: .9 }); }],
+      burn:   [4, .55, .87, (c, o, t, i) => { real(c, o, t, 'roar', i, { g: 1.3, r: rnd(1.35, 1.6), from: .1 * i, a: .02, d: .4 }); real(c, o, t, 'fuse', i, { g: .6, r: .9, from: .1 * i, a: .01, d: .36 }); tone(c, warm(c, o, 2.5), t, { a: .01, d: .12, g: .35, f: [260, 130] }); }],
+      blast:  [3, 1.6, .6, (c, o, t, i) => { const w = warm(c, o, 3.5); real(c, o, t, 'blow', 0, { g: 1, r: [.62, .56, .68][i] }); real(c, o, t + .004, 'blow', 0, { g: .6, r: 1.1, d: .2 }); tone(c, w, t, { d: .6, g: .5, f: [190, 34] }); air(c, w, t, { d: .5, g: .9, type: 'lowpass', f: [5200, 1100, 240] }); real(c, o, t + .07, 'rubble', 6 + i % 2, { g: .8, r: .82 }); real(c, o, t + .3, 'rubble', i, { g: .4, r: .9, d: .8 }); }],
+      arm:    [2, .45, .78, (c, o, t, i) => { ring(c, o, t, IRON, 760, .4, .35); real(c, o, t, 'spark', i, { g: .7, r: 1.1 }); real(c, o, t + .04, 'light', 0, { g: .9, r: 1.25, d: .34 }); ring(c, o, t + .07, IRON, 1010, .3, .4); }],
+      // acid: a drop on hot iron
+      acid:   [4, 1.1, .88, (c, o, t, i) => { real(c, o, t, 'hiss', i, { g: 1.2, r: [1, 1, .94, .94][i] }); real(c, o, t, 'wet', 1 + i, { g: .5, r: .9 }); for (const f of [622.3, 880]) tone(c, o, t, { a: .01, d: .5, g: .16, w: 'triangle', f: [f, f * .94] }); }],
+      fizz:   [3, .6, .98, (c, o, t, i) => { real(c, o, t, 'hiss', i, { g: 1, r: 1.25, d: .5, a: .01 }); tone(c, o, t + .02, { a: .02, d: .1, g: .25, f: [500, 900] }); }],
+      etchaway: [2, 1.2, .66, (c, o, t, i) => { real(c, o, t, 'hiss', 2 + i, { g: 1.1, r: .85, a: .02 }); [880, 740, 554.4].forEach((f, k) => ring(c, o, t + .06 + k * .13, GLASS, f, .3, 1)); }],
+      dense:  [4, .9, 1.04, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: 1, r: [.86, .82, .9, .78][i] }); ring(c, o, t, IRON, 523, .4, 1.2); thud(c, o, t, 190, 70, .12, .5); }],
+      heavy:  [3, 1, .83, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: .8, r: .5 }); real(c, o, t, 'blow', 0, { g: .5, r: .7, d: .3 }); ring(c, o, t, IRON, rnd(172, 186), .6, 1.7); ring(c, o, t, IRON, rnd(420, 450), .35, 1); thud(c, o, t, 140, 40, .3, .7); }],
+      // flesh
+      bite:   [5, .5, .74, (c, o, t, i) => { real(c, o, t, 'wet', i, { g: 1, r: rnd(.95, 1.1) }); for (const [k, z] of [0, .07, .15].entries()) real(c, o, t + .02 + z, 'teeth', i + k, { g: .8 - .15 * k, r: rnd(.75, .95) }); thud(c, o, t, 150, 70, .1, .25); }],
+      devour: [4, .9, .75, (c, o, t, i) => { ring(c, o, t, BONE, 330, .5, .9); real(c, o, t, 'wet', 0, { g: 1.1, r: [.85, .92, .8, .88][i] }); real(c, o, t, 'teeth', i, { g: 1.1, r: .6 }); real(c, o, t + .02, 'rubble', i, { g: .45, r: 1.1, d: .2 }); real(c, o, t + .1, 'wet', 1 + i, { g: .9, r: .85 }); real(c, o, t + .24, 'growl', i, { g: .9, r: [.95, 1.1, 1.05, 1.2][i], len: .55, a: .04, f: ['highpass', 180] }); }],
+      gulp:   [2, .7, 1.21, (c, o, t, i) => { real(c, o, t, 'wet', 2 + i, { g: .9, r: .8 }); tone(c, warm(c, o, 2.5), t + .05, { a: .02, d: .13, g: .5, f: [520, 210] }); tone(c, warm(c, o, 2.5), t + .22, { a: .015, d: .16, g: .5, f: [200, 430, 150] }); real(c, o, t + .2, 'wet', 4 + i, { g: .7, r: .75 }); }],
+      bleed:  [3, .75, 1.23, (c, o, t, i) => { [0, .13, .25].forEach((z, k) => { const g = 1 - k * .25; real(c, o, t + z, 'wet', [i, i + 2, i + 4][k], { g, r: 1.1 - .08 * k }); tone(c, o, t + z, { a: .006, d: .1, g: .4 * g, f: [420 - k * 60, 190] }); }); }],
+      stain:  [3, .5, 1.29, (c, o, t, i) => { tone(c, o, t, { a: .003, d: .1, g: .4, f: [980, 330] }); real(c, o, t + .02, 'wet', 1 + i, { g: 1, r: 1.05 }); thud(c, o, t + .05, 170, 80, .09, .3); }],
+      // the heart: a real one through a stethoscope. All of it lies under 90 Hz, so the overtones a small speaker can give are laid over it
+      lub:    [3, .4, .91, (c, o, t, i) => { real(c, warm(c, o, 5), t, 'lub', i, { g: .8, r: 1.35 }); tone(c, warm(c, o, 3), t + .03, { a: .012, d: .1, g: .7, f: [300, 160] }); air(c, o, t + .03, { a: .01, d: .07, g: .9, f: [560, 300], q: 1 }); }],
+      dub:    [3, .3, .84, (c, o, t, i) => { real(c, warm(c, o, 5), t, 'dub', i, { g: .7, r: 1.7 }); tone(c, warm(c, o, 3), t + .02, { a: .01, d: .07, g: .5, f: [350, 200] }); air(c, o, t + .02, { a: .008, d: .05, g: .9, f: [680, 360], q: 1 }); }],
+      heart:  [3, .9, .9, (c, o, t, i) => { for (const [z, g, k, n] of [[0, 1, 1, 'lub'], [.17, .85, 1.25, 'dub']]) { real(c, warm(c, o, 6), t + z, n, i, { g: 1.1 * g, r: 1.5 * k }); tone(c, warm(c, o, 3.5), t + z + .02, { a: .008, d: .12, g: .7 * g, f: [430 * k, 190 * k] }); air(c, o, t + z + .02, { a: .006, d: .06, g: 1 * g, f: [900 * k, 380 * k], q: .9 }); } tone(c, warm(c, o, 2), t + .16, { a: .2, d: .25, g: .16, w: 'triangle', f: [220, 293.7, 330] }); }],
+      // a cord: the rope it hangs by creaks and gives
+      tendon: [4, .9, 1.01, (c, o, t, i) => { const w = warm(c, o, 2.5); gut(c, w, t, 146.8, .5, .7, [.7, 1.5], .35); real(c, o, t, 'rope', i, { g: .8, r: 1.6, from: .02 }); real(c, o, t + .14, 'blow', 0, { g: .5, r: 1.6, d: .08 }); thud(c, o, t + .14, 190, 60, .16, .5); gut(c, w, t + .14, 220, .55, .8, [1.06, 1], .4); }],
+      slack:  [4, .8, .95, (c, o, t, i) => { const w = warm(c, o, 2.5); real(c, o, t, 'rope', i, { g: .9, r: 1.05, from: .18 }); gut(c, w, t + .05, 130.8, .5, .8, [1.25, .5], .6); }],
+      drip:   [4, 1.4, .7, (c, o, t, i) => { real(c, o, t, 'drop', i, { g: 1, r: [1, .9, 1.15, 1.08][i] }); }],
+      groan:  [3, 2.6, .74, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: .5, d: 1.6, g: .35, w: 'sawtooth', f: [78, 92, 70], lp: [260, 1200, 260] }); real(c, o, t + .1, 'growl', i, { g: .8, r: [.42, .5, .46][i], a: .3 }); real(c, o, t + .35, 'creak', i, { g: .5, r: [.7, .5, .55][i], a: .1 }); }],
+    };
     // The mix (22.12.2026; Alex: the special stones' sounds "are either off or muted"). They were quieter than the crush they
     // play in and began at the same instant, so they were masked. These come a moment after it, and the ordinary sounds step
     // back under them (duck), which is how most games keep what matters on top.
@@ -6564,26 +6625,39 @@
     const FAR = ['voices', 'bowl', 'stir', 'drip', 'drip', 'voices'];
 
     // ---- drawing the book into buffers, one sound at a time
-    const bank = {}, failed = []; let baking = null;
+    const bank = {}, trim = {}, failed = []; let baking = null;
+    // the tape of recordings, decoded, and where on it the click lies that it opens with (a decoder may put silence before it). Null where it cannot be had
+    const fetchCut = async () => {
+      for (let i = 0; i < 90 && ART.waiting && !ART.sounds; i++) await new Promise(ok => setTimeout(ok, 100));
+      if (!ART.sounds) return null; const { at, url } = ART.sounds, r = await fetch(url); if (!r.ok) return null; const raw = await r.arrayBuffer();
+      const tape = await new Promise((ok, no) => { const p = new OAC(1, 1, SR).decodeAudioData(raw, ok, no); if (p && p.catch) p.catch(no); }), d = tape.getChannelData(0); let k = 0; while (k < SR * .3 && Math.abs(d[k]) < .4) k++;
+      for (let i = k, top = 0; i < k + 90; i++) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); k = i; } return { at, tape, skip: k / SR - .02 };
+    };
     async function bake() {
-      const h = new OAC(1, 1, SR).createBuffer(1, SR * 2, SR), hd = h.getChannelData(0); for (let i = 0; i < hd.length; i++) hd[i] = Math.random() * 2 - 1; hiss = h;
-      for (const name in BOOK) try {
+      const mine = Object.keys(REAL), coming = fetchCut().catch(() => null), h = new OAC(1, 1, SR).createBuffer(1, SR * 2, SR), hd = h.getChannelData(0); for (let i = 0; i < hd.length; i++) hd[i] = Math.random() * 2 - 1; hiss = h;
+      await draw(Object.keys(BOOK).filter(n => !REAL[n])); cut = await Promise.race([coming, new Promise(ok => setTimeout(ok, 4000, null))]); await draw(mine);
+      if (!cut) coming.then(async q => { if (q) { cut = q; await draw(mine); cut = null; } }); else cut = null; // (a slow line: the sounds made in code until it is here. The tape itself is not kept)
+    }
+    async function draw(names) {
+      for (const name of names) try {
         await new Promise(ok => setTimeout(ok, state === 'play' ? 90 : 0)); // (a rite already on comes first)
-        const [n, secs, , , , drawIt] = BOOK[name], len = Math.ceil(secs * SR), c = new OAC(1, len * n, SR);
+        const [n, secs, , drawIt] = cut && REAL[name] || [...BOOK[name].slice(0, 3), BOOK[name][5]], made = [], len = Math.ceil(secs * SR), c = new OAC(1, len * n, SR);
         for (let i = 0; i < n; i++) drawIt(c, c.destination, i * secs + .001, i);
         const all = (await c.startRendering()).getChannelData(0);
-        bank[name] = [];
         for (let i = 0; i < n; i++) {
           let a = all.subarray(i * len, (i + 1) * len), end = len - 1; while (end > 200 && Math.abs(a[end]) < 6e-4) end--;
           a = a.subarray(0, end + 1);
           // even loudness: by its loudest 50 ms, with room left for its peak; the book's loudness then sets the mix
-          let pk = 0, rms = 0, sum = 0; const win = 2205;
-          for (let j = 0; j < a.length; j++) { const v = a[j]; if (Math.abs(v) > pk) pk = Math.abs(v); sum += v * v; if (j >= win) sum -= a[j - win] * a[j - win]; if (sum > rms) rms = sum; }
+          // (takes with a recording differ in their lows, which a phone does not give: they are weighed by what lies over 350 Hz, and by the whole at 3 dB less)
+          let pk = 0, rms = 0, sum = 0; const win = 2205, top = q => { rms = sum = 0; for (let j = 0; j < q.length; j++) { sum += q[j] * q[j]; if (j >= win) sum -= q[j - win] * q[j - win]; if (sum > rms) rms = sum; } return rms; };
+          for (let j = 0; j < a.length; j++) if (Math.abs(a[j]) > pk) pk = Math.abs(a[j]);
+          if (cut && REAL[name]) { let lo = 0; const all = top(a); rms = Math.max(all / 2, top(a.map(v => v - (lo += (v - lo) * .05)))); } else rms = top(a);
           const g = Math.min(.98 / pk, .3 / Math.sqrt(rms / win)), b = c.createBuffer(1, a.length, SR), d = b.getChannelData(0), fade = Math.min(400, a.length);
           for (let j = 0; j < a.length; j++) d[j] = a[j] * g * Math.min(1, (a.length - j) / fade);
-          bank[name].push(b);
+          made.push(b);
         }
-      } catch (e) { delete bank[name]; failed.push(name + ': ' + e.message); }
+        bank[name] = made; if (cut && REAL[name]) trim[name] = REAL[name][2];
+      } catch (e) { failed.push(name + ': ' + e.message); if (cut && REAL[name]) { delete REAL[name]; if (!bank[name]) names.push(name); } }
     }
     const prepare = () => { if (!AC || !OAC || external) return; baking ||= bake().catch(() => {}); };
 
@@ -6606,7 +6680,7 @@
     function duck(d, t, name) { for (const b of [d.under, d.underWet]) { const p = b.gain; p.cancelScheduledValues(t); p.setTargetAtTime(LIGHT[name] || .45, t, .012); p.setTargetAtTime(1, t + .16, .1); } }
     function voice(c, d, name, { v = 1, r = 1, x = 0, at = 0, far = false, skip = 0 }, when) {
       const [, , lvl, echo] = BOOK[name], takes = bank[name], s = c.createBufferSource(), g = c.createGain(), w = c.createGain();
-      s.buffer = takes[Math.random() * takes.length | 0]; s.playbackRate.value = r * (TUNED.has(name) ? 1 : rnd(.96, 1.04)); g.gain.value = lvl * v * (far ? .35 : 1); w.gain.value = echo;
+      s.buffer = takes[Math.random() * takes.length | 0]; s.playbackRate.value = r * (TUNED.has(name) ? 1 : rnd(.96, 1.04)); g.gain.value = lvl * v * (trim[name] || 1) * (far ? .35 : 1); w.gain.value = echo;
       let o = g; if (c.createStereoPanner && x) { o = c.createStereoPanner(); o.pan.value = Math.max(-.7, Math.min(.7, x)); g.connect(o); }
       const star = STAR.has(name); s.connect(g); o.connect(far ? d.aBus : star ? d.sBus : d.under); o.connect(w); w.connect(far ? d.aWet : star ? d.sWet : d.underWet); s.start(when + at, skip); return s;
     }

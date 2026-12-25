@@ -1,6 +1,6 @@
-OBSIDIAN RITE: THE RECORDINGS IN ITS MUSIC
+OBSIDIAN RITE: THE RECORDINGS IN ITS MUSIC AND ITS SOUNDS
 
-The music is Obsidian Rite's own. It is played live by the game on recordings of real instruments, cut, cleaned and tuned for it.
+The music and the sounds are Obsidian Rite's own. The music is played live by the game on recordings of real instruments, and most of the sounds are built by it from recordings of real things, cut, cleaned and tuned for it.
 
 music.mp3
   Versilian Community Sample Library (VCSL), Versilian Studios, https://github.com/sgossner/vcsl. Public domain (CC0 1.0).
@@ -15,7 +15,27 @@ music.mp3
       public domain (CC0 1.0): the acid of Corrosion, "Sizzle Zaps" by canakinsound, https://freesound.org/s/726474/
           the bellows of Ignition, "Ball Pump Close.wav" by cribbler, https://freesound.org/s/376497/, over "Furnace.WAV" by iankath, https://freesound.org/s/173991/
           the flints of Ignition, "05_Flint and steel.wav" by 16FThumaF, https://freesound.org/s/499027/, over "Flint Strike" by Za-Games, https://freesound.org/s/539973/
+          the anvil of Metal, "Hammer hitting an anvil" by draftcraft, https://freesound.org/s/434339/
+          the heart of Heart, "Heart Beat" by thenudo, https://freesound.org/s/146765/
+          the belly and the teeth of Hunger, by bbonaparte1993, https://freesound.org/s/455554/, and "Teeth chattering.wav" by ChildProof_Food, https://freesound.org/s/238258/
+          the ice of Cooling, "imp_01.wav" by blaukreuz, https://freesound.org/s/52143/, and "Ice 2" by JarredGibb, https://freesound.org/s/263913/
+          the drop of Corrosion, "Drip.wav" by Lunardrive, https://freesound.org/s/22438/
+          the arc of Electricity, "highvoltagearc.wav" by Sclolex, https://freesound.org/s/210878/
+          the wood of Growth, "Creaking Wood 3.wav" by Greg_Surr, https://freesound.org/s/590152/
+          the rope in Sinew's snap, "Hang Man's Rope" by jergonda, https://freesound.org/s/254735/
   The bullroarer and the breath of the men are the game's own, made in code.
+
+sounds.mp3
+  Freesound, https://freesound.org. All of it public domain (CC0 1.0)
+      stone: scarbelly25 (s/33940), Plaban2001 (s/579409), adamgryu (s/336023), Za-Games (s/539973)
+      glass and ice: unfa (s/221528), C_Rogers (s/203377), JarredGibb (s/263913), blaukreuz (s/52143)
+      the arc: Kinoton (s/499690), Sclolex (s/210878)
+      acid: canakinsound (s/726474), bottles (s/382313)
+      fire: 16FThumaF (s/499027), iankath (s/173991), Ned Bouhalassa (s/8320), Joblez (s/646928)
+      metal, wood and rope: draftcraft (s/434339), Greg_Surr (s/590152), laft2k (s/397620), jergonda (s/254735)
+      flesh: magnuswaker (s/528263), ricexzeeb (s/151184), bbonaparte1993 (s/455554), ChildProof_Food (s/238258)
+      the heart: modusmogulus (s/831630)
+      water: Lunardrive (s/22438), Selulance (s/395259)
 
 music-by-sa.mp3
   Ancient Instruments Of The World, by Corey Ferrante. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
