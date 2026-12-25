@@ -19,7 +19,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700&family=Sora:wght@400;600;700&display=swap">
 <style>
   /* Layout: a basalt altar floor. HUD strip, square board with overlays, controls, instrument rack. One deliberate dark look. */
+  /* On a computer everything grows with the window (25.12.2026): the page is laid out as on a screen about 690 points high and enlarged by --ui (fitUI, below), so
+     that a Steam Deck and a large monitor show the same picture. A phone or a small window keeps 1. The browser's own vh, vw and vmin do not know of it: use var(--vh) and its like. */
   :root {
+    --ui: 1; --vh: calc(1vh / var(--ui)); --dvh: calc(1vh / var(--ui)); --vw: calc(1vw / var(--ui)); --vmin: calc(1vmin / var(--ui));
     --bg: #0c0a0b;
     --panel: #19161a;
     --line: #3b3236;
@@ -31,7 +34,8 @@
     --body: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: dark;
   }
-  html, body { height: 100%; }
+  @supports (height: 1dvh) { :root { --dvh: calc(1dvh / var(--ui)); } }
+  html { zoom: var(--ui); } html, body { height: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body);
     padding-top: max(12px, env(safe-area-inset-top, 0px));
@@ -44,15 +48,15 @@
   /* Portrait: board on top, controls below. The board fills the width, capped so the HUD and controls stay in view. */
   .app {
     display: grid; gap: 10px; justify-content: center;
-    grid-template-columns: min(100%, max(300px, calc(100vh - 230px)), 900px);
-    grid-template-columns: min(100%, max(300px, calc(100dvh - 230px)), 900px);
+    grid-template-columns: min(100%, max(300px, calc(calc(100 * var(--vh)) - 230px)), 900px);
+    grid-template-columns: min(100%, max(300px, calc(calc(100 * var(--dvh)) - 230px)), 900px);
     grid-template-areas: "hud" "stage" "controls" "charms" "info" "cast";
   }
   /* What the latest scoring cast came to, and why (22.12.2026) */
   .lastcast { grid-area: cast; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--dim); font-variant-numeric: tabular-nums; }
   .lastcast.none, .app.shopping .lastcast { display: none; }
   .tm { text-decoration: underline dotted rgba(233, 203, 140, .75); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: var(--press, help); color: inherit; } .tm:focus-visible { outline: 1px solid var(--accent-hi); }
-  #termtip { position: fixed; z-index: 90; padding: 9px 13px 10px; font-size: clamp(12.5px, 3.3vh, 15px); line-height: 1.42; color: #e9dfca; background: #1a120f; border: 1px solid #8a6c45; border-radius: 3px; box-shadow: inset 0 0 0 3px #1a120f, inset 0 0 0 4px rgba(138, 108, 69, .45), 0 10px 26px rgba(0, 0, 0, .75); pointer-events: none; text-align: left; } #termtip[hidden] { display: none; } #termtip b { font-family: var(--display); color: var(--accent-hi); margin-right: .3em; }
+  #termtip { position: fixed; z-index: 90; padding: 9px 13px 10px; font-size: clamp(12.5px, calc(3.3 * var(--vh)), 15px); line-height: 1.42; color: #e9dfca; background: #1a120f; border: 1px solid #8a6c45; border-radius: 3px; box-shadow: inset 0 0 0 3px #1a120f, inset 0 0 0 4px rgba(138, 108, 69, .45), 0 10px 26px rgba(0, 0, 0, .75); pointer-events: none; text-align: left; } #termtip[hidden] { display: none; } #termtip b { font-family: var(--display); color: var(--accent-hi); margin-right: .3em; }
   .cvl { display: block; margin-top: .3em; } .cvl > em { font: 700 .82em/1 var(--display); letter-spacing: .04em; color: var(--accent-hi); margin-right: .5em; }
   .lc-top { display: flex; justify-content: space-between; align-items: baseline; }
   .lc-top b { font-family: var(--display); font-size: 16px; color: var(--accent-hi); }
@@ -87,29 +91,29 @@
   .sndbtn .off, .sndbtn.mute .on { display: none; } .sndbtn.mute .off { display: inline; stroke: var(--dim); } .sndbtn.mute .body { fill: var(--dim); }
   .trackbtn { padding: 5px 12px; min-height: 34px; font-size: 12.5px; }
   .soundrow { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; font-size: 13px; color: var(--dim); }
-  .soundrow label { display: flex; align-items: center; gap: 8px; min-height: 40px; } .soundrow input { width: clamp(84px, 12.5vw, 150px); accent-color: var(--accent); }
+  .soundrow label { display: flex; align-items: center; gap: 8px; min-height: 40px; } .soundrow input { width: clamp(84px, calc(12.5 * var(--vw)), 150px); accent-color: var(--accent); }
   /* Tap-to-read text over the board, for screens too short to show the info line. It never blocks aiming. */
   .toast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; z-index: 4;
     background: rgba(12, 9, 11, .93); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-sizing: border-box;
     font-size: 13px; line-height: 1.4; color: var(--dim); pointer-events: none; text-align: left; }
   .toast b { color: var(--ink); }
   /* the first hints: the same place, larger, on a slab of stone; what a hint is about glows */
-  .teach { grid-area: charms; align-self: start; min-height: 100%; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, 2.1vh, 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
+  .teach { grid-area: charms; align-self: start; min-height: 100%; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; background: #17121c; border: 1px solid var(--accent); border-radius: 10px; color: var(--ink); font-size: clamp(13px, calc(2.1 * var(--vh)), 18px); line-height: 1.38; text-align: center; text-wrap: balance; padding: 9px 14px 11px; animation: teachin .35s ease-out; } .teach[hidden] { display: none; }
   @keyframes teachin { from { opacity: 0; transform: translateY(8px); filter: brightness(1.8); } } .teach:not([hidden]) ~ :is(.info, .lastcast) { visibility: hidden; }
   .reckon { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(6, 3, 5, .86), rgba(6, 3, 5, .5)); cursor: var(--press, pointer); animation: rkin .3s ease-out; } .reckon[hidden], .rk [hidden] { display: none !important; }
   @keyframes rkin { from { opacity: 0; } } @keyframes rkrow { from { opacity: 0; transform: translateY(6px); } } @keyframes rksum { from { opacity: 0; transform: scale(1.7); } }
-  .rk { width: min(76%, 420px); background: #17121c; border: 1px solid var(--line); padding: clamp(10px, 3.2vh, 22px) clamp(14px, 4vh, 28px); font-variant-numeric: tabular-nums; }
-  .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, 5.4vh, 30px); line-height: 1.15; margin: 0 0 clamp(4px, 1.6vh, 12px); text-align: center; color: var(--name); text-wrap: balance; }
-  .rk-go { display: block; margin: clamp(6px, 2.2vh, 16px) auto 0; padding: clamp(6px, 1.9vh, 12px) 2.2em; font-size: clamp(14px, 4vh, 19px); animation: rkrow .22s ease-out; }
-  .rk-row { display: grid; grid-template-columns: 5.4em auto minmax(0, 1fr); gap: .6em; align-items: baseline; font-size: clamp(12px, 3.5vh, 17px); line-height: 1.62; animation: rkrow .22s ease-out; }
+  .rk { width: min(76%, 420px); background: #17121c; border: 1px solid var(--line); padding: clamp(10px, calc(3.2 * var(--vh)), 22px) clamp(14px, calc(4 * var(--vh)), 28px); font-variant-numeric: tabular-nums; }
+  .rk h2 { font-family: var(--display); font-weight: 700; font-size: clamp(17px, calc(5.4 * var(--vh)), 30px); line-height: 1.15; margin: 0 0 clamp(4px, calc(1.6 * var(--vh)), 12px); text-align: center; color: var(--name); text-wrap: balance; }
+  .rk-go { display: block; margin: clamp(6px, calc(2.2 * var(--vh)), 16px) auto 0; padding: clamp(6px, calc(1.9 * var(--vh)), 12px) 2.2em; font-size: clamp(14px, calc(4 * var(--vh)), 19px); animation: rkrow .22s ease-out; }
+  .rk-row { display: grid; grid-template-columns: 5.4em auto minmax(0, 1fr); gap: .6em; align-items: baseline; font-size: clamp(12px, calc(3.5 * var(--vh)), 17px); line-height: 1.62; animation: rkrow .22s ease-out; }
   .rk-row b { font-family: var(--display); color: var(--ink); } .rk-row b.lots, .rk-sum { color: var(--lot); } .rk-row span { color: var(--dim); } .rk-row small { font-size: .82em; color: var(--dim); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rk-row small i { font-size: 1.06em; line-height: 1.5; margin: 0 .15em; } .rk-row .rk-over { color: #f0c860; padding: 0; margin: 0; }
-  .rk-sum { font: 700 clamp(22px, 7.4vh, 42px)/1.1 var(--display); text-align: center; margin-top: clamp(3px, 1.4vh, 10px); animation: rksum .22s cubic-bezier(.2, 1.4, .4, 1); }
+  .rk-sum { font: 700 clamp(22px, calc(7.4 * var(--vh)), 42px)/1.1 var(--display); text-align: center; margin-top: clamp(3px, calc(1.4 * var(--vh)), 10px); animation: rksum .22s cubic-bezier(.2, 1.4, .4, 1); }
   .taught { animation: taught .7s ease-in-out infinite alternate; }
   @keyframes taught { from { filter: brightness(1); } to { filter: brightness(1.45) drop-shadow(0 0 7px rgba(127, 245, 228, .95)); } }
   .t-only, .m-only { display: none; } .coarse .t-only, body:not(.coarse) .m-only { display: inline; }
   .brief { list-style: none; padding: 0; display: flex; flex-direction: column; gap: clamp(3px, 1.6cqh, 12px); } .rules.brief li + li { margin: 0; } .brief li { min-height: 0; }
-  .brief li:has(> .bpic) { display: grid; grid-template-columns: clamp(38px, 9vh, 58px) 1fr; column-gap: 10px; align-items: center; } .bpic { display: flex; justify-content: center; } .bpic img { max-width: 100%; height: clamp(34px, 8.4vh, 54px); object-fit: contain; }
+  .brief li:has(> .bpic) { display: grid; grid-template-columns: clamp(38px, calc(9 * var(--vh)), 58px) 1fr; column-gap: 10px; align-items: center; } .bpic { display: flex; justify-content: center; } .bpic img { max-width: 100%; height: clamp(34px, calc(8.4 * var(--vh)), 54px); object-fit: contain; }
   .full { margin: 0 auto 10px; } .full li + li { margin-top: 6px; }
   .next-time { color: var(--accent-hi) !important; }
   .pause-list { align-self: stretch; text-align: left; font-size: 13px; line-height: 1.45; color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
@@ -163,12 +167,12 @@
     .title-ov .seedbox .seed-row { justify-content: flex-start; }
     #ov-title .ov.title-ov {
       max-width: 1040px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      gap: clamp(16px, 4vw, 48px); align-items: center; text-align: left;
+      gap: clamp(16px, calc(4 * var(--vw)), 48px); align-items: center; text-align: left;
     }
     .title-ov .intro { align-items: flex-start; }
-    .title-ov .intro h1 { font-size: clamp(26px, 4.4vw, 50px); }
-    .title-ov .intro p { font-size: clamp(12px, 1.5vw, 16px); }
-    .title-ov .rules { font-size: clamp(11.5px, 1.25vw, 14px); padding-left: 1.2em; }
+    .title-ov .intro h1 { font-size: clamp(26px, calc(4.4 * var(--vw)), 50px); }
+    .title-ov .intro p { font-size: clamp(12px, calc(1.5 * var(--vw)), 16px); }
+    .title-ov .rules { font-size: clamp(11.5px, calc(1.25 * var(--vw)), 14px); padding-left: 1.2em; }
     .title-ov .shooters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .title-ov .shooter .sname { font-size: 12px; }
     .title-ov .pick { align-items: stretch; }
     .title-ov .start-row { justify-content: flex-start; }
@@ -183,7 +187,7 @@
     .title-ov .shooter .rigimg { width: 34px; height: 34px; margin: -2px 0 -2px -2px; }
     .title-ov .shooter .sname { font-size: 12.5px; gap: 5px; }
     .title-ov .shooter .stype { font-size: 8.5px; letter-spacing: .08em; }
-    .title-ov .sdetail { font-size: clamp(11px, 1.55vw, 12px); line-height: 1.33; }
+    .title-ov .sdetail { font-size: clamp(11px, calc(1.55 * var(--vw)), 12px); line-height: 1.33; }
     .title-ov .start-row button { min-height: 40px; padding-block: 8px; }
     .title-ov .start-row { gap: 5px; }
     .title-ov .start-row button { font-size: 13px; padding-inline: 9px; }
@@ -198,14 +202,14 @@
     .title-ov .looks { display: none; }
     .title-ov .shooters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .title-ov .shooter { padding: 3px 5px 5px; }
-    .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, 1.2vw, 11px); line-height: 1.1; gap: 0; }
+    .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, calc(1.2 * var(--vw)), 11px); line-height: 1.1; gap: 0; }
     .title-ov .shooter .rigimg { width: 40px; height: 40px; margin: -1px 0; } .title-ov .shooter .stype { display: none; }
     .title-ov .shooter .fam { display: none; }
     .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; } .drawn .title-ov .start-row { background: linear-gradient(rgba(16, 11, 11, 0), #100b0b 12px); padding-top: 14px; }
   }
   .ov { margin: auto; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
   .ov h1, .ov h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; text-wrap: balance; }
-  .ov h1 { font-size: clamp(30px, 8vw, 46px); color: var(--name); text-transform: uppercase; letter-spacing: .08em; }
+  .ov h1 { font-size: clamp(30px, calc(8 * var(--vw)), 46px); color: var(--name); text-transform: uppercase; letter-spacing: .08em; }
   .ov h2 { font-size: 22px; }
   /* the report and the test bench */
   #ov-report textarea { width: 100%; box-sizing: border-box; resize: vertical; font: 14px/1.4 inherit; font-family: inherit; color: var(--ink); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
@@ -318,8 +322,8 @@
   @media (min-aspect-ratio: 5/4) and (min-width: 600px) {
     .app {
       column-gap: 16px; align-items: start;
-      grid-template-columns: min(calc(100vh - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
-      grid-template-columns: min(calc(100dvh - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
+      grid-template-columns: min(calc(calc(100 * var(--vh)) - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
+      grid-template-columns: min(calc(calc(100 * var(--dvh)) - 24px), calc(100% - 256px), 900px) minmax(240px, 320px);
       grid-template-rows: auto auto auto auto 1fr;
       grid-template-areas: "stage hud" "stage controls" "stage charms" "stage cast" "stage info";
     }
@@ -340,7 +344,7 @@
     .charm { min-height: 38px; padding: 4px; font-size: 10px; }
     .charm.empty { min-height: 26px; padding: 2px; font-size: 9px; opacity: .6; }
     .controls button { min-height: 38px; padding-block: 6px; }
-    .app:not(.shopping) .controls > button { padding-inline: 4px; font-size: clamp(11px, 1.5vw, 13px); }
+    .app:not(.shopping) .controls > button { padding-inline: 4px; font-size: clamp(11px, calc(1.5 * var(--vw)), 13px); }
     kbd { display: none; } .lastcast { padding: 5px 9px; font-size: 11px; line-height: 1.35; }
     .lc-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   }
@@ -349,8 +353,8 @@
     body { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
     .app {
       column-gap: 12px;
-      grid-template-columns: min(calc(100vh - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
-      grid-template-columns: min(calc(100dvh - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
+      grid-template-columns: min(calc(calc(100 * var(--vh)) - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
+      grid-template-columns: min(calc(calc(100 * var(--dvh)) - 8px), calc(100% - 232px), 900px) minmax(220px, 300px);
     }
   }
   /* Short landscape screens (a phone on its side): the bundle and reliquary views spread wide. */
@@ -363,7 +367,8 @@
   @media (min-height: 561px) { .app:not(.shopping) .cbadge { top: 3px; bottom: auto; } } /* (off the name: there the picture stands above it) */
   /* On a desktop there is room beside the board for the cycle at hand: its envoy, its law, the way still to go and the signs of the glyphs set (24.12.2026). */
   .hallbox { display: none; }
-  @media (min-aspect-ratio: 5/4) and (min-width: 600px) and (min-height: 840px) {
+  @media (min-aspect-ratio: 5/4) and (min-width: 900px) and (min-height: 620px) {
+    .app { grid-template-columns: min(calc(100 * var(--dvh) - 24px), calc(100% - 256px), 900px) minmax(240px, 396px); }
     .app { grid-template-rows: auto auto auto auto auto 1fr; grid-template-areas: "stage hud" "stage controls" "stage charms" "stage cast" "stage info" "stage hall"; }
     .hallbox:not(:empty) { grid-area: hall; align-self: end; display: grid; gap: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.45; color: var(--dim); background: rgba(10, 7, 9, .62); border: 1px solid var(--line); border-radius: 10px; }
     .drawn .hallbox:not(:empty) { background: var(--pit); border-color: transparent; border-radius: 0; border-image: var(--slab); padding: 16px 18px; }
@@ -494,7 +499,7 @@
   .cx-say { overflow-y: auto; font-size: 14px; line-height: 1.45; color: var(--dim); padding: 10px 12px; } .cx-say b { color: var(--ink); } .drawn .cx-say { background: var(--pit); border: 1px solid transparent; border-image: var(--slab); } .cx-say .dk { font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
   .cx-say .big { display: block; width: 92px; height: 92px; object-fit: contain; margin: 0 auto 6px; max-width: none; }
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) { /* a phone on its side: the whole tale on one screen, and what to do next always in reach */
-    .drawn #ov-over .ov, #ov-over .ov { gap: 5px; max-width: min(660px, 158vh); } #ov-over { padding: 8px 18px 0; } #ov-over h1, .drawn #ov-over h1 { font-size: 21px; line-height: 1.1; } #ov-over .ov p, .drawn #ov-over .ov p, .ov p.path-say, .ov p.told { font-size: 12px; line-height: 1.3; margin: 0; }
+    .drawn #ov-over .ov, #ov-over .ov { gap: 5px; max-width: min(660px, calc(158 * var(--vh))); } #ov-over { padding: 8px 18px 0; } #ov-over h1, .drawn #ov-over h1 { font-size: 21px; line-height: 1.1; } #ov-over .ov p, .drawn #ov-over .ov p, .ov p.path-say, .ov p.told { font-size: 12px; line-height: 1.3; margin: 0; }
     .face { max-width: 46px; } .path { gap: 2px; } .cyc { gap: 3px; } .bead { width: 7px; height: 7px; } #ov-over .ov p.path-say { margin-top: 3px; } #ov-over .over-build { padding-top: 5px; gap: 3px; } .drawn #ov-over .held img { height: 36px; } .drawn #ov-over .held span { font-size: 10.5px; line-height: 1.1; }
     #ov-over .row { position: sticky; bottom: 0; justify-content: center; padding: 6px 40px 9px; background: radial-gradient(closest-side, rgba(0, 0, 0, .92) 55%, transparent); } #ov-over .row button { padding: 7px 14px; } .cxi .face { max-width: 62px; } .cx-say { font-size: 13px; padding: 6px 10px; } .cx-say .big { width: 84px; height: 84px; } }
   @media (max-aspect-ratio: 1/1) { .cx-say .big { float: left; margin: 0 10px 4px 0; } .cx { grid-template: auto minmax(0, 1fr) minmax(110px, auto) / minmax(0, 1fr); } .cx-top { flex-wrap: wrap; } .cx-tabs { order: 3; flex-basis: 100%; } }
@@ -533,27 +538,27 @@
   .drawn .ware:hover:not(:disabled) { filter: brightness(1.15); }
   /* The two doors: each looks into its hall, the floor's own picture with the conduit's shape on it, under the face of its envoy. They take the whole screen. */
   #ov-doors { position: fixed; z-index: 20; border-radius: 0; background: rgba(9, 6, 7, .9); padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
-  .doors-ov { width: min(100%, 1060px); margin: auto; display: flex; flex-direction: column; gap: clamp(6px, 2.4vmin, 20px); }
-  #doors-say { margin: 0; text-align: center; color: var(--dim); font-size: clamp(12px, 2.4vmin, 17px); }
-  .doors-ov h2 { margin: 0; text-align: center; font-size: clamp(17px, 4vmin, 32px); }
-  .doors { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 clamp(10px, 3vmin, 28px); }
+  .doors-ov { width: min(100%, 1060px); margin: auto; display: flex; flex-direction: column; gap: clamp(6px, calc(2.4 * var(--vmin)), 20px); }
+  #doors-say { margin: 0; text-align: center; color: var(--dim); font-size: clamp(12px, calc(2.4 * var(--vmin)), 17px); }
+  .doors-ov h2 { margin: 0; text-align: center; font-size: clamp(17px, calc(4 * var(--vmin)), 32px); }
+  .doors { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 clamp(10px, calc(3 * var(--vmin)), 28px); }
   .door { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: var(--press, pointer); background: #0d090a; border: 2px solid #6b5a42; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8), 0 6px 22px rgba(0, 0, 0, .55); transition: border-color .15s, filter .15s, transform .15s; }
   .door:hover, .door:focus-visible { border-color: var(--accent); filter: brightness(1.15); transform: translateY(-2px); }
-  .door .in { position: relative; min-height: clamp(150px, 46vmin, 430px); background-color: #191112; background-size: cover; background-position: 50% 42%; }
+  .door .in { position: relative; min-height: clamp(150px, calc(46 * var(--vmin)), 430px); background-color: #191112; background-size: cover; background-position: 50% 42%; }
   .door .in::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(6, 3, 4, .66) 100%), linear-gradient(transparent 58%, rgba(13, 9, 10, .96) 100%); }
-  .door .fc { position: absolute; z-index: 1; left: clamp(4px, 1.6vmin, 16px); bottom: clamp(-10px, -1vmin, -4px); width: clamp(84px, 25vmin, 210px); aspect-ratio: 1; background-size: 500% 400%; filter: drop-shadow(0 3px 8px #000); --m: linear-gradient(transparent, #000 7%, #000 84%, transparent 99%), linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .door .hn { position: absolute; z-index: 1; right: clamp(8px, 2vmin, 18px); bottom: clamp(3px, 1vmin, 10px); left: clamp(92px, 27vmin, 230px); text-align: right; font-weight: 700; font-size: clamp(15px, 3.8vmin, 28px); line-height: 1.1; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
-  .door .hn small { display: block; font-weight: 500; font-size: clamp(11.5px, 2.4vmin, 16px); color: var(--dim); }
-  .door .tx { padding: clamp(8px, 2vmin, 18px) clamp(9px, 2.2vmin, 20px) clamp(9px, 2.2vmin, 18px); font-size: clamp(12.5px, 2.3vmin, 17px); line-height: 1.36; }
-  .door .tx p { margin: 0 0 clamp(4px, 1.2vmin, 10px); } .door .tx p:last-child { margin: 0; color: var(--accent-hi); }
+  .door .fc { position: absolute; z-index: 1; left: clamp(4px, calc(1.6 * var(--vmin)), 16px); bottom: clamp(-10px, calc(-1 * var(--vmin)), -4px); width: clamp(84px, calc(25 * var(--vmin)), 210px); aspect-ratio: 1; background-size: 500% 400%; filter: drop-shadow(0 3px 8px #000); --m: linear-gradient(transparent, #000 7%, #000 84%, transparent 99%), linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .door .hn { position: absolute; z-index: 1; right: clamp(8px, calc(2 * var(--vmin)), 18px); bottom: clamp(3px, calc(1 * var(--vmin)), 10px); left: clamp(92px, calc(27 * var(--vmin)), 230px); text-align: right; font-weight: 700; font-size: clamp(15px, calc(3.8 * var(--vmin)), 28px); line-height: 1.1; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+  .door .hn small { display: block; font-weight: 500; font-size: clamp(11.5px, calc(2.4 * var(--vmin)), 16px); color: var(--dim); }
+  .door .tx { padding: clamp(8px, calc(2 * var(--vmin)), 18px) clamp(9px, calc(2.2 * var(--vmin)), 20px) clamp(9px, calc(2.2 * var(--vmin)), 18px); font-size: clamp(12.5px, calc(2.3 * var(--vmin)), 17px); line-height: 1.36; }
+  .door .tx p { margin: 0 0 clamp(4px, calc(1.2 * var(--vmin)), 10px); } .door .tx p:last-child { margin: 0; color: var(--accent-hi); }
   @media (max-height: 520px) { /* a phone: the look into the hall beside its words */
-    .door { grid-template-rows: none; grid-row: span 2; grid-template-columns: 40% 1fr; } .door .in { min-height: min(70vh, 260px); }
-    .door .hn { left: 4px; right: 4px; bottom: 6px; text-align: center; font-size: 14px; } .door .fc { left: 50%; bottom: auto; top: 8px; transform: translateX(-50%); width: min(92%, 34vh); }
+    .door { grid-template-rows: none; grid-row: span 2; grid-template-columns: 40% 1fr; } .door .in { min-height: min(calc(70 * var(--vh)), 260px); }
+    .door .hn { left: 4px; right: 4px; bottom: 6px; text-align: center; font-size: 14px; } .door .fc { left: 50%; bottom: auto; top: 8px; transform: translateX(-50%); width: min(92%, calc(34 * var(--vh))); }
   }
   #ov-end { position: fixed; z-index: 20; border-radius: 0; background: rgba(9, 6, 7, .92); padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
   #end-you { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; aspect-ratio: 1; transform: translateX(-50%); background: none; border-radius: 0; box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); } #ends .in { overflow: hidden; } #end-say, .end-foot { text-align: center; } #ends .al { position: absolute; inset: 6% 20% 16%; background: center / contain no-repeat; }
-  #ends .hn { left: clamp(8px, 2vmin, 18px); text-align: center; right: clamp(8px, 2vmin, 18px); } .end-foot { margin: 0; color: var(--dim); font-size: 13px; }
-  @media (max-height: 520px) { #ends .al { inset: 6% 6% 26%; } #end-you { height: 78%; bottom: 16%; } #ov-end h2, #end-say { margin: 0; } .end-foot { font-size: 12px; } #ends .in { min-height: min(62vh, 240px); } }
+  #ends .hn { left: clamp(8px, calc(2 * var(--vmin)), 18px); text-align: center; right: clamp(8px, calc(2 * var(--vmin)), 18px); } .end-foot { margin: 0; color: var(--dim); font-size: 13px; }
+  @media (max-height: 520px) { #ends .al { inset: 6% 6% 26%; } #end-you { height: 78%; bottom: 16%; } #ov-end h2, #end-say { margin: 0; } .end-foot { font-size: 12px; } #ends .in { min-height: min(calc(62 * var(--vh)), 240px); } }
   /* three to a shelf: the name goes under the picture */
   .drawn .shelf:not(.two) .ware { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 4px 8px clamp(7px, 2.2cqmin, 14px); }
   .drawn .shelf:not(.two) .ico { flex: 1 1 0; min-height: 0; width: auto; height: auto; aspect-ratio: 1; } .drawn .shelf:not(.two) .ico img { height: 100%; width: auto; } .drawn .shelf:not(.two) .gm { width: 15px; height: 15px; left: -12px; top: 4px; } .drawn .shelf:not(.two) .gm.two { left: -29px; }
@@ -583,9 +588,9 @@
   .dpic { display: none; } @container (min-height: 520px) { .drawn .dpic { display: block; float: left; width: clamp(96px, 22cqmin, 170px); margin: -2px 14px 4px -4px; } }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
     .drawn .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr)); } .drawn .baggrid.rites .bp img { width: 60px; height: 60px; } .drawn .baggrid.rites button.drawnpick { padding: 9px 14px 13px 11px; font-size: 11.5px; line-height: 1.3; display: block; } .drawn .drawnpick .bp { float: left; margin: 0 7px 2px 0; } .drawn .drawnpick .bt { display: block; } .drawn .drawnpick .bt > b { min-height: 22px; } .drawn #ov-bag .ov p { font-size: 13px; }
-    .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: min-content; font-size: clamp(8.5px, 1.45vw, 11px); overflow-wrap: normal; }
+    .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: min-content; font-size: clamp(8.5px, calc(1.45 * var(--vw)), 11px); overflow-wrap: normal; }
     .drawn .app:not(.shopping) .cn.wl, .drawn .app:not(.shopping) .cn.wx { font-size: 9px; letter-spacing: -.03em; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) { gap: 1px; padding-inline: 0; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) .cpic { width: 22px; margin-left: -5px; } .drawn .app:not(.shopping) .cn.wx { font-size: 8px; } /* a long word never breaks in two */
-    .drawn .app.shopping #btn-bag { white-space: nowrap; padding-inline: 4px; font-size: 12.5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) { grid-template-columns: repeat(3, auto); column-gap: 5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) > button:not(#btn-next) { min-width: 0; white-space: nowrap; padding-inline: 2px; font-size: clamp(10px, 1.5vw, 12.5px); } /* (three in a row, or the instruments fall off the screen) */ .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(50dvh - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
+    .drawn .app.shopping #btn-bag { white-space: nowrap; padding-inline: 4px; font-size: 12.5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) { grid-template-columns: repeat(3, auto); column-gap: 5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) > button:not(#btn-next) { min-width: 0; white-space: nowrap; padding-inline: 2px; font-size: clamp(10px, calc(1.5 * var(--vw)), 12.5px); } /* (three in a row, or the instruments fall off the screen) */ .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(calc(50 * var(--dvh)) - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
   }
   /* Touch devices held upright: the game is landscape only, so ask the player to turn the device. */
   #rotate {
@@ -600,22 +605,22 @@
   #rotate b { font: 400 34px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-hi); }
   /* drawn: the temple's wall, the name over it, and the phone turning in the middle of its disc */
   .drawn #rotate { background: linear-gradient(rgba(9, 6, 7, .25), rgba(9, 6, 7, .1) 45%, rgba(9, 6, 7, .72)), var(--wall) center / cover; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
-  .drawn #rotate svg { position: absolute; left: calc(50% - 42px); top: calc(50% - 42px); } .drawn #rotate p { margin-top: calc(50vh + 90px); }
+  .drawn #rotate svg { position: absolute; left: calc(50% - 42px); top: calc(50% - 42px); } .drawn #rotate p { margin-top: calc(calc(50 * var(--vh)) + 90px); }
   .drawn #rotate b { position: absolute; top: 13%; width: min(88%, 460px); aspect-ratio: 1302 / 198; background: var(--sk-title) center / contain no-repeat; font-size: 0; }
   /* the introduction: everything dark but what is spoken of, and one of the minions beside it */
   .guide { position: fixed; inset: 0; z-index: 70; } .guide[hidden] { display: none; } .guide.do { pointer-events: none; }
   .g-hole { position: absolute; box-shadow: 0 0 0 200vmax rgba(6, 3, 5, .74), inset 0 0 0 2px rgba(240, 192, 112, .85), inset 0 0 18px rgba(240, 192, 112, .35); transition: left .28s, top .28s, width .28s, height .28s; pointer-events: none; } .g-hole.none { box-shadow: 0 0 0 200vmax rgba(6, 3, 5, .62); }
   .guide.do .g-hole { box-shadow: 0 0 0 200vmax rgba(6, 3, 5, .3), inset 0 0 0 2px rgba(240, 192, 112, .85); transition: none; } .guide.do .g-hole.none { box-shadow: none; }
-  .g-box { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; width: min(440px, 54vw); transition: transform .28s; pointer-events: auto; font-size: clamp(14px, 2.35vmin, 18px); line-height: 1.42; color: var(--ink); background: #17121c; border: 1px solid var(--accent); padding: 0 clamp(10px, 2vmin, 18px) 0 0; zoom: var(--tz, 1); }
+  .g-box { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; width: min(440px, calc(54 * var(--vw))); transition: transform .28s; pointer-events: auto; font-size: clamp(14px, calc(2.35 * var(--vmin)), 18px); line-height: 1.42; color: var(--ink); background: #17121c; border: 1px solid var(--accent); padding: 0 clamp(10px, calc(2 * var(--vmin)), 18px) 0 0; zoom: var(--tz, 1); }
   .drawn .g-box { background: var(--stone); border: 0; border-image: none; box-shadow: 0 0 0 2px #6b5a42, 0 0 0 3px #000, 0 10px 40px #000; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); }
-  .g-box canvas { width: clamp(96px, 25vmin, 168px); height: auto; aspect-ratio: 1; background: none; border-radius: 0; cursor: var(--point, default); margin: 0 -8px 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); }
+  .g-box canvas { width: clamp(96px, calc(25 * var(--vmin)), 168px); height: auto; aspect-ratio: 1; background: none; border-radius: 0; cursor: var(--point, default); margin: 0 -8px 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); }
   .g-v { display: block; margin-bottom: .55em; font-weight: 600; font-size: 1.06em; line-height: 1.36; color: var(--name); } .g-r { display: block; font-size: .93em; } .g-r b { color: var(--accent-hi); }
-  .g-tx { padding: clamp(10px, 2vmin, 16px) 0 clamp(8px, 1.6vmin, 12px); align-self: center; } .g-tx p { margin: 0 0 10px; } .g-acts { display: flex; justify-content: flex-end; gap: 10px; align-items: center; } .g-acts button { min-height: 36px; padding: 6px 16px; } #g-skip { background: none; border: 0; box-shadow: none; color: var(--dim); font-size: 13px; padding: 6px 4px; margin-right: auto; }
+  .g-tx { padding: clamp(10px, calc(2 * var(--vmin)), 16px) 0 clamp(8px, calc(1.6 * var(--vmin)), 12px); align-self: center; } .g-tx p { margin: 0 0 10px; } .g-acts { display: flex; justify-content: flex-end; gap: 10px; align-items: center; } .g-acts button { min-height: 36px; padding: 6px 16px; } #g-skip { background: none; border: 0; box-shadow: none; color: var(--dim); font-size: 13px; padding: 6px 4px; margin-right: auto; }
   /* the introduction's own ends, over the picture of a harvest won or lost, with one of the minions beside the words; and the mouth, over everything */
   #ov-intro { position: fixed; z-index: 40; border-radius: 0; background: rgba(9, 6, 7, .94); padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); } .drawn #ov-intro { background: var(--room); }
-  .in-ov { width: min(100%, 900px); margin: auto; display: grid; grid-template-columns: minmax(120px, 34%) 1fr; align-items: center; gap: clamp(10px, 3vmin, 34px); }
+  .in-ov { width: min(100%, 900px); margin: auto; display: grid; grid-template-columns: minmax(120px, 34%) 1fr; align-items: center; gap: clamp(10px, calc(3 * var(--vmin)), 34px); }
   .in-ov canvas { width: 100%; height: auto; aspect-ratio: 1; background: none; border-radius: 0; box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .in-ov h1 { margin: 0 0 .35em; font-size: clamp(24px, 6vmin, 46px); } .in-ov p { margin: 0 0 1em; font-size: clamp(14px, 2.6vmin, 19px); line-height: 1.45; } .in-ov .g-v { font-size: 1.12em; } .in-ov .row { justify-content: flex-start; flex-wrap: wrap; }
+  .in-ov h1 { margin: 0 0 .35em; font-size: clamp(24px, calc(6 * var(--vmin)), 46px); } .in-ov p { margin: 0 0 1em; font-size: clamp(14px, calc(2.6 * var(--vmin)), 19px); line-height: 1.45; } .in-ov .g-v { font-size: 1.12em; } .in-ov .row { justify-content: flex-start; flex-wrap: wrap; }
   #eat { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; background: #000; border-radius: 0; box-shadow: none; cursor: none; } #eat[hidden] { display: none; }
   /* the framerate, from the test bench */
   #ov-bench, #ov-report { position: fixed; z-index: 42; border-radius: 0; } #ov-report { z-index: 46; } /* over whatever they were opened from, the title and the end of a harvest too */
@@ -627,6 +632,16 @@
     .ware.justbought { animation: none; }
   }
 </style>
+<script id="fit">
+// How large the interface is: --ui (see the styles). Only where the browser measures an enlarged page in the screen's own points, as they all do by now; an older one keeps 1.
+window.UIX = (() => { try { return +localStorage.getItem('obsidian-rite-scale') || 1; } catch (e) { return 1; } })();
+window.fitUI = () => {
+  const d = document.documentElement; if (window.uiOK === undefined) { const t = d.appendChild(document.createElement('i')); t.style.cssText = 'position:absolute;width:100px;height:1px;zoom:2'; window.uiOK = Math.abs(t.getBoundingClientRect().width - 200) < 1; t.remove(); }
+  const w = innerWidth, h = innerHeight, room = w / h >= 1.25 ? Math.min(w / 1100, h / 690) : Math.min(w / 640, h / 900);
+  window.UI = window.uiOK && room > 1 ? Math.round(Math.max(1, room * window.UIX) * 1000) / 1000 : 1; d.style.setProperty('--ui', window.UI); d.classList.toggle('big', room > 1); return window.UI;
+};
+fitUI(); addEventListener('resize', fitUI);
+</script>
 
 <div id="rotate" role="alert">
   <b>Obsidian Rite</b>
@@ -1748,8 +1763,9 @@
   // The conduit's shapes (24.12.2026). Every shape starts at the chute, (300, 32) heading right, ends at the altar, and is exactly
   // as long as the spiral, so that a place along the conduit means the same in every hall: only what lies near what, and what hides what, changes.
   // Since 25.12.2026 no two halls share one (Alex: "can we have a unique hall for each god and use the original simple one only for the intro/teaching
-  // section?"): each says what its god does. The coil is left to the introduction and the title. The nine new ones are drawn by hand, as points a smooth
-  // line runs through; lanes lie at least 58 apart (the Fret’s 52) and no bend is tighter than 26.
+  // section?"): each says what its god does. The coil is left to the introduction and the title. Most are drawn by hand, as points a smooth
+  // line runs through; lanes lie at least 58 apart and no bend is tighter than 22. No belt may run under the altar (Alex, 25.12.2026: "the altar seems to
+  // overlap with the belt in certain halls"): its middle keeps 29 from the altar's outline until its last 105 units. tools/art/clear.js measures that, and bends a new shape until it is so.
   // vault: stretches (as shares of the length) roofed over with stone: the tribute under them cannot be hit, and a cast flies over them.
   // side: on which side of the conduit each glyph's sign sits (1: left of the way the tribute goes), where the shape leaves room.
   const TRACKS = (() => {
@@ -1762,40 +1778,37 @@
     // straight runs between corners, each corner rounded to radius w
     const run = (P, w) => { const o = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const [x, y] = P[i], u = [P[i - 1][0] - x, P[i - 1][1] - y], v = [P[i + 1][0] - x, P[i + 1][1] - y], lu = Math.hypot(...u), lv = Math.hypot(...v), A = [x + u[0] / lu * w, y + u[1] / lu * w], B = [x + v[0] / lv * w, y + v[1] / lv * w];
       for (let k = 0; k <= 24; k++) { const t = k / 24, q = 1 - t; o.push([q * q * A[0] + 2 * q * t * x + t * t * B[0], q * q * A[1] + 2 * q * t * y + t * t * B[1]]); } } o.push(P[P.length - 1]); return o; };
-    const spiral = () => { const o = []; for (let i = 0; i <= 8000; i++) { const t = i / 8000, h = -Math.PI / 2 + t * 2.3 * TAU, r = R0 - (R0 - R1) * t; o.push([C + r * Math.cos(h), C + r * Math.sin(h)]); } return o; };
     const back = f => polar(turn(polar(turn(polar([], -90, f, 268, 264), f, 264, 190, 1), f, -58, 190, 190), -58, 190, 117, -1), -58, 18, 117, 96);
-    const hook = f => polar(turn(polar(turn(polar([], -90, f, 268, 262), f, 262, 188, 1), f, 78, 188, 182), 78, 182, 112, -1), 78, 378, 112, 96);
-    const fret = c => { const l = 70, r = 536, b = 531, w = 73, k = c, m = c * .8; return run([[300, 32], [400, 32], [r, 32 + (r - 400)], [r, b - k], [r - k, b], [l + k, b], [l, b - k], [l, 105 + k], [l + k, 105], [r - w - k, 105], [r - w, 105 + k], [r - w, b - w - k], [r - w - k, b - w], [l + w + k, b - w], [l + w, b - w - k], [l + w, 178 + m], [l + w + m, 178], [352, 178], [391, 217], [391.3, 329.7]], 24); };
-    // a lap whose distance from the middle runs through the given [angle, radius] pairs
-    const lap = (o, P) => { for (let i = 0; i < P.length - 1; i++) { const [a, r] = P[i], [b, q] = P[i + 1], d = (j, e) => { const u = P[Math.max(0, j - 1)], v = P[Math.min(P.length - 1, j + 1)]; return (v[1] - u[1]) / (v[0] - u[0]) * e; }, h = b - a, m0 = d(i, h), m1 = d(i + 1, h);
-      for (let k = i ? 1 : 0; k <= 60; k++) { const t = k / 60, t2 = t * t, t3 = t2 * t, e = (a + h * t) * RAD, v = (2 * t3 - 3 * t2 + 1) * r + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * q + (t3 - t2) * m1; o.push([C + v * Math.cos(e), C + v * Math.sin(e)]); } } return o; };
-    const gullet = f => lap(turn(polar(turn(polar([], -90, f, 268, 264), f, 264, 190, 1), f, 66, 190, 184), 66, 184, 112, -1), [[66, 112], [100, 112], [128, 116], [f + 22, 150], [198, 222], [226, 236], [256, 206], [290, 158], [325, 118], [352, 100], [378, 96]]);
+    const fret = c => { const l = 70, r = 536, b = 531, w = 73, k = c, m = c * .8; return run([[300, 32], [400, 32], [r, 32 + (r - 400)], [r, b - k], [r - k, b], [l + k, b], [l, b - k], [l, 105 + k], [l + k, 105], [r - w - k, 105], [r - w, 105 + k], [r - w, b - w - 62], [r - w - 62, b - w], [l + w + k, b - w], [l + w, b - w - k], [l + w, 178 + m], [l + w + m, 178], [344, 178], [391, 225], [391.3, 329.7]], 24); };
     const DRAWN = {
-      flame: '300,32 330,34 358,44 384,59 409,75 434,92 456,112 472,138 484,165 498,192 511,219 523,246 533,275 536,304 535,334 521,361 502,384 489,411 475,437 459,462 437,483 411,498 383,507 353,503 324,496 294,498 265,502 235,501 206,493 180,478 161,455 152,427 139,400 121,376 104,351 94,323 91,293 96,264 114,240 135,219 148,192 162,165 179,141 202,121 229,110 258,116 287,122 317,122 347,123 377,129 403,143 420,167 427,196 442,222 459,247 471,275 477,304 469,332 448,353 433,379 424,408 407,432 381,446 352,439 328,421 299,421 273,436 244,443 218,430 208,403 207,373 187,351 163,333 151,306 160,278 185,262 203,239 207,209 222,184 250,176 278,187 307,189 337,186 363,200 374,227 387,254 399,281 398,311 391,330',
-      drop: '300,32 330,34 359,42 383,59 404,81 423,103 444,125 466,146 485,169 501,194 513,222 522,250 526,280 526,310 523,340 516,369 507,398 495,425 480,451 461,474 439,494 415,512 388,526 359,535 330,540 300,542 270,543 240,540 211,533 183,521 158,506 134,487 113,466 96,441 84,414 76,385 73,355 74,325 80,296 90,268 105,241 123,218 146,198 171,182 198,169 225,156 252,143 278,127 307,122 335,133 362,146 387,162 410,181 431,203 447,229 458,257 463,286 462,316 456,346 448,374 435,401 418,426 396,447 371,463 343,473 313,477 283,479 253,477 224,469 198,455 174,437 155,414 143,387 137,357 139,327 147,299 162,273 183,251 208,235 235,222 262,210 290,197 319,196 345,211 368,230 387,253 398,281 398,311 391,330',
-      bolt: '300,32 330,33 359,38 388,47 415,60 441,75 465,93 487,114 507,136 524,160 539,187 550,214 558,243 563,273 565,303 565,333 562,363 556,392 546,420 531,446 510,467 481,476 456,462 436,439 417,416 393,398 364,400 344,421 344,450 353,479 362,507 362,537 343,559 314,564 284,561 262,542 260,513 270,484 278,455 273,427 249,410 220,414 199,436 181,459 162,483 137,499 108,493 86,474 71,448 78,419 103,403 132,395 159,384 175,359 169,330 145,314 115,312 85,309 56,302 36,281 35,251 49,225 73,208 102,213 125,232 150,249 179,257 206,247 217,219 206,192 179,181 151,170 136,145 144,116 169,102 199,102 229,106 248,128 261,155 278,180 300,200 329,201 358,192 386,198 403,222 407,252 404,281 398,311 391,330',
-      vault: '300,32 330,32 360,32 390,33 418,44 440,63 462,84 484,104 507,124 530,144 551,164 564,191 566,221 567,251 567,281 567,311 565,341 562,371 558,401 551,430 534,454 513,475 491,497 470,518 446,535 418,545 389,553 359,560 330,564 300,564 270,561 240,556 211,549 182,540 154,531 128,516 119,488 131,462 159,451 188,456 215,469 242,483 270,494 299,500 329,501 358,496 386,485 413,472 440,458 461,437 461,408 440,386 411,388 384,401 358,416 331,428 301,431 272,425 245,413 218,400 189,391 159,388 129,392 100,396 72,387 59,361 56,331 58,301 63,272 68,242 73,213 85,185 106,163 128,143 152,126 181,119 211,120 241,122 271,124 301,126 331,130 356,146 375,170 393,194 403,221 405,251 403,281 398,311 391,330',
+      flame: '300,32 330,34 358,44 385,59 411,76 437,92 460,113 477,138 491,166 506,193 521,220 534,247 546,276 550,307 551,337 540,365 523,390 511,418 497,445 479,470 456,490 430,505 400,514 370,510 340,502 310,503 279,506 249,505 219,498 192,484 171,462 160,434 147,407 129,383 111,358 99,331 95,301 97,271 113,246 134,225 148,199 161,172 177,147 199,126 226,113 256,117 285,124 315,125 346,126 375,131 403,143 423,166 432,195 447,221 465,246 479,273 490,301 489,331 472,355 460,381 450,409 432,433 406,449 376,447 350,430 321,424 293,436 265,446 236,439 219,415 216,385 201,360 176,342 159,318 161,289 182,269 203,249 209,220 219,192 243,177 272,183 300,189 329,185 357,193 372,218 383,245 396,272 399,301 391,330',
+      drop: '300,32 330,34 359,42 384,59 405,81 425,104 446,126 468,147 488,170 505,195 518,223 528,252 533,282 534,312 533,342 527,372 519,401 508,429 492,454 472,477 449,497 425,515 397,528 369,537 339,542 309,544 278,545 248,542 219,535 191,524 165,509 141,490 119,470 102,446 89,419 80,390 76,360 77,330 82,301 92,272 106,246 124,222 146,202 171,186 198,172 225,160 252,147 278,131 307,125 336,134 363,147 389,163 412,181 434,203 451,228 464,255 472,285 473,315 470,345 465,374 454,402 437,427 414,447 389,464 360,475 330,479 299,481 269,480 240,474 212,461 187,444 165,423 151,396 142,367 142,337 147,308 160,281 178,258 202,240 228,226 255,214 282,200 311,195 338,206 362,224 382,245 396,272 399,301 391,330',
+      bolt: '300,32 330,33 359,38 388,48 415,61 440,77 464,95 486,116 506,139 523,164 538,190 549,219 557,248 563,278 565,308 565,338 563,369 557,399 548,428 534,455 515,478 487,490 460,480 440,460 420,439 397,422 368,420 345,436 342,463 351,488 362,514 364,541 346,562 316,564 287,563 263,545 259,516 268,488 277,459 274,430 251,411 222,412 201,432 182,456 165,480 141,498 111,496 88,478 71,453 75,424 97,406 126,397 155,388 174,365 172,336 151,316 121,312 91,310 62,305 39,287 34,258 45,230 67,210 96,210 120,228 144,246 172,257 200,251 216,227 211,199 187,183 158,173 138,152 140,122 161,102 190,99 220,101 243,119 257,146 272,171 291,194 320,201 349,193 378,194 400,214 407,242 405,272 400,301 391,330',
+      vault: '300,32 330,32 360,32 390,33 418,44 440,64 462,85 484,105 506,125 529,145 550,166 564,193 566,223 567,253 567,283 567,313 566,343 564,373 562,403 556,433 541,459 521,481 501,503 479,523 454,540 426,549 397,556 367,562 337,564 306,564 276,562 246,558 217,551 188,543 159,535 132,522 119,495 129,468 155,454 184,458 211,471 236,484 264,496 293,503 322,505 352,503 381,496 409,487 436,478 460,462 466,437 450,418 421,418 393,425 366,435 338,443 309,444 279,437 252,424 226,409 198,398 168,392 139,394 109,399 80,393 62,369 57,339 58,310 63,280 68,251 72,221 82,193 101,169 122,149 146,130 174,120 203,120 233,122 263,124 293,125 323,128 350,140 370,162 388,186 401,213 405,242 404,272 400,301 391,330',
       runs: '300,32 330,33 359,39 388,47 416,57 441,75 462,96 484,116 507,136 527,158 539,185 545,214 552,244 558,273 562,303 566,332 567,362 564,392 551,418 523,428 496,416 485,389 482,359 484,329 486,299 486,269 483,239 477,210 461,184 439,164 417,143 390,131 361,126 331,122 301,119 271,118 241,119 211,122 182,127 152,132 125,145 104,166 83,187 67,213 61,242 59,272 57,302 57,332 57,362 64,391 79,417 99,439 117,463 136,487 157,508 184,519 214,524 244,529 273,534 303,537 333,540 363,541 392,535 409,511 412,482 404,453 379,439 349,433 320,428 290,423 261,418 231,413 204,401 193,374 190,344 188,314 187,284 189,254 207,231 235,220 263,209 292,202 322,204 350,215 376,228 395,251 399,281 398,311 391,330',
-      slough: '300,32 330,33 359,39 388,49 414,62 439,79 463,98 484,118 504,141 521,166 535,192 546,220 554,249 558,279 559,309 556,339 550,368 541,396 529,424 514,450 496,474 476,496 453,516 428,532 401,545 372,553 342,558 312,560 283,559 253,555 224,548 195,538 168,525 144,508 121,489 100,467 82,443 66,418 53,391 42,363 35,334 34,304 37,274 46,245 66,224 95,223 121,237 129,265 130,295 128,325 127,355 136,384 154,407 173,431 193,454 214,474 243,480 273,481 303,482 333,485 363,488 392,480 417,464 433,440 427,411 403,394 373,393 343,397 314,401 284,404 254,405 228,390 208,368 193,343 192,313 193,283 193,253 205,226 228,207 253,191 283,188 313,190 343,191 369,204 391,225 404,251 403,281 398,311 391,330',
+      slough: '300,32 330,33 359,39 388,49 414,63 439,80 462,98 484,119 504,142 521,167 535,193 546,221 554,250 559,280 560,310 557,340 552,369 543,398 532,426 518,453 501,478 481,501 459,521 435,538 408,551 379,559 349,563 319,564 289,563 259,559 230,552 201,543 174,530 149,513 126,494 105,473 86,450 69,425 56,398 44,370 36,341 34,312 36,282 43,253 61,230 90,225 117,237 128,264 130,294 128,324 126,354 132,383 149,408 167,432 186,455 206,477 234,487 263,490 293,492 322,496 351,501 380,497 407,486 428,467 427,440 406,422 377,421 348,422 318,423 288,424 259,424 232,411 211,388 194,362 191,332 192,301 191,271 199,242 220,219 244,201 273,193 303,193 333,192 361,201 385,218 401,242 404,272 400,301 391,330',
       chamber: '300,32 330,32 360,32 390,35 418,44 444,59 467,79 488,100 509,122 531,143 550,166 563,192 567,222 555,249 530,265 501,263 474,277 464,304 474,332 501,344 531,342 556,357 567,385 562,414 547,440 526,462 505,483 484,504 463,525 441,546 414,560 385,562 357,552 341,528 343,498 348,468 346,438 330,414 301,408 274,420 264,448 267,478 274,507 273,536 252,557 223,564 194,561 167,548 143,530 121,509 100,488 79,467 59,444 45,418 41,388 48,359 71,341 100,341 130,346 160,345 185,330 192,302 181,275 153,264 123,265 94,272 64,271 43,251 35,223 38,193 50,166 69,143 94,126 122,115 151,107 181,103 211,102 240,105 265,122 273,150 287,176 314,188 343,195 372,204 395,223 404,251 403,281 398,311 391,330',
-      eye: '300,32 330,33 360,37 388,47 412,65 432,87 452,110 471,133 487,158 502,184 515,211 528,238 541,265 552,293 545,321 530,348 515,373 498,398 479,422 460,445 438,466 414,483 388,497 359,507 330,513 300,515 270,514 241,508 212,498 186,484 163,465 142,444 123,420 105,397 87,373 69,348 52,324 46,295 61,269 79,245 98,222 118,199 137,176 157,154 181,135 207,122 236,113 266,109 296,110 325,114 354,122 381,135 405,154 424,177 439,203 453,229 465,257 477,284 476,314 460,339 444,364 425,388 404,409 379,425 351,436 321,441 291,442 261,438 233,429 207,413 185,393 166,370 148,346 131,321 128,292 145,267 165,245 186,224 211,208 239,197 268,190 298,189 328,195 355,206 378,226 392,252 399,281 398,311 391,330',
+      eye: '300,32 330,33 360,37 388,48 413,67 433,89 454,112 473,136 490,162 506,188 520,216 534,244 548,271 561,300 556,329 544,357 531,385 517,411 500,436 480,459 457,479 431,495 403,508 374,516 344,521 314,523 283,521 253,515 224,505 197,491 173,472 152,451 133,428 114,404 95,380 78,356 60,332 52,303 65,277 82,252 101,229 121,207 140,184 160,162 183,143 210,130 238,121 268,116 298,117 328,122 357,130 385,143 409,161 430,184 446,210 461,237 474,265 488,293 492,323 480,351 467,378 451,404 429,425 402,440 373,450 343,454 312,454 282,450 252,441 225,426 201,407 181,384 161,360 143,335 134,306 145,279 164,256 183,234 207,215 233,202 261,193 291,189 320,193 348,202 372,219 388,243 398,271 399,301 391,330',
       thicket: '300,32 330,33 359,40 388,46 417,50 446,58 465,81 464,110 447,134 431,159 437,188 461,205 490,198 512,178 541,175 564,193 566,223 548,245 519,254 501,277 504,307 527,325 554,336 567,362 563,391 542,412 512,411 487,396 457,397 438,420 439,449 460,470 473,497 463,525 442,546 417,562 388,560 369,537 353,512 324,505 299,519 286,547 262,563 233,558 216,534 215,504 197,481 169,476 143,490 114,494 90,476 86,447 102,423 131,413 149,390 145,360 122,342 93,346 64,349 40,332 33,303 41,274 51,246 54,216 69,191 98,185 123,199 139,225 165,240 193,231 207,206 198,178 181,153 182,124 204,104 234,105 257,124 286,129 313,118 342,116 364,135 366,164 358,193 370,219 395,235 415,257 415,287 398,311 391,330',
+      spiral: '300,32 330,35 359,41 388,51 415,64 440,80 464,98 485,120 504,143 520,169 533,196 542,225 548,254 551,284 550,314 546,344 538,373 526,400 512,427 494,451 472,472 449,490 423,506 396,518 367,526 337,531 307,532 277,529 248,522 220,512 193,498 169,480 147,460 129,437 113,411 101,383 93,355 90,325 90,295 95,265 104,237 117,210 134,185 155,163 178,145 204,130 232,119 262,112 292,110 322,113 351,120 379,131 405,147 428,167 448,190 464,216 476,244 483,274 485,304 482,334 475,363 462,391 444,415 420,433 393,448 364,457 333,461 303,460 273,453 245,440 220,423 199,401 183,375 172,347 167,317 169,287 178,259 192,233 212,210 237,194 265,184 295,181 324,186 351,199 373,218 390,242 399,271 400,301 391,330',
+      gullet: '300,32 328,34 357,38 384,46 411,56 435,69 459,85 481,103 501,124 518,146 534,170 546,196 555,223 562,250 566,278 566,307 564,335 559,363 550,390 539,416 525,441 509,464 490,486 469,504 446,521 421,536 395,547 368,556 340,561 312,564 284,564 255,561 228,555 201,547 175,535 150,521 128,504 107,485 88,464 72,441 66,414 79,390 106,382 131,395 147,419 166,441 188,459 213,475 239,487 267,494 294,498 323,497 351,493 378,484 395,463 392,437 370,421 342,423 314,427 287,425 259,417 234,404 209,388 188,368 169,346 151,324 131,304 112,282 97,258 91,230 94,201 104,174 120,151 140,131 164,115 191,106 219,101 247,101 275,105 302,115 327,129 349,146 368,167 383,191 393,217 399,245 400,273 398,302 391,330',
+      hook: '300,32 330,34 359,39 388,47 416,59 442,73 466,90 488,110 508,133 526,157 540,183 551,211 560,240 565,269 566,299 565,328 560,358 551,387 540,414 525,440 508,465 488,487 466,507 442,524 415,538 388,550 359,558 329,563 299,564 270,562 240,557 211,548 184,537 158,522 134,505 112,485 92,462 75,438 61,411 50,383 42,354 38,325 37,295 39,266 45,236 54,208 66,181 81,155 103,135 132,136 152,157 151,187 136,212 124,240 116,269 114,299 116,329 123,358 134,386 149,411 169,434 192,453 217,469 245,480 274,487 304,489 334,486 357,470 362,442 344,420 315,416 285,415 256,406 231,390 211,367 198,340 193,311 195,281 206,253 224,229 248,211 277,201 307,199 336,206 361,222 381,243 393,271 397,300 391,330',
     };
     const drawn = id => { const P = DRAWN[id].split(' ').map(q => q.split(',').map(Number)), Q = [P[0], ...P, P[P.length - 1]], o = []; for (let i = 1; i < Q.length - 2; i++) { const [a, b, c, d] = Q.slice(i - 1, i + 3); for (let k = 0; k < 30; k++) { const t = k / 30, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t); o.push([f(0), f(1)]); } } o.push(P[P.length - 1]); return o; };
     const made = {}, DEF = {
-      spiral:  { name: 'The Coil', make: spiral },                         // the introduction's: the one that is easy to read
+      spiral:  { name: 'The Coil', make: () => drawn('spiral') },                         // the introduction's: the one that is easy to read
       flame:   { name: 'The Blaze', make: () => drawn('flame') },          // Ignition: every lap licks the same way, slow up and sharp back
       back:    { name: 'The Switchback', make: () => fit(back, 150, 230) }, // Cooling: it goes back the way it came
       bolt:    { name: 'The Winding', make: () => drawn('bolt') },         // Electricity: the winding of a dynamo, tooth by tooth
       vault:   { name: 'The Vaults', make: () => drawn('vault'), vault: [[.305, .385], [.605, .685]] }, // Explosivity: a quarry's galleries, roofed in two places
       runs:    { name: 'The Gutters', make: () => drawn('runs') },         // Corrosion: long straight runs that lead down
       fret:    { name: 'The Fret', make: () => fit(fret, 20, 110) },       // Metal: cut corners
-      gullet:  { name: 'The Gullet', make: () => fit(gullet, 95, 150) },   // Hunger: a throat and a belly
+      gullet:  { name: 'The Gullet', make: () => drawn('gullet') },   // Hunger: a throat and a belly
       thicket: { name: 'The Thicket', make: () => drawn('thicket') },      // Growth: grown, not laid (a short line made to grow in a closed space)
       drop:    { name: 'The Drop', make: () => drawn('drop') },            // Ichor: a drop inside a drop, hanging from its point
       slough:  { name: 'The Slough', make: () => drawn('slough') },        // Mutation: round until halfway, then it turns back and comes out cut straight
       chamber: { name: 'The Ventricles', make: () => drawn('chamber') },   // Heart: four chambers with walls between them
-      hook:    { name: 'The Hook', make: () => fit(hook, 150, 240) },      // Sinew: a cord drawn round and let go
+      hook:    { name: 'The Hook', make: () => drawn('hook') },      // Sinew: a cord drawn round and let go
       eye:     { name: 'The Eye', make: () => drawn('eye') },              // the Last Hall: a lid inside a lid, and you stand in the middle
     };
     // a shape's points, one a unit of its length: x[i], y[i]
@@ -1806,7 +1819,7 @@
     // The coil's signs sit outside the first three and inside the rest; in the other shapes, on whichever side is freer
     const signs = (id, x, y, F) => F.map((f, k) => {
       const n = x.length - 2, s = f * n, p = q => { const i = q | 0, t = q - i; return [x[i] + (x[i + 1] - x[i]) * t, y[i] + (y[i + 1] - y[i]) * t]; }, [a, b] = p(s), [a0, b0] = p(s - 2), [a1, b1] = p(s + 2), l = Math.hypot(a1 - a0, b1 - b0) || 1, nx = -(b1 - b0) / l, ny = (a1 - a0) / l;
-      const free = d => { const u = a + nx * d, v = b + ny * d; let m = Math.min(u, C * 2 - u, v, C * 2 - v) + 14; for (let i = 0; i < n; i += 6) if (Math.abs(i - s) > 70) m = Math.min(m, Math.hypot(x[i] - u, y[i] - v)); for (let q = 0; q < C; q += 10) m = Math.min(m, Math.hypot(q - u, C - R0 - v)); return Math.min(m, Math.hypot(u - C, v - C) - 32, Math.hypot(u - 387, v - 346) - 6); };
+      const free = d => { const u = a + nx * d, v = b + ny * d; let m = Math.min(u, C * 2 - u, v, C * 2 - v) + 14; for (let i = 0; i < n; i += 6) if (Math.abs(i - s) > 70) m = Math.min(m, Math.hypot(x[i] - u, y[i] - v)); for (let q = 0; q < C; q += 10) m = Math.min(m, Math.hypot(q - u, C - R0 - v)); const q = Math.hypot(Math.max(0, Math.abs(u - C) - 56), Math.max(0, Math.abs(v - 366) - 14)); return Math.min(m, Math.hypot(u - C, v - C) - 32, Math.hypot(u - 387, v - 346) - 6, q < 18 ? q : 99); }; // (the last: not over the count of the stones under the engine)
       const side = id === 'spiral' ? (k < 3 ? -37 : 37) : free(-37) >= free(37) ? -37 : 37; return [s, a, b, nx, ny, a + nx * side, b + ny * side, side, free(side)]; });
     return { ids: Object.keys(DEF), of, LEN };
   })();
@@ -2380,7 +2393,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '3904f36fe0'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = '669a93bf51'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2421,7 +2434,7 @@
     A.cursor = (over, col, lit) => {
       if (!A.on || !MOUSE.matches || !want('cursor')) return; const b = Math.round(clamp(innerHeight / 22, 34, 52)), k = b + '/' + devicePixelRatio;
       if (k !== blades) { blades = k; const s = document.documentElement.style; s.setProperty('--point', holds(1, b, 1.6 / 48, 1.6 / 48, 'default')); s.setProperty('--press', holds(2, b, 1.6 / 48, 1.6 / 48, 'pointer')); }
-      const c = over === 'sight' ? holds(0, Math.round(clamp(cv.clientWidth / W * 54, 48, 104) / 4) * 4, .5, .5, 'crosshair', col, lit) : over ? 'var(--press)' : 'var(--point)'; if (c !== A.held) cv.style.cursor = A.held = c; };
+      const c = over === 'sight' ? holds(0, Math.round(clamp(cv.getBoundingClientRect().width / W * 54, 48, 104) / 4) * 4, .5, .5, 'crosshair', col, lit) : over ? 'var(--press)' : 'var(--point)'; if (c !== A.held) cv.style.cursor = A.held = c; };
     A.end = how => { if (D) get('end-' + how).then(() => $('ov-over').style.setProperty('--end', `radial-gradient(closest-side, rgba(0, 0, 0, .62) 78%, transparent), url("${new URL(url('end-' + how), document.baseURI).href}") center / cover`)).catch(() => {}); }; // how: 'win' or 'lose'
 
     A.start = async () => {
@@ -2431,7 +2444,7 @@
         await new Promise((ok, no) => { const s = document.createElement('script'); s.onload = ok; s.onerror = () => no(Error('no art folder')); s.src = 'art/art.js' + (ART_V && '?v=' + ART_V); document.head.append(s); });
         D = window.RITE_ART;
         const ground = async () => {
-          try { belt = await window.makeBelt(under, ...await Promise.all([own('board'), own('bed')])); } catch (e) { belt = null; }
+          try { belt = await window.makeBelt(under, ...await Promise.all([own('board'), own('bed')]), TRACKS.of('spiral')); } catch (e) { belt = null; }
           if (!belt) await get('board');
         };
         const frames = [...Object.keys(D.room.skins).map(k => 'sk-' + k), 'sk-strip', 'sk-mount', 'sk-stone', 'sk-pit', 'sk-title', 'wall'];
@@ -2483,7 +2496,7 @@
     A.enter = id => {
       if (!A.on || !D.halls) return; id = id || null; if (roofedIn(id)) want('roof'); if (id === asking && id === hall && !bare) return; asking = id; askedAt = performance.now();
       const set = ([im, bed]) => { if (asking !== id) return; const was = hall; hall = id; floorIm = im; if (bare) { bare = false; wasLive = false; }
-        if (belt && !belt.lost && bed && shaped !== id) { belt.shape(id ? TRACKS.of(HALL_TRACK[id]) : null, bed); shaped = id; }
+        if (belt && !belt.lost && bed && shaped !== id) { belt.shape(TRACKS.of(HALL_TRACK[id] || 'spiral'), bed); shaped = id; }
         document.body.style.setProperty('--hall', id && HALLS[id] ? HALLS[id][0] : 'transparent');
         if (belt && !belt.lost && im) belt.ground(im, LIGHTS()); drawn = ''; if (!live()) buildBg(); };
       Promise.all(belt ? [own(floorOf(id)), shaped !== id ? own(bedOf(id)) : null] : [get(floorOf(id))]).then(set, () => { if (asking !== id) return; hall = id; bare = true; buildBg(); });
@@ -5035,7 +5048,7 @@
   // Is every part there that a harvest cannot go on without, and of the right kind (25.12.2026)? A file can be damaged on a disk or by a sync, and a damaged one made Continue do nothing.
   function whole(d) {
     const all = (a, f) => Array.isArray(a) && a.every(x => x && f(x)), obj = o => o == null || typeof o === 'object' && !Array.isArray(o), col = c => c == null || Number.isInteger(c) && !!COLORS[c], num = (n, lo) => Number.isFinite(n) && n >= lo;
-    return SHOOTERS.some(s => s.id === d.shooter) && ['rite', 'shop', 'end'].includes(d.at) && Number.isInteger(d.round) && num(d.round, 1) && num(d.money, 0) && all(d.bag, m => typeof m.kind === 'string' && col(m.color)) && all(d.charms, c => typeof c.key === 'string' && col(c.color)) && all(d.glyphs, g => typeof g.key === 'string')
+    return SHOOTERS.some(s => s.id === d.shooter) && ['rite', 'shop', 'end'].includes(d.at) && Number.isInteger(d.round) && num(d.round, 1) && num(d.money, 0) && all(d.bag, m => typeof m.kind === 'string' && col(m.color)) && all(d.charms, c => typeof c.key === 'string' && col(c.color)) && all(d.glyphs, g => typeof g.key === 'string' && !!SOCK[g.socket])
       && Array.isArray(d.levels) && d.levels.every(n => num(n, 0)) && d.levels.length === COLORS.length && (d.chants == null || Array.isArray(d.chants) && d.chants.every(n => num(n, 0))) && obj(d.manners) && Object.values(d.manners || {}).every(n => num(n, 0)) && (d.vials == null || Array.isArray(d.vials)) && all(d.runOverseers, o => !!OVERSEERS[o.id] && col(o.color)) && Array.isArray(d.ovBag) && !!d.stats && obj(d.stats) && obj(d.streams)
       && (d.at !== 'shop' || all(d.offers, o => typeof o.type === 'string'));
   }
@@ -6210,9 +6223,9 @@
   function showTerm(el) {
     const t = el && termText(el.dataset.tm), box = $('termtip'); if (!t) { box.hidden = true; tipOf = null; return; }
     tipOf = el; box.innerHTML = `<b>${esc(t[0])}</b> ${esc(t[1])}`; box.hidden = false;
-    const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16); box.style.width = 'max-content'; box.style.maxWidth = w + 'px';
+    const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth / UI - 16); box.style.width = 'max-content'; box.style.maxWidth = w + 'px';
     const b = box.getBoundingClientRect(), x = Math.max(8, Math.min(innerWidth - b.width - 8, r.left + r.width / 2 - b.width / 2)), up = r.top - b.height - 8 > 4;
-    box.style.left = x + 'px'; box.style.top = (up ? r.top - b.height - 8 : Math.min(innerHeight - b.height - 4, r.bottom + 8)) + 'px';
+    box.style.left = x / UI + 'px'; box.style.top = (up ? r.top - b.height - 8 : Math.min(innerHeight - b.height - 4, r.bottom + 8)) / UI + 'px';
   }
   addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.tm'); if (el) { e.preventDefault(); e.stopPropagation(); showTerm(tipOf === el && e.pointerType !== 'mouse' ? null : el); } else if (tipOf) showTerm(null); }, true);
   addEventListener('click', e => { if (e.target.closest && e.target.closest('.tm')) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -6530,14 +6543,14 @@
     if (GD.said !== say || fresh) { $('g-say').innerHTML = say; GD.said = say; }
     if (fresh) { g.hidden = false; document.body.classList.add('guided'); g.classList.toggle('do', !!st.do); $('g-next').hidden = !!st.do; if (ART.on && !GD.face) { ART.portrait($('g-face'), null); GD.face = true; } if (!st.do) $('g-next').focus({ preventScroll: true }); }
     // the light: a ring on the board, or a frame round a thing beside it; and the words where it is not
-    let at = st.at && (typeof st.at === 'function' ? st.at() : st.at), r = null; const hole = $('g-hole'), box = $('g-box'), VW = innerWidth, VH = innerHeight;
-    if (typeof at === 'string') { const el = $(at); if (el && el.offsetParent !== null) { const q = el.getBoundingClientRect(), m = 8; r = [q.left - m, q.top - m, q.width + 2 * m, q.height + 2 * m]; hole.style.borderRadius = '8px'; } }
-    else if (at) { const q = cv.getBoundingClientRect(), z = q.width / W; r = [q.left + (at[0] - at[2]) * z, q.top + (at[1] - at[2]) * z, 2 * at[2] * z, 2 * at[2] * z]; hole.style.borderRadius = '50%'; }
+    let at = st.at && (typeof st.at === 'function' ? st.at() : st.at), r = null; const hole = $('g-hole'), box = $('g-box'), VW = innerWidth / UI, VH = innerHeight / UI, rectOf = e => { const q = e.getBoundingClientRect(); return { left: q.left / UI, top: q.top / UI, right: q.right / UI, bottom: q.bottom / UI, width: q.width / UI, height: q.height / UI }; }; // (in the page's own points, see fitUI)
+    if (typeof at === 'string') { const el = $(at); if (el && el.offsetParent !== null) { const q = rectOf(el), m = 8; r = [q.left - m, q.top - m, q.width + 2 * m, q.height + 2 * m]; hole.style.borderRadius = '8px'; } }
+    else if (at) { const q = rectOf(cv), z = q.width / W; r = [q.left + (at[0] - at[2]) * z, q.top + (at[1] - at[2]) * z, 2 * at[2] * z, 2 * at[2] * z]; hole.style.borderRadius = '50%'; }
     hole.classList.toggle('none', !r); if (!r) r = [VW / 2, VH / 2, 0, 0];
     hole.style.cssText = `border-radius:${hole.style.borderRadius};left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
-    const low = st.do && GD.on.shop; box.style.width = low ? `${Math.max(270, Math.min(456, (VW - $('offers').getBoundingClientRect().right - 16) / (parseFloat(getComputedStyle(box).zoom) || 1)))}px` : '';
+    const low = st.do && GD.on.shop; box.style.width = low ? `${Math.max(270, Math.min(456, (VW - rectOf($('offers')).right - 16) / (parseFloat(getComputedStyle(box).zoom) || 1)))}px` : '';
     const bw = box.offsetWidth, bh = box.offsetHeight, gap = 14, clampX = x => Math.max(8, Math.min(VW - bw - 8, x)), clampY = y => Math.max(8, Math.min(VH - bh - 8, y)), mx = r[0] + r[2] / 2, my = r[1] + r[3] / 2;
-    const spots = low ? [[VW - bw - 8, VH - bh - 8]] : r[2] ? [[r[0] + r[2] + gap, clampY(my - bh / 2)], [r[0] - bw - gap, clampY(my - bh / 2)], [clampX(mx - bw / 2), r[1] - bh - gap], [clampX(mx - bw / 2), r[1] + r[3] + gap]] : st.do ? [((q) => VW - q.right > bw * .5 ? [VW - bw - 8, VH - bh - 8] : [(VW - bw) / 2, q.bottom + gap])(cv.getBoundingClientRect())] : [[(VW - bw) / 2, (VH - bh) / 2]]; // (while the player casts, the words keep off the board)
+    const spots = low ? [[VW - bw - 8, VH - bh - 8]] : r[2] ? [[r[0] + r[2] + gap, clampY(my - bh / 2)], [r[0] - bw - gap, clampY(my - bh / 2)], [clampX(mx - bw / 2), r[1] - bh - gap], [clampX(mx - bw / 2), r[1] + r[3] + gap]] : st.do ? [((q) => VW - q.right > bw * .5 ? [VW - bw - 8, VH - bh - 8] : [(VW - bw) / 2, q.bottom + gap])(rectOf(cv))] : [[(VW - bw) / 2, (VH - bh) / 2]]; // (while the player casts, the words keep off the board)
     const out = ([x, y]) => { const X = clampX(x), Y = clampY(y); return Math.max(0, Math.min(X + bw, r[0] + r[2]) - Math.max(X, r[0])) * Math.max(0, Math.min(Y + bh, r[1] + r[3]) - Math.max(Y, r[1])); };
     const [x, y] = spots.reduce((a, b) => out(b) < out(a) - 1 ? b : a); if (fresh || moved || !st.do) box.style.transform = `translate(${Math.round(clampX(x))}px, ${Math.round(clampY(y))}px)`;
   }
@@ -8408,9 +8421,9 @@
       outlinedText(String(n), CX, CY + 62, 15 * pulse, low ? '#ff6a4d' : '#ece3d2', 4);
       if (!tight) { ctx.globalAlpha = .75; /* (where the conduit runs close under the dais the counts take the word's place) */ outlinedText(n === 1 ? 'STONE' : 'STONES', CX, CY + 62 + 13 * uiK, 7.5, low ? '#ff9a80' : '#a39886', 3); ctx.globalAlpha = 1; }
       // Playtest 12.12.2026: what is left of each mineral, as a small stone and a count
-      const by = leftByMineral(), y2 = CY + 62 + (tight ? 14.5 : 23.5) * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5;
+      const by = leftByMineral(), y2 = CY + 62 + (tight ? 14.5 : 23.5) * uiK, gap = 22 * uiK, spec = riteHasSpecial(), mid = 1.5, off = Math.min(0, 350 - CX - 1.5 * gap - (5.5 + 2.8 * String(by[3]).length) * uiK); // (off: on a small screen the row moves over, clear of the altar)
       by.forEach((v, c) => {
-        const x = CX + (c - mid) * gap;
+        const x = CX + off + (c - mid) * gap;
         drawMarble(x - 4.5 * uiK, y2, c, 'plain', .27 * uiK, v ? 1 : .35);
         ctx.globalAlpha = v ? 1 : .45; outlinedText(String(v), x + 5.5 * uiK, y2 + .5, 8, '#ece3d2', 3); ctx.globalAlpha = 1;
       });
@@ -8813,14 +8826,14 @@
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
       drag.on = true;
       const r = drag.el.getBoundingClientRect(), gh = drag.el.cloneNode(true);
-      gh.classList.add('dragghost'); gh.classList.remove('sel'); gh.style.width = r.width + 'px'; gh.style.height = r.height + 'px';
+      gh.classList.add('dragghost'); gh.classList.remove('sel'); gh.style.width = r.width / UI + 'px'; gh.style.height = r.height / UI + 'px';
       document.body.appendChild(gh); drag.ghost = gh;
       document.body.dataset.drag = drag.what;
       if (drag.what === 'up') {
         const z = $('shop-drop'); z.textContent = drag.el.dataset.ware === 'wb' ? 'Release here, then tap Swear again' : 'Release here to open it'; z.hidden = false;
       }
     }
-    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    drag.ghost.style.left = e.clientX / UI + 'px'; drag.ghost.style.top = e.clientY / UI + 'px';
     const t = dropAt(e.clientX, e.clientY);
     $('shop-drop').classList.toggle('over', !!t.up);
     $('charms').classList.toggle('over', drag.what === 'charm' && !!t.charms);
