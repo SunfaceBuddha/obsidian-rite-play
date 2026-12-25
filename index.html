@@ -69,7 +69,7 @@
   .hud { grid-area: hud; } .stage { grid-area: stage; } .controls { grid-area: controls; } .charms { grid-area: charms; } .info { grid-area: info; }
   .hud, .controls, .charms { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: end; }
-  .lbl { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
   .val { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; display: inline-block; }
   .money .val { color: var(--lot); }
   .goal .nums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
@@ -90,8 +90,33 @@
   .sndbtn svg { width: 22px; height: 22px; } .sndbtn .body { fill: var(--ink); } .sndbtn .on, .sndbtn .off { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
   .sndbtn .off, .sndbtn.mute .on { display: none; } .sndbtn.mute .off { display: inline; stroke: var(--dim); } .sndbtn.mute .body { fill: var(--dim); }
   .trackbtn { padding: 5px 12px; min-height: 34px; font-size: 12.5px; }
-  .soundrow { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; font-size: 13px; color: var(--dim); }
-  .soundrow label { display: flex; align-items: center; gap: 8px; min-height: 40px; } .soundrow input { width: clamp(84px, calc(12.5 * var(--vw)), 150px); accent-color: var(--accent); }
+  /* Settings: one line for each thing, its name at the left, what it can be at the right; a volume is a bead of bone in a groove */
+  #ov-set { position: fixed; z-index: 43; border-radius: 0; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #0d090a; } .drawn #ov-set { background: var(--room); }
+  .st { flex: 1; min-width: 0; max-width: 900px; margin: 0 auto; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 10px; height: 100%; } .st h2 { margin: 0; font-family: var(--display); font-size: 22px; }
+  .st-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 14px; zoom: var(--tz, 1); font-size: 14px; line-height: 1.45; color: var(--dim); } .drawn .st-body { background: var(--pit); border: 1px solid transparent; border-image: var(--slab); } .st-body b { color: var(--ink); }
+  .sr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; min-height: 44px; padding: 5px 0; } .sr + .sr { border-top: 1px solid rgba(233, 217, 189, .1); } .sr.wide { grid-template-columns: minmax(0, 1fr); }
+  .sl { color: var(--ink); font-weight: 600; text-wrap: pretty; } .sl small { display: block; font-weight: 400; font-size: 12.5px; line-height: 1.35; color: var(--dim); max-width: 56ch; }
+  .sc { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; } .sc button, .st-body .row button { min-height: 38px; padding: 6px 14px; font-size: 13.5px; } .sc button[aria-pressed="true"] { color: var(--accent-hi); box-shadow: inset 0 0 0 2px var(--accent-hi); } .drawn .sc button[aria-pressed="true"] { background: var(--pit); border-image: var(--nicheg); box-shadow: none; }
+  .sr output { min-width: 2.4em; text-align: right; color: var(--ink); font-family: var(--display); font-variant-numeric: tabular-nums; }
+  .sr input[type="range"] { -webkit-appearance: none; appearance: none; width: clamp(150px, calc(34 * var(--vw)), 320px); height: 44px; margin: 0; background: none; cursor: var(--press, pointer); touch-action: pan-y; }
+  .sr input[type="range"]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #a8691f var(--v, 50%), #0b0706 var(--v, 50%)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), 0 1px 0 rgba(255, 226, 180, .16); }
+  .sr input[type="range"]::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #a8691f var(--v, 50%), #0b0706 var(--v, 50%)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), 0 1px 0 rgba(255, 226, 180, .16); }
+  .sr input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -7px; border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fbf3df, #d9c8a4 48%, #8a7550 82%, #4c3d26); box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
+  .sr input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fbf3df, #d9c8a4 48%, #8a7550 82%, #4c3d26); box-shadow: 0 2px 5px rgba(0, 0, 0, .8); }
+  .sr input:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: -4px; border-radius: 8px; }
+  .keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 16px; margin: 8px 0 10px; } .keys b { font-weight: 600; } .keys span { text-wrap: pretty; }
+  .pls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; } .pl { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; } .drawn .pl { border-color: transparent; border-radius: 0; border-image: var(--niche); background: var(--bare); } .drawn .pl.on { border-image: var(--nicheg); }
+  .pl p { margin: 0; flex: 1; font-size: 13px; line-height: 1.4; text-wrap: pretty; } .pl .row, .st-body .row { justify-content: flex-start; } .pl .now { min-height: 38px; display: flex; align-items: center; color: var(--accent-hi); font-weight: 600; font-size: 13px; }
+  .st-body input[type="text"], .st-body textarea { font: 600 15px var(--body); color: var(--ink); background: rgba(0, 0, 0, .45); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px; box-sizing: border-box; width: 100%; min-width: 0; } .st-body textarea { font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; } .st-body input:focus-visible, .st-body textarea:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
+  .st-body .say { margin: 8px 0; color: var(--ink); min-height: 1.4em; } .st-body p { margin: 8px 0; max-width: 74ch; text-wrap: pretty; } .st-body a { color: var(--accent-hi); }
+  @media (max-aspect-ratio: 1/1) { .pls { grid-template-columns: minmax(0, 1fr); } .sr { grid-template-columns: minmax(0, 1fr); } .sc { justify-content: flex-start; } }
+  @media (max-height: 560px) { .st { gap: 7px; } .st h2 { font-size: 18px; } .st-body { padding: 2px 14px 10px; font-size: 13px; } .sr { min-height: 42px; padding: 3px 0; } .pl { padding: 8px 10px; } .pl .row { gap: 5px; } .pl .row button { padding: 6px 10px; font-size: 12.5px; } }
+  /* a first run: the name, what it is about, and one way in (as Balatro has it); everything else comes after the introduction */
+  #btn-who { margin-left: auto; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seedbox { scroll-margin-bottom: 76px; } .rules-back { position: sticky; bottom: 0; z-index: 1; justify-content: center; padding: 8px 60px; background: radial-gradient(closest-side, rgba(8, 5, 7, .95), rgba(8, 5, 7, 0)); } @media (max-height: 560px) { .rules-back { justify-content: flex-end; padding: 8px 0; background: none; margin-right: min(0px, calc(calc(560px - calc(100 * var(--vw))) / 2 + 20px)); pointer-events: none; } .rules-back button { pointer-events: auto; } } /* (on a phone it stands beside the text, not on it) */
+  .ov .been button { padding: 5px 12px; min-height: 34px; font-size: 12.5px; } .been { display: none; }
+  #ov-title.first :is(.pickhead, .shooters, .sdetail, .ordeal, .dayrow, .seedbox, #btn-codex, .rules) { display: none; } #ov-title.first .been { display: block; }
+  #ov-title.first .ov.title-ov { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, calc(4 * var(--vh)), 30px); max-width: 640px; height: 100%; } #ov-title.first :is(.intro, .pick) { align-items: center; text-align: center; flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; padding: 0; } #ov-title.first .start-row { justify-content: center; background: none; position: static; padding: 0; margin: 0; } #ov-title.first .start-row .primary { font-size: 19px; padding: 11px 30px; }
   /* Tap-to-read text over the board, for screens too short to show the info line. It never blocks aiming. */
   .toast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; z-index: 4;
     background: rgba(12, 9, 11, .93); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; box-sizing: border-box;
@@ -141,13 +166,11 @@
   .title-ov .intro, .title-ov .pick { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
   .title-ov .sdetail { font-size: 13px; line-height: 1.45; color: var(--dim); text-align: left; align-self: stretch; max-width: none; min-height: 3.2em; }
   .title-ov .sdetail b { color: var(--ink); }
-  .title-ov .start-row { justify-content: center; } .start-row .icons { display: flex; gap: inherit; }
+  .title-ov .start-row { justify-content: center; } .title-ov .start-row { gap: 7px; } .title-ov .start-row button { padding-inline: 12px; } .start-row .icons { display: flex; gap: inherit; }
   .title-ov .savedesc { flex: 1 0 100%; max-width: none; font-size: 12px; color: var(--dim); margin: 0; text-align: inherit; }
   /* Seeded harvests (211226-03): a small fold under the start buttons. */
-  .dayrow { display: flex; align-items: center; align-self: stretch; gap: 10px; } .dayrow p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); text-align: left; } .dayrow p b { color: var(--ink); } @media (max-width: 960px) { .dayrow p { font-size: 11.5px; line-height: 1.25; } .dayrow .lg { display: none; } } .ov .dayrow button { flex: none; padding: 6px 12px; min-height: 38px; font-size: 12.5px; }
-  .seedbox { font-size: 12px; color: var(--dim); align-self: center; text-align: center; }
-  .seedbox summary { cursor: var(--press, pointer); padding: 4px 8px; }
-  .seedbox[open] summary { color: var(--ink); }
+  .dayrow { display: flex; flex-wrap: wrap; align-items: center; align-self: stretch; gap: 6px 8px; } .dayrow p { flex: 1 0 100%; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); text-align: left; text-wrap: pretty; } .dayrow p b { color: var(--ink); } .ov .dayrow button { flex: none; padding: 6px 12px; min-height: 36px; font-size: 12.5px; } @media (max-height: 560px) { .dayrow p { display: none; } } /* (on a phone the button says whose day it is) */
+  .seedbox { font-size: 12px; color: var(--dim); align-self: stretch; }
   .seedbox .seed-row { margin-top: 6px; }
   .seedbox input { font: 700 16px var(--body); letter-spacing: .12em; text-transform: uppercase; width: 13ch; padding: 8px 10px; box-sizing: border-box; color: var(--ink);
     background: rgba(0,0,0,.35); border: 1px solid var(--dim); border-radius: 8px; text-align: center; }
@@ -202,7 +225,7 @@
     .title-ov .looks { display: none; }
     .title-ov .shooters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .title-ov .shooter { padding: 3px 5px 5px; }
-    .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(9px, calc(1.2 * var(--vw)), 11px); line-height: 1.1; gap: 0; }
+    .title-ov .shooter .sname { flex-direction: column; align-items: center; text-align: center; font-size: clamp(10.5px, calc(1.3 * var(--vw)), 11.5px); letter-spacing: -.01em; line-height: 1.08; gap: 0; } .title-ov .shooter em { font-size: 11px; } #ov-title { padding-top: 10px; padding-bottom: 10px; } .title-ov .pickhead { display: none; } .title-ov .pick { gap: 6px; } .ov .dayrow { gap: 5px 6px; flex-wrap: nowrap; } .ov .dayrow button { padding: 5px 9px; font-size: 12px; white-space: nowrap; }
     .title-ov .shooter .rigimg { width: 40px; height: 40px; margin: -1px 0; } .title-ov .shooter .stype { display: none; }
     .title-ov .shooter .fam { display: none; }
     .title-ov .start-row { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; margin-top: auto; } .drawn .title-ov .start-row { background: linear-gradient(rgba(16, 11, 11, 0), #100b0b 12px); padding-top: 14px; }
@@ -335,8 +358,8 @@
     .app:not(.shopping) .controls { display: flex; gap: 6px; }
     .app:not(.shopping) .controls > button { flex: 1 1 auto; padding-inline: 6px; white-space: nowrap; }
     .app:not(.shopping) .controls .queue { flex: 0 0 100%; }
-    .app.shopping #btn-next { grid-column: 1 / -1; }
-    .app.shopping .controls.hasvials { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .app.shopping .hasvials kbd { display: none; } .app.shopping .vial { width: 42px; } .app:not(.shopping) .controls .vials { flex: 0 0 auto; } .app:not(.shopping) .controls .vials > button { min-height: 40px; } .app:not(.shopping) .hasvials kbd { display: none; } .app:not(.shopping) .controls .vials { gap: 4px; } .app:not(.shopping) .vials:has(.vlit) .vial { width: 38px; } .app:not(.shopping) .vlit, .app:not(.shopping) .vlit img { width: 27px; }
+    .app.shopping .controls { display: flex; flex-wrap: wrap; gap: 8px; } .app.shopping .controls > button { flex: 1 1 auto; white-space: nowrap; } .app.shopping .controls > #btn-next { flex: 3 1 132px; } .app.shopping .controls .vials { flex: 0 0 auto; }
+    .app.shopping .hasvials kbd { display: none; } .app.shopping .vial { width: 42px; } .app:not(.shopping) .controls .vials { flex: 0 0 auto; } .app:not(.shopping) .controls .vials > button { min-height: 40px; } .app:not(.shopping) .hasvials kbd { display: none; } .app:not(.shopping) .controls .vials { gap: 4px; } .app:not(.shopping) .vials:has(.vlit) .vial { width: 38px; } .app:not(.shopping) .vlit, .app:not(.shopping) .vlit img { width: 27px; }
     .charms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (min-aspect-ratio: 5/4) and (max-height: 480px) {
@@ -374,9 +397,10 @@
     .drawn .hallbox:not(:empty) { background: var(--pit); border-color: transparent; border-radius: 0; border-image: var(--slab); padding: 16px 18px; }
     .hallbox .env { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; } .hallbox .fc { width: 74px; height: 74px; background-size: 500% 400%; } .hallbox b { color: var(--ink); } .hallbox .hn { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
     .hallbox .way { display: flex; gap: 3px; } .hallbox .way i { flex: 1; height: 7px; border-radius: 2px; background: rgba(236, 227, 210, .13); } .hallbox .way i.ov { height: 11px; margin-top: -2px; margin-right: 4px; } .hallbox .way i.did { background: #a07a3c; } .hallbox .way i.now { background: var(--accent-hi); box-shadow: 0 0 8px var(--accent); }
-    .hallbox .rd { margin: 0; } .hallbox .gl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; } .hallbox .gl > span { display: flex; align-items: center; gap: 6px; } .hallbox .gl img { width: 26px; height: 26px; object-fit: contain; }
+    .hallbox .rd { margin: 0; } .app.shopping .hallbox :is(.rd, .gl) { display: none; } .hallbox .gl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; } .hallbox .gl > span { display: flex; align-items: center; gap: 6px; } .hallbox .gl img { width: 26px; height: 26px; object-fit: contain; }
   }
   /* the words the player reads, larger where the player asked for it (Text, in the pause menu) */
+  .shop-detail, .lastcast, .info, .teach, .cx-say, .rules, .hallbox .rd, .hallbox .env, .door, .brief, .rk-row, .ov p, .ov li, .pause-list, .g-box, .toast, .baggrid span { text-wrap: pretty; } .ov h2, .title-ov .intro p { text-wrap: balance; }
   .shop-detail, .lastcast, .info, .teach, .cx-say, .rules, .hallbox, .door .tx, .brief, .rk-row { zoom: var(--tz, 1); }
 
   /* The Antechamber (14.12.2026, 141226-04): it fills the board, sized to it (cqmin), so it fits one screen on a phone
@@ -390,8 +414,8 @@
   .shop-ov > * { grid-column: 1; }
   .shop-head h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: .04em; font-size: clamp(14px, 5cqmin, 24px); line-height: 1.1;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shop-head .reward { font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shop-head .next { all: unset; cursor: var(--press, pointer); display: block; color: var(--dim); font-size: clamp(10px, 3.1cqmin, 14px); line-height: 1.3;
+  .shop-head .reward { font-size: clamp(11px, 3.1cqmin, 14px); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shop-head .next { all: unset; cursor: var(--press, pointer); display: block; color: var(--dim); font-size: clamp(11px, 3.1cqmin, 14px); line-height: 1.3; padding-block: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shop-head { position: relative; } .shop-head:has(> .vowtab:not([hidden])) { padding-right: clamp(104px, 33cqmin, 176px); }
   .vowtab { position: absolute; right: 0; top: 0; bottom: 0; width: clamp(98px, 31cqmin, 168px); display: flex; align-items: center; gap: 7px; padding: 3px 8px; font-size: clamp(10px, 2.9cqmin, 13px); line-height: 1.15; text-align: left; } .vowtab small { display: block; color: #d9b98a; font-weight: 400; }
@@ -399,7 +423,7 @@
   .shop-head .next b { color: var(--name); font-family: var(--body); }
   .shop-head .next:focus-visible { outline: 2px solid var(--accent-hi); }
   .spine-wrap { display: flex; flex-direction: column; gap: 2px; }
-  .spine-lbl { display: flex; justify-content: space-between; font-size: clamp(8px, 2.3cqmin, 11px); }
+  .spine-lbl { display: flex; justify-content: space-between; font-size: clamp(10.5px, 2.3cqmin, 11.5px); }
   /* the conduit from its start to the altar, the Gaze's teal from 40% of the way along */
   .spine { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(3px, 1.4cqmin, 10px);
     padding: clamp(3px, 1.2cqmin, 8px); border-radius: 10px; border: 1px solid var(--line);
@@ -407,7 +431,7 @@
   .sock { position: relative; min-width: 0; height: clamp(30px, 10.5cqmin, 68px); padding: 2px; border-radius: 8px; border: 1px dashed var(--line);
     background: rgba(12, 9, 11, .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     font-size: clamp(8.5px, 2.7cqmin, 12px); font-weight: 700; color: var(--dim); touch-action: none; }
-  .sock .pct { font-weight: 400; }
+  .sock .pct { font-weight: 400; font-size: clamp(10.5px, 2.7cqmin, 12px); }
   .sock i { width: clamp(9px, 2.8cqmin, 14px); height: clamp(9px, 2.8cqmin, 14px); transform: rotate(45deg); flex: none; }
   .sock span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sock .gn { display: contents; }
@@ -435,7 +459,7 @@
   .ware.sold { opacity: .3; }
   .ware.cov { border-color: var(--accent); background: linear-gradient(180deg, #211a14, var(--panel)); }
   .ware.envoy { border-color: var(--accent); border-style: dashed; }
-  .ware .wo { position: absolute; left: 50%; top: 0; transform: translate(-50%, -45%); font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: #1d1206; background: var(--accent-hi); border-radius: 6px; padding: 0 5px; }
+  .ware .wo { position: absolute; left: 50%; top: 0; transform: translate(-50%, -45%); font-size: clamp(9.5px, 2.4cqmin, 11.5px); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; color: #1d1206; background: var(--accent-hi); border-radius: 6px; padding: 0 5px; }
   .ware.mine { border-color: var(--accent); }
   .ware.justbought { animation: bought .35s ease-out; }
   .ico { width: clamp(16px, 5.5cqmin, 38px); height: clamp(16px, 5.5cqmin, 38px); display: flex; align-items: center; justify-content: center; flex: none; }
@@ -451,16 +475,16 @@
   .gm { position: absolute; left: -6px; top: -6px; width: 52%; height: 52%; border-radius: 50%; background: #17121c; box-shadow: 0 0 0 1px rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
   .gm svg { width: 70%; height: 70%; display: block; }
   .rar { font-style: normal; color: #9fd0ff; } .rar.r3 { color: #ff9a62; } .rar.r4 { color: #ffe9a8; }
-  .ico .rar { position: absolute; left: -6px; bottom: -4px; font-size: 9px; line-height: 1; letter-spacing: -.12em; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+  .ico .rar { position: absolute; left: -6px; bottom: -4px; font-size: clamp(10px, 2.3cqmin, 12px); line-height: 1; letter-spacing: -.12em; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
   .gmi { display: inline-flex; width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: 3px; }
   .gmi svg { width: 100%; height: 100%; display: block; }
   .shop-detail { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: rgba(25, 22, 26, .8);
-    padding: clamp(5px, 1.6cqmin, 12px) clamp(7px, 2cqmin, 14px); font-size: clamp(10.5px, 3.1cqmin, 14px); line-height: 1.35; color: var(--dim); }
+    padding: clamp(5px, 1.6cqmin, 12px) clamp(7px, 2cqmin, 14px); font-size: clamp(11.5px, 3.1cqmin, 14px); line-height: 1.35; color: var(--dim); }
   .shop-detail b { color: var(--ink); }
-  .shop-detail .dk { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; }
+  .shop-detail .dk { font-size: max(.78em, 10.5px); letter-spacing: .12em; text-transform: uppercase; }
   .shop-detail { display: flex; flex-direction: column; } .shop-detail .sd-tx { flex: none; }
   .shop-detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; order: 1; flex: none; align-items: center; }
-  .shop-detail .acts button { font-size: clamp(11px, 3.1cqmin, 14px); padding: clamp(4px, 1.4cqmin, 8px) clamp(8px, 2.4cqmin, 14px); }
+  .shop-detail .acts button { font-size: clamp(12px, 3.1cqmin, 14px); min-height: 32px; padding: clamp(4px, 1.4cqmin, 8px) clamp(8px, 2.4cqmin, 14px); }
   .shop-detail .hint { font-size: .9em; opacity: .8; }
   .shop-detail .covtag { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; font-size: .92em; cursor: var(--press, pointer); background: none; }
   .shop-drop { grid-row: 1 / 3; grid-column: 1; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 12px;
@@ -490,13 +514,13 @@
   /* the Codex */
   #ov-codex { position: fixed; z-index: 45; border-radius: 0; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: #0d090a; } .drawn #ov-codex { background: var(--room); }
   .cx { flex: 1; min-width: 0; max-width: 1080px; margin: 0 auto; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(200px, 30%, 300px); gap: 8px 14px; height: 100%; }
-  .cx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .cx-top h2 { margin: 0; } .cx-tabs { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .cx-tabs button { white-space: nowrap; padding: 6px 9px; font-size: 13px; } @media (max-width: 960px) { .cx-top { gap: 8px; } .cx-tabs { gap: 3px; } .cx-tabs button { padding: 6px 4px; font-size: 11.5px; } .cx-tabs button[aria-selected="false"] small { display: none; } } .cx-tabs small { color: var(--dim); } .cx-tabs button[aria-selected="true"] { color: var(--accent-hi); }
+  .cx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .cx-top h2 { margin: 0; } .cx-tabs { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; } .cx-tabs button { white-space: nowrap; padding: 6px 9px; font-size: 13px; min-height: 36px; } @media (max-width: 960px) { .cx-top { gap: 8px; } .cx-tabs { gap: 3px; } .cx-tabs button { padding: 6px 5px; font-size: 12px; } .cx-tabs button[aria-selected="false"] small { display: none; } } .cx-tabs small { color: var(--dim); font-size: max(.83em, 10.5px); } .cx-tabs button[aria-selected="true"] { color: var(--accent-hi); }
   @media (min-width: 900px) and (min-height: 600px) { .cx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } .cx-grid.few { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; } .cx-grid.few .face { max-width: none; width: 100%; height: 100%; } .cx-say .big, .cx-say .face.big { width: 200px; height: 200px; max-width: none; } }
   .lore { display: block; margin: 3px 0 7px; font-style: italic; color: var(--ink); opacity: .92; }
   .cx-grid { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); grid-auto-rows: min-content; gap: 5px; padding: 3px; overscroll-behavior: contain; }
   .cxi, .drawn button.cxi:not(.q) { aspect-ratio: 1; min-width: 0; padding: 3px; display: flex; align-items: center; justify-content: center; border: 1px solid #3a312b; border-image: none; border-radius: 6px; background: rgba(8, 5, 6, .62); } .cxi img { width: 100%; height: 100%; object-fit: contain; } .cxi b { font-size: 10px; font-weight: 500; overflow-wrap: anywhere; }
   .cxi.lv0 img, .cxi.lv0 .face, .cx-say .lv0 { filter: brightness(0) invert(.86) sepia(.4); opacity: .17; } .cxi.lv1 { opacity: .8; } .drawn button.cxi.lv3:not(.q) { border-color: #d9a94a; box-shadow: 0 0 6px rgba(230, 170, 70, .45); } .drawn button.cxi.sel:not(.q) { outline: 2px solid var(--accent); }
-  .cx-say { overflow-y: auto; font-size: 14px; line-height: 1.45; color: var(--dim); padding: 10px 12px; } .cx-say b { color: var(--ink); } .drawn .cx-say { background: var(--pit); border: 1px solid transparent; border-image: var(--slab); } .cx-say .dk { font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
+  .cx-say { overflow-y: auto; font-size: 14px; line-height: 1.45; color: var(--dim); padding: 10px 12px; } .cx-say b { color: var(--ink); } .drawn .cx-say { background: var(--pit); border: 1px solid transparent; border-image: var(--slab); } .cx-say .dk { font-size: max(.8em, 11px); letter-spacing: .1em; text-transform: uppercase; }
   .cx-say .big { display: block; width: 92px; height: 92px; object-fit: contain; margin: 0 auto 6px; max-width: none; }
   @media (min-aspect-ratio: 5/4) and (max-height: 560px) { /* a phone on its side: the whole tale on one screen, and what to do next always in reach */
     .drawn #ov-over .ov, #ov-over .ov { gap: 5px; max-width: min(660px, calc(158 * var(--vh))); } #ov-over { padding: 8px 18px 0; } #ov-over h1, .drawn #ov-over h1 { font-size: 21px; line-height: 1.1; } #ov-over .ov p, .drawn #ov-over .ov p, .ov p.path-say, .ov p.told { font-size: 12px; line-height: 1.3; margin: 0; }
@@ -526,9 +550,9 @@
   @container (max-height: 520px) { .shop-detail { display: block; line-height: 1.33; } .shop-detail .acts { float: right; justify-content: flex-end; max-width: 52%; margin: 0 0 4px 12px; } .shop-detail .acts .hint, .shop-detail .kd, .shop-detail .win { display: none; } .shop-detail .dk { letter-spacing: 0; text-transform: none; font-size: .86em; } .shop-detail .cvl { margin-top: .1em; } } /* a low screen: tighter lines, the buttons in the corner, the text round them (24.12.2026: they lay over its second line) */
   .drawn .shop-head { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); } .drawn .shop-head .reward, .drawn .shop-head .next, .drawn .spine-lbl { color: #cdbfa9; }
   .drawn .spine { background: var(--sk-strip) center / 100% 100%; border: 0; border-radius: 2px; padding: 0; gap: 0; }
-  .drawn .sock { height: clamp(42px, 14.5cqmin, 92px); padding: 0; background: var(--sk-mount) center / auto 96% no-repeat; border: 0; border-radius: 0; color: #d8c9b2; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
+  .drawn .sock { width: 100%; justify-self: stretch; height: clamp(42px, 14.5cqmin, 92px); padding: 0; background: var(--sk-mount) center / auto 96% no-repeat; border: 0; border-radius: 0; color: #d8c9b2; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
   .drawn .sock .gn img { position: absolute; left: 50%; top: 45%; width: auto; height: 78%; margin: 0; transform: translate(-50%, -50%); }
-  .drawn .sock.full .gn > span { position: absolute; left: 0; right: 0; bottom: -1px; font-size: clamp(9px, 2.8cqmin, 13px) !important; line-height: 1.1; padding: 1px 0; background: linear-gradient(90deg, transparent, rgba(8, 5, 6, .82) 22%, rgba(8, 5, 6, .82) 78%, transparent); }
+  .drawn .sock.full .gn > span { position: absolute; left: 0; right: 0; bottom: 0; font-size: clamp(10.5px, 2.8cqmin, 13px) !important; line-height: 1.15; padding: 1px 0; color: #f4ead6; text-overflow: clip; background: linear-gradient(90deg, transparent, rgba(8, 5, 6, .82) 22%, rgba(8, 5, 6, .82) 78%, transparent); }
   .drawn .sock.full .pct { display: none; }
   .drawn .sock.can, .drawn [data-drag="glyph"] .sock:not(.full), .drawn [data-drag="ownglyph"] .sock { animation: sockopen .8s ease-in-out infinite alternate; color: var(--accent-hi); }
   .drawn .spine:has(.sock.can) .sock:not(.can) { opacity: .5; }
@@ -590,7 +614,7 @@
     .drawn .baggrid.rites { grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr)); } .drawn .baggrid.rites .bp img { width: 60px; height: 60px; } .drawn .baggrid.rites button.drawnpick { padding: 9px 14px 13px 11px; font-size: 11.5px; line-height: 1.3; display: block; } .drawn .drawnpick .bp { float: left; margin: 0 7px 2px 0; } .drawn .drawnpick .bt { display: block; } .drawn .drawnpick .bt > b { min-height: 22px; } .drawn #ov-bag .ov p { font-size: 13px; }
     .drawn .charm { flex-direction: row; gap: 3px; min-height: 40px; } .drawn .cpic { width: 26px; height: 26px; margin: 0 0 0 -1px; } .drawn .charm .cn { flex: 0 1 auto; min-width: min-content; font-size: clamp(8.5px, calc(1.45 * var(--vw)), 11px); overflow-wrap: normal; }
     .drawn .app:not(.shopping) .cn.wl, .drawn .app:not(.shopping) .cn.wx { font-size: 9px; letter-spacing: -.03em; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) { gap: 1px; padding-inline: 0; } .drawn .app:not(.shopping) .charm:has(.wl, .wx) .cpic { width: 22px; margin-left: -5px; } .drawn .app:not(.shopping) .cn.wx { font-size: 8px; } /* a long word never breaks in two */
-    .drawn .app.shopping #btn-bag { white-space: nowrap; padding-inline: 4px; font-size: 12.5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) { grid-template-columns: repeat(3, auto); column-gap: 5px; } .drawn .app.shopping .controls:has(#btn-recall:not([hidden])) > button:not(#btn-next) { min-width: 0; white-space: nowrap; padding-inline: 2px; font-size: clamp(10px, calc(1.5 * var(--vw)), 12.5px); } /* (three in a row, or the instruments fall off the screen) */ .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(calc(50 * var(--dvh)) - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
+    .drawn .app.shopping #btn-bag { white-space: nowrap; padding-inline: 4px; font-size: 12.5px; } .app.shopping .controls { gap: 6px; } .app.shopping .controls > button { padding-inline: 5px; font-size: 12px; } .app.shopping .controls > #btn-next { flex-basis: 104px; font-size: 15px; } .drawn .app.shopping .charm { flex-direction: column; min-height: 0; height: clamp(74px, calc(calc(50 * var(--dvh)) - 104px), 104px); padding: 4px 4px 9px; gap: 1px; } .drawn .app.shopping .cpic { width: auto; height: calc(100% - 15px); min-height: 0; flex: 0 1 auto; margin: 0; }
   }
   /* Touch devices held upright: the game is landscape only, so ask the player to turn the device. */
   #rotate {
@@ -626,15 +650,27 @@
   #ov-bench, #ov-report { position: fixed; z-index: 42; border-radius: 0; } #ov-report { z-index: 46; } /* over whatever they were opened from, the title and the end of a harvest too */
   #fps { position: absolute; left: 8px; bottom: 24px; z-index: 12; padding: 3px 7px; font: 600 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #e9dfcb; background: rgba(9, 6, 7, .78); border-radius: 3px; pointer-events: none; white-space: pre; } #fps[hidden] { display: none; } #fps b { color: var(--accent-hi); font-size: 1.25em; } #fps canvas { display: block; width: 180px; height: 26px; margin-top: 3px; background: none; border-radius: 0; box-shadow: none; }
   @media (max-height: 560px) { #fps { left: max(2px, env(safe-area-inset-left, 0px)); padding: 2px 4px; font-size: 10px; } #fps canvas { width: 60px; height: 20px; } } /* a phone: a narrow column beside the belt */
-  @media (prefers-reduced-motion: reduce) {
-    .g-box, .g-hole { transition: none; }
-    #rotate svg { animation: none; transform: rotate(-90deg); }
-    .ware.justbought { animation: none; }
-  }
+  .calm .g-box, .calm .g-hole { transition: none; } .calm #rotate svg { animation: none; transform: rotate(-90deg); } .calm .ware.justbought { animation: none; } /* Settings, Comfort: calm, or a device that asks for less motion */
 </style>
 <script id="fit">
+// What the game keeps (25.12.2026): in a browser in localStorage, in the Windows version in files (desktop/preload.js hands them over as riteDisk). Up to
+// three players share a device. A harvest, an introduction under way, a profile and the lessons heard are each player's own; the settings are the device's. The
+// first player's things have the names they always had, so that nobody's saves had to move. A save that is refused (no room, a blocked browser) is said to the player (told).
+window.keep = (() => {
+  const P = 'obsidian-rite-', OWN = ['run', 'intro', 'profile', 'tips'].map(k => P + k), disk = window.riteDisk || null, bad = new Set(); let box = null, slot = 1;
+  const mark = (k, ok) => { const was = bad.size; if (ok) bad.delete(k); else bad.add(k); if (!was !== !bad.size && K.told) K.told(bad.size > 0); };
+  if (disk) { const all = disk.all(); box = { getItem: k => all[k] ?? null, setItem(k, v) { all[k] = v; disk.put(k, v).then(ok => mark(k, ok), () => mark(k, false)); }, removeItem(k) { delete all[k]; disk.put(k, null).catch(() => {}); } }; }
+  else try { const l = window.localStorage, t = '__or_probe'; try { l.setItem(t, '1'); l.removeItem(t); } catch (e) { if (!l.length) throw e; } box = l; } catch (e) { box = null; } // (full, but with something in it: it can still be read)
+  const name = (k, n = slot) => OWN.includes(k) && n > 1 ? k + '-' + n : k;
+  const K = { disk, OWN, slots: 3, told: null, get ok() { return !!box; }, get slot() { return slot; }, get refused() { return bad.size > 0; },
+    getItem(k, n) { try { return box ? box.getItem(name(k, n)) : null; } catch (e) { return null; } },
+    setItem(k, v, n) { k = name(k, n); try { box.setItem(k, String(v)); if (!disk) mark(k, true); return true; } catch (e) { mark(k, false); return false; } },
+    removeItem(k, n) { try { box.removeItem(name(k, n)); bad.delete(name(k, n)); } catch (e) {} },
+    use(n) { slot = Math.min(3, Math.max(1, n | 0)); K.setItem(P + 'slot', slot); } };
+  slot = Math.min(3, Math.max(1, K.getItem(P + 'slot') | 0)); return K;
+})();
 // How large the interface is: --ui (see the styles). Only where the browser measures an enlarged page in the screen's own points, as they all do by now; an older one keeps 1.
-window.UIX = (() => { try { return +localStorage.getItem('obsidian-rite-scale') || 1; } catch (e) { return 1; } })();
+window.UIX = Math.min(1.3, Math.max(.7, +keep.getItem('obsidian-rite-scale') || 1));
 window.fitUI = () => {
   const d = document.documentElement; if (window.uiOK === undefined) { const t = d.appendChild(document.createElement('i')); t.style.cssText = 'position:absolute;width:100px;height:1px;zoom:2'; window.uiOK = Math.abs(t.getBoundingClientRect().width - 200) < 1; t.remove(); }
   const w = innerWidth, h = innerHeight, room = w / h >= 1.25 ? Math.min(w / 1100, h / 690) : Math.min(w / 640, h / 900);
@@ -686,31 +722,31 @@ fitUI(); addEventListener('resize', fitUI);
         </ol>
         </div>
         <div class="pick">
-        <div class="lbl section-lbl">Choose your engine</div>
+        <div class="lbl section-lbl pickhead">Choose your engine</div>
         <div class="shooters" id="shooters"></div>
         <p class="sdetail" id="shooter-desc" aria-live="polite"></p>
         <div class="ordeal" id="ordeal" hidden><button data-od="-1" aria-label="An easier ordeal">‹</button><p id="ordeal-say" aria-live="polite"></p><button data-od="1" aria-label="A harder ordeal">›</button></div>
-        <div class="dayrow"><button id="btn-day"></button><p id="day-say"></p></div>
-        <div class="row start-row">
-          <p class="savedesc" id="save-desc" hidden></p>
-          <button class="primary" id="btn-continue" hidden>Continue</button>
-          <button class="primary" id="btn-start">Begin the rite</button>
-          <button id="btn-intro">Introduction</button>
-          <button id="btn-codex">Codex</button>
-          <span class="icons">
-          <button id="btn-full" class="sndbtn" aria-label="Play full screen" title="Play full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
-          <button id="btn-sound" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
-          <button id="btn-marks" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
-          </span>
-        </div>
-        <details class="seedbox" id="seedbox">
-          <summary>Play a seed</summary>
+        <div class="dayrow"><button id="btn-day"></button><button id="btn-seed" aria-expanded="false">Play a seed</button><button id="btn-intro">Introduction</button><button id="btn-who" title="Who is playing"></button><p id="day-say"></p></div>
+        <div class="seedbox" id="seedbox" hidden>
           <div class="row seed-row">
             <input id="seed-in" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SEED" aria-label="Seed">
             <button id="btn-seeded" disabled>Begin seeded</button>
           </div>
-          <p class="seednote">Every harvest shows its seed in the pause menu and at its end. The same seed and engine bring the same tribute, overseers and wares for as long as your play allows. A seeded harvest offers no legendaries and unlocks none.</p>
-        </details>
+          <p class="seednote">The same seed and engine bring the same tribute, overseers and wares; the pause menu shows yours. A seeded harvest offers no legendaries and unlocks nothing.</p>
+        </div>
+        <div class="row start-row">
+          <p class="savedesc" id="save-desc" hidden></p>
+          <button class="primary" id="btn-continue" hidden>Continue</button>
+          <button class="primary" id="btn-start">Begin the rite</button>
+          <button id="btn-codex">Codex</button>
+          <button id="btn-settings">Settings</button>
+          <button id="btn-quit" hidden>Quit</button>
+          <span class="icons">
+          <button id="btn-full" class="sndbtn" aria-label="Play full screen" title="Play full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+          <button id="btn-sound" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
+          </span>
+        </div>
+        <p class="been"><button id="btn-been">Played before on another device?</button></p>
         </div>
       </div>
     </div>
@@ -777,18 +813,12 @@ fitUI(); addEventListener('resize', fitUI);
           <button class="primary" id="btn-resume">Resume</button>
           <button id="btn-pause-bag">Your reliquary</button>
           <button id="btn-howto">How to play</button>
+          <button id="btn-settings2">Settings</button>
+          <button id="btn-leave">To the title</button>
           <button id="btn-abandon">Abandon harvest</button>
           <button id="btn-report">Report</button>
           <button id="btn-bench" hidden>Test bench</button>
-        </div>
-        <div class="soundrow">
           <button id="btn-mute" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
-          <button id="btn-marks2" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
-          <button id="btn-text" class="trackbtn" title="How large the words are, on the board and beside it"></button>
-          <button id="btn-buzz" class="trackbtn t-only" title="Whether the phone trembles at a blast and at the last blow"></button>
-          <label>Sounds <input type="range" id="vol-s" min="0" max="100" step="5"></label>
-          <label>Music <input type="range" id="vol-m" min="0" max="100" step="5"></label>
-          <label>Ambience <input type="range" id="vol-a" min="0" max="100" step="5"></label>
         </div>
         <div id="pause-rules" hidden>
         <ol class="rules full">
@@ -809,15 +839,13 @@ fitUI(); addEventListener('resize', fitUI);
           <li><b>Obsidian.</b> Raw tribute that lies too long on the inner half of the conduit glazes over: a violet ring, and five heartbeats later black glass, which matches nothing. Nothing glazes while you hold a Vigil. Break the stones on both sides of it and it shatters: a spent stone comes back to you, and the rest of that cast counts in full past every seal. If the glass is first at the altar, the altar takes it instead of you.</li>
           <li><b>Mutation.</b> Spent stones grow back once the overseer is appeased, and now and then one grows back changed into a special stone, for good. It is always a gift; your reliquary shows the odds.</li>
           <li><b>Lots.</b> Every ◈5 you hold pays ◈1 after a rite, up to ◈5.</li>
-          <li><b>Chants</b>, from Hymn bundles, level up a size or a manner of break: 3 stones are a Triad, 4 a Tetrad, 5 a Pentad, 6 or more a Throng.</li>
+          <li><b>Chants</b>, from Hymn bundles, level up a size or a manner of break: 3&nbsp;stones are a Triad, 4 a Tetrad, 5 a Pentad, 6 or more a Throng.</li>
           <li><b>Vows</b> are a harder rule for one Greater rite, and a reward for keeping it. A <b>Covenant</b> swears you to one god for the harvest: a power, and its price.</li>
           <li><b>Ampoules.</b> You can carry two. In a rite, <span class="t-only">tap one</span><span class="m-only">click one, or press E or R,</span> to break it open; it works once.</li>
           <li><b>Finishes.</b> An instrument in a colored frame has one: the same instrument, with something more.</li>
-          <li class="mk"><b>Minerals.</b> If the colors are hard to tell apart, the button with four shapes, beside the one for sound, marks each mineral with a sign.</li>
+          <li class="mk"><b>Minerals.</b> If the colors are hard to tell apart, Settings can mark each mineral with a sign.</li>
         </ul></details>
-        <details class="more"><summary>Who plays, and whose sounds</summary>
-        <p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></details>
-        <button id="btn-hints"></button>
+        <div class="row rules-back"><button id="btn-rules-back">Back</button></div>
         </div>
         <div class="pause-list" id="pause-list"></div>
       </div>
@@ -855,6 +883,15 @@ fitUI(); addEventListener('resize', fitUI);
         <div class="cx-say" id="cx-say" aria-live="polite"></div>
       </div>
     </div>
+
+    <!-- Settings (25.12.2026): the device's, and the three who may play on it -->
+    <div class="overlay" id="ov-set" hidden>
+      <div class="st">
+        <div class="cx-top"><h2>Settings</h2><div class="cx-tabs" id="set-tabs" role="tablist"></div><button id="btn-set-close">Close</button></div>
+        <div class="st-body" id="set-body"></div>
+      </div>
+    </div>
+    <template id="credits"><p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></template>
 
     <!-- The introduction's own ends (25.12.2026): held back, eaten, or let in -->
     <div class="overlay" id="ov-intro" hidden>
@@ -907,7 +944,12 @@ fitUI(); addEventListener('resize', fitUI);
   // Stones were R 13 / D 26 until 10.12.2026; made a quarter bigger so they read and aim better on a small phone.
   const W = 600, H = 600, CX = 300, CY = 300, R = 16, D = 32, TAU = Math.PI * 2;
   const SHOT_SPEED = 950, PULL = 420, REWIND_SPEED = 230;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = keep.ok ? keep : null; // (declared here, not beside the saving code: what is read before a const exists is lost, and so the signs on the minerals were never remembered until 25.12.2026)
+  // How much moves, shakes and flashes (Settings, Comfort). Calm: what moves only for show stands still, as for a device that asks for less motion.
+  const conf = (k, list) => { const v = store && store.getItem('obsidian-rite-' + k); return list.includes(v) ? v : list[0]; }, setConf = (k, v) => { if (store) store.setItem('obsidian-rite-' + k, v); };
+  const deviceCalm = matchMedia('(prefers-reduced-motion: reduce)'); let motion = conf('motion', ['device', 'full', 'calm']), shakeX = +conf('shake', ['1', '0.5', '0']), flashX = +conf('flash', ['1', '0.5', '0']), reduceMotion = false;
+  const setMotion = () => { reduceMotion = motion === 'calm' || motion === 'device' && deviceCalm.matches; document.documentElement.classList.toggle('calm', reduceMotion); }; setMotion();
+  if (deviceCalm.addEventListener) deviceCalm.addEventListener('change', setMotion);
 
   // ---------- Minerals ----------
   const COLORS = [
@@ -1967,7 +2009,7 @@ fitUI(); addEventListener('resize', fitUI);
   const coarse = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('coarse', coarse); // (.t-only and .m-only text)
   // K: canvas pixels per board unit (the board is always 600×600 units). uiK: text boost on small boards.
   let K = 1, uiK = 1;
-  const TEXT_KEY = 'obsidian-rite-text', TEXTS = [1, 1.15, 1.3]; let textX = (() => { try { const v = +localStorage.getItem(TEXT_KEY); return TEXTS.includes(v) ? v : 1; } catch (e) { return 1; } })();
+  const TEXT_KEY = 'obsidian-rite-text', TEXTS = [1, 1.15, 1.3]; let textX = (v => TEXTS.includes(v) ? v : 1)(+(store && store.getItem(TEXT_KEY)));
   const bg = document.createElement('canvas');
   const resize = again => {
     const css = cv.getBoundingClientRect().width || W;
@@ -4971,14 +5013,21 @@ fitUI(); addEventListener('resize', fitUI);
   // Version 3 (14.12.2026): engines replaced the officiants. Version 4 (14.12.2026): the Antechamber's bundle types.
   const INTRO_KEY = 'obsidian-rite-intro'; // the introduction's own, so that it never writes over a harvest
   const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 7; // 7: 25.12.2026, 20 stones, one seal a cast; 6: the night of 24.12.2026, stones spent for a cycle; 5: the rules of 24.12.2026; a harvest saved before them cannot go on, though everything opened is kept
-  const store = (() => { try { const s = window.localStorage, k = '__or_probe'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
   // The profile (21.12.2026): what lasts between runs. For now, the legendaries that runs won sworn have unlocked.
   const PROFILE_KEY = 'obsidian-rite-profile';
-  const profile = (() => { try { const p = JSON.parse(store && store.getItem(PROFILE_KEY)); if (p && Array.isArray(p.legends)) return p; } catch (e) {} return { legends: [] }; })();
+  // (each part is made what it has to be: a file can be damaged, and one from another device can hold anything)
+  function readProfile(n, text = store && store.getItem(PROFILE_KEY, n)) {
+    let p = null; try { p = JSON.parse(text); } catch (e) {} const O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, N = v => Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0, words = v => Array.isArray(v) ? v.filter(k => typeof k === 'string') : [];
+    p = O(p); p.legends = words(p.legends); if (p.engs) p.engs = words(p.engs); p.found = O(p.found); for (const k in p.found) if (!(p.found[k] = Math.min(3, N(p.found[k])))) delete p.found[k];
+    p.met = O(p.met); for (const k in p.met) p.met[k] = Array.isArray(p.met[k]) ? [N(p.met[k][0]), N(p.met[k][1])] : [0, 0]; p.eng = O(p.eng); for (const k in p.eng) { const r = O(p.eng[k]); p.eng[k] = { ...r, n: N(r.n), w: N(r.w), c: N(r.c), b: N(r.b), ...(r.o != null ? { o: Math.min(ORDEALS.length - 1, N(r.o)) } : {}) }; }
+    if (p.served) p.served = (Array.isArray(p.served) ? p.served : []).filter(q => q && SHOOTERS.some(e => e.id === q.e)).map(q => ({ ...q, g: GODS[q.g] ? q.g : null })); if (p.day && !(typeof p.day.on === 'string' && Number.isFinite(p.day.r))) delete p.day;
+    if (p.name != null) p.name = String(p.name).replace(/\s+/g, ' ').trim().slice(0, 16); for (const k of ['stones', 'endless', 'pick']) if (p[k] != null) p[k] = N(p[k]); return p;
+  }
+  const profile = readProfile();
   const saveProfile = () => { try { if (store && !bench) store.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} };
   // What you have found (23.12.2026), for the Codex: 1 seen on offer or met, 2 held, played or appeased, 3 held to the end of a finished
   // harvest. Bots leave no trace. met counts each overseer's visits and defeats; eng keeps each engine's harvests and records.
-  profile.found ||= {}; profile.met ||= {}; profile.eng ||= {}; ART.servants(profile.served);
+  ART.servants(profile.served);
   // A test harvest (24.12.2026), from the test bench: everything is open in it and nothing of it is kept. The profile, the hints seen and the
   // player's own saved harvest are as they were once it ends. bench: { prof, tips: what to put back; safe: the altar takes no one; speed }
   let bench = null, lastSave = '';
@@ -5041,17 +5090,20 @@ fitUI(); addEventListener('resize', fitUI);
   }
   const saveShop = () => { if (state === 'shop' || state === 'place') saveRun('shop'); };
   function clearSave(k = SAVE_KEY) { try { if (store && !bench) store.removeItem(k); } catch (e) {} }
-  function readSave(k = SAVE_KEY) {
+  function readSave(k = SAVE_KEY, n) {
     if (!store) return null;
-    try { const d = JSON.parse(store.getItem(k)); return d && d.v === SAVE_VERSION && whole(d) ? d : null; } catch (e) { return null; }
+    try { const d = JSON.parse(store.getItem(k, n)); return d && d.v === SAVE_VERSION && whole(d) ? d : null; } catch (e) { return null; }
   }
   // Is every part there that a harvest cannot go on without, and of the right kind (25.12.2026)? A file can be damaged on a disk or by a sync, and a damaged one made Continue do nothing.
   function whole(d) {
     const all = (a, f) => Array.isArray(a) && a.every(x => x && f(x)), obj = o => o == null || typeof o === 'object' && !Array.isArray(o), col = c => c == null || Number.isInteger(c) && !!COLORS[c], num = (n, lo) => Number.isFinite(n) && n >= lo;
     return SHOOTERS.some(s => s.id === d.shooter) && ['rite', 'shop', 'end'].includes(d.at) && Number.isInteger(d.round) && num(d.round, 1) && num(d.money, 0) && all(d.bag, m => typeof m.kind === 'string' && col(m.color)) && all(d.charms, c => typeof c.key === 'string' && col(c.color)) && all(d.glyphs, g => typeof g.key === 'string' && !!SOCK[g.socket])
       && Array.isArray(d.levels) && d.levels.every(n => num(n, 0)) && d.levels.length === COLORS.length && (d.chants == null || Array.isArray(d.chants) && d.chants.every(n => num(n, 0))) && obj(d.manners) && Object.values(d.manners || {}).every(n => num(n, 0)) && (d.vials == null || Array.isArray(d.vials)) && all(d.runOverseers, o => !!OVERSEERS[o.id] && col(o.color)) && Array.isArray(d.ovBag) && !!d.stats && obj(d.stats) && obj(d.streams)
+      && (d.sworn == null || !!COVS[d.sworn]) && col(d.taboo) && (d.seed == null || typeof d.seed === 'string') && (d.day == null || typeof d.day === 'string') && (d.stats.opened == null || Array.isArray(d.stats.opened) && d.stats.opened.every(id => SHOOTERS.some(s => s.id === id && s.lock))) && (d.stats.chron == null || Array.isArray(d.stats.chron) && d.stats.chron.every(c => c == null || typeof c === 'object' && Number.isFinite(c.q) && Number.isFinite(c.s)))
       && (d.at !== 'shop' || all(d.offers, o => typeof o.type === 'string'));
   }
+  // The line of pay in the Antechamber is kept as it was written, bold and all. A harvest can come from another device, so nothing but those marks is let through.
+  const onlyMarks = h => esc(h || '').replace(/&amp;(amp|lt|gt|quot|nbsp|#39);/g, '&$1;').replace(/&lt;(\/?(?:b|i|br|span))( class=&quot;[\w -]*&quot;)?&gt;/g, (m, t, c) => `<${t}${c ? c.replace(/&quot;/g, '"') : ''}>`);
   // Continue. Should a harvest still not come back, the title says so instead of standing there
   function continueRun() {
     try { resumeRun(); } catch (e) { console.warn('The saved harvest could not go on', e); toTitle(); damaged(); }
@@ -5081,7 +5133,7 @@ fitUI(); addEventListener('resize', fitUI);
     if (d.at === 'end') { runWon = true; curOverseer = null; charge = 0; hud(); renderCharms(); showEnd(); return; }
     if (d.at === 'rite') { for (const k of Object.keys(streams)) if (+k.split(':')[1] === round) delete streams[k]; startRound(); return; }
     offers = d.offers; rerollCost = d.rerollCost; curOverseer = null; justBought = -1;
-    $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = d.shopReward; setNext(round + 1);
+    $('shop-title').textContent = d.shopTitle; $('shop-reward').innerHTML = onlyMarks(d.shopReward); setNext(round + 1);
     state = 'shop'; renderShop(); showOverlay('ov-shop'); hud(); renderCharms(); defaultInfo();
     doors = Array.isArray(d.doors) && d.doors.every(x => OVERSEERS[x.id] && VOW_PAY[x.pay && x.pay.p]) ? d.doors : null; if (doors) showDoors();
     if (d.bundle) { bundle = d.bundle; bundleBt = d.bundleBt || 'shape'; openBag('bundle'); }
@@ -5095,12 +5147,14 @@ fitUI(); addEventListener('resize', fitUI);
     $('btn-continue').hidden = !d; $('save-desc').hidden = !d;
     $('btn-start').classList.toggle('primary', !d);
     $('btn-start').textContent = d ? 'New harvest' : 'Begin the rite';
-    { const due = introDue(), half = !!readSave(INTRO_KEY); $('btn-intro').hidden = due; $('btn-intro').textContent = half ? 'Go on with the introduction' : 'Introduction'; if (due && (half || d)) $('btn-start').textContent = half ? 'Go on with the introduction' : 'The introduction'; }
+    { const due = introDue(), half = !!readSave(INTRO_KEY); $('ov-title').classList.toggle('first', due); $('btn-intro').textContent = half ? 'Go on with the introduction' : 'Introduction'; if (due && half) $('btn-start').textContent = 'Go on with the introduction'; }
+    $('btn-who').textContent = playerName(keep.slot); $('btn-quit').hidden = !keep.disk;
     $('btn-seeded').textContent = 'Begin seeded'; renderDay();
     abandonArmed = 0;
     if (!d) { let old = 0; try { const t = store.getItem(SAVE_KEY); if (t) { old = SAVE_VERSION; old = JSON.parse(t).v; } } catch (e) {} // a harvest from before the rules changed: say why it is gone, until a new one takes its place
       if (old && !(old < SAVE_VERSION)) damaged(); else if (old) { $('save-desc').hidden = false; $('save-desc').textContent = 'The rules have changed since your saved harvest, so it cannot go on. Everything you had opened is still yours.'; } }
-    if (d) {
+    if (!store || keep.refused) { $('save-desc').hidden = false; $('save-desc').textContent = store ? 'This device refuses to keep the game, perhaps because it is full. What you do now is lost when you close it.' : 'This browser lets the game keep nothing. A harvest is lost when you close the page.'; }
+    else if (d) {
       const sh = SHOOTERS.find(s => s.id === d.shooter);
       const where = d.at === 'end' ? 'complete; the gods wait for your answer' : d.at === 'shop' ? `in the Antechamber after the ${riteName(d.round).toLowerCase()}` : `at the ${riteName(d.round).toLowerCase()}`;
       $('save-desc').textContent = `Saved: ${sh.name}, cycle ${cycleOf(d.round)}${d.endless ? ' (endless)' : ''}, ${where}, ${FAV}${d.money}.`;
@@ -5138,7 +5192,7 @@ fitUI(); addEventListener('resize', fitUI);
   const dayBest = b => b.w ? `won, with ${b.l} stones left at the end` : `cycle ${cycleOf(b.r)}, ${riteName(b.r).toLowerCase()}`;
   function renderDay() {
     const day = dayOf(), b = profile.day && profile.day.on === day ? profile.day : null;
-    $('btn-day').textContent = 'The day’s harvest'; $('day-say').innerHTML = `<span class="lg">${day}: </span>${(e => engineOpen(e) ? `<b>${esc(engineOf(e).name)}</b>, <span class="lg">the same tribute </span>for everyone` : `<b>a sealed engine</b>, lent for the day`)(dayPick(day).eng)}.${b ? ` Your best today: ${dayBest(b)}.` : ''}`;
+    $('btn-day').textContent = 'The day’s harvest' + (innerHeight <= 560 ? ': ' + (engineOpen(dayPick(day).eng) ? engineOf(dayPick(day).eng).name : 'a sealed engine') : ''); $('day-say').innerHTML = `<span class="lg">${day}: </span>${(e => engineOpen(e) ? `<b>${esc(engineOf(e).name)}</b>, <span class="lg">the same tribute </span>for everyone` : `<b>a sealed engine</b>, lent for the day`)(dayPick(day).eng)}.${b ? ` Your best today: ${dayBest(b)}.` : ''}`;
   }
 
   // ---------- Round flow ----------
@@ -5536,7 +5590,7 @@ fitUI(); addEventListener('resize', fitUI);
       ...charms.map(c => ['i:' + c.key, ART.on && warePic({ type: 'charm', ...c }), charmName(c), c.fin]), ...glyphs.map(g => ['g:' + g.key, ART.on && ART.signURL(g.key), GLYPHS[g.key].name])].filter(Boolean).map(h => [...h.slice(0, 3), share(h[0]), h[3]]).sort((a, b) => b[3] - a[3]);
     const by = new Map(); if (all) for (const k in flow.src) { const nm = 'eigv'.includes(k[0]) && k[1] === ':' || k === 'law' ? '' : srcName(k); if (nm) by.set(nm, Math.max(by.get(nm) || 0, flow.src[k] / all)); }
     const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 4).filter(x => x[1] > .04);
-    $('over-build').innerHTML = `<div class="held">${held.map(([, u, nm, v, fin]) => `<span class="${fin ? 'fin ' + fin : ''}">${u ? `<img src="${u}" alt="">` : ''}${esc(nm)}${v > .005 ? `<em style="--v:${Math.min(1, v / Math.max(.01, held[0][3]))}">${pc(v)}</em>` : ''}</span>`).join('')}</div>`
+    $('over-build').innerHTML = `<div class="held">${held.map(([, u, nm, v, fin]) => `<span class="${fin ? 'fin ' + fin : ''}">${u ? `<img src="${u}" alt="">` : ''}${esc(nm).replace('Transmutation', 'Trans\u00admutation')}${v > .005 ? `<em style="--v:${Math.min(1, v / Math.max(.01, held[0][3]))}">${pc(v)}</em>` : ''}</span>`).join('')}</div>`
       + `<p class="told">${[top.length ? 'Besides them your score leaned on ' + top.map(([nm, v]) => `<b>${esc(nm)}</b> ${pc(v)}`).join(', ') : '', `longest combo ×${stats.bestCombo}`, stats.bestToll ? `${stats.bestToll} destroyed by one cast` : '', stats.noticed ? `noticed ${stats.noticed === 1 ? 'once' : stats.noticed === 2 ? 'twice' : stats.noticed + ' times'}` : ''].filter(Boolean).join(' · ')}</p>`
       + (broke.length ? `<p class="told rec">New for ${esc(shooter.name)}: ${broke.join(', ')}</p>` : '');
   }
@@ -6035,10 +6089,10 @@ fitUI(); addEventListener('resize', fitUI);
     const G = Object.keys(GODS).filter(g => n[g] || st[g] > 2).sort((a, b) => (n[b] || 0) * 3 + (st[b] || 0) - (n[a] || 0) * 3 - (st[a] || 0)), one = g => `<span class="nb">${godMark(g, 'gmi')}<span class="nn">${GODS[g].name} </span>${[n[g] ? n[g] + '✦'.repeat(DEVOTE.filter(d => n[g] >= d).length) : '', st[g] ? `${n[g] ? '+' : ''}${st[g]} ${st[g] > 1 ? 'stones' : 'stone'}` : ''].filter(Boolean).join(' ')}</span>`;
     return G.length ? `<b>Your build:</b> ${G.slice(0, 4).map(one).join(' · ')}${G.length > 4 ? ` · ${G.length - 4} more` : ''}<br>` : '';
   }
-  // a name too long for its card gets smaller letters, down to 9 px, before it is cut
+  // a name too long for its card gets smaller letters, down to 10 px, before it is cut
   function fitNames() {
     const r = document.createRange();
-    for (const n of $('offers').querySelectorAll('.wn')) { n.style.fontSize = ''; r.selectNodeContents(n); const w = n.getBoundingClientRect().width, full = r.getBoundingClientRect().width; if (w && full > w - 1) n.style.fontSize = Math.max(9, parseFloat(getComputedStyle(n).fontSize) * (w - 1.5) / full) + 'px'; }
+    for (const n of $('offers').querySelectorAll('.wn')) { n.style.fontSize = ''; r.selectNodeContents(n); const w = n.getBoundingClientRect().width, full = r.getBoundingClientRect().width; if (w && full > w - 1) n.style.fontSize = Math.max(10, parseFloat(getComputedStyle(n).fontSize) * (w - 1.5) / full) + 'px'; }
   }
   function renderShop() {
     for (const o of offers) if (o.type === 'charm' || o.type === 'glyph') found(o.type, o.key, 1); if (covOffer) found('god', covOffer.god, 1); foundHeld(2);
@@ -6062,7 +6116,7 @@ fitUI(); addEventListener('resize', fitUI);
       const gi = glyphs.findIndex(x => x.socket === si), g = glyphs[gi];
       const can = pl && (placing.glyph ? glyphs[gi] !== placing.glyph : !g);
       return `<button class="sock${g ? ' full' : ''}${can ? ' can' : ''}${g ? sel('g' + gi) + (kinTo('glyph', gi) ? ' kin' : '') : ''}" data-sock="${si}"${g ? ` data-own="g${gi}"` : ''}
-        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn">${ART.signURL(g.key) ? `<img src="${ART.signURL(g.key)}" alt="">` : `<i style="background:${GLYPHS[g.key].color}"></i>`}<span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${esc(GLYPHS[g.key].name)}</span></span>`
+        aria-label="Socket at ${socketPct(si)}% of the conduit${g ? ': ' + esc(glyphName(g)) : ', empty'}">${g ? `<span class="gn">${ART.signURL(g.key) ? `<img src="${ART.signURL(g.key)}" alt="">` : `<i style="background:${GLYPHS[g.key].color}"></i>`}<span style="font-size:${Math.max(.74, Math.min(.92, 7.6 / GLYPHS[g.key].name.length)).toFixed(2)}em">${g.key === 'trans' ? 'Transmute' : esc(GLYPHS[g.key].name)}</span></span>`
         : ''}<span class="pct">${SIGN_EVERY[si] > 1 ? '1 in ' + SIGN_EVERY[si] : 'every'}</span></button>`;
     }).join('');
     $('btn-recall').hidden = !canRecall(); $('btn-recall').textContent = `Recall ${Math.min(RECALL_N, spentStones().length)} ${FAV}${recallCost()}`; $('btn-recall').disabled = money < recallCost() || state === 'place';
@@ -6112,7 +6166,6 @@ fitUI(); addEventListener('resize', fitUI);
     }
     const FAM = ['Starter', 'Mechanical', 'Biological', 'Ritual'], shut = SHOOTERS.filter(s => !engineOpen(s.id)), row = [...SHOOTERS].sort((a, b) => shut.includes(a) - shut.includes(b) || FAM.indexOf(a.family) - FAM.indexOf(b.family));
     $('shooters').innerHTML = row.map(s => shut.includes(s) ?
-      (s === row[SHOOTERS.length - shut.length] ? `<p class="sealed"><b>Sealed.</b> ${shut.length > 1 ? 'Each opens' : 'It opens'} to a feat, for good.</p>` : '') +
       `<button class="shooter shut" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}" aria-label="A sealed engine. To open it: ${esc(s.lock)}"><span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt=""><em>???</em></span></button>` :
       `<button class="shooter" data-sh="${s.id}" aria-pressed="${s.id === pickedShooter}">
         <span class="sname"><img class="rigimg" src="${rigPreview(s.id)}" alt="">${esc(s.name)}</span>
@@ -6208,12 +6261,12 @@ fitUI(); addEventListener('resize', fitUI);
   function closeBag() {
     $('ov-bag').hidden = true;
     bundle = null; rite = null; bagMode = 'view';
-    if (pauseOpen && state === 'paused') { renderPause(); showOverlay('ov-pause', true); }
+    if (pauseOpen) { renderPause(); $('ov-pause').hidden = false; }
     else if (state === 'paused') state = 'play';
     saveShop();
   }
   function showOverlay(id, keepOthers) {
-    if (!keepOthers) for (const o of ['ov-title', 'ov-end', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors', 'ov-bench', 'ov-report', 'ov-intro']) $(o).hidden = true;
+    if (!keepOthers) for (const o of ['ov-title', 'ov-end', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors', 'ov-bench', 'ov-report', 'ov-intro', 'ov-set']) $(o).hidden = true;
     if (!keepOthers || id === 'ov-bag') $('ov-pause').hidden = true;
     if (id) $(id).hidden = false;
   }
@@ -6246,18 +6299,19 @@ fitUI(); addEventListener('resize', fitUI);
   // ---------- Pause ----------
   // The pause menu (10.12.2026, review item): resume, read everything you hold, the rules, or abandon the harvest.
   let pauseOpen = false, abandonAt = 0;
+  const canPause = () => state === 'play' || state === 'shop' && $('ov-bag').hidden && !pauseOpen;
   function openPause() {
-    if (state !== 'play') return;
-    state = 'paused'; pauseOpen = true; hideToast();
+    if (!canPause()) return;
+    if (state === 'play') state = 'paused'; pauseOpen = true; hideToast(); // (the Antechamber stays as it is under the menu: nothing runs there)
     renderPause();
-    $('pause-rules').hidden = true; $('pause-rules').querySelector('details').open = false; $('btn-howto').textContent = 'How to play'; teachLabel();
-    abandonAt = 0; $('btn-abandon').textContent = intro ? 'Leave the introduction' : 'Abandon harvest'; $('btn-hints').hidden = intro;
+    $('pause-rules').hidden = true; $('pause-rules').querySelector('details').open = false; $('btn-howto').textContent = 'How to play'; $('btn-resume').textContent = state === 'shop' ? 'Back' : 'Resume';
+    abandonAt = 0; $('btn-abandon').textContent = intro ? 'Leave the introduction' : 'Abandon harvest'; $('btn-leave').textContent = 'To the title'; $('btn-leave').hidden = !!bench;
     $('btn-bench').hidden = !bench && !benchKnown(); showOverlay('ov-pause', true);
   }
   function renderPause() {
     const ov = curOverseer && OVERSEERS[curOverseer.id];
     $('pause-where').innerHTML = (bench ? '<b class="testing">Test harvest: nothing here is kept.</b> ' : '') + (intro ? `The Threshold, ${esc(riteName(round).toLowerCase())}. ` : `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. `) + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
-      `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${riteSize} stones left.` +
+      (state === 'shop' ? 'You are in the Antechamber.' : `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()}&nbsp;of&nbsp;${riteSize}&nbsp;stones&nbsp;left.`) + (keep.refused || !store ? ' <b class="testing">Not saved: this device refuses to keep the game.</b>' : '') +
       (intro ? '' : `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}${paceLine()}</span>`);
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div class="pr">${r}</div>`).join('') : '';
     const pic = o => { const u = ART.on && warePic(o); return u ? `<img class="ppic" src="${u}" alt="">` : ''; };
@@ -6279,11 +6333,104 @@ fitUI(); addEventListener('resize', fitUI);
     if (intro) leaveIntro(); else clearSave();
     toTitle();
   }
+  // To the title: the harvest waits where it was last kept. A rite begins anew then, so once a stone has been cast it asks.
+  let leaveAt = 0;
+  function leaveRun() {
+    if (state === 'paused' && score > 0 && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); $('btn-leave').textContent = 'This rite begins anew: tap again'; setTimeout(() => { $('btn-leave').textContent = 'To the title'; }, 4000); return; }
+    leaveAt = 0; if (state === 'shop') saveShop(); if (intro) { guideStop(); intro = false; } toTitle();
+  }
   function toTitle() {
     pauseOpen = false; balls = []; shots = []; queue = []; banners = []; floats = []; bigs = []; tallies = [];
     benchOff(); state = 'title'; curOverseer = null; awake = null;
     setTrack('spiral'); if (bgOf !== TK.id) buildBg(); ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo();
   }
+
+  // ---------- Settings (25.12.2026) ----------
+  // One page for all that can be set, in six parts, opened from the title, the pause menu and the end of How to play. Each thing says what it is, and what it
+  // does where the name does not; a tap changes it at once, and there is nothing to confirm but what cannot be undone (a second tap, within four seconds).
+  const SET_TABS = ['Sound', 'Picture', 'Comfort', 'Controls', 'Players', 'About'], framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  let setTab = 0, setArm = '', setSay = '', bring = null; // setArm: what the first tap asked for; bring: a player read from a file or from pasted words, waiting to be let in
+  const pickRow = (k, name, opts, now, note, off) => `<div class="sr"><span class="sl">${name}${note ? `<small>${note}</small>` : ''}</span><span class="sc" role="group" aria-label="${name}">${opts.map(([v, n]) => `<button data-set="${k}" data-v="${v}" aria-pressed="${String(v) === String(now)}"${off ? ' disabled' : ''}>${n}</button>`).join('')}</span></div>`;
+  const slide = (k, name, note) => { const v = Math.round(SND.set[k] * 100); return `<label class="sr"><span class="sl">${name}${note ? `<small>${note}</small>` : ''}</span><span class="sc"><input type="range" data-vol="${k}" min="0" max="100" step="5" value="${v}" style="--v:${v}%"><output>${v}</output></span></label>`; };
+  const ONOFF = [[1, 'On'], [0, 'Off']], keysOf = l => `<div class="keys">${l.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>`, touchy = () => document.body.classList.contains('coarse');
+  const isBig = () => document.documentElement.classList.contains('big');
+  // what the card of a player says: how far they are, and what waits for them
+  const playerName = n => (n === keep.slot ? profile : readProfile(n)).name || 'Player ' + n;
+  function playerSay(p, run, half) {
+    const E = Object.values(p.eng), n = E.reduce((a, r) => a + r.n, 0), w = E.reduce((a, r) => a + r.w, 0), f = CODEX.reduce((a, c) => a + c.keys().filter(k => p.found[c.t + ':' + k]).length, 0);
+    if (!n && !run && !half && !f) return 'Nobody has played here yet. The introduction comes first.';
+    return `${n ? `${n}&nbsp;${n > 1 ? 'harvests' : 'harvest'} played, ${w || 'none'} finished.` : 'No harvest played to its end yet.'} ${f}&nbsp;things found.${run ? ` A harvest waits: ${esc(engineOf(run.shooter).name)}, cycle&nbsp;${cycleOf(run.round)}.` : half ? ' The introduction waits.' : ''}`;
+  }
+  const SETS = {
+    Sound: () => pickRow('sound', 'Sound', ONOFF, SND.set.off ? 0 : 1) + slide('s', 'Sounds', 'Breaking stone, the engine, the overseers') + slide('m', 'Music') + slide('a', 'Ambience', 'Far-off voices and bowls'),
+    Picture: () => (fsOK && !installed || keep.disk ? pickRow('full', 'Full screen', ONOFF, isFull() || keep.disk && fullNow ? 1 : 0) : '') + (isBig() && uiOK ? pickRow('scale', 'Size of everything', [[.85, 'Small'], [1, 'Normal'], [1.15, 'Large']], UIX, 'The board keeps its place; words and buttons grow around it') : '')
+      + pickRow('text', 'Size of the words', [[1, 'Normal'], [1.15, 'Large'], [1.3, 'Largest']], textX) + (ART.on ? pickRow('marks', 'Signs on the minerals', ONOFF, marksOn ? 1 : 0, 'A shape for each of the four, if the colors are hard to tell apart') : '') + pickRow('fps', 'Framerate', [[1, 'Shown'], [0, 'Hidden']], FP.on ? 1 : 0, 'How smoothly the game runs, in the corner of the board'),
+    Comfort: () => pickRow('motion', 'Movement', [['device', 'As the device asks'], ['full', 'Full'], ['calm', 'Calm']], motion, 'Calm: nothing shakes or flashes, and what moves only for show stands still')
+      + pickRow('shake', 'Shaking', [[1, 'Full'], [.5, 'Half'], [0, 'None']], reduceMotion ? 0 : shakeX, reduceMotion ? 'None, because movement is calm' : 'The board trembles at blasts and great breaks', reduceMotion) + pickRow('flash', 'Flashes', [[1, 'Full'], [.5, 'Half'], [0, 'None']], reduceMotion ? 0 : flashX, reduceMotion ? 'None, because movement is calm' : 'The light of blasts and long combos', reduceMotion)
+      + (touchy() && navigator.vibrate ? pickRow('buzz', 'Tremble', ONOFF, buzzOn ? 1 : 0, 'The phone trembles at a blast and at the last blow') : ''),
+    Controls: () => pickRow('teach', 'Lessons', ONOFF, tipSeen('g:off') ? 0 : 1, 'The minion explains a thing when it first matters') + `<div class="sr"><span class="sl">Hear them again<small>${setSay === 'again' ? 'They begin with your next rite.' : 'All of them, as if you had heard none'}</small></span><span class="sc"><button data-set="again">Again</button></span></div>`
+      + (touchy() ? keysOf([['Drag, then lift', 'Aim and cast. Lift over the engine to cancel.'], ['Tap the engine', 'Use its power, once it glows.'], ['Tap a stone under “Ahead”', 'Load it instead.'], ['Tap an ampoule', 'Break it open.'], ['Drag a ware', 'In the Antechamber: drop it where it goes, and it is bought.'], ['Tap an underlined word', 'What it means.']])
+        : keysOf([['Mouse', 'Point and click: aim and cast'], ['Right button, Space', 'Swap the loaded stone for the next'], ['2 to 6', 'Load a stone from “Ahead”'], ['X', 'Set the loaded stone aside'], ['Q', 'The engine’s power (or click the engine)'], ['E, R', 'Break an ampoule open'], ['B', 'Your reliquary'], ['Esc, P', 'Pause, and back'], ['M', 'Sound on or off'], ...(keep.disk ? [['F, F11', 'Full screen']] : fsOK ? [['F', 'Full screen']] : [])])),
+    Players() {
+      const home = state === 'title', card = n => {
+        const on = n === keep.slot, p = on ? profile : readProfile(n), run = readSave(SAVE_KEY, n), half = readSave(INTRO_KEY, n), blank = !Object.keys(p.eng).length && !run && !half && !Object.keys(p.found).length && !p.name;
+        return `<div class="pl${on ? ' on' : ''}"><input type="text" data-pname="${n}" maxlength="16" value="${esc(p.name || '')}" placeholder="Player ${n}" aria-label="Name of player ${n}" autocomplete="off" spellcheck="false"><p>${playerSay(p, run, half)}</p><div class="row">${on ? '<span class="now">Playing now</span>' : `<button data-set="play" data-v="${n}"${home ? '' : ' disabled'}>${blank ? 'Begin' : 'Play'}</button>`}${blank ? '' : `<button data-set="erase" data-v="${n}"${on && !home ? ' disabled' : ''}>${setArm === 'erase' + n ? 'Tap again to erase' : 'Erase'}</button>`}</div></div>`; };
+      return `<p>Up to three can play on this ${keep.disk ? 'computer' : 'device'}. Each has a harvest, a Codex and engines of their own.${home ? '' : ' To change who plays, go to the title first; your harvest waits.'}</p><div class="pls">${[1, 2, 3].map(card).join('')}</div>`
+        + `<div class="sr"><span class="sl">Take ${esc(playerName(keep.slot))} along<small>Everything this player has, for another device or to keep safe${keep.disk ? '' : '. A browser can lose what it keeps'}</small></span><span class="sc">${framed ? '' : '<button data-set="tofile">Save to a file</button>'}<button data-set="copy">Copy as text</button></span></div>`
+        + `<div class="sr"><span class="sl">Bring a player in<small>From a file, or from text copied on the other device. It takes the place of ${esc(playerName(keep.slot))}</small></span><span class="sc"><button data-set="file"${home ? '' : ' disabled'}>From a file</button><button data-set="paste"${home ? '' : ' disabled'}>From text</button></span></div><input type="file" id="set-file" accept=".rite,.txt,.json,text/plain,application/json" hidden>`
+        + (bring ? (bring.keep ? `<p class="say"><b>${esc(bring.name || 'A player')}</b>: ${playerSay(readProfile(0, JSON.stringify(bring.keep.profile || {})), bring.keep.run && whole(bring.keep.run) && bring.keep.run.v === SAVE_VERSION ? bring.keep.run : null, null)}</p><div class="row"><button class="primary" data-set="letin">${setArm === 'letin' ? `Tap again: ${esc(playerName(keep.slot))} will be gone` : `Put them in the place of ${esc(playerName(keep.slot))}`}</button><button data-set="no">No</button></div>`
+          : `<textarea id="set-paste" rows="4" placeholder="Paste the text here" aria-label="The copied text"></textarea><div class="row"><button class="primary" data-set="read">Read it</button><button data-set="no">No</button></div>`) : '')
+        + `<p class="say" id="set-say" aria-live="polite">${setSay !== 'again' ? setSay : ''}</p>` + (keep.disk ? `<div class="sr"><span class="sl">The folder with the saves<small>One folder for each player. A good copy of each file lies beside it, as .bak</small></span><span class="sc"><button data-set="folder">Open it</button></span></div>` : '');
+    },
+    About: () => `<p><b>Obsidian Rite</b>, ${keep.disk && keep.disk.version ? `version ${esc(keep.disk.version)} (${versionNow()})` : `version ${versionNow()}`}.</p><div class="row"><button data-set="report">Report</button></div><p>Something odd, or something good? The report puts your words and where your harvest stands into a text to copy. Nothing is ever sent by itself.</p><p><b>Who plays, and whose sounds</b></p>${$('credits').innerHTML}`,
+  };
+  const versionNow = () => version ||= SELF ? versionOf(SELF.textContent) : '?';
+  let fullNow = !!(keep.disk && keep.disk.full); if (keep.disk && keep.disk.onFull) keep.disk.onFull(on => { fullNow = on; if (!$('ov-set').hidden) renderSet(); }); // (the Windows version's own window)
+  function renderSet() {
+    $('set-tabs').innerHTML = SET_TABS.map((t, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === setTab}">${t}</button>`).join(''); const at = $('set-body').scrollTop, was = document.activeElement && $('set-body').contains(document.activeElement) ? document.activeElement.dataset : null;
+    $('set-body').innerHTML = SETS[SET_TABS[setTab]](); $('set-body').scrollTop = at; if (was && was.set) { const b = $('set-body').querySelector(`[data-set="${was.set}"][data-v="${was.v}"]`) || $('set-body').querySelector(`[data-set="${was.set}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function openSet(tab) { if (tab != null) setTab = SET_TABS.indexOf(tab); setArm = setSay = ''; bring = null; renderSet(); showOverlay('ov-set', true); $('set-body').scrollTop = 0; }
+  function closeSet() { $('ov-set').hidden = true; if (state === 'title') { renderShooters(); renderSaveRow(); } else if (pauseOpen) renderPause(); }
+  const sureOf = k => { if (setArm === k) { setArm = ''; return true; } setArm = k; setTimeout(() => { if (setArm === k) { setArm = ''; if (!$('ov-set').hidden) renderSet(); } }, 4000); return false; };
+  const SET_DO = {
+    sound(v) { SND.set.off = v !== '1'; SND.save(); renderSound(); SND.wake(); },
+    full() { toggleFull(); }, // (drawn anew once it has happened: see fullscreenchange)
+    scale(v) { UIX = +v; setConf('scale', v); fitUI(); resize(); fitNames(); }, text(v) { textX = +v; if (store) store.setItem(TEXT_KEY, textX); showText(); resize(true); },
+    marks(v) { marksOn = v === '1'; if (store) store.setItem(MARK_KEY, v); ART.changed(); }, fps(v) { if (FP.on !== (v === '1')) fpsSwitch(); },
+    motion(v) { motion = v; setConf('motion', v); setMotion(); }, shake(v) { shakeX = +v; setConf('shake', v); }, flash(v) { flashX = +v; setConf('flash', v); }, buzz(v) { buzzOn = v === '1'; if (store) store.setItem(BUZZ_KEY, v); buzz(40); },
+    teach(v) { tipsSeen = tipsSeen.filter(k => k !== 'g:off'); if (v === '0') { if (GD.on && !intro) guideEnd(); seeTip('g:off'); } else if (introDue()) saveTips(); else seeTip('g:rite'); }, // (the lessons of a harvest wait for the introduction, or for whoever has done without it)
+    again() { tipsSeen = tipsSeen.filter(k => !/^g:/.test(k)); tipsSeen.push('g:rite'); if (!tipsSeen.includes('in:done')) tipsSeen.push('in:done'); saveTips(); setSay = 'again'; },
+    play(v) { if (state === 'title') { useSlot(+v); setSay = `${esc(playerName(+v))} plays now.`; } },
+    erase(v) { if (!sureOf('erase' + v)) return; const n = +v, who = playerName(n); if (n === keep.slot && state !== 'title') return; for (const k of keep.OWN) keep.removeItem(k, n); if (n === keep.slot) useSlot(n); setSay = `${esc(who)} is erased.`; },
+    copy() { const t = packPlayer(true); navigator.clipboard.writeText(t).then(() => { setSay = `Copied: ${Math.ceil(t.length / 1024)} KB of text. Paste it on the other device, in Settings, Players.`; renderSet(); }, () => { bring = null; setSay = 'This browser does not let the game copy. Mark the text and copy it yourself:'; renderSet(); $('set-say').insertAdjacentHTML('afterend', '<textarea rows="4" readonly id="set-out" aria-label="The player as text"></textarea>'); $('set-out').value = t; $('set-out').select(); }); return true; },
+    tofile() { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([packPlayer()], { type: 'application/json' })); a.href = u; a.download = `obsidian-rite-${(profile.name || 'player-' + keep.slot).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player'}-${new Date().toISOString().slice(0, 10)}.rite`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); setSay = 'Saved to a file. Your browser says where.'; },
+    file() { bring = null; renderSet(); $('set-file').click(); return true; }, paste() { bring = {}; setSay = ''; renderSet(); $('set-paste').focus(); return true; }, read() { takeIn($('set-paste').value); }, no() { bring = null; setSay = ''; },
+    letin() { if (!bring || !bring.keep || state !== 'title' || !sureOf('letin')) return; const B = bring; bring = null; let ok = true; for (const k of keep.OWN) { const v = B.keep[k.slice(14)]; if (v) ok = keep.setItem(k, JSON.stringify(v)) && ok; else keep.removeItem(k); } useSlot(keep.slot); setSay = ok ? `${esc(playerName(keep.slot))} is here, with everything.` : 'There was no room to keep all of it.'; },
+    folder() { keep.disk.folder(); }, report() { openReport('ov-set'); return true; },
+  };
+  // A player as one piece, to carry: all four things kept for them, as they are
+  function packPlayer(asText) {
+    const K = {}; for (const k of keep.OWN) { try { const v = JSON.parse(store && store.getItem(k)); if (v) K[k.slice(14)] = v; } catch (e) {} } K.profile = profile; // (even where nothing can be kept, what is in hand goes along)
+    const t = JSON.stringify({ game: 'Obsidian Rite', v: 1, name: playerName(keep.slot), on: new Date().toISOString().slice(0, 10), keep: K }); if (!asText) return t;
+    let b = ''; for (const c of new TextEncoder().encode(t)) b += String.fromCharCode(c); return 'RITE1.' + btoa(b) + '.END'; // (letters and digits only: a chat may change quotation marks, and END shows that all of it came along)
+  }
+  function takeIn(t) {
+    setSay = ''; let d = null; t = String(t || '').trim(); const m = t.replace(/\s+/g, '').match(/RITE1\.([A-Za-z0-9+/=]+)(\.END)?/);
+    if (!t) { setSay = 'There is nothing to read yet.'; return; } if (m && !m[2]) { setSay = 'The text is not whole: its end is missing. Copy all of it, or use a file.'; return; }
+    try { d = JSON.parse(m ? new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))) : t); } catch (e) {}
+    const O = v => v && typeof v === 'object' && !Array.isArray(v); if (!O(d) || d.game !== 'Obsidian Rite' || !O(d.keep) || !O(d.keep.profile)) { setSay = 'This is not a player of Obsidian Rite.'; return; } if (d.v !== 1) { setSay = 'This player comes from a newer version of the game. Update this one first.'; return; }
+    const K = d.keep, okRun = r => O(r) && (r.v !== SAVE_VERSION || whole(r)); // (a harvest from before a change of rules is taken along too: the title says why it cannot go on)
+    bring = { name: String(d.name || '').slice(0, 16), keep: { profile: readProfile(0, JSON.stringify(K.profile)), ...(okRun(K.run) ? { run: K.run } : {}), ...(okRun(K.intro) ? { intro: K.intro } : {}), tips: Array.isArray(K.tips) ? K.tips.filter(k => typeof k === 'string').slice(0, 400) : [] } }; if (K.run && !bring.keep.run) setSay = 'Its saved harvest is damaged and stays behind.';
+  }
+  // Another player sits down: only on the title, where nothing of a harvest is in hand
+  function useSlot(n) {
+    keep.use(n); for (const k of Object.keys(profile)) delete profile[k]; Object.assign(profile, readProfile()); tipsSeen = readTips(); pickedOrdeal = Math.max(0, profile.pick | 0); pickedShooter = 'pit'; engNews = []; lastSave = ''; cxSel = null; GD.told.clear(); foundNew = false;
+    ART.servants(profile.served); renderShooters(); renderSaveRow();
+  }
+  if (keep.disk && keep.disk.mended) setTimeout(() => tell('A save file was damaged. Its last good copy has taken its place.'), 900);
+  // told once when a save is refused, and again when saving works
+  keep.told = bad => { if (state === 'title') renderSaveRow(); else if (bad) tell('<b>Not saved.</b> This device refuses to keep the game, perhaps because it is full. What you do now is lost when you close it. Settings, Players can copy it out.'); else tell('The game is saved again.'); };
 
   // ---------- The report ----------
   // Text to paste to whoever makes the game: the player's words, where the harvest stands, the device, any script fault, and the save as the
@@ -6382,9 +6529,10 @@ fitUI(); addEventListener('resize', fitUI);
 
   // ---------- One-time tips ----------
   const TIP_KEY = 'obsidian-rite-tips';
-  let tipsSeen = (() => { try { return JSON.parse(store && store.getItem(TIP_KEY)) || []; } catch (e) { return []; } })();
+  const readTips = () => { try { const t = JSON.parse(store && store.getItem(TIP_KEY)); return Array.isArray(t) ? t : []; } catch (e) { return []; } }, saveTips = () => { if (store && !bench) store.setItem(TIP_KEY, JSON.stringify(tipsSeen)); };
+  let tipsSeen = readTips();
   const tipSeen = k => tipsSeen.includes(k);
-  const seeTip = k => { tipsSeen.push(k); try { if (store && !bench) store.setItem(TIP_KEY, JSON.stringify(tipsSeen)); } catch (e) {} };
+  const seeTip = k => { if (!tipsSeen.includes(k)) tipsSeen.push(k); saveTips(); };
   const defaultInfo = () => {
     if (state === 'title') return setInfo('Choose your engine. Each one changes how a run plays.');
     if (state === 'shop') return setInfo(''); // (the panel under the wares says it all)
@@ -6559,19 +6707,16 @@ fitUI(); addEventListener('resize', fitUI);
   function guideSkip() { // in the introduction it takes a second tap, and leads to the harvest (or back to the title, for whoever has been here before)
     if (!intro) { seeTip('g:off'); guideEnd(); return; }
     if (Date.now() - skipAt > 4000) { skipAt = Date.now(); $('g-skip').textContent = 'Tap again to leave it'; setTimeout(() => { $('g-skip').textContent = 'I know the rite'; }, 4000); return; }
-    skipAt = 0; const first = !tipSeen('g:rite') && !bench; leaveIntro(); if (first) { seeTip('g:off'); toHarvest(); } else toTitle();
-  }
-  const teachLabel = () => { $('btn-hints').textContent = guideOff() || told('rite') ? 'Hear the introduction again' : 'Do without the introduction'; };
-  function teachSwitch() {
-    if (tipSeen('g:off') || told('rite')) { tipsSeen = tipsSeen.filter(k => !/^g:/.test(k)); seeTip('g:again'); $('btn-hints').textContent = 'It begins with your next harvest'; } else { guideSkip(); teachLabel(); }
+    skipAt = 0; const first = introDue(); leaveIntro(); if (first) { seeTip('g:off'); toHarvest(); } else toTitle();
   }
   // ---------- The introduction in the Threshold (25.12.2026) ----------
   // Its three rites are played like any others, with intro set (see INTRO_Q); this is how it begins, how it ends, and what waits at the end of it.
-  const introDue = () => !external && !bench && !tipSeen('g:off') && !tipSeen('g:rite');
+  // On a player's first run it comes by itself, as Balatro's does (Alex, 25.12.2026): whoever has neither played nor left it, nor has a harvest behind or before them.
+  const introKnown = () => ['in:done', 'g:rite', 'g:off'].some(tipSeen), introDue = () => !external && !bench && !introKnown() && !readSave() && !Object.values(profile.eng).some(r => r.n);
   function beginIntro() { const d = !bench && readSave(INTRO_KEY); GD.told.clear(); if (d) return resumeRun(d); nextIntro = true; newRun(); }
   const introWait = () => { for (const im of ['ov-attendant', 'maw']) ART.want(im); };
   // left or finished: what was told is told, and the rite is known
-  function leaveIntro() { guideStop(); for (const k of GD.told) if (!/^(in|sh)\d/.test(k) && !tipSeen('g:' + k)) seeTip('g:' + k); if (!tipSeen('g:rite')) seeTip('g:rite'); intro = false; }
+  function leaveIntro() { guideStop(); for (const k of GD.told) if (!/^(in|sh)\d/.test(k) && !tipSeen('g:' + k)) seeTip('g:' + k); for (const k of ['g:rite', 'in:done']) if (!tipSeen(k)) seeTip(k); intro = false; }
   function toHarvest() { intro = false; const d = !bench && readSave(); if (d) resumeRun(d); else newRun(); } // (a harvest that waits is never written over)
   let introEnds = '';
   function introEnd(how) { // how: 'held' (the first two rites, lost), 'eaten', or 'won'
@@ -7090,7 +7235,7 @@ fitUI(); addEventListener('resize', fitUI);
   // each engine's voice: which cast it makes, and how high
   const CAST_SND = { pit: ['cast', 1], prospector: ['castm', 1.15], mortar: ['castm', .72], brood: ['castb', 1.1], lamprey: ['castb', .85], press: ['castr', .85], wheel: ['castr', 1.12], bore: ['castm', .9], smelter: ['cast', .84], tongue: ['castb', 1], maw: ['castb', .72], censer: ['castr', .74], lotcaster: ['castr', 1.3] };
   function renderSound() {
-    const s = SND.set; $('vol-s').value = Math.round(s.s * 100); $('vol-a').value = Math.round(s.a * 100); $('vol-m').value = Math.round(s.m * 100);
+    const s = SND.set; if (!$('ov-set').hidden && setTab === 0) renderSet();
     for (const id of ['btn-mute', 'btn-sound']) { const b = $(id); b.setAttribute('aria-pressed', String(!s.off)); b.title = s.off ? 'Sound is off (M)' : 'Sound is on (M)'; b.setAttribute('aria-label', s.off ? 'Turn sound on' : 'Turn sound off'); b.classList.toggle('mute', s.off); }
   }
   function toggleSound() { SND.set.off = !SND.set.off; SND.save(); renderSound(); SND.wake(); sfx('tap'); }
@@ -7743,7 +7888,7 @@ fitUI(); addEventListener('resize', fitUI);
         const n = 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + hsh(s, i) * .9, d = r * (.12 + .62 * hsh(s, i + 20)) * out(Math.min(1, k * 1.5)), w = r * (.95 + .7 * hsh(s, i + 40)) * (.5 + .8 * out(Math.min(1, k * 1.3))), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d - r * .22 * k * k, z = k * 1.25 + hsh(s, i + 60) * .2, sp = (hsh(s, i + 70) - .5) * 1.6 * k + i;
           const L0 = Math.min(3, z * 4.2), lv = L0 | 0, u = L0 - lv, fade = Math.max(0, 1 - Math.max(0, k - .45) / .55);
           for (const [j, al] of [[lv, 1 - u], [Math.min(3, lv + 1), u]]) { if (al < .03) continue; ctx.globalCompositeOperation = j < 2 ? 'lighter' : 'source-over'; put(P.puff[j][i % 3], px, py, w, al * fade * (j === 3 ? .72 : j < 2 ? .8 : .95), sp); } }
-        ctx.globalCompositeOperation = 'lighter'; if (k < .22) shine('flash', x, y, r * 2.1, 1 - k / .22, '255,240,205');
+        ctx.globalCompositeOperation = 'lighter'; if (k < .22 && flashX) shine('flash', x, y, r * 2.1, (1 - k / .22) * flashX, '255,240,205');
         if (k < .5) { const q = k / .5; ctx.globalAlpha = .34 * (1 - q) ** 1.5; ctx.lineWidth = 7 * (1 - q) + .4; ctx.strokeStyle = '#ffb870'; ctx.beginPath(); ctx.arc(x, y, r * (.3 + 1.35 * out(q)), 0, TAU); ctx.stroke(); }
         if (k < .6 && !reduceMotion) { const q = k / .6; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffce7a'; for (let i = 0; i < 12; i++) { const a = hsh(s, i + 100) * TAU, d = r * (.6 + 1.3 * hsh(s, i + 120)), d1 = d * out(q), d0 = d * out(Math.max(0, q - .16)); ctx.globalAlpha = (1 - q) * .9; ctx.lineWidth = 1.8 * (1 - q) + .3; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); ctx.lineTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1); ctx.stroke(); } }
       } else if (f.kind === 'frost') { const g = out(Math.min(1, k * 5)), a = k < .45 ? 1 : 1 - (k - .45) / .55; ctx.globalCompositeOperation = 'lighter'; shine('ice', x, y, r * 1.5, .5 * Math.max(0, 1 - k * 2.4), '190,226,255'); put(P.fern[s * 7 & 1], x, y, r * 2.3 * (.25 + .75 * g), .72 * a, s); }
@@ -7904,10 +8049,10 @@ fitUI(); addEventListener('resize', fitUI);
     ctx.setTransform(K, 0, 0, K, 0, 0);
     ctx.save();
     shX = shY = 0;
-    if (shake > 0 && !reduceMotion) { shX = (Math.random() - .5) * shake; shY = (Math.random() - .5) * shake; }
+    if (shake > 0 && !reduceMotion && shakeX) { shX = (Math.random() - .5) * shake * shakeX; shY = (Math.random() - .5) * shake * shakeX; }
     const belt = ART.ground();
-    if (punch > 0 && !reduceMotion || cv.style.transform) { // both canvases lean toward the break
-      const z = punch > 0 ? 1 + .045 * punch * punch * (3 - 2 * Math.min(1, punch)) : 0, tf = z ? `scale(${z.toFixed(4)})` : ''; for (const c of [cv, $('under')]) { if (z) c.style.transformOrigin = `${punchAt[0] / W * 100}% ${punchAt[1] / H * 100}%`; if (c === cv) c.style.transform = tf; else c.style.scale = z ? z.toFixed(4) : ''; }
+    if (punch > 0 && !reduceMotion && shakeX || cv.style.transform) { // both canvases lean toward the break
+      const z = punch > 0 && !reduceMotion && shakeX ? 1 + .045 * shakeX * punch * punch * (3 - 2 * Math.min(1, punch)) : 0, tf = z ? `scale(${z.toFixed(4)})` : ''; for (const c of [cv, $('under')]) { if (z) c.style.transformOrigin = `${punchAt[0] / W * 100}% ${punchAt[1] / H * 100}%`; if (c === cv) c.style.transform = tf; else c.style.scale = z ? z.toFixed(4) : ''; }
     }
     if (belt) ctx.clearRect(0, 0, W, H); // the living belt shows from under this canvas
     if (shX || shY) ctx.translate(shX, shY);
@@ -7960,7 +8105,7 @@ fitUI(); addEventListener('resize', fitUI);
     ctx.restore();
     drawLoupe();
 
-    if (flash > 0 && !reduceMotion) { ctx.fillStyle = `rgba(255,248,225,${flash * .5})`; ctx.fillRect(0, 0, W, H); }
+    if (flash > 0 && !reduceMotion && flashX) { ctx.fillStyle = `rgba(255,248,225,${flash * .5 * flashX})`; ctx.fillRect(0, 0, W, H); }
 
     if (ART.busy()) { ctx.fillStyle = 'rgba(8,5,6,.86)'; ctx.fillRect(0, 0, W, H); }
     drawArrival(); drawBanner();
@@ -8655,7 +8800,9 @@ fitUI(); addEventListener('resize', fitUI);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (guideHolds()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) guideTap(); } else if (e.key === 'Escape') openPause(); else if (e.key !== 'Tab') e.preventDefault(); return; }
+    if (e.key === 'Escape' && !$('ov-set').hidden && $('ov-report').hidden) { closeSet(); return; } if (e.key === 'Escape' && !$('ov-codex').hidden) { $('ov-codex').hidden = true; return; }
     if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (!$('ov-set').hidden && $('ov-report').hidden) return;
     if (e.key === '`') { if ($('ov-bench').hidden) openBench(); else closeBench(); return; }
     if (!$('ov-bench').hidden || !$('ov-report').hidden) { if (e.key === 'Escape') { if (!$('ov-bench').hidden) closeBench(); else $('btn-rep-close').click(); } return; }
     if (reck && ['Space', 'Enter'].includes(e.code)) { e.preventDefault(); if ($('rk-go').hidden) reckonCut(); else reckonGo(); return; }
@@ -8670,7 +8817,7 @@ fitUI(); addEventListener('resize', fitUI);
     else if (e.key === 'Escape' && !$('ov-bag').hidden) closeBag();
     else if (e.key === 'Escape' && state === 'place' && !placing.free) endPlacing();
     else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && pauseOpen) resumePause();
-    else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && state === 'play') openPause();
+    else if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && canPause()) openPause();
     else if (e.key === 'm' || e.key === 'M') toggleSound();
     else if (/^[2-6]$/.test(e.key)) loadSlot(+e.key - 1);
     else if ((e.key === 'f' || e.key === 'F') && fsOK) toggleFull();
@@ -8688,7 +8835,7 @@ fitUI(); addEventListener('resize', fitUI);
   const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function toggleFull() {
-    if (location.protocol === 'rite:') return void fetch('rite://game/__full').catch(() => {}); // the Windows version: the window itself (desktop/main.js), so that Escape stays the pause
+    if (location.protocol === 'rite:') return void fetch('rite://game/__full').then(r => r.text()).then(t => { fullNow = t === 'true'; if (!$('ov-set').hidden) renderSet(); }).catch(() => {}); // the Windows version: the window itself (desktop/main.js), so that Escape stays the pause
     const d = document, el = d.documentElement;
     if (isFull()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     else {
@@ -8701,6 +8848,7 @@ fitUI(); addEventListener('resize', fitUI);
     try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (e) {}
   }
   const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  if (!keep.disk && installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // (an installed game asks the browser not to tidy its saves away)
   if (installed) lockLandscape();
   // Turning the device upright mid-rite pauses it, the same way leaving the tab does.
   const upright = matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -8709,6 +8857,7 @@ fitUI(); addEventListener('resize', fitUI);
   $('btn-full').hidden = !fsOK || installed;
   $('btn-full').addEventListener('click', toggleFull);
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+    if (!$('ov-set').hidden) renderSet();
     $('btn-full').title = isFull() ? 'Leave full screen' : 'Play full screen'; $('btn-full').setAttribute('aria-label', $('btn-full').title);
   }));
   // The offline worker only exists on the hosted build, which links a manifest; the Claude artifact has neither.
@@ -8725,6 +8874,7 @@ fitUI(); addEventListener('resize', fitUI);
   }
 
   $('btn-start').addEventListener('click', beginNew);
+  $('btn-seed').addEventListener('click', () => { const b = $('seedbox'); b.hidden = !b.hidden; $('btn-seed').setAttribute('aria-expanded', !b.hidden); if (!b.hidden) { b.scrollIntoView({ block: 'nearest' }); $('seed-in').focus(); } });
   $('btn-seeded').addEventListener('click', beginSeeded); $('btn-day').addEventListener('click', beginDay);
   $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
   $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
@@ -8745,13 +8895,13 @@ fitUI(); addEventListener('resize', fitUI);
   $('btn-pause').addEventListener('click', openPause);
   $('btn-resume').addEventListener('click', resumePause);
   $('btn-pause-bag').addEventListener('click', () => openBag('view'));
+  $('btn-rules-back').addEventListener('click', () => { $('btn-howto').click(); $('ov-pause').scrollTop = 0; });
   $('btn-howto').addEventListener('click', () => {
     const r = $('pause-rules');
     r.hidden = !r.hidden; $('btn-howto').textContent = r.hidden ? 'How to play' : 'Hide the rules'; if (!r.hidden) r.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
   });
-  $('btn-hints').addEventListener('click', () => { teachSwitch(); });
   $('guide').addEventListener('click', e => { if (e.target.closest('#g-skip')) guideSkip(); else guideTap(); });
-  $('btn-abandon').addEventListener('click', abandonRun);
+  $('btn-abandon').addEventListener('click', abandonRun); $('btn-leave').addEventListener('click', leaveRun);
   // the report and the test bench
   $('btn-report').addEventListener('click', () => openReport('ov-pause')); $('btn-report2').addEventListener('click', () => openReport('ov-over'));
   $('rep-note').addEventListener('input', repFill); $('btn-rep-copy').addEventListener('click', copyReport); $('btn-rep-close').addEventListener('click', () => { $('ov-report').hidden = true; if (repBack) $(repBack).hidden = false; });
@@ -8762,15 +8912,15 @@ fitUI(); addEventListener('resize', fitUI);
   for (const h of [document.querySelector('#ov-pause h2'), document.querySelector('#ov-title h1')]) { let n = 0, at = 0; h.addEventListener('click', () => { const now = Date.now(); n = now - at < 800 ? n + 1 : 1; at = now; if (n >= 5) { n = 0; openBench(); } }); }
   // sound: the mute buttons (title and pause), the two volumes, and a tap under everything that can be pressed
   for (const id of ['btn-mute', 'btn-sound']) $(id).addEventListener('click', toggleSound);
-  const showMarks = () => { for (const id of ['btn-marks', 'btn-marks2']) $(id).setAttribute('aria-pressed', marksOn); };
-  for (const id of ['btn-marks', 'btn-marks2']) $(id).addEventListener('click', () => { marksOn = !marksOn; try { if (store) store.setItem(MARK_KEY, marksOn ? '1' : '0'); } catch (e) {} showMarks(); ART.changed(); });
-  showMarks();
+  $('btn-settings').addEventListener('click', () => openSet()); $('btn-settings2').addEventListener('click', () => openSet()); $('btn-who').addEventListener('click', () => openSet('Players')); $('btn-been').addEventListener('click', () => openSet('Players')); $('btn-set-close').addEventListener('click', closeSet);
+  $('btn-quit').addEventListener('click', () => keep.disk && keep.disk.quit());
+  $('set-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openSet(SET_TABS[+b.dataset.tab]); });
+  $('set-body').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b || b.disabled) return; if (b.dataset.set !== 'again' && setSay === 'again') setSay = ''; if (!SET_DO[b.dataset.set](b.dataset.v)) renderSet(); });
+  $('set-body').addEventListener('input', e => { const k = e.target.dataset.vol; if (k) { const v = +e.target.value; e.target.style.setProperty('--v', v + '%'); e.target.nextElementSibling.textContent = v; SND.set[k] = v / 100; const was = SND.set.off; SND.set.off = false; SND.save(); if (was) { SND.wake(); renderSound(); } if (k === 's') sfx('crush'); } });
+  $('set-body').addEventListener('change', e => { const n = +e.target.dataset.pname; if (n) { const p = n === keep.slot ? profile : readProfile(n); p.name = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 16); if (!p.name) delete p.name; if (store) store.setItem(PROFILE_KEY, JSON.stringify(p), n); setTimeout(() => { if (!$('ov-set').hidden) renderSet(); }, 0); }
+    if (e.target.id === 'set-file' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 4e6) { setSay = 'This file is too large to be a player.'; renderSet(); } else f.text().then(t => { takeIn(t); renderSet(); }, () => { setSay = 'The file could not be read.'; renderSet(); }); } });
   // how large the words are, and whether the phone trembles (24.12.2026)
-  const showText = () => { document.documentElement.style.setProperty('--tz', textX); $('btn-text').textContent = 'Text: ' + ['normal', 'large', 'largest'][TEXTS.indexOf(textX)]; $('btn-buzz').textContent = 'Tremble: ' + (buzzOn ? 'on' : 'off'); $('btn-buzz').setAttribute('aria-pressed', buzzOn); };
-  $('btn-text').addEventListener('click', () => { textX = TEXTS[(TEXTS.indexOf(textX) + 1) % TEXTS.length]; try { if (store) store.setItem(TEXT_KEY, textX); } catch (e) {} showText(); resize(true); });
-  $('btn-buzz').addEventListener('click', () => { buzzOn = !buzzOn; try { if (store) store.setItem(BUZZ_KEY, buzzOn ? '1' : '0'); } catch (e) {} showText(); buzz(40); });
-  showText();
-  for (const [id, k] of [['vol-s', 's'], ['vol-a', 'a'], ['vol-m', 'm']]) $(id).addEventListener('input', () => { SND.set[k] = $(id).value / 100; if (SND.set.off) SND.set.off = false; SND.save(); renderSound(); if (k === 's') sfx('crush'); });
+  const showText = () => document.documentElement.style.setProperty('--tz', textX); showText();
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button:not(.sndbtn), summary, .ware, .sock, .charm, [data-k]')) sfx('tap'); }, true);
   $('btn-bag').addEventListener('click', () => { if (state === 'play' || state === 'shop') openBag('view'); });
   $('btn-bag-close').addEventListener('click', closeBag);
@@ -8942,7 +9092,7 @@ fitUI(); addEventListener('resize', fitUI);
       guideTick(dt);
     }
     if (!covered()) draw(); hold(); SND.tick(now); if (FP.on) fpsTick(now, gap, performance.now() - t0);
-    const pb = state !== 'play'; if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
+    const pb = !canPause(); if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
   }
   addEventListener('resize', resize); addEventListener('resize', () => requestAnimationFrame(fitNames));
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
