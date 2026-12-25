@@ -4,17 +4,23 @@ The music is Obsidian Rite's own. It is played live by the game on recordings of
 
 music.mp3
   Versilian Community Sample Library (VCSL), Versilian Studios, https://github.com/sgossner/vcsl. Public domain (CC0 1.0).
-      drums, log drums, rattles, gongs, bowls, chimes, bells, glass, anvil, harp, zithers, mbira, bass recorder, ocarina
+      drums, bongos, log drums, rattles, gongs, bowls, chimes, bells, glass, anvil, brake drum, agogo, claves, guiro, harp, zithers, mbira, bass recorder, ocarina, didgeridoo
   Azteka winds, by DayBeatS and Mike77154. DWTFPL.
       two conchs and a turtle ocarina
   MuseScore General, by S. Christian Collins and others. MIT License, the notice of which is below.
-      the choir
+      the choir, and the great cords of Sinew's hall, drawn and plucked (its double basses and cellos)
+  Freesound, https://freesound.org
+      the taiko, the great drum of Explosivity and of the finals: "taikoset1_ste58.wav" by whatsanickname4u, https://freesound.org/s/127337/
+          CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Changed: two strokes cut out, rumble removed, tuned down, leveled.
+      public domain (CC0 1.0): the acid of Corrosion, "Sizzle Zaps" by canakinsound, https://freesound.org/s/726474/
+          the bellows of Ignition, "Ball Pump Close.wav" by cribbler, https://freesound.org/s/376497/, over "Furnace.WAV" by iankath, https://freesound.org/s/173991/
+          the flints of Ignition, "05_Flint and steel.wav" by 16FThumaF, https://freesound.org/s/499027/, over "Flint Strike" by Za-Games, https://freesound.org/s/539973/
   The bullroarer and the breath of the men are the game's own, made in code.
 
 music-by-sa.mp3
   Ancient Instruments Of The World, by Corey Ferrante. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-      the tagelharpa, the jaw harp and the shaman drum
-  Changed: single notes cut out, rumble removed, tuned, leveled, one of them looped, laid one after another in one file.
+      the tagelharpa, the jaw harp, the shaman drum and the hurdy-gurdy
+  Changed: single notes cut out, rumble removed, tuned, leveled, two of them looped, laid one after another in one file.
   This file is under the same license, CC BY-SA 4.0: you may share and change it if you name its maker and pass it on under the same terms.
 
 MuseScore General SoundFont (MIT, parts public domain or CC0)
