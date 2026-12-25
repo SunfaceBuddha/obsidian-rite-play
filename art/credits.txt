@@ -26,7 +26,9 @@ music.mp3
   The bullroarer and the breath of the men are the game's own, made in code.
 
 sounds.mp3
-  All of it public domain (CC0 1.0)
+  Public domain (CC0 1.0), but for the choir (MIT License, below) and the two conchs (DWTFPL)
+  Versilian Community Sample Library (VCSL), Versilian Studios: gongs, hand chimes, hand bells, agogo, mbira, drums, a slit drum, a wine glass, an ocarina, a didgeridoo
+  Azteka winds, by DayBeatS and Mike77154: the conchs. MuseScore General, by S. Christian Collins and others: the choir
   BigSoundBank, https://bigsoundbank.com, recorded by Joseph Sardin
       falling stones (1022), a tombstone (0580), dice for bones (0582), a stopper (0274), a horse's breath (1543), whooshes (1795, 1796, 1798), a winch (0901), a gavel (1588), a sink (0478), a great rope (3426), a whip (2951)
   Freesound, https://freesound.org
@@ -34,6 +36,7 @@ sounds.mp3
       glass and ice: unfa (s/221528), C_Rogers (s/203377), JarredGibb (s/263913), blaukreuz (s/52143)
       the arc: Kinoton (s/499690), Sclolex (s/210878)
       acid: canakinsound (s/726474), bottles (s/382313)
+      the bellows: cribbler (s/376497)
       fire: 16FThumaF (s/499027), iankath (s/173991), Ned Bouhalassa (s/8320), Joblez (s/646928)
       metal: draftcraft (s/434339), hinchinbrook (s/496836)
       flesh: magnuswaker (s/528263), ricexzeeb (s/151184), ChildProof_Food (s/238258)

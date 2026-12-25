@@ -891,7 +891,7 @@ fitUI(); addEventListener('resize', fitUI);
         <div class="st-body" id="set-body"></div>
       </div>
     </div>
-    <template id="credits"><p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound too (CC0). The letters are Tektur and Sora (SIL Open Font License). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></template>
+    <template id="credits"><p>The music is the game’s own, played live on recordings of real instruments: the Versilian Community Sample Library (CC0), Azteka winds by DayBeatS and Mike77154 (DWTFPL), the choir and the deep strings of MuseScore General by S. Christian Collins and others (MIT), Ancient Instruments Of The World by Corey Ferrante (CC BY-SA 4.0, cut and tuned; its four voices are in <i>art/music-by-sa.mp3</i>, under the same license), and recordings from Freesound: a taiko by whatsanickname4u (CC BY 3.0, cut and tuned), and many smaller sounds, from an anvil to a heartbeat (CC0). The game’s own sounds, the breaking stone first, are built from recordings on Freesound and BigSoundBank (CC0) and from single notes of the same instruments. The letters are Tektur and Sora (SIL Open Font License). Every name: <a href="art/credits.txt" target="_blank" rel="noopener">credits</a>.</p></template>
 
     <!-- The introduction's own ends (25.12.2026): held back, eaten, or let in -->
     <div class="overlay" id="ov-intro" hidden>
@@ -2437,7 +2437,7 @@ fitUI(); addEventListener('resize', fitUI);
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = 'ac4e72117c'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'cbd36873b6'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -6786,7 +6786,7 @@ fitUI(); addEventListener('resize', fitUI);
   // ---------- Sound (22.12.2026) ----------
   // Each sound is drawn once, a few takes of it, into short buffers soon after the page opens (BOOK), and playing one is then
   // a single buffer: cheap on a phone. Those a temple can really make are drawn with recordings (REAL, 25.12.2026): stone that
-  // breaks, black glass, ice, an arc, fire, flesh, a heart. What has to be in key, and the weight under a blow, is made in code,
+  // breaks, black glass, ice, an arc, fire, flesh, a heart; and what has to be in key with single notes of the instruments that play the halls' music (26.12.2026). The weight under a blow is made in code,
   // and so is everything where the recordings (art/sounds.mp3) cannot be had. The palette is what the rite is made of: stone,
   // bone, wet flesh, iron, bowls, breath. Under them is the music (tools/music), or, where it cannot play, a low drone; far-off voices and bowls come now and then.
   // Nothing here reads or moves the seeded streams (rng), and nothing plays for a preview (DRY) or the test bot.
@@ -6973,6 +6973,14 @@ fitUI(); addEventListener('resize', fitUI);
       e.connect(to); s.start(t, cut.skip + z + from, n);
     };
     const low = (c, o, f) => { const b = c.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f; b.Q.value = .5; b.connect(o); return b; };
+    // What answers in key (26.12.2026): single notes of real instruments, the same as in the halls' music. KEYED says which pitch each piece of the tape has; one note is played from the nearest piece, faster or slower
+    const KEYED = { bowl: [293.66, 440, 587.33], gong: [146.83], tam: [146.83], plate: [293.66], bell: [1174.66, 1760], agogo: [880, 1396.9], mbira: [220, 440], slit: [110], rubbed: [587.33], jug: [440], didg: [73.42], conch: [220, 293.66], choir: [146.83, 220, 293.66, 440] };
+    const near = (name, f) => KEYED[name].reduce((b, z, i, a) => Math.abs(Math.log(f / z)) < Math.abs(Math.log(f / a[b])) ? i : b, 0);
+    const hit = (c, o, t, name, f, g = 1, d = 0, from = 0) => { const i = near(name, f); real(c, o, t, name, i, { g, r: f / KEYED[name][i], d, from }); };
+    // a note held longer than its recording: the same breath again, laid over its own end. It swells in over a seconds and dies away over d
+    const sing = (c, o, t, name, fs, a, d, g = 1) => { const e = c.createGain(), end = a + d; e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(g / Math.sqrt(fs.length), t + a); e.gain.setValueAtTime(g / Math.sqrt(fs.length), t + a + d * .25); e.gain.setTargetAtTime(.0001, t + a + d * .25, d * .17); e.connect(o);
+      for (const f of fs) { const i = near(name, f), r = f / KEYED[name][i], L = cut.at[name][i][1]; for (let z = 0, from = .06; z < end - .45; ) { const n = (L - from - .02) / r, m = Math.min(n, end - z), x = .4, q = c.createGain(); q.connect(e); q.gain.setValueAtTime(z ? 0 : 1, t + z); if (z) q.gain.linearRampToValueAtTime(1, t + z + x); q.gain.setValueAtTime(1, t + z + Math.max(x, m - x)); q.gain.linearRampToValueAtTime(0, t + z + m);
+        real(c, q, t + z, name, i, { r, from, len: m * r }); z += n - x; from = .5; } } };
     // name: [takes, seconds, how loud against the same sound made in code, drawing]
     const REAL = {
       crush:  [8, .6, .6, (c, o, t, i) => { const r = rnd(1.22, 1.42); real(c, o, t, 'blow', 0, { g: .8, r, d: .17 }); real(c, o, t + .012, 'rubble', i, { g: .7, r: rnd(1.15, 1.35), d: .22 }); real(c, o, t + rnd(.01, .03), 'knock', i, { g: .4, r: rnd(.9, 1.2) }); thud(c, o, t, 170, 64, .1, .3); }],
@@ -7007,13 +7015,13 @@ fitUI(); addEventListener('resize', fitUI);
       dense:  [4, .9, 1.04, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: 1, r: [.86, .82, .9, .78][i] }); ring(c, o, t, IRON, 523, .4, 1.2); thud(c, o, t, 190, 70, .12, .5); }],
       heavy:  [3, 1, 0.74, (c, o, t, i) => { real(c, o, t, 'fall', i % 2, { g: .9, r: [.62, .7, .56][i] }); real(c, o, t, 'anvil', i, { g: .6, r: .5 }); ring(c, o, t, IRON, rnd(172, 186), .6, 1.7); ring(c, o, t, IRON, rnd(420, 450), .35, 1); thud(c, o, t, 140, 40, .3, .7); }],
       ballast: [3, 1.1, 0.73, (c, o, t, i) => { real(c, o, t, 'fall', i % 2, { g: 1, r: [.78, .7, .7][i] }); real(c, o, t + .09, 'load', [0, 1, 0][i], { g: .7, r: [.72, .76, .8][i], d: .6 }); thud(c, o, t, 210, 44, .32, .5); tone(c, warm(c, o, 3), t, { d: .16, g: .35, f: [420, 210] }); }],
-      pay:    [4, .7, 0.66, (c, o, t, i) => { real(c, o, t, 'fall', [0, 1, 3, 1][i], { g: .9, r: [.93, .888, .728, .791][i], d: .3 }); real(c, o, t + .05, 'load', 2 + i % 2, { g: .3, r: .93, d: .2 }); thud(c, o, t, 170, 74, .1, .35); ring(c, o, t + .012, BOWL, 587.3, .22, .5); }],
+      pay:    [4, .7, .89, (c, o, t, i) => { real(c, o, t, 'fall', [0, 1, 3, 1][i], { g: .9, r: [.93, .888, .728, .791][i], d: .3 }); real(c, o, t + .05, 'load', 2 + i % 2, { g: .3, r: .93, d: .2 }); thud(c, o, t, 170, 74, .1, .35); hit(c, o, t + .012, 'bowl', 587.3, .34, .5); }],
       // the engines breathe: under every cast the same blow of air out of the same pipe, and in front of it what the god is made of: a cough, iron, a gullet, a knock of wood
-      cast:   [4, .34, 0.5, (c, o, t, i) => { thud(c, o, t, 230, 84, .09, .5); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6][i], d: .16 }); real(c, o, t, 'breath', 0, { g: .8, r: [1.27, 1.43, 1.13, 1.27][i], from: .08, len: .24, d: .16 }); }],
-      castm:  [4, .4, 0.55, (c, o, t, i) => { thud(c, o, t, 210, 80, .1, .45); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6][i], d: .16 }); real(c, o, t + .004, 'pawl', i, { g: .6, r: [.708, .749, .758, .717][i] }); ring(c, o, t + .004, IRON, 698.5, .12, .5); }],
-      castb:  [5, .4, 0.5, (c, o, t, i) => { thud(c, o, t, 260, 90, .1, .4); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6, .66][i], d: .16 }); real(c, o, t + .006, 'glug', i, { g: .8, r: [1.095, 1.059, 1.099, 1.123, 1.112][i], d: .24 }); }],
+      cast:   [4, .34, .49, (c, o, t, i) => { thud(c, o, t, 230, 84, .09, .3); real(c, o, t, 'frame', i % 2, { g: .7, r: [1.5, 1.6, 1.44, 1.54][i], d: .1 }); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6][i], d: .16 }); real(c, o, t, 'breath', 0, { g: .8, r: [1.27, 1.43, 1.13, 1.27][i], from: .08, len: .24, d: .16 }); }],
+      castm:  [4, .4, .66, (c, o, t, i) => { thud(c, o, t, 210, 80, .1, .45); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6][i], d: .16 }); real(c, o, t, 'slit', 0, { g: .7, r: [1.33, 1.4, 1.26, 1.33][i], d: .16 }); real(c, o, t + .004, 'pawl', i, { g: .5, r: [.708, .749, .758, .717][i] }); }],
+      castb:  [5, .4, .49, (c, o, t, i) => { thud(c, o, t, 260, 90, .1, .4); real(c, o, t, 'wet', 1 + i, { g: .55, r: [1.2, 1.1, 1.25, 1.15, 1.2][i], d: .14 }); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6, .66][i], d: .16 }); real(c, o, t + .006, 'glug', i, { g: .8, r: [1.095, 1.059, 1.099, 1.123, 1.112][i], d: .24 }); }],
       castr:  [4, .4, 0.66, (c, o, t, i) => { thud(c, o, t, 210, 84, .08, .35); real(c, o, t, 'puff', 0, { g: .9, r: [.634, .754, .69, .6][i], d: .16 }); real(c, o, t, 'peg', 0, { g: .8, r: [.869, .975, .774, .869][i], d: .16 }); }],
-      power:  [2, 1.8, 0.62, (c, o, t, i) => { real(c, o, t, 'breath', 0, { g: 1, r: [.85, .715][i], a: .08 }); thud(c, o, t + .12, 130, 44, .4, .45); ring(c, o, t + .12, BOWL, 220, .5, 1.1); }],
+      power:  [2, 2.2, .66, (c, o, t, i) => { real(c, o, t, 'bellows', i, { g: 1, r: [1, .94][i] }); real(c, o, t + .06, 'roar', i, { g: .5, r: .9, a: .12, d: 1 }); real(c, o, t + .12, 'bass', 0, { g: .7 }); hit(c, o, t + .12, 'bowl', 220, .5); }],
       // what is swung or thrown through the air of the hall
       lance:  [3, .7, 0.9, (c, o, t, i) => { real(c, o, t, 'swing', [0, 1, 0][i], { g: 1, r: [1.41, 1.5, 1.583][i], from: .12, d: .3 }); ring(c, o, t, IRON, 1174.7, .4, 1.1); ring(c, o, t, IRON, 1760, .2, .8); }],
       whirl:  [2, 1, 0.72, (c, o, t, i) => { let z = 0; for (let k = 0; k < 6; k++) { const u = k / 5; real(c, o, t + z, 'swing', (k + i) % 2, { g: .7 + .3 * u, r: 1.5 + .5 * u, from: .12, len: .3, a: .03, d: .16 }); z += .11 - .055 * u; } real(c, o, t + z + .02, 'peg', 0, { g: .9, r: .651 }); ring(c, o, t + z + .02, BONE, 587.3, .5, 1.2); }],
@@ -7046,18 +7054,50 @@ fitUI(); addEventListener('resize', fitUI);
       knock:  [2, .6, .68, (c, o, t, i) => { for (const z of [0, .19]) { real(c, o, t + z, 'bone', 1 + 2 * i, { g: .8, r: .5 }); ring(c, o, t + z, BONE, 370, .5, 1.5); thud(c, o, t + z, 160, 80, .08, .25); } }],
       omen:   [4, .7, .8, (c, o, t, i) => { real(c, o, t, 'bones', i, { g: 1, r: [1.1, 1.05, 1.12, 1][i], d: .6 }); for (let k = 0; k < 5; k++) ring(c, o, t + k * .06, BONE, 700 + 140 * k, .25, .6); }],
       reroll: [3, .8, .88, (c, o, t, i) => { real(c, o, t, 'bones', i, { g: 1, r: [1, .95, .9][i] }); real(c, o, t + .12, 'bones', i + 1, { g: .5, r: 1.2, d: .4 }); real(c, o, t + .3, 'knock', i, { g: .3, r: 1.2 }); }],
-      wheel:  [2, .9, 0.52, (c, o, t, i) => { for (let k = 0; k < 7; k++) real(c, o, t + k * (.05 + k * .005), 'pawl', k + i, { g: .55 + .07 * k, r: .76 + .03 * k, d: .1 }); real(c, o, t + .47, 'pawl', 1, { g: 1, r: .667 }); }],
+      wheel:  [2, .9, 0.52, (c, o, t, i) => { for (let k = 0; k < 7; k++) real(c, o, t + k * (.05 + k * .005), 'pawl', k + i, { g: .55 + .07 * k, r: .7 + .03 * k, d: .1 }); real(c, o, t + .47, 'pawl', 1, { g: 1, r: .667 }); }],
       coin:   [4, .3, .89, (c, o, t, i) => { ring(c, low(c, o, 5200), t, ICE, rnd(2700, 3300), .3, .5); real(c, o, t, 'bone', i, { g: .5, r: rnd(1.3, 1.5) }); }],
       buy:    [3, .5, .67, (c, o, t, i) => { ring(c, o, t, ICE, 2100, .3, .5); ring(c, o, t + .06, ICE, 2660, .3, .6); real(c, o, t, 'bone', i, { g: .6, r: 1.1 }); real(c, o, t + .07, 'bone', i + 1, { g: .6, r: .85 }); }],
       sell:   [3, .6, 0.9, (c, o, t, i) => { [2500, 2090, 1660].forEach((f, k) => { ring(c, low(c, o, 5200), t + k * .06, ICE, f, .3, .5); real(c, o, t + k * .06, 'bone', i + k, { g: .45, r: 1.2 - .15 * k }); }); }],
       // iron: a latch thrown, hinges that have not turned for long, and the voice of the one who presides
       jaw:    [4, .5, 0.7, (c, o, t, i) => { real(c, o, t, 'pawl', i, { g: 1, r: [.596, .667, .56, .638][i] }); real(c, o, t + .004, 'bone', i, { g: .5, r: .5 }); real(c, o, t + .02, 'latch', 1, { g: .3, r: .7, d: .16 }); thud(c, o, t, 150, 60, .08, .35); }],
       stir:   [3, 4, 0.78, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: 1.2, d: 2.2, g: .3, w: 'sawtooth', f: [62, 70, 57], lp: [200, 760, 200] }); real(c, o, t + .2, 'iron', [0, 1, 0][i], { g: .6, r: [.5, .34, .42][i], a: .8, f: ['lowpass', 1600] }); real(c, o, t + .9, 'breath', 0, { g: .6, r: [.3, .26, .34][i], a: .3 }); }],
-      seen:   [2, 3.6, .72, (c, o, t, i) => { horn(c, o, t, [73.4, 77.8, 146.8], .5, 2.1, .95, 1700); ring(c, o, t, BOWL, 110, .3, 2.2); real(c, o, t + .05, 'iron', 2, { g: .6, r: [.62, .56][i], from: .6 * i, a: .3, d: 2.4, f: ['lowpass', 1800] }); real(c, o, t + .7, 'breath', 0, { g: .8, r: [.34, .3][i], a: .2 }); }],
-      noticed: [1, 4.4, 1.1, (c, o, t) => { real(c, o, t + .02, 'draw', 0, { g: .8, r: 1 }); choir(c, o, t + .1, [146.8, 220], .5, .5, .5); // a breath drawn in, then something very large, close, and in key
-        const u = t + .62; skin(c, o, u, 48, .9); ring(c, o, u, BELL, 146.8, .5, 2.6); choir(c, o, u, [73.4, 110, 146.8, 220, 293.7, 349.2], .16, 3, 1.5); horn(c, o, u, [73.4, 110], .12, 2.4, .6, 1300); [587.3, 880, 1174.7].forEach((f, i) => ring(c, o, u + .16 + i * .13, BOWL, f, .2, 1.5)); real(c, o, u + .5, 'breath', 0, { g: .5, r: .28, a: .3 }); }],
+      seen:   [2, 3.6, .8, (c, o, t, i) => { sing(c, o, t, 'didg', [73.4, 77.8], .5, 2.8, 1); sing(c, o, t, 'conch', [146.8], .5, 2.6, .6); hit(c, o, t, 'gong', 110, .5); real(c, o, t + .05, 'iron', 2, { g: .6, r: [.62, .56][i], from: .6 * i, a: .3, d: 2.4, f: ['lowpass', 1800] }); real(c, o, t + .7, 'breath', 0, { g: .8, r: [.34, .3][i], a: .2 }); }],
+      noticed: [1, 4.4, .75, (c, o, t) => { real(c, o, t + .02, 'draw', 0, { g: .8, r: 1 }); sing(c, o, t + .1, 'choir', [146.8, 220], .5, .6, .5); // a breath drawn in, then something very large, close, and in key
+        const u = t + .62; real(c, o, u, 'bass', 0, { g: 1, r: .9 }); real(c, o, u, 'frame', 0, { g: .8, r: .7 }); hit(c, o, u, 'tam', 146.8, .8); sing(c, o, u, 'choir', [73.4, 110, 146.8, 220, 293.7, 349.2], .16, 3.6, 1.4); sing(c, o, u, 'didg', [73.4], .12, 2.8, .5); sing(c, o, u, 'conch', [110], .12, 2.8, .5); [587.3, 880, 1174.7].forEach((f, i) => hit(c, o, u + .16 + i * .13, 'bowl', f, .22)); real(c, o, u + .5, 'breath', 0, { g: .5, r: .28, a: .3 }); }],
       lose:   [2, 3.6, .74, (c, o, t, i) => { const w = warm(c, o, 2.6); tone(c, w, t, { a: .1, d: 2.6, g: .6, w: 'sawtooth', f: [98, 73, 31], lp: [700, 420, 90] }); air(c, o, t, { a: .3, d: 2.2, g: .5, type: 'lowpass', f: [2600, 300] }); real(c, o, t + .1, 'iron', i, { g: .9, r: [.45, .4][i], a: .1, f: ['lowpass', 1400] }); real(c, o, t + .4, 'slab', 2, { g: .7, r: .6 }); }],
       groan:  [3, 2.9, 0.58, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: .5, d: 1.6, g: .3, w: 'sawtooth', f: [78, 92, 70], lp: [260, 1200, 260] }); real(c, o, t, 'strain', i, { g: 1, r: [.762, .764, .705][i], a: .2 }); real(c, o, t + .15, 'iron', i % 2, { g: .4, r: [.7, .6, .64][i], a: .25, f: ['lowpass', 2200] }); }],
+      // ---- what answers in key: bowls, bells, gongs, a mbira, conchs, skins and a choir, all of them players of the halls' music (26.12.2026)
+      key:    [1, 1.4, .9, (c, o, t) => { hit(c, o, t, 'mbira', 440, .9); hit(c, o, t, 'mbira', 220, .5); hit(c, o, t + .012, 'bowl', 880, .16, .8); }],
+      drum:   [4, .7, .78, (c, o, t, i) => { real(c, o, t, 'frame', i % 2, { g: 1, r: [1, 1.03, .97, 1][i], d: .5 }); real(c, o, t, 'palm', 0, { g: .4, r: [.9, .94, .88, .97][i], d: .2 }); }],
+      ah:     [1, 1, .61, (c, o, t) => sing(c, o, t, 'choir', [220, 440], .05, .8)],
+      amen:   [1, 2.2, .65, (c, o, t) => { hit(c, o, t, 'bowl', 293.7, .8); hit(c, o, t + .05, 'bowl', 440, .7); sing(c, o, t, 'choir', [293.7, 440], .08, 1.3, .6); }],
+      amen2:  [1, 3, .75, (c, o, t) => { hit(c, o, t, 'gong', 146.8, .7); [293.7, 440, 587.3].forEach((f, i) => hit(c, o, t + .045 * (i + 1), 'bowl', f, .55)); hit(c, o, t + .1, 'bell', 1174.7, .14); sing(c, o, t, 'choir', [146.8, 220, 293.7, 349.2, 440], .1, 2.2, 1); real(c, o, t, 'frame', 0, { g: .9, r: .9 }); }],
+      amen3:  [1, 4.6, .94, (c, o, t) => { hit(c, o, t, 'tam', 146.8, .8); [293.7, 440, 587.3, 698.5].forEach((f, i) => hit(c, o, t + .06 + i * .06, 'bowl', f, .45)); [1174.7, 1396.9].forEach((f, i) => hit(c, o, t + .3 + i * .09, 'bell', f, .12)); sing(c, o, t, 'choir', [73.4, 146.8, 220, 293.7, 349.2, 440, 587.3], .14, 3.6, 1.3); sing(c, o, t, 'conch', [110, 146.8], .08, 2.2, .7); sing(c, o, t, 'didg', [73.4], .08, 2.2, .5); real(c, o, t, 'bass', 0, { g: 1 }); real(c, o, t, 'frame', 0, { g: .8, r: .85 }); real(c, o, t + .2, 'frame', 1, { g: .5, r: .8 }); }],
+      gong:   [1, 3.8, .58, (c, o, t) => { hit(c, o, t, 'tam', 146.8, 1); hit(c, o, t, 'plate', 293.7, .4); hit(c, o, t, 'bowl', 220, .3); real(c, o, t, 'bass', 0, { g: .5 }); }],
+      votive: [2, 1.8, .8, (c, o, t, i) => { hit(c, o, t, 'bell', 587.3, 1, 1.6); hit(c, o, t, 'bell', i ? 1174.7 : 1760, .25, .8); }],
+      fortune: [1, 2.2, .69, (c, o, t) => { [440, 587.3, 880].forEach((f, i) => hit(c, o, t + i * .085, 'bowl', f, .6)); [880, 1174.7, 1760].forEach((f, i) => hit(c, o, t + i * .085, 'bell', f, .35, 1)); sing(c, o, t + .1, 'choir', [440, 587.3], .12, 1.2, .5); }],
+      resound: [1, 2, .65, (c, o, t) => { for (const [z, g] of [[0, 1], [.17, .8]]) { hit(c, o, t + z, 'bowl', 392, g); hit(c, o, t + z, 'bowl', 395.5, g * .6); hit(c, o, t + z, 'bowl', 1174.7, g * .14, .8); } sing(c, o, t + .1, 'rubbed', [392], .3, 1.4, .3); }],
+      geode:  [3, 1.5, 1, (c, o, t, i) => { real(c, o, t, 'knock', 1 + i, { g: 1, r: .7 }); real(c, o, t + .01, 'rubble', i, { g: .5, r: 1.15, d: .25 }); [1174.7, 1396.9, 1760, 2093, 2349.3].forEach((f, k) => hit(c, o, t + .08 + k * .055, 'bell', f, .5 - k * .05, .7)); }],
+      anoint: [1, 2, .75, (c, o, t) => { sing(c, o, t, 'choir', [293.7, 440, 587.3], .16, 1.2, .9); [440, 587.3, 698.5, 880].forEach((f, i) => { hit(c, o, t + .05 + i * .07, 'bowl', f, .4); hit(c, o, t + .05 + i * .07, 'bell', f * 2, .14, .7); }); real(c, o, t, 'wet', 3, { g: .3, r: .9 }); }],
+      boon:   [2, 1.3, .63, (c, o, t, i) => { hit(c, o, t, 'agogo', 440, .6, .9); hit(c, o, t + .02, 'bowl', 587.3, .8); real(c, o, t, 'breath', 0, { g: .4, r: [1.13, 1.27][i], a: .05, d: .3 }); }],
+      refuse: [2, .8, .71, (c, o, t, i) => { sing(c, o, t, 'conch', i ? [146.8, 155.6, 196] : [138.6, 146.8, 196], .03, .6, 1); sing(c, o, t, 'didg', [77.8], .02, .5, .6); real(c, o, t, 'frame', i, { g: .6, r: .9, d: .25 }); }],
+      ready:  [1, 2, .6, (c, o, t) => { hit(c, o, t, 'bowl', 440, .9); hit(c, o, t + .09, 'bowl', 659.3, .7); }],
+      watch:  [1, 2.4, .56, (c, o, t) => { hit(c, o, t, 'bowl', 293.7, 1); real(c, o, t, 'breath', 0, { g: .16, r: 1, a: .05, d: .4 }); }],
+      loosed: [2, 2.6, .78, (c, o, t, i) => { hit(c, o, t, 'tam', 146.8, .8); hit(c, o, t + .02, 'bowl', 293.7, .5); real(c, o, t, 'bass', 0, { g: .9 }); real(c, o, t, 'frame', i, { g: .8, d: .4 }); real(c, o, t + .01, 'breath', 0, { g: .8, r: [.7, .64][i], d: .9 }); sing(c, o, t + .04, 'choir', [146.8, 220, 293.7], .06, 1, .5); }],
+      frenzy: [2, 2.8, .81, (c, o, t, i) => { let z = 0; for (let k = 0; k < 9; k++) { real(c, o, t + z, 'palm', k % 3, { g: .5 + .05 * k, r: .8 + .03 * k }); if (k % 2 === 0) real(c, o, t + z, 'frame', (k / 2 + i) % 2, { g: .6 + .04 * k, r: 1 + .02 * k, d: .4 }); z += .19 - k * .014; } sing(c, o, t + .5, 'conch', [146.8, 220, 293.7], .6, 1.4, .7); sing(c, o, t + .7, 'choir', [293.7, 349.2, 440], .5, 1.4, .8); }],
+      rite:   [1, 2.8, 1.46, (c, o, t) => { sing(c, o, t, 'conch', [110, 146.8], .3, 2.1, 1); sing(c, o, t, 'didg', [73.4], .3, 2.1, .7); }],
+      quota:  [1, 3.4, .58, (c, o, t) => { hit(c, o, t, 'bowl', 146.8, 1); hit(c, o, t + .1, 'bowl', 220, .7); sing(c, o, t, 'choir', [146.8, 220, 293.7, 349.2], .35, 2.6, .7); }],
+      win:    [1, 6.2, .62, (c, o, t) => { hit(c, o, t, 'tam', 73.4, .8); hit(c, o, t, 'bowl', 146.8, .5); hit(c, o, t + .1, 'bowl', 220, .4); sing(c, o, t + .1, 'choir', [73.4, 146.8, 220, 293.7, 329.6, 440], 1.6, 4.4, 1.1); }],
+      offer:  [2, 2.2, .55, (c, o, t, i) => { real(c, o, t, 'wet', 1 + i, { g: .4, r: .8 }); hit(c, o, t + .08, 'bowl', 261.6, .8); sing(c, o, t, 'choir', [174.6, 261.6], .3, 1.6, .5); }],
+      swear:  [1, 4.8, .58, (c, o, t) => { hit(c, o, t, 'bowl', 130.8, .8); hit(c, o, t, 'tam', 130.8, .3); sing(c, o, t, 'didg', [65.4], .5, 3.2, .6); sing(c, o, t, 'conch', [98], .5, 3.2, .6); sing(c, o, t + .2, 'choir', [130.8, 196, 207.7], 1, 3.4, 1); }],
+      bowl:   [2, 6, .67, (c, o, t, i) => { hit(c, o, t, 'bowl', [220, 146.8][i], 1); }],
+      voices: [3, 8, .89, (c, o, t, i) => { const w = low(c, o, 1100); sing(c, w, t, 'choir', [[73.4, 110, 146.8], [77.8, 116.5, 155.6], [65.4, 98, 146.8]][i], 3, 4.8, 1); }],
+      // the breath the gap draws before it closes: bellows opened; and a stone with nothing in it: a breath over the mouth of a jug
+      pull:   [2, .5, .68, (c, o, t, i) => { real(c, o, t, 'pull', i, { g: 1, r: [1, .96][i] }); real(c, o, t + .02, 'draw', 0, { g: .5, r: 1.36 }); tone(c, warm(c, o, 2), t, { a: .46, d: .03, g: .16, w: 'triangle', f: [150, 210, 390] }); }],
+      hollow: [3, 1.6, .85, (c, o, t, i) => { hit(c, o, t, 'jug', [293.7, 293.7, 261.6][i], 1, 1.1); real(c, o, t, 'breath', 0, { g: .3, r: [1.13, 1.27, 1][i], d: .3 }); }],
+      // a heart that misses, and one that comes back
+      falter: [3, 1, .79, (c, o, t, i) => { real(c, warm(c, o, 6), t, 'lub', i, { g: 1.1, r: 1.1 }); tone(c, warm(c, o, 3.5), t + .02, { a: .008, d: .16, g: .6, f: [280, 120] }); real(c, o, t + .1, 'breath', 0, { g: .5, r: [.8, .76, .85][i], a: .06, d: .5 }); }],
+      revive: [3, 1.6, .95, (c, o, t, i) => { real(c, o, t, 'draw', 0, { g: .45, r: 2 }); for (const [z, k, n] of [[.14, 1.3, 'lub'], [.31, 1.6, 'dub']]) { real(c, warm(c, o, 6), t + z, n, i, { g: 1.1, r: 1.3 * k }); tone(c, warm(c, o, 3.5), t + z + .02, { a: .006, d: .1, g: .6, f: [430 * k, 200 * k] }); } hit(c, o, t + .31, 'bowl', 293.7, .4); }],
     };
     // The mix (22.12.2026; Alex: the special stones' sounds "are either off or muted"). They were quieter than the crush they
     // play in and began at the same instant, so they were masked. These come a moment after it, and the ordinary sounds step
@@ -7086,7 +7126,7 @@ fitUI(); addEventListener('resize', fitUI);
       for (const name of names) try {
         await new Promise(ok => setTimeout(ok, state === 'play' ? 90 : 0)); // (a rite already on comes first)
         const [n, secs, , drawIt] = cut && REAL[name] || [...BOOK[name].slice(0, 3), BOOK[name][5]], made = [], len = Math.ceil(secs * SR), c = new OAC(1, len * n, SR);
-        for (let i = 0; i < n; i++) drawIt(c, c.destination, i * secs + .001, i);
+        for (let i = 0; i < n; i++) { const e = c.createGain(), z = (i + 1) * secs, x = secs > 1.2 ? .3 : .03; e.connect(c.destination); e.gain.setValueAtTime(1, z - x); e.gain.linearRampToValueAtTime(0, z - .001); drawIt(c, e, i * secs + .001, i); } // (each take in a place of its own: what still rings at its end fades, and is not heard in the next)
         const all = (await c.startRendering()).getChannelData(0);
         for (let i = 0; i < n; i++) {
           let a = all.subarray(i * len, (i + 1) * len), end = len - 1; while (end > 200 && Math.abs(a[end]) < 6e-4) end--;
@@ -7231,7 +7271,7 @@ fitUI(); addEventListener('resize', fitUI);
     }
     const save = () => { try { if (store) store.setItem(KEY, JSON.stringify(set)); } catch (e) {} vols(); };
     setTimeout(prepare, 700);
-    return { get music() { return MU; }, play, brk, pull, amen, STAR, duck, get later() { return later; }, set later(v) { later = v; brkAt = -1; }, set cap(v) { cap = v; }, tick, wake, set, save, BOOK, bank, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed,
+    return { get music() { return MU; }, play, brk, pull, amen, STAR, duck, get later() { return later; }, set later(v) { later = v; brkAt = -1; }, set cap(v) { cap = v; }, tick, wake, set, save, BOOK, bank, trim, bake: () => (baking ||= bake()), desk, voice, get trace() { return trace; }, set trace(v) { trace = v; }, get live() { return live; }, get state() { return broken || (ac && ac.state); }, failed,
       // for the report: does this device keep up with the sound? A gap in it is heard as a crackle (Chrome counts them; elsewhere only the rate and the delay are known)
       get health() { if (!ac) return ''; const p = ac.playbackStats || ac.playoutStats, n = p && (p.underrunEvents ?? p.fallbackFramesEvents); return ` ${ac.sampleRate / 1000} kHz ${Math.round(1000 * ((ac.baseLatency || 0) + (ac.outputLatency || 0)))} ms${n == null ? '' : `, ${n} gaps`}`; }, get rate() { return ac && ac.sampleRate; } };
   })();
