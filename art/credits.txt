@@ -27,12 +27,13 @@ music.mp3
 
 sounds.mp3
   Freesound, https://freesound.org. All of it public domain (CC0 1.0)
-      stone: scarbelly25 (s/33940), Plaban2001 (s/579409), adamgryu (s/336023), Za-Games (s/539973)
+      stone: scarbelly25 (s/33940), Plaban2001 (s/579409), adamgryu (s/336023), Za-Games (s/539973), PostProdDog (s/578490), Breviceps (s/457529)
       glass and ice: unfa (s/221528), C_Rogers (s/203377), JarredGibb (s/263913), blaukreuz (s/52143)
       the arc: Kinoton (s/499690), Sclolex (s/210878)
       acid: canakinsound (s/726474), bottles (s/382313)
       fire: 16FThumaF (s/499027), iankath (s/173991), Ned Bouhalassa (s/8320), Joblez (s/646928)
-      metal, wood and rope: draftcraft (s/434339), Greg_Surr (s/590152), laft2k (s/397620), jergonda (s/254735)
+      metal, wood and rope: draftcraft (s/434339), hinchinbrook (s/496836), Greg_Surr (s/590152), laft2k (s/397620), jergonda (s/254735)
+      bones: spookymodem (s/202102)
       flesh: magnuswaker (s/528263), ricexzeeb (s/151184), bbonaparte1993 (s/455554), ChildProof_Food (s/238258)
       the heart: modusmogulus (s/831630)
       water: Lunardrive (s/22438), Selulance (s/395259)

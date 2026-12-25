@@ -137,7 +137,7 @@
   .title-ov .intro, .title-ov .pick { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
   .title-ov .sdetail { font-size: 13px; line-height: 1.45; color: var(--dim); text-align: left; align-self: stretch; max-width: none; min-height: 3.2em; }
   .title-ov .sdetail b { color: var(--ink); }
-  .title-ov .start-row { justify-content: center; }
+  .title-ov .start-row { justify-content: center; } .start-row .icons { display: flex; gap: inherit; }
   .title-ov .savedesc { flex: 1 0 100%; max-width: none; font-size: 12px; color: var(--dim); margin: 0; text-align: inherit; }
   /* Seeded harvests (211226-03): a small fold under the start buttons. */
   .dayrow { display: flex; align-items: center; align-self: stretch; gap: 10px; } .dayrow p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--dim); text-align: left; } .dayrow p b { color: var(--ink); } @media (max-width: 960px) { .dayrow p { font-size: 11.5px; line-height: 1.25; } .dayrow .lg { display: none; } } .ov .dayrow button { flex: none; padding: 6px 12px; min-height: 38px; font-size: 12.5px; }
@@ -185,9 +185,9 @@
     .title-ov .shooter .stype { font-size: 8.5px; letter-spacing: .08em; }
     .title-ov .sdetail { font-size: clamp(11px, 1.55vw, 12px); line-height: 1.33; }
     .title-ov .start-row button { min-height: 40px; padding-block: 8px; }
-    .title-ov .start-row { gap: 6px; }
-    .title-ov .start-row button { font-size: 13px; padding-inline: 11px; }
-    .title-ov .start-row button.primary { font-size: 14.5px; padding-inline: 16px; }
+    .title-ov .start-row { gap: 5px; }
+    .title-ov .start-row button { font-size: 13px; padding-inline: 9px; }
+    .title-ov .start-row button.primary { font-size: 14.5px; padding-inline: 13px; }
     /* The engines and the start button fit without scrolling; the rules scroll beside them (22.12.2026: "Begin the rite"
        was below the fold). */
     #ov-title { overflow: hidden; }
@@ -611,6 +611,16 @@
   .g-box canvas { width: clamp(96px, 25vmin, 168px); height: auto; aspect-ratio: 1; background: none; border-radius: 0; cursor: var(--point, default); margin: 0 -8px 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); mask-image: linear-gradient(90deg, transparent 4%, #000 16%, #000 84%, transparent 97%); }
   .g-v { display: block; margin-bottom: .55em; font-weight: 600; font-size: 1.06em; line-height: 1.36; color: var(--name); } .g-r { display: block; font-size: .93em; } .g-r b { color: var(--accent-hi); }
   .g-tx { padding: clamp(10px, 2vmin, 16px) 0 clamp(8px, 1.6vmin, 12px); align-self: center; } .g-tx p { margin: 0 0 10px; } .g-acts { display: flex; justify-content: flex-end; gap: 10px; align-items: center; } .g-acts button { min-height: 36px; padding: 6px 16px; } #g-skip { background: none; border: 0; box-shadow: none; color: var(--dim); font-size: 13px; padding: 6px 4px; margin-right: auto; }
+  /* the introduction's own ends, over the picture of a harvest won or lost, with one of the minions beside the words; and the mouth, over everything */
+  #ov-intro { position: fixed; z-index: 40; border-radius: 0; background: rgba(9, 6, 7, .94); padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); } .drawn #ov-intro { background: var(--room); }
+  .in-ov { width: min(100%, 900px); margin: auto; display: grid; grid-template-columns: minmax(120px, 34%) 1fr; align-items: center; gap: clamp(10px, 3vmin, 34px); }
+  .in-ov canvas { width: 100%; height: auto; aspect-ratio: 1; background: none; border-radius: 0; box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .in-ov h1 { margin: 0 0 .35em; font-size: clamp(24px, 6vmin, 46px); } .in-ov p { margin: 0 0 1em; font-size: clamp(14px, 2.6vmin, 19px); line-height: 1.45; } .in-ov .g-v { font-size: 1.12em; } .in-ov .row { justify-content: flex-start; flex-wrap: wrap; }
+  #eat { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; background: #000; border-radius: 0; box-shadow: none; cursor: none; } #eat[hidden] { display: none; }
+  /* the framerate, from the test bench */
+  #ov-bench, #ov-report { position: fixed; z-index: 42; border-radius: 0; } #ov-report { z-index: 46; } /* over whatever they were opened from, the title and the end of a harvest too */
+  #fps { position: absolute; left: 8px; bottom: 24px; z-index: 12; padding: 3px 7px; font: 600 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #e9dfcb; background: rgba(9, 6, 7, .78); border-radius: 3px; pointer-events: none; white-space: pre; } #fps[hidden] { display: none; } #fps b { color: var(--accent-hi); font-size: 1.25em; } #fps canvas { display: block; width: 180px; height: 26px; margin-top: 3px; background: none; border-radius: 0; box-shadow: none; }
+  @media (max-height: 560px) { #fps { left: max(2px, env(safe-area-inset-left, 0px)); padding: 2px 4px; font-size: 10px; } #fps canvas { width: 60px; height: 20px; } } /* a phone: a narrow column beside the belt */
   @media (prefers-reduced-motion: reduce) {
     .g-box, .g-hole { transition: none; }
     #rotate svg { animation: none; transform: rotate(-90deg); }
@@ -624,6 +634,7 @@
   <p>Turn your device sideways</p>
   <small>The rite is performed in landscape.</small>
 </div>
+<canvas id="eat" aria-label="The Attendant's mouth opens" hidden></canvas>
 <div class="guide" id="guide" role="dialog" aria-label="The introduction" hidden>
   <div class="g-hole" id="g-hole"></div>
   <div class="g-box" id="g-box"><canvas id="g-face" width="300" height="300" aria-hidden="true"></canvas><div class="g-tx"><p id="g-say" aria-live="polite"></p><div class="g-acts"><button id="g-skip">I know the rite</button><button class="primary" id="g-next">Go on</button></div></div></div>
@@ -669,10 +680,13 @@
           <p class="savedesc" id="save-desc" hidden></p>
           <button class="primary" id="btn-continue" hidden>Continue</button>
           <button class="primary" id="btn-start">Begin the rite</button>
+          <button id="btn-intro">Introduction</button>
           <button id="btn-codex">Codex</button>
+          <span class="icons">
           <button id="btn-full" class="sndbtn" aria-label="Play full screen" title="Play full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
           <button id="btn-sound" class="sndbtn" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 9.2v5.6h3.6l5 4.2V5l-5 4.2z"/><path class="on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2"/></svg></button>
           <button id="btn-marks" class="sndbtn markbtn" aria-label="Mark each mineral with a shape" aria-pressed="false" title="Mark each mineral with a shape"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#ff8a70" stroke-width="2"/><path fill="#8fb6ff" d="M17 2.6l3.6 4.4-3.6 4.4L13.4 7z"/><path fill="#7fe0ae" d="M7 13.2l4.2 7.2H2.8z"/><rect fill="#f1cf6c" x="13.6" y="13.8" width="6.8" height="6.8"/></svg></button>
+          </span>
         </div>
         <details class="seedbox" id="seedbox">
           <summary>Play a seed</summary>
@@ -809,11 +823,13 @@
         <div class="bn-top"><h2>Test bench</h2><button id="bn-close">Close</button><button id="bn-end">End the test</button></div>
         <p id="bn-say" aria-live="polite"></p>
         <div class="bn"><b>Begin</b><label>Engine <select id="bn-eng"></select></label><label>Ordeal <select id="bn-ord"></select></label><button data-bn="begin">New test harvest</button></div>
+        <div class="bn"><b>Intro</b><button data-bn="in1">First rite</button><button data-bn="in2">Second rite</button><button data-bn="in3">Third rite</button><button data-bn="eat">Be eaten</button></div>
         <div class="bn"><b>Go to</b><label>Cycle <select id="bn-cyc"></select></label><label>Rite <select id="bn-rite"></select></label><label>Overseer <select id="bn-ov"></select></label><label>Belt <select id="bn-belt"></select></label><button data-bn="go">Go there</button></div>
         <div class="bn"><b>Build</b><label>Of <select id="bn-god"></select></label><button data-bn="deal">Deal a build for this cycle</button></div>
         <div class="bn"><b>Piece</b><label class="wide"><select id="bn-piece" aria-label="Piece"></select></label><button data-bn="give">Give</button><button data-bn="strip">Take all pieces away</button></div>
-        <div class="bn"><b>Rite</b><button data-bn="lots">+50 Lots</button><button data-bn="charge">Fill the power</button><button data-bn="stones">All stones back</button><button data-bn="half">Half the quota</button><button data-bn="met">Meet the quota</button></div>
+        <div class="bn"><b>Rite</b><button data-bn="lots">+50 Lots</button><button data-bn="charge">Fill the power</button><button data-bn="stones">All stones back</button><button data-bn="half">Half quota</button><button data-bn="met">Meet quota</button><button data-bn="fail">Fail the rite</button></div>
         <div class="bn"><b>Keep</b><button data-bn="safe" aria-pressed="false">The altar takes no one</button><button data-bn="speed"></button></div>
+        <div class="bn"><b>Look</b><button id="bn-fps" aria-pressed="false">Show the framerate</button><span class="sdetail" id="bn-fps-say">Stays on over the board until you switch it off, in your own harvests too.</span></div>
       </div>
     </div>
 
@@ -824,6 +840,13 @@
         <div class="cx-say" id="cx-say" aria-live="polite"></div>
       </div>
     </div>
+
+    <!-- The introduction's own ends (25.12.2026): held back, eaten, or let in -->
+    <div class="overlay" id="ov-intro" hidden>
+      <div class="in-ov"><canvas id="in-face" width="600" height="600" aria-hidden="true"></canvas><div><h1 id="in-title"></h1><p id="in-say"></p>
+        <div class="row"><button class="primary" id="in-go"></button><button id="in-on"></button><button id="in-off">To the title</button></div></div></div>
+    </div>
+    <div id="fps" aria-hidden="true" hidden><span id="fps-say"></span><canvas id="fps-line" width="360" height="52"></canvas></div>
 
     <div class="overlay" id="ov-over" hidden>
       <div class="ov">
@@ -1589,6 +1612,9 @@
       eyes: [[0, -5, 10, 10, 0]], ribs: 12, sweep: 0 },
     conclave: { name: 'The Conclave', color: '#d8c49a', law: 'The envoys you appeased come back, and no seal puts them to sleep. Two speak from the start, and one more joins with every seal you break.', final: true, nap: 0,
       eyes: [[-20, -8, 5, 4, 0], [0, -10, 5, 4, 0], [20, -8, 5, 4, 0], [-10, 2, 4, 3, 0], [10, 2, 4, 3, 0]], ribs: 7, sweep: .2 },
+    // the minion who teaches the introduction, in its third rite (25.12.2026); in no harvest, so in no pool (intro)
+    attendant: { name: 'The Attendant', color: '#7fe6d4', intro: true, law: 'It tires of a taste. Cast the same mineral twice in a row, and the second yields half.',
+      eyes: [[-14, -5, 8, 3, 0], [14, -5, 8, 3, 0]], ribs: 6, sweep: 0 },
   };
   // What is told of the gods and their envoys, for the Codex (24.12.2026; drafts until Alex confirms the wording)
   const LORE = {
@@ -1632,7 +1658,7 @@
     miser: 'hunger', overgrown: 'growth', forbid: 'ichor', veil: 'change', averted: 'heart', leveller: 'sinew' })) OVERSEERS[k].god = g;
   // A run's overseers are drawn when it begins (Alex, 05.12.2026): cycles 1 to 7 from the regular pool with no repeats,
   // cycle 8 from the final pool of the harshest. Endless draws from all of them.
-  const OV_REGULAR = Object.keys(OVERSEERS).filter(k => !OVERSEERS[k].final), OV_FINAL = Object.keys(OVERSEERS).filter(k => OVERSEERS[k].final);
+  const OV_ALL = Object.keys(OVERSEERS).filter(k => !OVERSEERS[k].intro), OV_REGULAR = OV_ALL.filter(k => !OVERSEERS[k].final), OV_FINAL = Object.keys(OVERSEERS).filter(k => OVERSEERS[k].final);
   const lawText = ov => { const o = OVERSEERS[ov.id], a = ov.also; return (typeof o.law === 'function' ? o.law(ov) : o.law) + (a && ov.id === 'conclave' ? ` Now ${OVERSEERS[a].name.replace(/^The/, 'the')} speaks: ${lawText({ ...ov, id: a, also: null })}` + (ov.choir && ov.choir.length > 1 ? ` Still here: ${ov.choir.slice(0, -1).map(k => OVERSEERS[k].name.replace(/^The/, 'the')).join(', ')}.` : '') : a ? ` And ${OVERSEERS[a].name.replace(/^The/, 'the')} stands behind: ${lawText({ ...ov, id: a, also: null })}` : ''); };
 
   // ---------- Run structure ----------
@@ -1697,6 +1723,14 @@
   // The quotas (24.12.2026, night), a cycle a line: Lesser, Greater, Overseen. They climb little within a cycle, since the same reliquary has to last all
   // three and each has one seal more to break. Set by runs of the test bots; past the last cycle each is OVER_X times the one before.
   const QUOTA = [[220, 250, 260], [650, 720, 720], [1900, 2100, 2100], [5200, 5700, 5800], [13500, 14800, 14800], [28500, 30000, 30000], [47000, 49500, 49500], [67000, 72000, 74000]], OVER_X = 1.7;
+  // The introduction (25.12.2026; Alex: "can we make the teaching/intro section with the Threshold fire on the first time a player plays, with lower than
+  // cycle 1 tribute requirements and the minion walking you through all the mechanics and EVEN playing the role of the overseer in the third rite, legit
+  // eating you if you fail"): three rites on the temple's own floor, before the first harvest and apart from it. intro: they are being played. Each has its
+  // quota, its seals (four or more, or two good casts would end a rite before it has taught anything) and the first stones of its tribute, head first
+  // (O: an Obsidian), laid out so that what is taught lies there: pairs of every mineral, then combos (0 1 1 0 0). After them the tribute comes as ever.
+  let intro = false, nextIntro = false, introN = 0;
+  const INTRO_Q = [tune('iq1', 160), tune('iq2', 180), tune('iq3', 240)], INTRO_SEALS = [4, 4, 4], INTRO_LOTS = 8, INTRO_FAR = .42;
+  const INTRO_BELT = ['0011223301100233221001132233022001331121122', '221100O331122033001221100332112230033110022331', '3322100112200311330022133110223320110'];
   const nice = v => { const p = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / p) * p; };
   // Losses spread over the run (06.12.2026, Alex's yes): a regular Overseen rite's quota is raised by a factor
   // that grows each cycle (×1.42 in cycle 1 to ×2.25 from cycle 6), and the final rite's is cut to ×0.8, so the run's
@@ -1706,7 +1740,7 @@
   // A1 (10.12.2026): compressed with the rite steps, to ×1.08 in cycle 1 rising to ×1.5 from cycle 6.
   // the Writ Press's catch: its quotas are PRESS_QUOTA times the rest
   const quotaFor = r => { const q = shooter.id === 'press' ? nice(targetFor(r) * PRESS_QUOTA) : targetFor(r), k = slotOf(r) === 2 ? cnt('mask') : 0; return k ? nice(q * .75 ** k) : q; }; // (the Averting Mask)
-  const targetFor = r => { const c = cycleOf(r), q = TUNE.q ? TUNE.q[(Math.min(c, CYCLES) - 1) * 3 + slotOf(r)] : QUOTA[Math.min(c, CYCLES) - 1][slotOf(r)]; return ordeal < 2 && c <= CYCLES ? q : nice(q * (ordeal >= 2 ? 1.035 ** (c - 1) : 1) * OVER_X ** Math.max(0, c - CYCLES)); }; // (the Ordeal of Appetite: they climb faster)
+  const targetFor = r => { if (intro) return INTRO_Q[slotOf(r)]; const c = cycleOf(r), q = TUNE.q ? TUNE.q[(Math.min(c, CYCLES) - 1) * 3 + slotOf(r)] : QUOTA[Math.min(c, CYCLES) - 1][slotOf(r)]; return ordeal < 2 && c <= CYCLES ? q : nice(q * (ordeal >= 2 ? 1.035 ** (c - 1) : 1) * OVER_X ** Math.max(0, c - CYCLES)); }; // (the Ordeal of Appetite: they climb faster)
   const riteName = r => RITES[slotOf(r)] + ' rite';
 
   // ---------- The conduit ----------
@@ -2346,7 +2380,7 @@
   // once the page is open. Until they are there, or where they cannot be had (this file on its own, a failed download), the game
   // draws itself in code as it did before, so every drawing below has its older twin further down. Nothing here touches the rules:
   // it only reads the game. Add #plain to the address to play without it (the test bots do).
-  const ART_V = '12bed22396'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
+  const ART_V = 'c0d2295cbf'; // tools/deploy.sh stamps the set's fingerprint here, so that a new set is never mixed with an old one
   const ART = (() => {
     const A = { on: false, waiting: location.hash !== '#plain', miss: 0, seen: 0, acted: 0, lid: 0, dim: 0 }, I = {}, asked = {}, under = document.getElementById('under');
     let D = null, belt = null; // D: how the pictures are cut (art/art.js); belt: the living belt, if there is a graphics chip to draw it
@@ -2356,7 +2390,7 @@
     // of all, are held unpacked (bitmap): left as they came, a phone short of memory unpacks them again and again. A bitmap is also data of our own, which
     // the graphics chip asks for whatever address the page is served from. Where the page may not fetch (opened as a file), an ordinary picture must do,
     // with one more try if it fails.
-    const CUT = /^(altar|stones|minions|glyphs|rigs|inst|behind|cursor|eng-.*|ov-.*)$/;
+    const CUT = /^(altar|stones|minions|glyphs|rigs|inst|behind|cursor|maw|eng-.*|ov-.*)$/;
     const bitmap = n => fetch(url(n)).then(r => { if (!r.ok) throw Error('missing ' + n); return r.blob(); }).then(b => createImageBitmap(b));
     const image = n => new Promise((ok, no) => {
       const go = left => {
@@ -2634,7 +2668,7 @@
     const shown = () => { const p = 1 - A.seen; return A.seen ? smooth(.06, .2, p) * (1 - smooth(.74, 1, p)) : 0; };
     const behind = (O, im, rgb, at) => {
       const B = want('behind'), o = shown(); if (!B || !o) return;
-      const p = 1 - A.seen, turn = reduceMotion ? 0 : p, S = O.eyes.map((e, i) => [e, at[i]]).filter(([e]) => e.sun), x = S.reduce((a, [, q]) => a + q[0], 0) / S.length, y = S.reduce((a, [, q]) => a + q[1], 0) / S.length;
+      const p = 1 - A.seen, turn = reduceMotion ? 0 : p, all = O.eyes.map((e, i) => [e, at[i]]), S = all.some(([e]) => e.sun) ? all.filter(([e]) => e.sun) : all, x = S.reduce((a, [, q]) => a + q[0], 0) / S.length, y = S.reduce((a, [, q]) => a + q[1], 0) / S.length;
       if (!film) { film = document.createElement('canvas'); cut = document.createElement('canvas'); film.width = cut.width = 128 * BK; film.height = cut.height = Math.ceil(150 * BK); }
       const g = film.getContext('2d'), w = B.height, dot = (c, r, a) => { const q = g.createRadialGradient(x, y, c, x, y, r); a.forEach(([t, v]) => q.addColorStop(t, v)); g.fillStyle = q; g.fillRect(-64, -64, 128, 150); };
       g.setTransform(BK, 0, 0, BK, 64 * BK, 64 * BK); g.globalCompositeOperation = 'copy'; g.fillStyle = '#040305'; g.fillRect(-64, -64, 128, 150); g.globalCompositeOperation = 'source-over';
@@ -2675,6 +2709,7 @@
       const s = mix(2.32 * (.93 + .07 * rise), OZ, go) / OZ, x = mix(300, OX, go), y = mix(186 + 34 * (1 - rise), OY, go);
       ctx.save(); ctx.globalAlpha = rise; ctx.translate(x - OX * s, y - OY * s); ctx.scale(s, s); asleep = shut; gazeX = gazeY = 0; A.overseer([OX, OY + 8]); asleep = false; ctx.restore();
     };
+    A.maw = () => { const im = A.on && want('maw'), ov = A.on && want('ov-attendant'); return im && ov ? { im, ov, m: D.maw, o: D.overseers.attendant } : null; }; // (for the end of the introduction)
     A.overseer = look => {
       const id = curOverseer.id, O = D.overseers[id], im = want('ov-' + id); if (!im) return true; // (it arrives in a moment)
       const act = reduceMotion ? 0 : A.acted, sw = Math.sin(Math.PI * act), t = reduceMotion ? 1 : T, mad = Math.max(overseerFlare, A.miss, .8 * A.acted), rgb = rgbOf(id === 'forbid' ? COLORS[curOverseer.color].fill : O.col), h = hash(id);
@@ -2789,10 +2824,11 @@
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(z, 0, 0, z, cv.width / 2, cv.height * .43); try { ctx = c; minion(m); m.eyes(); } finally { ctx = own; }
     };
     A.crowd = () => { // a dark they bring with them, then they, then the dark again up to their chins, then their eyes
-      for (const m of WATCH) { const a = m.hands ? (m.grip || 0) * .8 : .85; if (a > .02) blob(m.x, m.hands ? 608 : m.y + 8, 92 * m.z, a); }
-      for (const m of [...WATCH].reverse()) { m.eyes = null; if (!m.hands || m.grip > .02) minion(m); }
+      const here = curOverseer && curOverseer.id === 'attendant' ? WATCH.slice(1) : WATCH; // (one of them presides, and its place at the foot of the altar is empty)
+      for (const m of here) { const a = m.hands ? (m.grip || 0) * .8 : .85; if (a > .02) blob(m.x, m.hands ? 608 : m.y + 8, 92 * m.z, a); }
+      for (const m of [...here].reverse()) { m.eyes = null; if (!m.hands || m.grip > .02) minion(m); }
       ctx.drawImage(kept('foot', 8, 56, g => { const q = g.createLinearGradient(0, 0, 0, 56); q.addColorStop(0, 'rgba(4,3,5,0)'); q.addColorStop(1, 'rgba(4,3,5,.82)'); g.fillStyle = q; g.fillRect(0, 0, 8, 56); }), 2, 0, 4, 56, 0, H - 56, W, 56);
-      lit(() => { for (const m of WATCH) if (m.eyes) m.eyes(); });
+      lit(() => { for (const m of here) if (m.eyes) m.eyes(); });
     };
 
     // ---- the engine, turned to the aim: one of 24 baked angles and the few degrees left over. Three of them have a piece that moves.
@@ -2974,7 +3010,7 @@
   // the night before, what it refined past a seal still counted for a third of itself). Until there were seals a single chain met a third of all quotas, the overseers' too. In an Overseen rite the
   // carving splits with every seal, the law sleeps for CRACK_N casts, and the tribute comes CRACK_PACE faster for good.
   // sealN: the seals broken; sealCast: the cast now counted, sealK: how many seals it has broken. glassCast: the last cast that shattered an Obsidian: black glass cuts the seals, and that cast counts in full past every one.
-  const SEALS_OF = r => POT ? 1 : r === FINAL ? 5 : slotOf(r) + 2; // two for a Lesser rite, three for a Greater, four for an Overseen, five for the last
+  const SEALS_OF = r => POT ? 1 : intro ? INTRO_SEALS[slotOf(r)] : r === FINAL ? 5 : slotOf(r) + 2; // two for a Lesser rite, three for a Greater, four for an Overseen, five for the last
   let seals = 1, sealN = 0, sealCast = -1, sealK = 0, crackedN = 0, glassCast = -1;
   // what a gain comes to against the quota as it stands: the new score, the seals broken by then, and how many of them by this cast
   // (at: a preview's own account of its cast, in place of the real one's)
@@ -3254,6 +3290,7 @@
 
   // ---------- Chain ----------
   function newChainBall(pos) {
+    if (intro && introN < INTRO_BELT[round - 1].length) { const k = INTRO_BELT[round - 1][introN++], [x, y] = pp(pos); return { color: k === 'O' ? null : +k, kind: k === 'O' ? 'obsidian' : 'plain', pos, dp: pos, x, y, ref: null, ...(k === 'O' ? { cr: 0 } : {}) }; }
     let color;
     const u = Rk(rk('tribute'), 6);
     const [a, b] = balls.filter(q => q.color != null).slice(0, 2); // (23.12.2026 fix: behind a Hollow stone the chute could send a Raw stone of no mineral, which matched nothing)
@@ -3286,9 +3323,11 @@
   // a second), rising 3.5 a cycle. Alex, 06.12.2026: the first cycles were so slow he cleared the whole chain and had
   // nothing to shoot. Now it starts at 32, a third faster, and rises 2.5 a cycle, so the last rites are as fast as before.
   const SPEED0 = tune('spd', 38), SPEED_STEP = tune('spdStep', 4.5), RUSH_TO = .2; // RUSH_TO: how far along the tribute rushes in before it creeps
+  const INTRO_PACE = [.8, .85, tune('ip3', 1)], rushTo = () => intro && round === 2 ? INTRO_FAR : RUSH_TO; // (its second rite begins under the Gaze)
+  const slackBelt = () => { for (let i = 1; i < balls.length; i++) if (balls[i - 1].pos >= 0 && balls[i].pos - balls[i - 1].pos - D > 1.5) return true; return false; };
   function chainSpeed() {
-    if (!rushDone) return 260; if (GD.still && !stats.pops) return 0; // (it waits for the first cast of all)
-    let v = SPEED0 + SPEED_STEP * (cycleOf(round) - 1 + slotOf(round) / 3);
+    if (!rushDone) return 260; if (GD.still && !slackBelt()) return 0; // (it waits while the introduction asks for a cast, and only closes up)
+    let v = SPEED0 + SPEED_STEP * (cycleOf(round) - 1 + slotOf(round) / 3); if (intro) v *= INTRO_PACE[round - 1];
     v *= 1 + Math.min(roundT / 160, .9);
     if (vigil() > VG_SLOW) v *= .5 ** cnt('molasses'); if (vowed('haste')) v *= 1.25;
     if (!cov('ichor')) v *= 1.2 ** cnt('cannon');
@@ -3693,6 +3732,7 @@
     // overseers' laws
     if (frenzy > 0) { const a = has('adrenal'); mult *= a ? 3 : 2; lX('frenzy', 2); if (a) { lX('i:adrenal', 1.5); if (!DRY) fired.add('adrenal'); } notes.push([a ? 'FRENZY ×3' : 'FRENZY ×2', '#ff6b8a']); }
     if (lawB('fracture')) { mult /= 3; lX('law', 1 / 3); }
+    if (T.cast.same && lawB('attendant')) { mult *= .5; lX('law', .5); notes.push(['TIRED OF IT ×0.5', '#7fe6d4']); if (!DRY) ART.act('attendant'); }
     // Ichor's Covenant: the taboo mineral's breaks give three quarters (211226-04; was half)
     if (cov('ichor') && taboo != null && !opts.bomb && opts.col === taboo) { mult *= .75; lX('v:ichor', .75); notes.push(['TABOO ×0.75', '#b08cff']); }
     let rejected = null;
@@ -3848,7 +3888,7 @@
     T = n;
   }
   // a cast has landed at (x, y): what the pieces ask of it. Real casts and previews both come through here
-  function tallyCast(x, y, it, info) { if (!DRY) trDue = !info.vig; T = { ...T, fresh: true, cast: { sg: info.sg, vig: info.vig, back: info.back, far: Math.hypot(x - CX, y - CY), thread: isLob() || (DRY && !has('thread')) ? 0 : threaded(x, y), left: info.left, col: it.color, m: it.m, ahead: info.ahead } }; }
+  function tallyCast(x, y, it, info) { if (!DRY) trDue = !info.vig; T = { ...T, fresh: true, cast: { same: it.color != null && it.color === T.cast.col && law('attendant'), sg: info.sg, vig: info.vig, back: info.back, far: Math.hypot(x - CX, y - CY), thread: isLob() || (DRY && !has('thread')) ? 0 : threaded(x, y), left: info.left, col: it.color, m: it.m, ahead: info.ahead } }; }
   // the Graver: the signs the stone now loaded will carry
   const graveNow = () => has('graver') && (castN + 1) % GRAVE_EVERY === 0 ? lit().reduce((a, g) => a | 1 << g.socket, 0) : 0;
   const castInfo = () => ({ sg: graveNow(), vig: vigil(), left: stonesLeft(), ahead: queue.slice(1, qLen()).map(q => q.color) });
@@ -4624,7 +4664,7 @@
   }
 
   function fire() {
-    if (state !== 'play' || arr || met || cool > 0 || shots.length >= 2) return;
+    if (state !== 'play' || arr || met || cool > 0 || shots.length >= 2 || guideWaits()) return;
     if (!queue.length) return;
     if (law('unbinder')) { awake = wake(); renderCharms(); }
     if (armed === 'lash') { // the tongue goes out in a cast's place: no stone is spent, and no law counts it
@@ -4640,7 +4680,7 @@
     castN++; lawCast();
     if (burnEvery && castN % burnEvery === 0) shot.burnT = .05; // (it burns just off the dais, before it can land)
     shots.push(shot);
-    cascade = 0; toll = 0; seamLeft = 1; castFresh = true; chainN = 0;
+    cascade = 0; toll = 0; seamLeft = 1; castFresh = true; chainN = 0; if (info.vig) didHint('vigil');
     cool = .16;
     rigFireFx(); { const [snd, r] = CAST_SND[shooter.id] || CAST_SND.pit; sfx(snd, { r }); if (top.kind === 'mirror') sfx('mirror', { at: .03 }); }
     if (isWheel() && !queue.length && drawPile.length) wheelT = WHEEL_RELOAD; // all six spent: the wheel turns to reload
@@ -4672,7 +4712,7 @@
     if (state !== 'play' || met || ahead() < 1 || queue.length < 2) return;
     if (law('stern')) return tooHeavy();
     [queue[0], queue[1]] = [queue[1], queue[0]];
-    renderQueue(); sfx('swap'); didHint('swap');
+    swapN++; renderQueue(); sfx('swap'); didHint('swap');
   }
   function setAside() {
     if (state !== 'play' || isWheel() || !queue.length || !drawPile.length || met || asidesLeft() <= 0) return;
@@ -4680,7 +4720,7 @@
     const it = queue.shift();
     const m = it.m && (bag.includes(it.m) || it.m.temp) ? it.m : tempStone(it);
     held.set(m, it); drawPile.unshift(m);
-    asides++; sfx('aside'); didHint('aside');
+    asides++; swapN++; sfx('aside'); didHint('aside');
     floats.push({ x: CX, y: CY + 96, text: 'SET ASIDE', color: '#cfc3a8', size: 12, t: 0, life: .9 });
     fillQueue();
   }
@@ -4688,7 +4728,7 @@
     if (state !== 'play' || met || i <= 0 || i > ahead() || i >= queue.length) return;
     if (law('stern')) return tooHeavy();
     [queue[0], queue[i]] = [queue[i], queue[0]];
-    renderQueue(); sfx('swap'); didHint('swap');
+    swapN++; renderQueue(); sfx('swap'); didHint('swap');
   }
   // A tap on the engine uses its power; before it is ready, the tap says how far it has charged.
   // A power paid in Lots (the Writ Press's Reprieve) costs 1 more each time it is used in a run.
@@ -4916,6 +4956,7 @@
   // coming back restarts that rite (Alex, 05.12.2026). Losing a rite deletes the save at once; so does winning.
   // Version 2 (10.12.2026): the A1 finite reliquary changed the starting stones, so older saves are not resumed.
   // Version 3 (14.12.2026): engines replaced the officiants. Version 4 (14.12.2026): the Antechamber's bundle types.
+  const INTRO_KEY = 'obsidian-rite-intro'; // the introduction's own, so that it never writes over a harvest
   const SAVE_KEY = 'obsidian-rite-run', SAVE_VERSION = 7; // 7: 25.12.2026, 20 stones, one seal a cast; 6: the night of 24.12.2026, stones spent for a cycle; 5: the rules of 24.12.2026; a harvest saved before them cannot go on, though everything opened is kept
   const store = (() => { try { const s = window.localStorage, k = '__or_probe'; s.setItem(k, '1'); s.removeItem(k); return s; } catch (e) { return null; } })();
   // The profile (21.12.2026): what lasts between runs. For now, the legendaries that runs won sworn have unlocked.
@@ -4933,9 +4974,9 @@
     if (!bench) return; const b = bench; bench = null; for (const k of Object.keys(profile)) delete profile[k]; Object.assign(profile, JSON.parse(b.prof)); tipsSeen = b.tips; trackForced = null; lastSave = ''; document.body.classList.remove('benching');
   }
   let foundNew = false;
-  function found(t, k, lv) { const id = t + ':' + k; if (external || (profile.found[id] || 0) >= lv) return; profile.found[id] = lv; foundNew = true; }
+  function found(t, k, lv) { const id = t + ':' + k; if (external || intro || (profile.found[id] || 0) >= lv) return; profile.found[id] = lv; foundNew = true; }
   function foundHeld(lv) {
-    if (external) return;
+    if (external || intro) return;
     for (const c of charms) found('charm', c.key, lv); for (const g of glyphs) found('glyph', g.key, lv); for (const k of vials) found('vial', k, lv); for (const m of bag) found('stone', m.kind, lv);
     if (sworn) found('god', sworn, lv); found('engine', shooter.id, lv); foundDone();
   }
@@ -4958,7 +4999,7 @@
   // An engine's feat, done once, opens it for good (answer 36); not in a seeded harvest, and the bots have them all.
   const engineOf = id => SHOOTERS.find(s => s.id === id), engineOpen = id => external || bench || !engineOf(id).lock || (profile.engs || []).includes(id);
   function feat(id) {
-    if (external || seededRun || state === 'title' || engineOpen(id)) return;
+    if (external || seededRun || intro || state === 'title' || engineOpen(id)) return;
     (profile.engs ||= []).push(id); saveProfile(); (stats.opened ||= []).push(id); sfx('chord', {});
     if (state === 'play') newsOf(id); else engNews.push(id);
   }
@@ -4979,21 +5020,21 @@
     const d = { v: SAVE_VERSION, at, t: Date.now(), shooter: shooter.id, round, money, spent: spentNow, endless, charge, shell: shellArmed, armed, last: lastFired,
       bag: bag.map(m => ({ kind: m.kind, color: m.color, ...(m.sealed ? { sealed: true } : {}), ...(m.everMut ? { everMut: true } : {}), ...(m.sp ? { sp: 1 } : {}), ...(m.rb ? { rb: 1 } : {}) })), charms, vials, recalls, levels, chants, manners, sworn, taboo, covOffer, ash,
       glyphs: glyphs.map(g => ({ key: g.key, pair: g.pair, cost: g.cost, socket: g.socket, n: g.n || 0, ...(g.k ? { k: g.k } : {}), ...(g.as ? { as: { key: g.as.key, pair: g.as.pair, socket: g.socket, cost: 0, n: g.as.n || 0, r: 0 } } : {}) })),
-      runOverseers, ovBag, stats, seed: runSeed, streams, ordeal, vow: at === 'rite' ? vow : vowOffer, ...(flow ? { flow: { breaks: flow.breaks, src: Object.fromEntries(Object.entries(flow.src).map(([k, v]) => [k, Math.round(v)])) } } : {}), ...(seededRun ? { seeded: true } : {}), ...(runDay ? { day: runDay } : {}) };
+      runOverseers, ovBag, stats, seed: runSeed, streams, ordeal, vow: at === 'rite' ? vow : vowOffer, ...(flow ? { flow: { breaks: flow.breaks, src: Object.fromEntries(Object.entries(flow.src).map(([k, v]) => [k, Math.round(v)])) } } : {}), ...(seededRun ? { seeded: true } : {}), ...(runDay ? { day: runDay } : {}), ...(intro ? { intro: 1, told: [...GD.told] } : {}) };
     if (at === 'shop') Object.assign(d, { doors, offers, rerollCost, bundle, rite: rite && rite.o,
       bundleBt, placeFree: placing && placing.free ? placing.free : null,
       shopTitle: $('shop-title').textContent, shopReward: $('shop-reward').innerHTML });
-    lastSave = JSON.stringify(d); if (!bench) try { store.setItem(SAVE_KEY, lastSave); } catch (e) {}
+    lastSave = JSON.stringify(d); if (!bench) try { store.setItem(intro ? INTRO_KEY : SAVE_KEY, lastSave); } catch (e) {}
   }
   const saveShop = () => { if (state === 'shop' || state === 'place') saveRun('shop'); };
-  function clearSave() { try { if (store && !bench) store.removeItem(SAVE_KEY); } catch (e) {} }
-  function readSave() {
+  function clearSave(k = SAVE_KEY) { try { if (store && !bench) store.removeItem(k); } catch (e) {} }
+  function readSave(k = SAVE_KEY) {
     if (!store) return null;
-    try { const d = JSON.parse(store.getItem(SAVE_KEY)); return d && d.v === SAVE_VERSION && SHOOTERS.some(s => s.id === d.shooter) ? d : null; } catch (e) { return null; }
+    try { const d = JSON.parse(store.getItem(k)); return d && d.v === SAVE_VERSION && SHOOTERS.some(s => s.id === d.shooter) ? d : null; } catch (e) { return null; }
   }
-  function resumeRun() {
-    const d = readSave(); if (!d) { renderSaveRow(); return; }
-    pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
+  function resumeRun(d = readSave()) {
+    if (!d) { renderSaveRow(); return; }
+    intro = !!d.intro; if (intro) { introWait(); for (const k of d.told || []) GD.told.add(k); } else pickedShooter = d.shooter; shooter = SHOOTERS.find(s => s.id === d.shooter);
     round = d.round; money = d.money; spentNow = d.spent || 0; vials = (d.vials || []).filter(k => VIALS[k]); endless = !!d.endless; charge = d.charge || 0; shellArmed = !!d.shell; armed = d.armed || null; lastFired = d.last || null; runWon = false;
     // A save from before a stone kind or offering was retired (the Keystone, 14.12.2026): its stones turn plain, and
     // its offerings drop out of an open bundle or rite.
@@ -5029,6 +5070,7 @@
     $('btn-continue').hidden = !d; $('save-desc').hidden = !d;
     $('btn-start').classList.toggle('primary', !d);
     $('btn-start').textContent = d ? 'New harvest' : 'Begin the rite';
+    { const due = introDue(), half = !!readSave(INTRO_KEY); $('btn-intro').hidden = due; $('btn-intro').textContent = half ? 'Go on with the introduction' : 'Introduction'; if (due && (half || d)) $('btn-start').textContent = half ? 'Go on with the introduction' : 'The introduction'; }
     $('btn-seeded').textContent = 'Begin seeded'; renderDay();
     abandonArmed = 0;
     if (!d) { let old = 0; try { old = JSON.parse(store.getItem(SAVE_KEY)).v; } catch (e) {} // a harvest from before the rules changed: say why it is gone, until a new one takes its place
@@ -5040,6 +5082,7 @@
     }
   }
   function beginNew() {
+    if (introDue()) return beginIntro();
     if (readSave() && Date.now() - abandonArmed > 4000) {
       abandonArmed = Date.now();
       $('btn-start').textContent = 'Tap again to abandon the saved harvest';
@@ -5075,9 +5118,10 @@
 
   // ---------- Round flow ----------
   function newRun(gift) { // gift: a piece, or a list of pieces, the bot's impact runs give for free (see grant)
-    shooter = SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
-    ordeal = Math.min(pickedOrdeal, openOrdeal()); round = 1; money = 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; armed = null; lastFired = null; runWon = false;
-    runSeed = nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; runDay = nextDay; nextDay = ''; streams = {}; flow = flowNew();
+    intro = nextIntro; nextIntro = false;
+    shooter = !intro && SHOOTERS.find(s => s.id === pickedShooter) || SHOOTERS[0];
+    ordeal = intro ? 0 : Math.min(pickedOrdeal, openOrdeal()); round = 1; money = intro ? INTRO_LOTS : 4; spentNow = 0; charms = []; bag = starterBag(); endless = false; charge = 0; shellArmed = false; armed = null; lastFired = null; runWon = false;
+    if (intro) introWait(); runSeed = intro ? 'THRESHOLD' : nextSeed || newSeed(); nextSeed = null; seededRun = nextSeeded; nextSeeded = false; runDay = nextDay; nextDay = ''; streams = {}; flow = flowNew();
     runOverseers = []; ovBag = []; vow = vowOffer = doors = null; seedOverseers();
     TEACH.run = {}; stats = { pops: 0, biggest: 0, bestCombo: 0, zones: Array(10).fill(0), best: Array(CYCLES).fill(0), wastes: 0, mutations: 0, empties: 0, sizes: [0, 0, 0, 0, 0] };
     glyphs = []; vials = []; placing = null; ash = 0; castSum = null; riteLog = []; lastLog = []; renderCast();
@@ -5103,13 +5147,14 @@
   // Each cycle's third rite is overseen. The run's lineup is drawn at its start (see OV_REGULAR); in endless,
   // overseers are drawn from all of them without repeats until all have presided, then reshuffled.
   function seedOverseers() {
+    if (intro) { runOverseers = [{ id: 'attendant', color: 0 }]; return; }
     runOverseers = [...shuffle([...OV_REGULAR], 'overseers').slice(0, CYCLES - 1), rand(OV_FINAL, 'overseers')].map(id => ({ id, color: rng('overseers') * 4 | 0 }));
     // the Ordeal of Conjunction: from cycle 6 on a second envoy each, one of the five this harvest does not meet otherwise
     if (ordeal >= 5) { const rest = shuffle(OV_REGULAR.filter(k => !runOverseers.some(o => o.id === k)), 'also'); for (const o of runOverseers.slice(CYCLES - 3)) o.also = rest.pop(); }
   }
   function nextOverseer() {
     if (!ovBag.length) {
-      ovBag = shuffle(Object.keys(OVERSEERS), 'endless');
+      ovBag = shuffle([...OV_ALL], 'endless');
       const last = runOverseers[runOverseers.length - 1];
       if (last && ovBag[ovBag.length - 1] === last.id) ovBag.reverse();
     }
@@ -5144,7 +5189,7 @@
     runOverseers.forEach((o, k) => { delete o.also; if (also[k]) o.also = runOverseers.some(x => x.id === also[k]) ? plan.id : also[k]; }); // (a second envoy keeps its place, and never meets itself)
     VOW_PAY[d.pay.p].pay(d.pay); (stats.doors ||= []).push(i + (famOf(d.id) || '')[0]);
     $('shop-reward').innerHTML = `<b>${esc(OVERSEERS[d.id].name)}’s gift</b>: ${esc(VOW_PAY[d.pay.p].say(d.pay))} · ` + $('shop-reward').innerHTML;
-    setNext(round + 1); $('ov-doors').hidden = true; sfx('open'); renderShop(); renderCharms(); hud(); saveShop();
+    setNext(round + 1); $('ov-doors').hidden = true; sfx('slab'); renderShop(); renderCharms(); hud(); saveShop();
   }
   function showDoors() {
     { const first = !external && !tipSeen('doors'); $('doors-say').hidden = !first; if (first) seeTip('doors'); } // what the choice is, the first time
@@ -5158,16 +5203,16 @@
   const hallOf = r => OVERSEERS[overseerOfCycle(cycleOf(r)).id].god || 'last', hallName = r => { const h = placeOf(r); return !h ? 'The Threshold' : h === 'last' ? 'The Last Hall' : `Hall of ${GODS[h].name}`; };
   // The shape of the conduit in each hall (24.12.2026; since 25.12.2026 no two halls share one)
   const HALL_TRACK = { fire: 'flame', cool: 'back', elec: 'bolt', blast: 'vault', acid: 'runs', metal: 'fret', hunger: 'gullet', growth: 'thicket', ichor: 'drop', change: 'slough', heart: 'chamber', sinew: 'hook', last: 'eye' };
-  // plainRite: this is the first rite of a harvest that the introduction teaches. It is held on the temple's own floor, with the plain coil and the title's music, and
-  // the god's hall opens with the second. trackForced: a conduit picked on the test bench, which brings its hall with it.
-  let plainRite = false, trackForced = null;
+  // The introduction is held on the temple's own floor, with the plain coil and the title's music, and no harvest is (25.12.2026).
+  // trackForced: a conduit picked on the test bench, which brings its hall with it.
+  let trackForced = null;
   // the hall a rite is played in (null: the temple's own floor)
-  const placeOf = r => trackForced ? Object.keys(HALL_TRACK).find(h => HALL_TRACK[h] === trackForced) || null : plainRite && r === 1 ? null : hallOf(r), trackOf = r => HALL_TRACK[placeOf(r)] || 'spiral';
+  const placeOf = r => intro ? null : trackForced ? Object.keys(HALL_TRACK).find(h => HALL_TRACK[h] === trackForced) || null : hallOf(r), trackOf = r => HALL_TRACK[placeOf(r)] || 'spiral';
   const overseerFor = r => slotOf(r) === 2 ? overseerOfCycle(cycleOf(r)) : null;
   const overseerLine = (r, bare) => {
     const c = cycleOf(r), ov = overseerOfCycle(c), name = `<b>${esc(OVERSEERS[ov.id].name)}</b>`;
-    if (bare) return `${name} ${slotOf(r) === 2 ? 'decrees' : 'will decree'}: ${esc(lawText(ov))}`;
-    const head = `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).`;
+    if (bare) return intro && slotOf(r) < 2 ? 'No overseer presides over it.' : `${name} ${slotOf(r) === 2 ? 'decrees' : 'will decree'}: ${esc(lawText(ov))}`;
+    const head = intro ? `Next: the ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).` : `Next: cycle ${c}, ${riteName(r).toLowerCase()} (quota ${quotaFor(r).toLocaleString()}).`; if (intro && slotOf(r) < 2) return head;
     return slotOf(r) === 2 ? `${head} Overseen by ${name}: ${esc(lawText(ov))}` : `${head} This cycle's overseer: ${name}, who will decree: ${esc(lawText(ov))}`;
   };
   // Vows (23.12.2026): before every Greater rite from cycle 2 on you may bind yourself to play it under a harder rule, for a reward that is
@@ -5215,14 +5260,14 @@
   // The Antechamber's head names the next rite in one line; a tap on it (or the panel's default) reads it in full.
   function setNext(r) {
     const ov = overseerOfCycle(cycleOf(r)), el = $('shop-next');
-    el.innerHTML = `Next: ${esc(riteName(r))}, quota ${quotaFor(r).toLocaleString()} · <b>${esc(OVERSEERS[ov.id].name)}${ov.also ? ' and one more' : ''}</b>`;
+    el.innerHTML = `Next: ${esc(riteName(r))}, quota ${quotaFor(r).toLocaleString()}` + (intro && slotOf(r) < 2 ? '' : ` · <b>${esc(OVERSEERS[ov.id].name)}${ov.also ? ' and one more' : ''}</b>`);
     el.dataset.full = overseerLine(r); el.dataset.law = overseerLine(r, 1); ART.hallWant(placeOf(r));
   }
   function startRound() {
     vow = vowOffer && vowOffer.on && !vowVoid(vowOffer) ? vowOffer : null; vowOffer = null;
     target = quotaFor(round); if (vowed('measure')) target = nice(target * 1.5); curOverseer = overseerFor(round);
-    resetLaws(); crackN = -1; cracked = false; seals = SEALS_OF(round); sealN = crackedN = sealK = 0; sealCast = glassCast = -1; voice(0); awake = wake(); plainRite = round === 1 && !guideOff() && !told('rite'); if (plainRite) stats.plain = 1; setTrack(trackOf(round)); ART.enter(placeOf(round)); if (TK.id !== bgOf) buildBg();
-    foundHeld(2); if (curOverseer && !external) { (profile.met[curOverseer.id] ||= [0, 0])[0]++; foundNew = true; found('envoy', curOverseer.id, 1); foundDone(); }
+    resetLaws(); crackN = -1; cracked = false; seals = SEALS_OF(round); sealN = crackedN = sealK = 0; sealCast = glassCast = -1; voice(0); awake = wake(); introN = 0; if (intro && round === 2) charge = shooter.power.charge; setTrack(trackOf(round)); ART.enter(placeOf(round)); if (TK.id !== bgOf) buildBg();
+    foundHeld(2); if (curOverseer && !external && !intro) { (profile.met[curOverseer.id] ||= [0, 0])[0]++; foundNew = true; found('envoy', curOverseer.id, 1); foundDone(); }
     score = 0; shownScore = 0; balls = []; shots = []; floats = []; bigs = []; parts = []; popFx = []; rings = []; bolts = []; tallies = []; coins = []; banners = [];
     freezeT = vgHeld = 0; rewindT = 0; pulling = false; roundT = 0; rushDone = false; cascade = 0; chainN = 0; drawCount = 0; cool = 0;
     riteToll = 0; incense = 0; staked = false; signPaid = false; omens = newOmens(); sign = isOf('lotcaster') ? rand(Object.keys(SIGNS), rk('sign')) : null;
@@ -5252,7 +5297,7 @@
     state = 'play'; lowWarn = 99; renderVials();
     arr = null; asides_ = []; for (const id of engNews.splice(0)) newsOf(id); riteBest = null; closeReckon();
     if (curOverseer && !external) { arr = { t: 0, life: ARR_IN + .3 + Math.max(1.5, .8 + arrLaw().length * .024) + ARR_OUT }; sfx('heavy', { r: .7, v: .8 }); }
-    else banners.push({ text: riteName(round).toUpperCase(), sub: `${hallName(round)} · Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}`, color: ACC, t: 0, life: slotOf(round) ? 1.3 : 1.9 });
+    else banners.push({ text: riteName(round).toUpperCase(), sub: intro ? 'The Threshold' : `${hallName(round)} · Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}`, color: ACC, t: 0, life: slotOf(round) ? 1.3 : 1.9 });
     if (sign && !external) say('The sign', `${SIGNS[sign].say.replace(/^./, c => c.toUpperCase())}: Favor ×${SIGN_X} ${SIGNS[sign].end ? 'for as long as it holds' : 'once it is done'}. Before your third cast, tap the engine to stake ${FAV}${STAKE} on it, for ${FAV}${STAKE_PAY}.`, '#efe6d6', 6);
     if (vow && !external) say(VOWS[vow.id].name, VOWS[vow.id].desc(vow).replace(/^./, c => c.toUpperCase()) + '.', '#ffcf8a', 5);
     if (curOverseer && external) {
@@ -5260,7 +5305,7 @@
       banners.push({ text: o.name.toUpperCase(), sub: lawText(curOverseer), color: curOverseer.id === 'forbid' ? COLORS[curOverseer.color].fill : o.color, t: -1, life: Math.max(2.8, 1.4 + lawText(curOverseer).length * .021) });
       overseerFlare = 1;
     }
-    showMutations(muts); if (!arr) sfx('rite'); nearAltar = false;
+    showMutations(muts); if (!arr) sfx('rite'); if (round === 1) sfx('slab'); nearAltar = false;
     for (const g of glyphs) { g.used = false; if (g.as) { g.as.used = false; g.as.r = 0; } }
     hud(); renderCharms(); defaultInfo();
     saveRun('rite');
@@ -5300,7 +5345,7 @@
     if (ART.on) ART.arrive(rise, go, arr.t < ARR_IN);
     const said = at => Math.min(1, Math.max(0, (arr.t - at) / .22)) * (1 - Math.min(1, go * 2.5)), color = curOverseer.id === 'forbid' ? COLORS[curOverseer.color].fill : o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if ((ctx.globalAlpha = said(ARR_IN - .1)) > 0) { outlinedText(o.god ? `Envoy of ${GODS[o.god].name}` : 'Envoy of all twelve gods', CX, 375, 14, '#b8ab96', 4); outlinedText(o.name.toUpperCase(), CX, 375 + 29 * uiK, 32 + 6 * (1 - said(ARR_IN - .1)), color, 7); }
+    if ((ctx.globalAlpha = said(ARR_IN - .1)) > 0) { outlinedText(o.intro ? 'From the foot of the altar' : o.god ? `Envoy of ${GODS[o.god].name}` : 'Envoy of all twelve gods', CX, 375, 14, '#b8ab96', 4); outlinedText(o.name.toUpperCase(), CX, 375 + 29 * uiK, 32 + 6 * (1 - said(ARR_IN - .1)), color, 7); }
     if ((ctx.globalAlpha = said(ARR_IN + .3)) > 0) { const t = arrLaw(), w = Math.min(430, 540 / uiK), y = 375 + 60 * uiK; let z = 16.5; while (z > 11.5 && y + wrapLines(t, z, w).length * z * 1.38 * uiK > H - 12) z -= .5; wrapText(t, CX, y, z, w, '#ece3d2'); }
     ctx.globalAlpha = 1;
   }
@@ -5363,6 +5408,7 @@
   }
   function endRound() {
     chronicle(); resetLaws(); shownScore = score; hud(); hideToast(); closeReckon();
+    if (intro && round === 3) return introEnd('won');
     if (curOverseer && !external) { (profile.met[curOverseer.id] ||= [0, 0])[1]++; foundNew = true; found('envoy', curOverseer.id, 2); }
     if (round === FINAL && !endless) {
       state = 'over'; runWon = true; sfx('win'); ART.end('win'); $('over-next').hidden = true; foundHeld(3); feat('lotcaster'); const was = openOrdeal(), broke = record('win'), opened = openOrdeal() > was ? openOrdeal() : 0;
@@ -5433,7 +5479,7 @@
   }
   function lose() {
     if (POT) { startClear(); return; }
-    chronicle(); if (endless && !external && !bench) { profile.endless = Math.max(profile.endless || 0, round); saveProfile(); }
+    chronicle(); if (intro) { state = 'lose'; phaseT = 0; sfx('lose'); ART.end('lose'); for (const s of shots) toDiscard(s.it); shots = []; return; } if (endless && !external && !bench) { profile.endless = Math.max(profile.endless || 0, round); saveProfile(); }
     state = 'lose'; phaseT = 0; clearSave(); sfx('lose'); ART.end('lose');
     for (const s of shots) toDiscard(s.it);
     shots = [];
@@ -5507,6 +5553,7 @@
     return null;
   }
   function genOffers(keepBundles) {
+    if (intro) { offers = introOffers(); return; }
     const kept = keepBundles ? offers.filter(o => o.type === 'bundle' || o.envoy) : null;
     offers = [];
     let guard = 0; const sk = rk('shop');
@@ -5536,6 +5583,13 @@
     const fin = t === 'charm' ? finish(sk) : {};
     return t === 'charm' ? { type: 'charm', key, color: null, ...fin, cost: charmCost({ key, ...fin }), sold: false, mine: god } : { type: 'glyph', ...glyphOf(key, sk), cost: GLYPHS[key].cost, sold: false, mine: god };
   }
+  // What the introduction sells (25.12.2026): the same few things to everyone, at their true prices, so that each can be spoken of. First an instrument of the
+  // machine, one of the flesh and a glyph; then what is left of them, another glyph, and two bundles with small, plain choices.
+  const INTRO_BUNDLES = { shape: [{ key: 'gild' }, { key: 'weight' }, { key: 'twin' }], vial: [{ t: 'vial', key: 'rimewater' }, { t: 'vial', key: 'sap' }, { t: 'vial', key: 'hush' }] };
+  function introOffers() {
+    const c = key => ({ type: 'charm', key, color: null, cost: CHARMS[key].cost, sold: false }), g = key => ({ type: 'glyph', key, pair: null, cost: GLYPHS[key].cost, sold: false }), b = bt => ({ type: 'bundle', bt, cost: BUNDLES[bt].cost || BUNDLE_COST, sold: false });
+    return round === 1 ? [c('pockets'), c('ratchet'), g('needle')] : [...['ratchet', 'pockets'].filter(k => !charms.some(x => x.key === k)).slice(0, 1).map(c), g(glyphs.some(x => x.key === 'needle') ? 'firstlight' : 'needle'), b('shape'), b('vial')];
+  }
   // A bundle's type, by weight: an Instrument bundle only while an instrument slot is free, a Glyph bundle only while
   // a glyph can still be set and two you have not set exist.
   function newBundle() {
@@ -5556,6 +5610,7 @@
   }
   // A bundle's choices, drawn when it is opened: stones, instruments, glyphs, or offerings (no two the same).
   function sealBundle(bt) {
+    if (intro && INTRO_BUNDLES[bt]) return INTRO_BUNDLES[bt].map(o => ({ ...o }));
     const out = [], n = BUNDLES[bt] ? BUNDLES[bt].n : BUNDLE_SIZE, sk = rk('bundle');
     for (let guard = 0; out.length < n && guard < 100; guard++) {
       let o;
@@ -5788,8 +5843,8 @@
   function bumpEl(id) { if (!reduceMotion && $(id).animate) $(id).animate({ transform: ['scale(1)', 'scale(1.22)', 'scale(1)'], offset: [0, .35, 1] }, { duration: 280, easing: 'ease-out' }); }
   const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; }; // (writing the same words again would lay the panel out anew)
   function hud() {
-    setText($('round'), endless ? `${cycleOf(round)}` : `${cycleOf(round)}/${CYCLES}`);
-    setText($('round-lbl'), state === 'title' ? 'Cycle' : vow && state !== 'shop' ? VOWS[vow.id].name : `Cycle · ${RITES[slotOf(round)]}`);
+    setText($('round'), intro ? `${round}/3` : endless ? `${cycleOf(round)}` : `${cycleOf(round)}/${CYCLES}`);
+    setText($('round-lbl'), state === 'title' ? 'Cycle' : intro ? RITES[slotOf(round)] + ' rite' : vow && state !== 'shop' ? VOWS[vow.id].name : `Cycle · ${RITES[slotOf(round)]}`);
     const ss = Math.round(shownScore);
     setText($('score'), `${ss.toLocaleString()} / ${target.toLocaleString()}`);
     $('fill').style.width = Math.max(0, Math.min(100, ss / target * 100)) + '%';
@@ -5812,9 +5867,10 @@
     const on = state === 'play' || state === 'paused' || state === 'shop' || state === 'place', r = round, c = on ? cycleOf(r) : 0, ov = on && !doors ? overseerOfCycle(c) : null;
     const key = ov ? [ov.id, ov.also, ov.color, r, ART.on, glyphs.map(g => g.key + g.color + (g.level || 0)).join(), lean('machine'), lean('flesh'), charms.length, $('info').textContent.length, $('teach').hidden ? '' : $('teach').textContent.length, innerWidth, innerHeight, textX].join() : ''; if (key === boxKey) return; boxKey = key;
     if (!ov) { $('hallbox').innerHTML = ''; return; }
+    const last3 = intro ? 3 : FINAL;
     const O = OVERSEERS[ov.id], k = slotOf(r), when = k === 2 ? 'presides now' : k === 1 ? 'comes with the next rite' : 'comes in two rites';
-    $('hallbox').innerHTML = `<div class="env"><span class="fc" style="${ART.on ? faceAt(ov.id) : ''}"></span><span><span class="hn">${esc(hallName(r))}</span><b>${esc(O.name)}</b> ${when}: ${esc(lawText(ov))}</span></div>`
-      + (endless ? '' : `<div class="way" role="img" aria-label="Rite ${r} of ${FINAL}">${Array.from({ length: FINAL }, (_, i) => `<i class="${slotOf(i + 1) === 2 ? 'ov ' : ''}${i + 1 < r ? 'did' : i + 1 === r ? 'now' : ''}"></i>`).join('')}</div>`)
+    $('hallbox').innerHTML = (intro && k < 2 ? `<div class="env"><span><span class="hn">The Threshold</span>The introduction: three rites before your first harvest. What you are given here is lent.</span></div>` : `<div class="env"><span class="fc" style="${ART.on ? faceAt(ov.id) : ''}"></span><span><span class="hn">${esc(hallName(r))}</span><b>${esc(O.name)}</b> ${when}: ${esc(lawText(ov))}</span></div>`)
+      + (endless ? '' : `<div class="way" role="img" aria-label="Rite ${r} of ${last3}">${Array.from({ length: last3 }, (_, i) => `<i class="${slotOf(i + 1) === 2 ? 'ov ' : ''}${i + 1 < r ? 'did' : i + 1 === r ? 'now' : ''}"></i>`).join('')}</div>`)
       + `<p class="rd">${roads()}</p>`
       + (glyphs.length ? `<div class="gl">${glyphs.map(g => { const u = ART.signURL(g.key); return `<span title="${esc(glyphDesc(g))}">${u ? `<img src="${u}" alt="">` : ''}<b>${esc(glyphName(g))}</b></span>`; }).join('')}</div>` : '');
     // a short column (many instruments, a long engine text) drops what the board and the pause menu show too, then the panel itself
@@ -5985,9 +6041,9 @@
         : ''}<span class="pct">${SIGN_EVERY[si] > 1 ? '1 in ' + SIGN_EVERY[si] : 'every'}</span></button>`;
     }).join('');
     $('btn-recall').hidden = !canRecall(); $('btn-recall').textContent = `Recall ${Math.min(RECALL_N, spentStones().length)} ${FAV}${recallCost()}`; $('btn-recall').disabled = money < recallCost() || state === 'place';
-    $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
+    $('btn-reroll').hidden = intro; $('btn-reroll').textContent = `Reroll ${FAV}${rerollCost}`;
     $('btn-reroll').disabled = money < rerollCost || state === 'place';
-    $('btn-next').disabled = state === 'place';
+    $('btn-next').disabled = state === 'place' || guideAsks();
     if (shopSel && shopSel[0] === 'c' && !ownedItem(shopSel)) shopSel = null;
     { const el = $('shop-detail'); el.innerHTML = `<div class="sd-tx">${terms(shopDetail())}</div>`; const acts = el.querySelector('.acts'); if (acts) el.prepend(acts); el.scrollTop = 0; } // (the buttons stand first, so that on a low screen the text can flow round them)
     if (state === 'shop') setNext(round + 1); // (a Mask bought or sold changes what the next rite asks)
@@ -6002,7 +6058,7 @@
     { name: 'Stones', t: 'stone', keys: () => Object.keys(KINDS).filter(k => k !== 'plain'), pic: k => spriteURL(0, k), nm: k => KINDS[k].name, say: k => KINDS[k].desc || '' },
     { name: 'Ampoules', t: 'vial', keys: () => Object.keys(VIALS), pic: k => ART.thingURL('v_' + k), nm: k => VIALS[k].name, say: k => VIALS[k].desc },
     { name: 'Gods', t: 'god', keys: () => Object.keys(GODS), pic: k => warePic({ type: 'covenant', god: k }), nm: k => GODS[k].name, say: k => `Its Covenant: ${covDesc(k)}` },
-    { name: 'Envoys', t: 'envoy', keys: () => Object.keys(OVERSEERS), nm: k => OVERSEERS[k].name, say: k => `${lawText({ id: k, color: 0 })} ${(m => m ? `You have met it ${m[0] === 1 ? 'once' : m[0] + ' times'} and appeased it ${m[1] === 0 ? 'never' : m[1] === 1 ? 'once' : m[1] + ' times'}.` : '')(profile.met[k])}` },
+    { name: 'Envoys', t: 'envoy', keys: () => OV_ALL, nm: k => OVERSEERS[k].name, say: k => `${lawText({ id: k, color: 0 })} ${(m => m ? `You have met it ${m[0] === 1 ? 'once' : m[0] + ' times'} and appeased it ${m[1] === 0 ? 'never' : m[1] === 1 ? 'once' : m[1] + ' times'}.` : '')(profile.met[k])}` },
     { name: 'Engines', t: 'engine', keys: () => SHOOTERS.map(s => s.id), pic: k => rigPreview(k), nm: k => SHOOTERS.find(s => s.id === k).name, say: k => { const r = profile.eng[k], s = SHOOTERS.find(s => s.id === k); return s.text + (r && r.n ? ` Harvests: ${r.n}, finished: ${r.w}. Farthest cycle: ${r.c}.${r.o > 0 ? ` Hardest ordeal finished: ${ROMAN[r.o]}.` : ''}` : ''); } },
   ];
   const lvOf = (t, k) => t === 'engine' && !engineOpen(k) ? 0 : profile.found[t + ':' + k] || (t === 'engine' ? 1 : 0);
@@ -6132,7 +6188,7 @@
     saveShop();
   }
   function showOverlay(id, keepOthers) {
-    if (!keepOthers) for (const o of ['ov-title', 'ov-end', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors', 'ov-bench', 'ov-report']) $(o).hidden = true;
+    if (!keepOthers) for (const o of ['ov-title', 'ov-end', 'ov-shop', 'ov-over', 'ov-bag', 'ov-pause', 'ov-codex', 'ov-doors', 'ov-bench', 'ov-report', 'ov-intro']) $(o).hidden = true;
     if (!keepOthers || id === 'ov-bag') $('ov-pause').hidden = true;
     if (id) $(id).hidden = false;
   }
@@ -6170,14 +6226,14 @@
     state = 'paused'; pauseOpen = true; hideToast();
     renderPause();
     $('pause-rules').hidden = true; $('pause-rules').querySelector('details').open = false; $('btn-howto').textContent = 'How to play'; teachLabel();
-    abandonAt = 0; $('btn-abandon').textContent = 'Abandon harvest';
+    abandonAt = 0; $('btn-abandon').textContent = intro ? 'Leave the introduction' : 'Abandon harvest'; $('btn-hints').hidden = intro;
     $('btn-bench').hidden = !bench && !benchKnown(); showOverlay('ov-pause', true);
   }
   function renderPause() {
     const ov = curOverseer && OVERSEERS[curOverseer.id];
-    $('pause-where').innerHTML = (bench ? '<b class="testing">Test harvest: nothing here is kept.</b> ' : '') + `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. ` + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
+    $('pause-where').innerHTML = (bench ? '<b class="testing">Test harvest: nothing here is kept.</b> ' : '') + (intro ? `The Threshold, ${esc(riteName(round).toLowerCase())}. ` : `Cycle ${cycleOf(round)}${endless ? '' : ' of ' + CYCLES}, ${esc(riteName(round).toLowerCase())}. `) + (ordeal ? `${ORDEALS[ordeal].name}: ${ORDEALS.slice(1, ordeal + 1).map(o => o.desc).join(' ')} ` : '') + (vow ? `${VOWS[vow.id].name}: ${esc(VOWS[vow.id].desc(vow))}. ` : '') +
       `${Math.round(score).toLocaleString()} of ${target.toLocaleString()} refined. ${stonesLeft()} of ${riteSize} stones left.` +
-      `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}${paceLine()}</span>`;
+      (intro ? '' : `<br><span class="seedtag">Seed <b>${esc(runSeed)}</b>${seededRun ? ' (seeded: no legendaries)' : ''}${paceLine()}</span>`);
     const sec = (title, rows) => rows.length ? `<div class="lbl">${title}</div>` + rows.map(r => `<div class="pr">${r}</div>`).join('') : '';
     const pic = o => { const u = ART.on && warePic(o); return u ? `<img class="ppic" src="${u}" alt="">` : ''; };
     $('pause-list').innerHTML = `<div class="roads">${roads()}</div>` +
@@ -6194,9 +6250,12 @@
     if (state === 'paused') state = 'play';
   }
   function abandonRun() {
-    if (Date.now() - abandonAt > 4000) { abandonAt = Date.now(); $('btn-abandon').textContent = 'Tap again to abandon'; return; }
-    pauseOpen = false; clearSave();
-    balls = []; shots = []; queue = []; banners = []; floats = []; bigs = []; tallies = [];
+    if (Date.now() - abandonAt > 4000) { abandonAt = Date.now(); $('btn-abandon').textContent = intro ? 'Tap again to leave' : 'Tap again to abandon'; return; }
+    if (intro) leaveIntro(); else clearSave();
+    toTitle();
+  }
+  function toTitle() {
+    pauseOpen = false; balls = []; shots = []; queue = []; banners = []; floats = []; bigs = []; tallies = [];
     benchOff(); state = 'title'; curOverseer = null; awake = null;
     setTrack('spiral'); if (bgOf !== TK.id) buildBg(); ART.enter(null); renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); renderCharms(); renderQueue(); defaultInfo();
   }
@@ -6214,12 +6273,12 @@
     const run = state !== 'title' && runSeed, L = [`OBSIDIAN RITE REPORT · version ${version ||= SELF ? versionOf(SELF.textContent) : '?'} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`]; if (note.trim()) L.push('“' + note.trim() + '”');
     if (run) {
       const src = flow ? Object.entries(flow.src).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${Math.round(v).toLocaleString()}`) : [];
-      L.push(`${bench ? 'TEST HARVEST · ' : ''}${shooter.name} · Ordeal ${ordeal} · seed ${runSeed}${seededRun ? ' (typed)' : ''} · cycle ${cycleOf(round)}, ${riteName(round).toLowerCase()} (rite ${round}) · ${state === 'over' ? runWon ? 'won' : 'lost' : pauseOpen ? 'paused' : state} · belt ${TK.name}`,
+      L.push(`${bench ? 'TEST HARVEST · ' : ''}${intro ? 'THE INTRODUCTION · ' : ''}${shooter.name} · Ordeal ${ordeal} · seed ${runSeed}${seededRun ? ' (typed)' : ''} · cycle ${cycleOf(round)}, ${riteName(round).toLowerCase()} (rite ${round}) · ${state === 'over' ? runWon ? 'won' : 'lost' : pauseOpen ? 'paused' : state} · belt ${TK.name}`,
         `Refined ${Math.round(score)} of ${target} · stones left ${stonesLeft()} of ${riteSize} · Lots ${money} · tribute at ${Math.round(headFrac() * 100)}% · Vigil ${vgMax()} deep, Trance ${trMax()} deep${curOverseer ? ' · ' + OVERSEERS[curOverseer.id].name : ''}${vow ? ' · Vow: ' + VOWS[vow.id].name : ''}${sworn ? ' · sworn to ' + GODS[sworn].name : ''}`,
         `Instruments: ${list(charms.map(charmName))}`, `Glyphs: ${list(glyphs.map(glyphName))}`, `Ampoules: ${list(vials.map(k => VIALS[k].name))}`, `Stones: ${tally(bag.map(m => KINDS[m.kind].name))}`, `Levels ${levels.join('.')} · Chants ${chants.join('.')}`,
         `Rites (refined/quota): ${list((stats.chron || []).map((c, i) => c && `${i + 1}: ${Math.round(c.s)}/${c.q}`).filter(Boolean))}`, ...(src.length ? ['What the score came from: ' + src.join(', ')] : []));
     }
-    L.push(`Device: ${innerWidth}×${innerHeight} at ${devicePixelRatio}, ${coarse ? 'touch' : 'mouse'}, text ×${textX}, art ${ART.on ? 'drawn' : 'plain'}, sound ${SND.set.off ? 'off' : 'on' + SND.health}${paceLine()} · ${navigator.userAgent}`, `Faults: ${faults.length ? faults.join(' | ') : 'none'}`);
+    L.push(`Device: ${innerWidth}×${innerHeight} at ${devicePixelRatio}, ${coarse ? 'touch' : 'mouse'}, text ×${textX}, art ${ART.on ? 'drawn' : 'plain'}, sound ${SND.set.off ? 'off' : 'on' + SND.health}${paceLine()}${FP.on && FP.n ? `, own work ${(FP.work.slice(0, Math.min(FP.n, 600)).reduce((a, b) => a + b, 0) / Math.min(FP.n, 600)).toFixed(1)} ms a frame` : ''} · ${navigator.userAgent}`, `Faults: ${faults.length ? faults.join(' | ') : 'none'}`);
     if (run && lastSave) L.push('SAVE ' + lastSave);
     return L.join('\n');
   }
@@ -6243,7 +6302,7 @@
     const opts = (id, list, now) => { $(id).innerHTML = list.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join(''); if (now != null) $(id).value = now; }, by = (a, b) => a[1] < b[1] ? -1 : 1, title = state === 'title';
     opts('bn-eng', SHOOTERS.map(s => [s.id, s.name]), title ? pickedShooter : shooter.id); opts('bn-ord', ORDEALS.map((o, i) => [i, i ? `${ROMAN[i]}: ${o.name.replace(/^The Ordeal of /, '')}` : 'none']), title ? 0 : ordeal);
     opts('bn-cyc', Array.from({ length: CYCLES }, (_, i) => [i + 1, i + 1]), title ? 1 : Math.min(CYCLES, cycleOf(round))); opts('bn-rite', [1, 2, 3].map(i => [i, i]), title ? 1 : slotOf(round) + 1);
-    opts('bn-ov', [['', 'as drawn'], ...Object.entries(OVERSEERS).map(([k, o]) => [k, o.name + (o.final ? ' (last)' : '')]).sort(by)]); opts('bn-belt', [['', 'as the hall has it'], ...TRACKS.ids.map(k => [k, TRACKS.of(k).name])], trackForced || '');
+    opts('bn-ov', [['', 'as drawn'], ...OV_ALL.map(k => [k, OVERSEERS[k].name + (OVERSEERS[k].final ? ' (last)' : '')]).sort(by)]); opts('bn-belt', [['', 'as the hall has it'], ...TRACKS.ids.map(k => [k, TRACKS.of(k).name])], trackForced || '');
     opts('bn-god', [['', 'any gods'], ...Object.entries(GODS).map(([k, g]) => [k, g.name])]);
     const group = (t, name, T, keys, say) => `<optgroup label="${name}">${keys.map(k => [k, say(k)]).sort(by).map(([k, n]) => `<option value="${t}:${k}">${esc(n)}</option>`).join('')}</optgroup>`;
     $('bn-piece').innerHTML = group('charm', 'Instruments', CHARMS, Object.keys(CHARMS), k => charmName({ key: k, color: 0 })) + group('glyph', 'Glyphs', GLYPHS, Object.keys(GLYPHS), k => GLYPHS[k].name) + group('stone', 'Stones, three of a kind', KINDS, SHOP_KINDS, k => KINDS[k].name) + group('vial', 'Ampoules', VIALS, Object.keys(VIALS), k => VIALS[k].name) + group('covenant', 'Covenants', COVS, Object.keys(COVS), k => GODS[k].name);
@@ -6276,13 +6335,23 @@
     charge() { if (!shooter.power || !shooter.power.charge) return 'This engine’s power needs no charge.'; charge = shooter.power.charge; return 'The power is ready.'; },
     stones() { benchStones(); return `All ${bag.length} stones are back.`; },
     half() { if (seals > 1 && sealN < seals - 1) { sealN++; score = Math.max(score, Math.ceil(target * sealN / seals)); return 'A seal is broken.'; } score = Math.max(score, Math.ceil(target / 2)); return 'Half the quota is refined.'; },
+    in1() { return benchIntro(1); }, in2() { return benchIntro(2); }, in3() { return benchIntro(3); },
+    eat() { benchIntro(3); $('ov-bench').hidden = $('ov-pause').hidden = true; rushDone = true; arr = null; score = Math.round(target * .6); loseWhy = 'altar'; lose(); return ''; },
+    fail() { if (state === 'paused') { pauseOpen = false; state = 'play'; } if (state !== 'play') return 'No rite is under way.'; $('ov-bench').hidden = $('ov-pause').hidden = true; loseWhy = 'altar'; lose(); return ''; },
     met() { if (state === 'paused') { pauseOpen = false; state = 'play'; } if (state !== 'play') return 'No rite is under way.'; score = Math.max(score, target); $('ov-bench').hidden = $('ov-pause').hidden = true; endRound(); return ''; },
     safe() { bench.safe = !bench.safe; return bench.safe ? 'The tribute falls back when it reaches the altar, and spent stones return.' : 'The altar takes you again.'; },
     speed() { const S = [1, 2, 4, .25, .5]; bench.speed = S[(S.indexOf(bench.speed) + 1) % S.length]; return `Time runs at ×${bench.speed}.`; },
   };
+  // straight to a rite of the introduction, with about what a player has by then
+  function benchIntro(n) {
+    pauseOpen = false; doors = bundle = rite = placing = null; guideStop(); GD.told.clear(); nextIntro = true; newRun(); if (n === 1) return 'The introduction, from its beginning. Close the bench to play it.';
+    for (const k of ['in1', 'sh1', ...(n > 2 ? ['in2', 'sh2', 'glass'] : [])]) GD.told.add(k); grant({ t: 'charm', key: 'pockets' }); grant({ t: 'glyph', key: 'needle' }); if (n > 2) { grant({ t: 'charm', key: 'ratchet' }); vials.push('hush'); }
+    round = n; startRound(); return `The introduction, ${riteName(n).toLowerCase()}. Close the bench to play it.`;
+  }
   function benchDo(what) {
-    const fresh = !bench && state === 'title', mid = !bench && !fresh; benchOn(); if ((fresh || state === 'title') && what !== 'begin') benchStart();
-    const say = BENCH[what](); if (state === 'play' && what !== 'met') { openPause(); showOverlay('ov-bench', true); } if (state === 'shop') renderShop();
+    if (intro && ['go', 'deal'].includes(what)) { intro = false; guideStop(); benchStart(); }
+    const fresh = !bench && state === 'title', mid = !bench && !fresh; benchOn(); if ((fresh || state === 'title') && what !== 'begin' && !/^(in\d|eat)$/.test(what)) benchStart();
+    const say = BENCH[what](); if (state === 'play' && !['met', 'fail', 'eat'].includes(what)) { openPause(); showOverlay('ov-bench', true); } if (state === 'shop') renderShop();
     if (awake && state !== 'shop') awake = wake(); renderCharms(); renderQueue(); hud(); benchShow(); benchSay((mid ? 'This is a test harvest now; your own waits as this rite began. ' : '') + say);
   }
 
@@ -6307,6 +6376,7 @@
   // On a device's first harvest one of those who stand at the altar's foot teaches the rite, as it is played: it says what a thing is and lights it, the game
   // standing still meanwhile, asks for one cast, and comes back when something matters for the first time (the Antechamber, an overseer, a glyph, the Vigil).
   // Then the player is alone. It takes the place of the first hints of 23.12.2026. The test bot never sees it, and nothing here draws from the seeded streams.
+  let swapN = 0;
   const TEACH = { fit: null, fit2: null, look: 0, did: {}, run: null };
   const didHint = k => { TEACH.did[k] = true; if (TEACH.run) TEACH.run[k] = true; };
   // a pair of touching stones that a cast of `it` would break
@@ -6328,19 +6398,51 @@
   // Each step says two things: the minion's own words, and under them, smaller, the rule in plain ones (25.12.2026; Alex: "make the text of the minion more
   // thematic; right now is a little cheesy/plain"). The minions were officiants once, so they say "we"; they hint and never explain, and a rule never hints.
   const said = (voice, rule) => `<span class="g-v">${voice}</span><span class="g-r">${rule}</span>`;
+  const SEAL_SAY = [0, 1, 2, 3, 4, 5].map(n => `${['no', 'one', 'two', 'three', 'four', 'five'][n]} <b>seal${n === 1 ? '' : 's'}</b>`);
   const LESSONS = [
-    { k: 'rite', when: () => state === 'play' && round === 1 && !castN && rushDone && !arr, steps: [
-      { say: () => said('You still have hands. So did we. This is what they were for.', 'We will show you the rite, once.') },
+    // The introduction's own (in: its rite). A step may say what lesson of a harvest it stands for (as), so that a harvest does not tell it again; a step that
+    // asks for something (do) ends once it is done, or after `tries` casts; can: whether it can be done at all.
+    { k: 'in1', in: 1, when: () => state === 'play' && rushDone && !arr, steps: [
+      { say: () => said('You still have hands. So did we. This is what they were for.', 'Three rites, before anything you do is counted. We will show you each part of it.') },
       { at: headAt, say: () => said('It comes up raw out of the deep rock. No one has seen the end of it.', 'This is <b>tribute</b>. It crawls along the conduit and does not stop.') },
       { at: () => [...pp(L), 62], say: () => said('They will not be handed it raw. If it touches the stone, they take the nearest thing that is warm.', 'Keep raw tribute off the <b>altar</b>. If it gets there, you are offered in its place.') },
-      { do: true, pair: true, still: true, at: () => TEACH.fit ? [(TEACH.fit[0].x + TEACH.fit[1].x) / 2, (TEACH.fit[0].y + TEACH.fit[1].y) / 2, 46] : null, done: () => stats.pops > 0 && !shots.length && !anyClosing() && shownScore >= score && (GD.rest = (GD.rest || 0) + 1) > 40,
-        say: () => said(castN ? 'It did not open. We missed too, and we remember each one.' : 'So it is broken first. Three alike cannot bear to touch.',
-          `${castN ? '' : (isLob() ? tapOr('Drag to where it should come down, and lift.', 'Point to where it should come down, and click.') : tapOr('Drag to aim, lift to cast.', 'Point, and click to cast.')) + ' '}${TEACH.fit ? `Bring your stone to these two ${minWord(TEACH.fit[0].color)}. ` : castN ? 'Look for two of a kind, and bring the third. ' : ''}Three of one mineral, touching, break.`) },
+      { do: true, pair: true, still: true, at: () => TEACH.fit ? [(TEACH.fit[0].x + TEACH.fit[1].x) / 2, (TEACH.fit[0].y + TEACH.fit[1].y) / 2, 46] : null, done: () => stats.pops > GD.p0,
+        say: () => said(castN > GD.c0 ? 'It did not open. We missed too, and we remember each one.' : 'So it is broken first. Three alike cannot bear to touch.',
+          `${castN > GD.c0 ? '' : tapOr('Drag to aim, lift to cast.', 'Point, and click to cast.') + ' '}${TEACH.fit ? `Bring your stone to these two ${minWord(TEACH.fit[0].color)}. ` : castN > GD.c0 ? 'Look for two of a kind, and bring the third. ' : ''}Three of one mineral, touching, break.`) },
       { at: 'score', say: () => said('You heard it open. What was in it is theirs now.', 'The stones give <b>Shards</b>, the way they break gives <b>Favor</b>. One times the other fills this quota.') },
-      { at: 'bar', say: () => said('What they are owed is measured, and every measure is sealed. A gift thrown all at once insults them.', `This quota has ${seals === 2 ? 'two' : seals} <b>seals</b>. A cast breaks one and stops there, however much more it does.`) },
-      { at: () => [CX, CY + 66, 44], say: () => said('Count your stones. We counted ours every night.', 'A stone you cast is <b>spent</b> until the overseer is fed, three rites from now. What you waste here you will lack there.') },
-      { combo: true, at: () => TEACH.chain ? [TEACH.chain.x, TEACH.chain.y, 50] : null, say: () => said('The belt closes over whatever you take from it. Learn what it will press together.', `If the stones that meet over a gap match, they break too: a <b>combo</b>. Every step of it pays more.${TEACH.chain ? ' There is one here, for the stone you hold.' : ''}`) },
-      { say: () => said('Now feed them. We stand at the foot of the altar, and we do not look away.', 'Fill the quota before your stones run out or the altar is touched.') } ] },
+      { at: 'bar', say: () => said('What they are owed is measured, and every measure is sealed. A gift thrown all at once insults them.', `This quota has ${SEAL_SAY[seals]}. A cast breaks one and stops there, however much more it does.`) },
+      { do: true, still: true, at: 'btn-swap', enter: () => { TEACH.did.swap = false; }, done: () => TEACH.did.swap, tries: 2, can: () => queue.length > 1,
+        say: () => said('The one behind it is waiting too. They are not proud about the order.', `<b>Swap</b> the loaded stone for the next one: ${tapOr('tap this button', 'press Space, or right-click')}. A better stone now is worth more than a good aim. <b>Set aside</b> sends the loaded stone to the back, ${asidesLeft() === 1 ? 'once' : 'twice'} in a rite.`) },
+      { do: true, still: true, combo: true, at: () => TEACH.chain ? [TEACH.chain.x, TEACH.chain.y, 50] : null, enter: () => { stats.bestCombo = 0; }, done: () => stats.bestCombo > 1, tries: 4,
+        say: () => said(castN === GD.c0 ? 'The belt closes over whatever you take from it. Learn what it will press together.' : 'Again. It was a long time before we saw it coming.', `If the stones that meet over a gap match, they break too: a <b>combo</b>. Every step of it has more Favor. ${TEACH.chain ? TEACH.chain.next ? 'There is one here for the stone behind yours: <b>swap</b>, then cast.' : 'There is one here for the stone you hold.' : 'None lies open now: break something and look again.'}`) },
+      { at: () => [CX, CY + 66, 44], say: () => said('Count your stones. We counted ours every night.', 'A stone you cast is <b>spent</b> until the overseer is fed, at the end of the third rite. What you waste here you will lack there.') },
+      { say: () => said('Now feed them. We stand at the foot of the altar, and we do not look away.', 'Fill the quota before your stones run out or the altar is touched. From here on it does not wait for you.') } ] },
+    { k: 'sh1', in: 1, shop: true, when: () => state === 'shop', steps: [
+      { at: 'offers', as: 'shop', say: () => said('They pay for what they are fed. We never learned what the Lots were cut from.', `This is the <b>Antechamber</b>. You are paid in <b>Lots</b>, and you hold ${FAV}${money}. What you buy here works in every rite after it: that is your build, and later it is your build that feeds them, not your aim alone.`) },
+      { do: true, at: 'offers', can: () => room() && offers.some(o => o.type === 'charm' && !o.sold && money >= o.cost), done: () => charms.length > 0,
+        say: () => said('Each of these was held by someone. They still do what they did.', 'An <b>instrument</b> works by itself. The <b>Full Reliquary</b> belongs to the machine: it pays for stones you keep. The <b>Ratchet</b> belongs to the flesh: it pays for combos. Tap one, read it, and buy it.') },
+      { do: true, at: () => state === 'place' ? 'spine' : 'offers', can: () => state === 'place' || (glyphs.length < glyphCap() && offers.some(o => o.type === 'glyph' && !o.sold && money >= o.cost)), done: () => glyphs.length > 0,
+        say: () => state === 'place' ? said('Cut it deep. The conduit keeps what is written in it.', 'Choose a <b>socket</b>. Near the start, every third stone that crosses it is marked. At the altar’s own socket every one is, but only the few that come so far.') : said('This one is not carried. It is cut.', 'A <b>glyph</b> is set into the conduit, and marks tribute that crosses it. Buy the <b>Needle</b>, and choose where it goes.') },
+      { at: 'btn-recall', when: () => !$('btn-recall').hidden, say: () => said('What you have spent is not gone. It lies in the dark and listens for its name.', `<b>Recall</b> brings back ${RECALL_N} spent stones. Its price rises each time.`) },
+      { at: 'btn-next', say: () => said('Leave something in the bowl. An empty hand is noticed.', `Every ${FAV}5 you keep pays ${FAV}1 after the next rite. Go on when you are done.`) } ] },
+    { k: 'in2', in: 2, when: () => state === 'play' && rushDone && !arr, steps: [
+      { at: () => glyphs.length ? [SOCK[glyphs[0].socket].x, SOCK[glyphs[0].socket].y, 40] : null, as: 'glyph', when: () => glyphs.length > 0, say: () => said('It writes on whatever crawls over it, and what it writes stays.', 'Some tribute now carries your glyph’s <b>sign</b>, a colored mark on the rim. Break a marked stone, anywhere, and the glyph does its work.') },
+      { at: headAt, as: 'gaze', say: () => said('No lamp gives that light. They have leaned closer.', `The nearer the altar you break, the more it counts under their <b>Gaze</b>: up to ×${GAZE_TOP}. Let the tribute come close. Do not let it arrive.`) },
+      { do: true, still: true, as: 'power', at: () => [CX, CY, 62], can: () => powerReady(), enter: () => { TEACH.did.power = false; }, done: () => TEACH.did.power, tries: 3,
+        say: () => said('Your engine has been fed as well. It was never only a machine.', `What you break charges its power, and it is full. <b>${esc(shooter.power.name)}</b>: ${esc(shooter.power.desc || shooter.text.replace(/^.*?Power: /s, ''))} ${tapOr('Tap the engine', 'Click the engine, or press Q,')} now, then cast while it burns.`) },
+      { do: true, still: true, as: 'vigil', at: () => [CX, CY, 70], when: () => vgMax() > 0, enter: () => { TEACH.did.vigil = false; }, done: () => TEACH.did.vigil, tries: 5,
+        say: () => said(castN === GD.c0 ? 'The gods of the machine can wait longer than rock can. Wait with them.' : 'Longer. Listen for it.', `${firstOf('machine')} is theirs. Hold your cast and count the heartbeats: from the ${VG_FROM === 2 ? 'third' : 'next'} on the <b>Vigil</b> deepens, a teal notch at a time. Then cast. It has more Shards, and it holds the tribute still.`) },
+      { do: true, as: 'trance', at: () => [CX, CY, 70], when: () => trMax() > 0, done: () => trance >= 2, tries: 5,
+        say: () => said(castN === GD.c0 ? 'The gods of the flesh have never once been still. Neither may you.' : 'Again. Do not let it cool.', `${firstOf('flesh')} is theirs. Break, and break again without a pause: the <b>Trance</b> deepens, an amber notch at a time. Each step has more Favor, and the tribute comes faster.`) } ] },
+    { k: 'sh2', in: 2, shop: true, when: () => state === 'shop', steps: [
+      { do: true, at: 'offers', can: () => offers.some(o => o.type === 'bundle' && !o.sold && money >= o.cost && (o.bt !== 'vial' || vials.length < VIAL_MAX)), done: () => offers.some(o => o.type === 'bundle' && o.sold) && !bundle && !rite,
+        say: () => said('Some of it is wrapped. We were told not to look, and then there was no one left to tell us.', 'A <b>bundle</b> holds three things, and you keep one. The <b>Shaping</b> bundle changes stones you own. The <b>Ampoule</b> bundle has something to break open in a rite, once. Open one, and choose.') },
+      { at: 'shop-next', say: () => said('Read the name on it. It is ours.', 'The third rite of every cycle belongs to an <b>overseer</b>. Its law is written here before you go, so buy with it in mind.') } ] },
+    { k: 'in3', in: 3, when: () => state === 'play' && !!curOverseer && rushDone && !arr, steps: [
+      { at: () => [OV_X, OV_Y + 14, 78], as: 'overseer', say: () => said('Someone has to wear it. Tonight they looked at us.', `An overseer presides, and its law holds. <b>${esc(OVERSEERS[curOverseer.id].name)}</b>: <i>${esc(lawText(curOverseer))}</i>`) },
+      { at: 'bar', say: () => said('Stone cracks. What it was cut to hold does not sleep for long.', `Four seals. With each one you break, its law sleeps for your next ${napOf() === 1 ? 'cast' : napOf() + ' casts'}, and the tribute comes faster.`) },
+      { at: 'vials', when: () => vials.length > 0 && !$('vials').hidden, say: () => said('And that. We would not wait for a better night.', `One tap breaks your <b>${esc(VIALS[vials[0]].name)}</b> open: ${esc(VIALS[vials[0]].desc.replace(/^./, c => c.toLowerCase()))}`) },
+      { say: () => said('We cannot help you now. We have stood here a long time, and nobody feeds us.', 'Fill this quota, and your first harvest begins. Fail it, and you are eaten.') } ] },
     { k: 'power', when: () => state === 'play' && powerReady() && shooter.power && !shooter.power.lots, steps: [
       { at: () => [CX, CY, 62], say: () => said('Your engine has been fed as well. It was never only a machine.', `What you break charges its power. <b>${esc(shooter.power.name)}</b>: ${esc(shooter.power.desc || shooter.text.replace(/^.*?Power: /s, ''))} ${tapOr('Tap the engine', 'Click the engine, or press Q,')} when you want it.`) } ] },
     { k: 'gaze', when: () => state === 'play' && headFrac() > .5, steps: [
@@ -6349,43 +6451,62 @@
       { at: 'offers', say: () => said('They pay for what they are fed. We never learned what the Lots were cut from.', 'Buy here. An <b>instrument</b> works by itself for the whole harvest; a <b>bundle</b> lets you keep one thing out of it. Later it is your build that feeds them, and not your aim alone.') },
       { at: 'btn-recall', when: () => !$('btn-recall').hidden, say: () => said('What you have spent is not gone. It lies in the dark and listens for its name.', '<b>Recall</b> brings back five spent stones. Its price rises each time.') },
       { at: 'btn-next', say: () => said('Leave something in the bowl. An empty hand is noticed.', `Every ${FAV}5 you keep pays ${FAV}1 after the next rite. Go on when you are done.`) } ] },
-    { k: 'hall', when: () => state === 'play' && round === 2 && stats.plain && rushDone && !arr, steps: [
-      { say: () => said('That was the threshold. Now you are let in.', `Each cycle is held in the <b>hall</b> of one god. No two belts run alike, and the one who presides here comes ${slotOf(round) === 1 ? 'with the next rite' : 'soon'}.`) } ] },
+    { k: 'hall', when: () => state === 'play' && round === 1 && !castN && rushDone && !arr, steps: [
+      { say: () => said('That was the threshold. Now you are let in.', `A harvest is ${CYCLES} cycles of three rites. Each cycle is held in the <b>hall</b> of one god, no two belts run alike, and the one who presides here comes with the third rite.`) } ] },
     { k: 'glyph', when: () => (state === 'play' && glyphs.length > 0 && rushDone && !arr) || (state === 'place'), steps: [
       { at: () => state === 'place' ? 'spine' : glyphs.length ? [SOCK[glyphs[0].socket].x, SOCK[glyphs[0].socket].y, 40] : null, say: () => state === 'place' ? said('Cut it deep. The conduit keeps what is written in it.', 'A <b>glyph</b> puts its <b>sign</b> on tribute that crosses it: on every second or third stone, and at the altar’s own socket on every one.') : said('It writes on whatever crawls over it, and what it writes stays.', 'Some tribute now carries your glyph’s <b>sign</b>, a colored mark on the rim. Break a marked stone, anywhere, and the glyph does its work. Two different rings in one break pay half as much again.') } ] },
     { k: 'overseer', when: () => state === 'play' && !!curOverseer && rushDone && !arr, steps: [
       { at: () => [OV_X, OV_Y + 14, 78], say: () => said('That is a carving. Someone had to give it a face, and did not look for long.', `Every third rite an overseer presides, and its law holds. <b>${esc(OVERSEERS[curOverseer.id].name)}</b>: <i>${esc(lawText(curOverseer))}</i>`) },
       { at: 'bar', say: () => said(napOf() ? 'Stone cracks. What it was cut to hold does not sleep for long.' : 'Stone cracks. There is no sleep in what is behind this one.', `It has ${['', 'one seal', 'two seals', 'three seals', 'four seals', 'five seals'][seals]}. With each one you break, ${napOf() ? `its law sleeps for your next ${napOf() === 1 ? 'cast' : napOf() + ' casts'}` : 'one more of them speaks'}, and the tribute comes faster.`) } ] },
-    { k: 'glass', when: () => state === 'play' && balls.some(b => (b.glz || b.kind === 'obsidian') && b.pos > 0), steps: [
+    { k: 'glass', both: true, when: () => state === 'play' && balls.some(b => (b.glz || b.kind === 'obsidian') && b.pos > 0), steps: [
       { at: () => { const b = balls.find(b => b.glz || b.kind === 'obsidian'); return b ? [b.x, b.y, 40] : null; }, say: () => said('Left this near to them for too long, it stops being stone. The rite is named for it.', '<b>Obsidian</b> matches nothing and stands in the way. Break the stones on both its sides and it shatters: it cuts the seals, and the rest of that cast counts in full.') } ] },
     { k: 'vigil', when: () => state === 'play' && vgMax() > 0 && rushDone && !arr && !shots.length, steps: [
       { at: () => [CX, CY, 70], say: () => said('The gods of the machine can wait longer than rock can. Wait with them.', `${firstOf('machine')} is theirs. Hold your cast: with every heartbeat the <b>Vigil</b> deepens, a teal notch at a time. The next cast has more Shards and holds the tribute still.`) } ] },
     { k: 'trance', when: () => state === 'play' && trMax() > 0 && rushDone && !arr && !shots.length, steps: [
       { at: () => [CX, CY, 70], say: () => said('The gods of the flesh have never once been still. Neither may you.', `${firstOf('flesh')} is theirs. Break, and break again without a pause: the <b>Trance</b> deepens, an amber notch at a time. Each step has more Favor, and the tribute lunges.`) } ] },
+    { k: 'covenant', shop: true, when: () => state === 'shop' && !!wareOf('wb') && $('ov-doors').hidden, steps: [
+      { at: 'offers', say: () => said('One of them has noticed what you carry. It does not ask twice.', 'A <b>Covenant</b> is a trade with one god for the rest of the harvest: its pieces grow stronger, something else grows weaker. It costs nothing, you can hold one, and it cannot be undone.') } ] },
+    { k: 'vow', shop: true, when: () => state === 'shop' && !!vowOffer && !vowOffer.due && $('ov-doors').hidden, steps: [
+      { at: 'shop-vow', say: () => said('You may promise them something. They will hold you to it, and so will we.', 'A <b>Vow</b> makes the next rite harder and pays you if you keep it. Tap it to read it. Leaving it costs nothing.') } ] },
     { k: 'last', when: () => state === 'shop' && round === 3 && $('ov-doors').hidden, steps: [
       { say: () => said('It is fed, and it has turned away. That is all we were left to say. There is room beside us. There is always room.', 'Your spent stones have all come back. A word that is <u>underlined</u> explains itself when you touch it.') } ] },
   ];
-  const GD = { on: null, i: 0, el: null, still: false, closing: false }, anyClosing = () => GD.closing;
-  const guideOff = () => external || !!bench || tipSeen('g:off'), told = k => tipSeen('g:' + k), guideHolds = () => !!(GD.on && !GD.step.do);
+  // told: the lessons told in this introduction, kept with its own save and written down for the device when it ends or is left
+  const GD = { on: null, i: 0, el: null, still: false, closing: false, hold: false, told: new Set() }, anyClosing = () => GD.closing;
+  const guideOff = () => external || (!intro && (!!bench || tipSeen('g:off'))), told = k => intro ? GD.told.has(k) : tipSeen('g:' + k), guideHolds = () => !!(GD.on && !GD.step.do && !$('guide').hidden);
+  const tellOf = k => { if (intro) GD.told.add(k); else seeTip('g:' + k); }, guideAsks = () => !!(GD.on && GD.on.shop && GD.step && GD.step.do); // (while it asks for a purchase, the way on is shut)
+  const guideAway = () => state === 'paused' || ['ov-bag', 'ov-pause', 'ov-codex', 'ov-bench', 'ov-report'].some(o => !$(o).hidden); // something lies over the game: the minion waits
   // the next lesson that is due; looked for a few times a second
   function guideTick(dt) {
     if (guideOff()) return;
     if (GD.on) {
-      const st = GD.step; if (st.pair) { if ((TEACH.look -= dt) <= 0) { TEACH.look = .3; TEACH.fit = pairFor(queue[0]); guideDraw(); } if (TEACH.fit) for (const b of TEACH.fit.slice(0, 2)) b.hint = .9; }
-      if (st.do && st.done()) guideNext(); else if (st.do && state !== 'play') guideEnd(); return;
+      const st = GD.step, l = GD.on, away = guideAway(), g = $('guide');
+      if (g.hidden !== away) { g.hidden = away; document.body.classList.toggle('guided', !away); if (!away) guideDraw(true); } if (away) return;
+      if (!(l.shop ? ['shop', 'place'] : l.k === 'glyph' ? ['play', 'place'] : l.k === 'last' ? ['shop'] : ['play']).includes(state)) return guideEnd();
+      const busy = state === 'play' && (shots.length > 0 || anyClosing() || shownScore < score);
+      if ((TEACH.look -= dt) <= 0) { TEACH.look = .25; if (st.pair) TEACH.fit = pairFor(queue[0]); if (st.combo && !busy && TEACH.seen !== castN + '/' + swapN) { TEACH.seen = castN + '/' + swapN; const c = chainFor(queue[0]), d = !c && queue[1] ? chainFor(queue[1]) : null; TEACH.chain = c || (d && { ...d, next: true }); } if (st.do) guideDraw(); }
+      if (st.pair && TEACH.fit) for (const b of TEACH.fit.slice(0, 2)) b.hint = .9;
+      if (!st.do) return;
+      if (!st.done() && !(st.tries && castN - GD.c0 >= st.tries) && !(st.can && !st.can())) { GD.rest = 0; return; } GD.hold = !l.shop;
+      if (!busy && (GD.rest += dt) > (l.shop ? .1 : .6)) guideNext(); return;
     }
     if ((GD.wait = (GD.wait || 0) - dt) > 0) return; GD.wait = .25;
     if (state === 'play' && (shots.length || anyClosing() || banners.length || met)) return;
-    if (!$('ov-pause').hidden || !$('ov-codex').hidden || !$('ov-bag').hidden) return;
-    const l = LESSONS.find(l => !told(l.k) && (l.k === 'rite' || told('rite')) && l.when()); if (!l) return;
+    if (guideAway()) return;
+    const l = LESSONS.find(l => (intro ? (l.both ? told('in' + round) : l.in === round) : !l.in && tipSeen('g:rite')) && !told(l.k) && l.when()); if (!l) return;
     GD.on = l; GD.i = -1; guideNext();
   }
   function guideNext() {
-    const l = GD.on; if (!l) return; do GD.i++; while (l.steps[GD.i] && l.steps[GD.i].when && !l.steps[GD.i].when());
-    if (!l.steps[GD.i]) return guideEnd(); GD.step = l.steps[GD.i]; GD.still = !!GD.step.still; TEACH.look = 0; if (GD.step.pair) TEACH.fit = pairFor(queue[0]); if (GD.step.combo) TEACH.chain = chainFor(queue[0]);
+    const l = GD.on; if (!l) return; const asked = guideAsks(); do GD.i++; while (l.steps[GD.i] && ((l.steps[GD.i].when && !l.steps[GD.i].when()) || (l.steps[GD.i].do && ((l.steps[GD.i].can && !l.steps[GD.i].can()) || (l.shop && l.steps[GD.i].done())))));
+    if (!l.steps[GD.i]) { guideEnd(); if (asked && state === 'shop') renderShop(); return; }
+    const st = GD.step = l.steps[GD.i]; if (st.as) tellOf(st.as); if (st.enter) st.enter(); GD.still = !!st.still; GD.hold = false; GD.c0 = castN; GD.p0 = stats.pops; GD.rest = 0; TEACH.look = .25; TEACH.seen = ''; TEACH.chain = null; if (st.pair) TEACH.fit = pairFor(queue[0]);
+    if (st.combo) TEACH.look = 0; if (asked !== guideAsks() && state === 'shop') renderShop();
     sfx('click'); guideDraw(true);
   }
-  function guideEnd() { if (GD.on) seeTip('g:' + GD.on.k); GD.on = GD.step = null; GD.still = false; GD.wait = .6; $('guide').hidden = true; document.body.classList.remove('guided'); defaultInfo(); }
+  // no cast comes before the minion has begun to speak of a rite, nor between a thing done as asked and what it says to that
+  function guideWaits() { return GD.hold || (intro && !GD.on && !guideOff() && !told('in' + round)); }
+  function guideEnd() { if (GD.on) tellOf(GD.on.k); guideStop(); GD.wait = .6; defaultInfo(); }
+  function guideStop() { GD.on = GD.step = null; GD.still = GD.hold = false; $('guide').hidden = true; document.body.classList.remove('guided'); }
   // a cast of `it` that sets off a combo, if the belt has one: where it would break
   function chainFor(it) {
     if (!it || isLob()) return null; let best = null;
@@ -6402,16 +6523,77 @@
     else if (at) { const q = cv.getBoundingClientRect(), z = q.width / W; r = [q.left + (at[0] - at[2]) * z, q.top + (at[1] - at[2]) * z, 2 * at[2] * z, 2 * at[2] * z]; hole.style.borderRadius = '50%'; }
     hole.classList.toggle('none', !r); if (!r) r = [VW / 2, VH / 2, 0, 0];
     hole.style.cssText = `border-radius:${hole.style.borderRadius};left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
+    const low = st.do && GD.on.shop; box.style.width = low ? `${Math.max(270, Math.min(456, (VW - $('offers').getBoundingClientRect().right - 16) / (parseFloat(getComputedStyle(box).zoom) || 1)))}px` : '';
     const bw = box.offsetWidth, bh = box.offsetHeight, gap = 14, clampX = x => Math.max(8, Math.min(VW - bw - 8, x)), clampY = y => Math.max(8, Math.min(VH - bh - 8, y)), mx = r[0] + r[2] / 2, my = r[1] + r[3] / 2;
-    const spots = r[2] ? [[r[0] + r[2] + gap, clampY(my - bh / 2)], [r[0] - bw - gap, clampY(my - bh / 2)], [clampX(mx - bw / 2), r[1] - bh - gap], [clampX(mx - bw / 2), r[1] + r[3] + gap]] : st.do ? [((q) => VW - q.right > bw * .5 ? [VW - bw - 8, VH - bh - 8] : [(VW - bw) / 2, q.bottom + gap])(cv.getBoundingClientRect())] : [[(VW - bw) / 2, (VH - bh) / 2]]; // (while the player casts, the words keep off the board)
+    const spots = low ? [[VW - bw - 8, VH - bh - 8]] : r[2] ? [[r[0] + r[2] + gap, clampY(my - bh / 2)], [r[0] - bw - gap, clampY(my - bh / 2)], [clampX(mx - bw / 2), r[1] - bh - gap], [clampX(mx - bw / 2), r[1] + r[3] + gap]] : st.do ? [((q) => VW - q.right > bw * .5 ? [VW - bw - 8, VH - bh - 8] : [(VW - bw) / 2, q.bottom + gap])(cv.getBoundingClientRect())] : [[(VW - bw) / 2, (VH - bh) / 2]]; // (while the player casts, the words keep off the board)
     const out = ([x, y]) => { const X = clampX(x), Y = clampY(y); return Math.max(0, Math.min(X + bw, r[0] + r[2]) - Math.max(X, r[0])) * Math.max(0, Math.min(Y + bh, r[1] + r[3]) - Math.max(Y, r[1])); };
     const [x, y] = spots.reduce((a, b) => out(b) < out(a) - 1 ? b : a); if (fresh || moved || !st.do) box.style.transform = `translate(${Math.round(clampX(x))}px, ${Math.round(clampY(y))}px)`;
   }
   const guideTap = () => { if (GD.on && !GD.step.do) guideNext(); };
-  function guideSkip() { seeTip('g:off'); guideEnd(); }
+  let skipAt = 0;
+  function guideSkip() { // in the introduction it takes a second tap, and leads to the harvest (or back to the title, for whoever has been here before)
+    if (!intro) { seeTip('g:off'); guideEnd(); return; }
+    if (Date.now() - skipAt > 4000) { skipAt = Date.now(); $('g-skip').textContent = 'Tap again to leave it'; setTimeout(() => { $('g-skip').textContent = 'I know the rite'; }, 4000); return; }
+    skipAt = 0; const first = !tipSeen('g:rite') && !bench; leaveIntro(); if (first) { seeTip('g:off'); toHarvest(); } else toTitle();
+  }
   const teachLabel = () => { $('btn-hints').textContent = guideOff() || told('rite') ? 'Hear the introduction again' : 'Do without the introduction'; };
   function teachSwitch() {
     if (tipSeen('g:off') || told('rite')) { tipsSeen = tipsSeen.filter(k => !/^g:/.test(k)); seeTip('g:again'); $('btn-hints').textContent = 'It begins with your next harvest'; } else { guideSkip(); teachLabel(); }
+  }
+  // ---------- The introduction in the Threshold (25.12.2026) ----------
+  // Its three rites are played like any others, with intro set (see INTRO_Q); this is how it begins, how it ends, and what waits at the end of it.
+  const introDue = () => !external && !bench && !tipSeen('g:off') && !tipSeen('g:rite');
+  function beginIntro() { const d = !bench && readSave(INTRO_KEY); GD.told.clear(); if (d) return resumeRun(d); nextIntro = true; newRun(); }
+  const introWait = () => { for (const im of ['ov-attendant', 'maw']) ART.want(im); };
+  // left or finished: what was told is told, and the rite is known
+  function leaveIntro() { guideStop(); for (const k of GD.told) if (!/^(in|sh)\d/.test(k) && !tipSeen('g:' + k)) seeTip('g:' + k); if (!tipSeen('g:rite')) seeTip('g:rite'); intro = false; }
+  function toHarvest() { intro = false; const d = !bench && readSave(); if (d) resumeRun(d); else newRun(); } // (a harvest that waits is never written over)
+  let introEnds = '';
+  function introEnd(how) { // how: 'held' (the first two rites, lost), 'eaten', or 'won'
+    state = 'over'; introEnds = how; $('eat').hidden = true; const own = !bench && readSave(), sum = `${loseWhy === 'empty' ? 'Your stones ran out' : 'Raw tribute reached the altar'}, with ${score.toLocaleString()} of the ${target.toLocaleString()} quota refined.`;
+    const [t, voice, rule, go, on] = how === 'won' ? ['You may go in', 'It is fed, and we are fed, and you still have your hands. Go in before it looks up.', `What you were lent stays here. A harvest is ${CYCLES} cycles of three rites, each cycle in the hall of another god, each closed by its overseer. What you buy in it is yours until it ends.`, own ? 'Go on with your harvest' : 'Begin the harvest', 'Choose an engine']
+      : how === 'held' ? ['Held back', loseWhy === 'empty' ? 'An empty hand, held out over the stone. We pulled it back. We only do that here.' : 'We caught it with our own hands. We only do that here.', `${sum} In a harvest you would have been offered. Here the rite begins again, and your spent stones are back.`, 'Again', 'Skip to the harvest']
+      : ['Eaten', 'It was quick. It was not quick for us.', `${sum} In a harvest that is the end of everything you built. Here the third rite begins again, and your spent stones are back.`, 'Again', 'Skip to the harvest'];
+    $('in-title').textContent = t; $('in-say').innerHTML = said(voice, rule); $('in-go').textContent = go; $('in-on').textContent = on; $('in-off').hidden = how === 'won'; if (ART.on) ART.portrait($('in-face'), null);
+    if (how === 'won') { clearSave(INTRO_KEY); sfx('win'); } showOverlay('ov-intro'); $('in-go').focus({ preventScroll: true });
+  }
+  function introDo(n) { // the buttons of that screen
+    if (n === 0 && introEnds !== 'won') { let d = null; try { d = JSON.parse(lastSave); } catch (e) {} if (!d || !d.intro) return toTitle(); for (const m of d.bag) delete m.sp; return resumeRun(d); }
+    leaveIntro(); if (n === (introEnds === 'won' ? 0 : 1)) toHarvest(); else toTitle();
+  }
+  // Eaten (Alex: "legit eating you if you fail"). The dark first, then its eyes, then the head comes forward and its jaw is ratcheted open on its pistons, tooth
+  // by tooth, further than a jaw goes (the twelve pictures of tools/art/attendant.js); then it takes you in, and it is dark. No blood: it is a machine that feeds.
+  // A tap goes on. Without the art, or for whoever wants less motion, only the dark and the words.
+  function eatStart() {
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+    state = 'over'; const cv = $('eat'), c = cv.getContext('2d'), z = Math.min(2, devicePixelRatio || 1), M = reduceMotion ? null : ART.maw(), t0 = performance.now(), JAW = 3.5, STEP = .115, OPEN = JAW + 12 * STEP, BITE = OPEN + .55, IN = .5, END = M ? BITE + IN + .9 : 3.2;
+    let over = false, played = 0; const cues = M ? [[.35, 'groan', { r: .7, v: .8 }], [2.1, 'groan', { r: .55 }], ...Array.from({ length: 11 }, (_, i) => [JAW + (i + 1) * STEP, 'jaw', { r: .8 + .035 * i, v: .75 + .03 * i }]), [JAW, 'heavy', { r: .8, v: .7 }], [OPEN, 'heavy', { r: .6 }], [OPEN + .05, 'groan', { r: 1.1 }], [BITE + IN - .06, 'gulp', { r: .6 }], [BITE + IN, 'crush3', { r: .55 }]].sort((a, b) => a[0] - b[0]) : [[1.4, 'crush3', { r: .55 }]];
+    const done = () => { if (over) return; over = true; cv.onclick = null; removeEventListener('keydown', key, true); introEnd('eaten'); }, key = e => { if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (performance.now() - t0 > 700) done(); } };
+    cv.hidden = false; cv.onclick = () => { if (performance.now() - t0 > 700) done(); }; addEventListener('keydown', key, true);
+    const S = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+    const step = now => {
+      if (over) return; const t = (now - t0) / 1000; if (t > END || !intro) return done();
+      while (played < cues.length && cues[played][0] <= t) { sfx(cues[played][1], cues[played][2]); played++; }
+      const w = innerWidth, h = innerHeight; if (cv.width !== Math.round(w * z) || cv.height !== Math.round(h * z)) { cv.width = Math.round(w * z); cv.height = Math.round(h * z); }
+      c.setTransform(z, 0, 0, z, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+      if (M && t < BITE + IN) {
+        const f = Math.max(0, Math.min(11, Math.floor((t - JAW) / STEP))), inn = clamp((t - BITE) / IN, 0, 1), near = S(1.3, 3.2, t), lean = S(JAW, OPEN, t), k = h * .0079 * (.42 + .58 * near + .12 * lean) * (1 + 11 * inn ** 2.6), [mx, my] = M.m.mouth[f];
+        const kick = t > JAW && t < OPEN ? Math.exp(-((t - JAW) % STEP) * 34) : 0, shiver = t > OPEN && !inn ? Math.sin(t * 61) * .35 : 0, sway = Math.sin(t * 1.3) * 5 * (1 - lean);
+        // the head's own zero on the screen: first its eyes, then, as it opens, its mouth in the middle
+        const cx = w / 2 + sway + shiver * k * .5, cy = mix(h * .47, h * .5 - my * k, Math.max(lean * .55, inn)) + kick * 3;
+        const X = x => cx + (x - mx * inn) * k, Y = y => cy + y * k, lit = S(1.5, 3.3, t), eye = S(.5, 1.5, t) * (1 - inn);
+        const glow = (x, y, r, rgb, a) => { if (a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
+        c.save(); c.globalAlpha = eye; M.m.eyes[f].forEach(([x, y], i) => { const e = M.o.at['e' + i], r = M.o.eyes[i].R * .75; c.drawImage(M.ov, ...e, X(x - r), Y(y - r), 2 * r * k, 2 * r * k); }); c.restore();
+        c.save(); c.globalAlpha = .02 + .98 * lit; c.drawImage(M.im, f % 4 * M.m.w, (f / 4 | 0) * M.m.h, M.m.w, M.m.h, X(-M.m.at[0]), Y(-M.m.at[1]), M.m.w / M.m.px * k, M.m.h / M.m.px * k); c.restore();
+        c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y] of M.m.eyes[f].slice(0, 2)) glow(X(x), Y(y), 9 * k, '127,230,212', .55 * eye * (.85 + .15 * Math.sin(t * 5))); if (f > 2) glow(X(mx), Y(my), 17 * k, '255,96,28', .5 * S(JAW + .4, OPEN, t) * (1 - .8 * inn) * (.85 + .15 * Math.sin(t * 13))); c.restore();
+        const v = c.createRadialGradient(w / 2, h / 2, h * .32, w / 2, h / 2, Math.max(w, h) * .62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+        if (inn) { c.fillStyle = `rgba(0,0,0,${S(.55, 1, inn)})`; c.fillRect(0, 0, w, h); }
+      }
+      const a = M ? S(1.7, 2.3, t) * (1 - S(OPEN - .2, OPEN + .2, t)) : S(.3, 1, t) * (1 - S(2.6, 3.1, t));
+      if (a > 0) { c.globalAlpha = a; c.textAlign = 'center'; c.fillStyle = '#f1e4c6'; c.font = `600 ${Math.round(clamp(h * .046, 17, 34))}px ${getComputedStyle(document.body).fontFamily}`; c.shadowColor = '#000'; c.shadowBlur = 12; for (let i = 0; i < 2; i++) c.fillText('You are the nearest thing that is warm.', w / 2, M ? h * .945 : h / 2, w * .94); c.shadowBlur = 0; c.globalAlpha = 1; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   // After a loss, one thing to try next time, if this harvest shows one; the plain ones only for a device's first three losses.
   function nextTime() {
@@ -6590,6 +6772,9 @@
       reroll: [2, .6, .34, .14, .1, (c, o, t) => { for (let i = 0; i < 12; i++) ring(c, o, t + rnd(0, .34), Math.random() < .5 ? BONE : STONE, rnd(480, 1350), rnd(.2, .5), .8); }],
       unseal: [2, .7, .42, .24, .1, (c, o, t) => { air(c, o, t, { a: .05, d: .16, g: .5, f: [700, 2800], q: 1.4 }); ring(c, o, t + .17, BONE, 340, .6, 1.2); grit(c, o, t + .17, 9, .09, 900, 3000, .5); wet(c, o, t + .18, .16, .4); }],
       open:   [1, .4, .22, .16, .05, (c, o, t) => { air(c, o, t, { a: .03, d: .14, g: .4, type: 'lowpass', f: [400, 1300] }); ring(c, o, t + .06, BONE, 430, .4); }],
+      // a slab of stone dragged open: the hall of the next cycle, and the door chosen after an overseer; and a jaw let down a tooth of its rack (25.12.2026)
+      slab:   [2, 2.6, .6, .3, .5, (c, o, t) => { grit(c, o, t, 150, 1.7, 140, 900, 2.6); air(c, warm(c, o, 2), t, { a: .25, d: 1.5, g: 1.2, type: 'lowpass', f: [240, 520, 300] }); thud(c, o, t, 120, 52, .16, .5); thud(c, o, t + 1.95, 130, 40, .3, .8); grit(c, o, t + 1.95, 24, .3, 300, 1800, 3); }],
+      jaw:    [4, .5, .55, .16, .03, (c, o, t) => { ring(c, o, t, IRON, rnd(300, 330), .6, .5); ring(c, o, t, BONE, rnd(400, 460), .6, .5); air(c, o, t, { d: .014, g: 1.4, f: [2400] }); thud(c, o, t, 150, 60, .08, .4); }],
       socket: [1, .9, .5, .26, .1, (c, o, t) => { wet(c, o, t, .2, 1.2); thud(c, o, t + .13, 150, 70, .1, .35); ring(c, o, t + .13, IRON, 560, .5, .9); }],
       offer:  [1, 1.8, .42, .5, .2, (c, o, t) => { wet(c, o, t, .3, .5); ring(c, o, t + .08, BOWL, 262, .4, 1.1); choir(c, o, t, [174.6, 261.6], .3, .9, .25); }],
       swear:  [1, 4.4, .72, .6, 1, (c, o, t) => { ring(c, o, t, BOWL, 130.8, .5, 2.6); horn(c, o, t, [65.4, 98], .5, 2.2, .5, 1100); choir(c, o, t + .2, [130.8, 196, 207.7], 1, 2.6, 1); }],
@@ -6644,7 +6829,7 @@
       fizz:   [3, .6, .98, (c, o, t, i) => { real(c, o, t, 'hiss', i, { g: 1, r: 1.25, d: .5, a: .01 }); tone(c, o, t + .02, { a: .02, d: .1, g: .25, f: [500, 900] }); }],
       etchaway: [2, 1.2, .66, (c, o, t, i) => { real(c, o, t, 'hiss', 2 + i, { g: 1.1, r: .85, a: .02 }); [880, 740, 554.4].forEach((f, k) => ring(c, o, t + .06 + k * .13, GLASS, f, .3, 1)); }],
       dense:  [4, .9, 1.04, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: 1, r: [.86, .82, .9, .78][i] }); ring(c, o, t, IRON, 523, .4, 1.2); thud(c, o, t, 190, 70, .12, .5); }],
-      heavy:  [3, 1, .83, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: .8, r: .5 }); real(c, o, t, 'blow', 0, { g: .5, r: .7, d: .3 }); ring(c, o, t, IRON, rnd(172, 186), .6, 1.7); ring(c, o, t, IRON, rnd(420, 450), .35, 1); thud(c, o, t, 140, 40, .3, .7); }],
+      heavy:  [3, 1, .76, (c, o, t, i) => { real(c, o, t, 'anvil', i, { g: .8, r: .5 }); real(c, o, t, 'blow', 0, { g: .5, r: .7, d: .3 }); real(c, o, t, 'latch', 1, { g: .5, r: .6 }); ring(c, o, t, IRON, rnd(172, 186), .6, 1.7); ring(c, o, t, IRON, rnd(420, 450), .35, 1); thud(c, o, t, 140, 40, .3, .7); }],
       // flesh
       bite:   [5, .5, .74, (c, o, t, i) => { real(c, o, t, 'wet', i, { g: 1, r: rnd(.95, 1.1) }); for (const [k, z] of [0, .07, .15].entries()) real(c, o, t + .02 + z, 'teeth', i + k, { g: .8 - .15 * k, r: rnd(.75, .95) }); thud(c, o, t, 150, 70, .1, .25); }],
       devour: [4, .9, .75, (c, o, t, i) => { ring(c, o, t, BONE, 330, .5, .9); real(c, o, t, 'wet', 0, { g: 1.1, r: [.85, .92, .8, .88][i] }); real(c, o, t, 'teeth', i, { g: 1.1, r: .6 }); real(c, o, t + .02, 'rubble', i, { g: .45, r: 1.1, d: .2 }); real(c, o, t + .1, 'wet', 1 + i, { g: .9, r: .85 }); real(c, o, t + .24, 'growl', i, { g: .9, r: [.95, 1.1, 1.05, 1.2][i], len: .55, a: .04, f: ['highpass', 180] }); }],
@@ -6659,7 +6844,27 @@
       tendon: [4, .9, 1.01, (c, o, t, i) => { const w = warm(c, o, 2.5); gut(c, w, t, 146.8, .5, .7, [.7, 1.5], .35); real(c, o, t, 'rope', i, { g: .8, r: 1.6, from: .02 }); real(c, o, t + .14, 'blow', 0, { g: .5, r: 1.6, d: .08 }); thud(c, o, t + .14, 190, 60, .16, .5); gut(c, w, t + .14, 220, .55, .8, [1.06, 1], .4); }],
       slack:  [4, .8, .95, (c, o, t, i) => { const w = warm(c, o, 2.5); real(c, o, t, 'rope', i, { g: .9, r: 1.05, from: .18 }); gut(c, w, t + .05, 130.8, .5, .8, [1.25, .5], .6); }],
       drip:   [4, 1.4, .7, (c, o, t, i) => { real(c, o, t, 'drop', i, { g: 1, r: [1, .9, 1.15, 1.08][i] }); }],
-      groan:  [3, 2.6, .74, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: .5, d: 1.6, g: .35, w: 'sawtooth', f: [78, 92, 70], lp: [260, 1200, 260] }); real(c, o, t + .1, 'growl', i, { g: .8, r: [.42, .5, .46][i], a: .3 }); real(c, o, t + .35, 'creak', i, { g: .5, r: [.7, .5, .55][i], a: .1 }); }],
+      // stone dragged over stone: a door of the temple, a drawer in its wall, a lid; and a sign cut into the belt
+      slab:   [2, 2.8, .8, (c, o, t, i) => { real(c, o, t, 'slab', i, { g: 1.1, r: [.9, .84][i] }); real(c, o, t, 'slab', 2, { g: .5, r: .62 }); thud(c, o, t + .02, 120, 52, .16, .4); const z = [2, 2.1][i]; real(c, o, t + z, 'blow', 0, { g: .8, r: .5, d: .3 }); real(c, o, t + z + .03, 'rubble', i, { g: .3, r: .8, d: .3 }); thud(c, o, t + z, 130, 40, .3, .6); }],
+      open:   [3, .6, .74, (c, o, t, i) => { real(c, o, t, 'lid', [0, 2, 3][i], { g: 1, r: [.6, .62, .7][i], len: .32, d: .3, f: ['lowpass', 3200] }); real(c, o, t + .02, 'knock', 3, { g: .3, r: .6 }); }],
+      unseal: [3, .9, .74, (c, o, t, i) => { real(c, o, t, 'lid', 1, { g: 1, r: [.8, .88, .74][i], from: .05 * i, len: .45, d: .34, f: ['lowpass', 5200] }); real(c, o, t + .36, 'knock', 1 + i, { g: .6, r: .8 }); real(c, o, t + .4, 'bones', 2, { g: .35, r: 1.05, d: .3 }); ring(c, o, t + .36, BONE, 340, .3, 1.2); }],
+      socket: [3, .9, .8, (c, o, t, i) => { real(c, o, t, 'lid', 3, { g: .8, r: 1.15, len: .2, d: .14 }); real(c, o, t + .02, 'wet', 1 + i, { g: .7, r: .85 }); real(c, o, t + .15, 'anvil', i, { g: .5, r: 1.3, d: .3 }); ring(c, o, t + .15, IRON, 560, .3, .9); thud(c, o, t + .15, 150, 70, .1, .35); }],
+      // bones: Lots are counted with them, wares are cast anew with them, and an omen is read from them
+      tap:    [4, .12, .68, (c, o, t, i) => { real(c, o, t, 'bone', i, { g: 1, r: rnd(1.25, 1.45), d: .05 }); }],
+      deny:   [2, .3, .69, (c, o, t, i) => { real(c, o, t, 'bone', 1 + i, { g: .8, r: .72 }); real(c, o, t + .09, 'bone', 3, { g: .8, r: .58 }); ring(c, o, t, BONE, 330, .3); ring(c, o, t + .09, BONE, 277, .3); }],
+      knock:  [2, .6, .68, (c, o, t, i) => { for (const z of [0, .19]) { real(c, o, t + z, 'bone', 1 + 2 * i, { g: .8, r: .5 }); ring(c, o, t + z, BONE, 370, .5, 1.5); thud(c, o, t + z, 160, 80, .08, .25); } }],
+      omen:   [3, .6, .8, (c, o, t, i) => { real(c, o, t, 'bones', i, { g: 1, r: [1.15, 1.1, 1][i], d: .5 }); for (let k = 0; k < 5; k++) ring(c, o, t + k * .06, BONE, 700 + 140 * k, .25, .6); }],
+      reroll: [3, .8, .88, (c, o, t, i) => { real(c, o, t, 'bones', i, { g: 1, r: [1, .95, .9][i] }); real(c, o, t + .12, 'bones', i + 1, { g: .5, r: 1.2, d: .4 }); real(c, o, t + .3, 'knock', i, { g: .3, r: 1.2 }); }],
+      wheel:  [2, .9, .65, (c, o, t, i) => { for (let k = 0; k < 7; k++) { real(c, o, t + k * (.05 + k * .005), 'bone', k + i, { g: .5 + .06 * k, r: .8 + .05 * k }); ring(c, o, t + k * (.05 + k * .005), k % 2 ? BONE : STONE, 640 + k * 22, .15, .7); } real(c, o, t + .47, 'latch', 0, { g: .5, r: 1.1 }); }],
+      coin:   [4, .3, .89, (c, o, t, i) => { ring(c, o, t, ICE, rnd(2700, 3300), .3, .5); real(c, o, t, 'bone', i, { g: .45, r: rnd(1.5, 1.8) }); }],
+      buy:    [3, .5, .67, (c, o, t, i) => { ring(c, o, t, ICE, 2100, .3, .5); ring(c, o, t + .06, ICE, 2660, .3, .6); real(c, o, t, 'bone', i, { g: .6, r: 1.1 }); real(c, o, t + .07, 'bone', i + 1, { g: .6, r: .85 }); }],
+      sell:   [3, .6, .79, (c, o, t, i) => { [2500, 2090, 1660].forEach((f, k) => { ring(c, o, t + k * .06, ICE, f, .3, .5); real(c, o, t + k * .06, 'bone', i + k, { g: .45, r: 1.3 - .15 * k }); }); }],
+      // iron: a latch thrown, hinges that have not turned for long, and the voice of the one who presides
+      jaw:    [4, .5, .75, (c, o, t, i) => { real(c, o, t, 'latch', 0, { g: 1, r: [.8, .74, .86, .78][i] }); real(c, o, t + .004, 'bone', i, { g: .7, r: .5 }); real(c, o, t + .02, 'latch', 1, { g: .35, r: .7, d: .16 }); thud(c, o, t, 150, 60, .08, .35); }],
+      stir:   [3, 4, .82, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: 1.2, d: 2.2, g: .3, w: 'sawtooth', f: [62, 70, 57], lp: [200, 760, 200] }); real(c, o, t + .2, 'iron', [0, 1, 0][i], { g: .8, r: [.5, .34, .42][i], a: .8, f: ['lowpass', 1600] }); }],
+      seen:   [2, 3.6, .72, (c, o, t, i) => { horn(c, o, t, [73.4, 77.8, 146.8], .5, 2.1, .95, 1700); ring(c, o, t, BOWL, 110, .3, 2.2); real(c, o, t + .05, 'iron', 2, { g: .7, r: [.62, .56][i], from: .6 * i, a: .3, d: 2.4, f: ['lowpass', 1800] }); real(c, o, t, 'latch', 1, { g: .6, r: .55 }); }],
+      lose:   [2, 3.6, .74, (c, o, t, i) => { const w = warm(c, o, 2.6); tone(c, w, t, { a: .1, d: 2.6, g: .6, w: 'sawtooth', f: [98, 73, 31], lp: [700, 420, 90] }); air(c, o, t, { a: .3, d: 2.2, g: .5, type: 'lowpass', f: [2600, 300] }); real(c, o, t + .1, 'iron', i, { g: .9, r: [.45, .4][i], a: .1, f: ['lowpass', 1400] }); real(c, o, t + .4, 'slab', 2, { g: .7, r: .6 }); }],
+      groan:  [3, 2.6, .74, (c, o, t, i) => { const w = warm(c, o, 3); tone(c, w, t, { a: .5, d: 1.6, g: .35, w: 'sawtooth', f: [78, 92, 70], lp: [260, 1200, 260] }); real(c, o, t + .1, 'growl', i, { g: .8, r: [.42, .5, .46][i], a: .3 }); real(c, o, t + .35, 'creak', i, { g: .5, r: [.7, .5, .55][i], a: .1 }); real(c, o, t + .15, 'iron', i % 2, { g: .5, r: [.7, .6, .64][i], a: .25, f: ['lowpass', 2200] }); }],
     };
     // The mix (22.12.2026; Alex: the special stones' sounds "are either off or muted"). They were quieter than the crush they
     // play in and began at the same instant, so they were masked. These come a moment after it, and the ordinary sounds step
@@ -6898,7 +7103,7 @@
       for (const b of balls) { b.pos += 520 * dt; }
       balls = balls.filter(b => b.pos < L);
       shake = Math.max(shake, 4);
-      if (phaseT > 1.4) showGameOver();
+      if (phaseT > 1.4) { if (!intro) showGameOver(); else if (round === 3) eatStart(); else introEnd('held'); }
     }
     for (const b of balls) {
       b.dp += (b.pos - b.dp) * Math.min(1, dt * 18);
@@ -7007,7 +7212,7 @@
       const need = balls[i - 1].pos + D;
       if (balls[i].pos < need) balls[i].pos = need;
     }
-    if (!rushDone && headFrac() > RUSH_TO) rushDone = true;
+    if (!rushDone && headFrac() > rushTo()) rushDone = true;
     // the Brood Sac: a stone it cast buds once its time comes (one a frame)
     if (isOf('brood')) for (const b of balls) if (b.budAt && roundT >= b.budAt) {
       b.budAt = 0;
@@ -8405,7 +8610,7 @@
   cv.addEventListener('pointercancel', () => { cv._touch = null; });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
-    if (guideHolds()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) guideTap(); } else if (e.key !== 'Tab') e.preventDefault(); return; }
+    if (guideHolds()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) guideTap(); } else if (e.key === 'Escape') openPause(); else if (e.key !== 'Tab') e.preventDefault(); return; }
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.key === '`') { if ($('ov-bench').hidden) openBench(); else closeBench(); return; }
     if (!$('ov-bench').hidden || !$('ov-report').hidden) { if (e.key === 'Escape') { if (!$('ov-bench').hidden) closeBench(); else $('btn-rep-close').click(); } return; }
@@ -8479,7 +8684,8 @@
   $('btn-seeded').addEventListener('click', beginSeeded); $('btn-day').addEventListener('click', beginDay);
   $('seed-in').addEventListener('input', () => { const v = typedSeed(); if ($('seed-in').value !== v) $('seed-in').value = v; $('btn-seeded').disabled = !v; });
   $('seed-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); beginSeeded(); } });
-  $('btn-continue').addEventListener('click', resumeRun);
+  $('btn-continue').addEventListener('click', () => resumeRun()); $('btn-intro').addEventListener('click', beginIntro);
+  $('in-go').addEventListener('click', () => introDo(0)); $('in-on').addEventListener('click', () => introDo(1)); $('in-off').addEventListener('click', () => introDo(2));
   $('btn-again').addEventListener('click', () => { benchOff(); state = 'title'; curOverseer = null; awake = null; renderShooters(); renderSaveRow(); showOverlay('ov-title'); hud(); defaultInfo(); });
   $('ordeal').addEventListener('click', e => { const b = e.target.closest('[data-od]'); if (!b) return; pickedOrdeal += +b.dataset.od; profile.pick = pickedOrdeal; saveProfile(); renderShooters(); });
   $('btn-once').addEventListener('click', () => { clearSave(); newRun(); });
@@ -8505,7 +8711,7 @@
   // the report and the test bench
   $('btn-report').addEventListener('click', () => openReport('ov-pause')); $('btn-report2').addEventListener('click', () => openReport('ov-over'));
   $('rep-note').addEventListener('input', repFill); $('btn-rep-copy').addEventListener('click', copyReport); $('btn-rep-close').addEventListener('click', () => { $('ov-report').hidden = true; if (repBack) $(repBack).hidden = false; });
-  $('btn-bench').addEventListener('click', openBench); $('bn-close').addEventListener('click', closeBench);
+  $('btn-bench').addEventListener('click', openBench); $('bn-close').addEventListener('click', closeBench); $('bn-fps').addEventListener('click', fpsSwitch);
   $('bn-end').addEventListener('click', () => { if (state === 'shop') { state = 'paused'; } $('ov-bench').hidden = true; abandonAt = Date.now(); abandonRun(); });
   $('ov-bench').addEventListener('click', e => { const b = e.target.closest('[data-bn]'); if (b) benchDo(b.dataset.bn); });
   $('bn-ov').addEventListener('change', () => { const o = OVERSEERS[$('bn-ov').value]; if (o) { $('bn-rite').value = 3; if (o.final) $('bn-cyc').value = CYCLES; } });
@@ -8666,9 +8872,24 @@
     const g = GAPS.slice(0, Math.min(gapAt, GAPS.length)).sort(); if (g.length < 120) return '';
     return ` · ${Math.round(1000 * g.length / g.reduce((a, b) => a + b, 0))} frames a second, the slowest ${Math.round(g[g.length * .99 | 0])} ms`;
   }
+  // The framerate on the board, from the test bench (25.12.2026; Alex: "we need a toggle for framerate measuring"): kept on this device until it is switched off,
+  // in harvests that count too. Frames a second now and over this rite, the slowest one in a hundred of the last ten seconds, and how long the game's own
+  // work takes a frame (the rest of the time the device draws, or waits); under it the last frames, a bar each, with lines at 60 and 30 a second.
+  const FPS_KEY = 'obsidian-rite-fps', FP = { on: false, gap: new Float32Array(600), work: new Float32Array(600), n: 0, at: 0, rite: '', t: 0, k: 0 };
+  function fpsShow() { $('fps').hidden = !FP.on; $('bn-fps').setAttribute('aria-pressed', FP.on); $('bn-fps').textContent = FP.on ? 'Hide the framerate' : 'Show the framerate'; }
+  function fpsSwitch() { FP.on = !FP.on; FP.n = 0; FP.rite = ''; try { if (store) FP.on ? store.setItem(FPS_KEY, '1') : store.removeItem(FPS_KEY); } catch (e) {} fpsShow(); }
+  try { FP.on = !!(store && store.getItem(FPS_KEY)); } catch (e) {} fpsShow();
+  function fpsTick(now, gap, work) {
+    if (gap > 1500) return; const i = FP.n++ % 600; FP.gap[i] = gap; FP.work[i] = work; const r = state + round; if (state === 'play') { if (FP.rite !== r) { FP.rite = r; FP.t = FP.k = 0; } FP.t += gap; FP.k++; }
+    if (now - FP.at < 500) return; FP.at = now; const n = Math.min(FP.n, 600), back = j => (FP.n - 1 - j + 600) % 600; let t = 0, k = 0, w = 0; while (k < n && t < 1000) { const q = back(k++); t += FP.gap[q]; w += FP.work[q]; }
+    const slow = FP.gap.slice(0, n).sort()[Math.max(0, Math.ceil(n * .99) - 1)];
+    $('fps-say').innerHTML = `<b>${Math.round(1000 * k / t)}</b> fps${FP.k > 30 ? `, ${Math.round(1000 * FP.k / FP.t)} this rite` : ''}\nslowest ${Math.round(slow)} ms, own work ${(w / k).toFixed(1)} ms`; if (innerHeight <= 560) $('fps-say').innerHTML = `<b>${Math.round(1000 * k / t)}</b> fps\n${FP.k > 30 ? Math.round(1000 * FP.k / FP.t) + ' rite\n' : ''}${Math.round(slow)} ms slow\n${(w / k).toFixed(1)} ms work`;
+    const c = $('fps-line').getContext('2d'); c.clearRect(0, 0, 360, 52); for (let j = 0; j < Math.min(n, 120); j++) { const g = FP.gap[back(j)], y = Math.min(52, g / 50 * 52); c.fillStyle = g < 21 ? '#8fb7a4' : g < 38 ? '#f0c070' : '#ff6b4a'; c.fillRect(357 - j * 3, 52 - y, 2, y); }
+    c.fillStyle = 'rgba(233,223,203,.45)'; for (const ms of [16.7, 33.3]) c.fillRect(0, Math.round(52 - ms / 50 * 52), 360, 1);
+  }
   function frame(now) {
     requestAnimationFrame(frame);
-    if (now - last < 10) return; // a screen of 120 or 144 frames a second gets every other one: half the work, and nothing here moves fast enough to show it
+    const gap = now - last, t0 = performance.now(); if (now - last < 10) return; // a screen of 120 or 144 frames a second gets every other one: half the work, and nothing here moves fast enough to show it
     if (state === 'play' && now - last < 1500) GAPS[gapAt++ % GAPS.length] = now - last;
     let dt = Math.min((now - last) / 1000, 1 / 20); last = now;
     if (!external && !ART.busy()) {
@@ -8676,7 +8897,7 @@
       if (bench && bench.speed !== 1) for (let d = dt * bench.speed; d > 1e-4; d -= 1 / 20) update(Math.min(d, 1 / 20)); else if (!guideHolds()) update(dt);
       guideTick(dt);
     }
-    if (!covered()) draw(); hold(); SND.tick(now);
+    if (!covered()) draw(); hold(); SND.tick(now); if (FP.on) fpsTick(now, gap, performance.now() - t0);
     const pb = state !== 'play'; if ($('btn-pause').hidden !== pb) $('btn-pause').hidden = pb;
   }
   addEventListener('resize', resize); addEventListener('resize', () => requestAnimationFrame(fitNames));
@@ -8690,6 +8911,7 @@
 
   // Test hook: lets an automated player drive the simulation faster than real time.
   window.__cc = {
+    intro: { get on() { return intro; }, begin: beginIntro, bench: n => { benchOn(); return benchIntro(n); }, get told() { return [...GD.told]; }, get step() { return GD.on ? GD.on.k + ':' + GD.i : ''; }, get ends() { return introEnds; }, set next(v) { nextIntro = v; } },
     bench: { get on() { return bench; }, open: openBench, do: benchDo, report: reportText, versionOf }, // (the test bench and the report)
     get s() { return { vigil: vigil(), vigilMax: vgMax(), tranceMax: trMax(), ready: powerReady(), flare: flareT > 0, buds, shell: shellArmed, cost: shooter.power && shooter.power.lots ? lotsCost(shooter.power) : 0, ahead: ahead(), away, armed, staked, hot: balls.filter(b => hotOf(b) && !b.tempered).length, head: headFrac(), left: stonesLeft(), asides: asidesLeft(), riteSize, state, round, cycle: cycleOf(round), won: runWon, final: FINAL, score, target, seals, sealN, refines: g => refine(g, freshCast()).sc - score, money, balls, queue, charms, bag, shots, wastes, met, beatN, falter: falter(), due: dueNow(), owed: owed.length, eaten: [eatenG.size, ...eatenL], cool, offers, charge, pulse, frenzy, trance, trBest, heart: holdsGod('heart'), shooter: shooter.id, drawPile, discardPile, overseer: curOverseer && curOverseer.id, stats, lostTo: loseWhy }; },
     targets: () => Array.from({ length: FINAL }, (_, i) => targetFor(i + 1)),
@@ -8737,7 +8959,7 @@
       finishes: Object.values(FINISH).map(f => ({ name: f.name, cost: f.cost, what: f.what })), finishP: FINISH_P,
       manners: Object.entries(MANNERS).map(([k, m]) => ({ key: k, name: m.name + ' Chant', god: m.god ? GODS[m.god].name : '', what: m.what, bonus: m.bonus })),
       fam: Object.fromEntries(Object.values(GODS).map(g => [g.name, g.fam])),
-      overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, god: o.god ? GODS[o.god].name : '', law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
+      overseers: Object.entries(OVERSEERS).map(([k, o]) => ({ name: o.name, final: !!o.final, intro: !!o.intro, god: o.god ? GODS[o.god].name : '', law: lawText({ id: k, color: 0 }).replace(COLORS[0].name, 'One mineral') })),
     }),
   };
 })();

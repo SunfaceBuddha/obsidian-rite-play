@@ -1,9 +1,9 @@
 // Offline support for the hosted build. tools/deploy.sh stamps VERSION on every deploy,
 // so each new build gets a fresh cache and the old one is dropped.
-const VERSION = 'e009ad6-202612251147';
+const VERSION = '25b68dc-202612251250';
 const CACHE = 'obsidian-rite-' + VERSION;
 // The art, the music and the sounds (some 37 MB) have a cache of their own, named by its fingerprint, so that a new build of the game does not fetch it again.
-const ART = 'obsidian-rite-art-12bed22396';
+const ART = 'obsidian-rite-art-c0d2295cbf';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
