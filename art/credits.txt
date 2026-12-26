@@ -12,8 +12,12 @@ music.mp3
   Freesound, https://freesound.org
       the taiko, the great drum of Explosivity and of the finals: "taikoset1_ste58.wav" by whatsanickname4u, https://freesound.org/s/127337/
           CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Changed: two strokes cut out, rumble removed, tuned down, leveled.
+      the bellows of Ignition: "Bellows.wav" by Benboncan, https://freesound.org/s/64380/
+          CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: two strokes cut out, rumble and hiss taken down, slowed, leveled.
+      the call in Growth, a jug blown by Nicholas Judy (The Designer's Choice), https://freesound.org/s/847852/
+          Creative Commons Attribution, in the version named on that page. Changed: two breaths cut out, cleaned, tuned, leveled.
       public domain (CC0 1.0): the acid of Corrosion, "Sizzle Zaps" by canakinsound, https://freesound.org/s/726474/
-          the bellows of Ignition, "Ball Pump Close.wav" by cribbler, https://freesound.org/s/376497/, over "Furnace.WAV" by iankath, https://freesound.org/s/173991/
+          the fire under the bellows of Ignition, "Furnace.WAV" by iankath, https://freesound.org/s/173991/
           the flints of Ignition, "05_Flint and steel.wav" by 16FThumaF, https://freesound.org/s/499027/, over "Flint Strike" by Za-Games, https://freesound.org/s/539973/
           the anvil of Metal, "Hammer hitting an anvil" by draftcraft, https://freesound.org/s/434339/
           the heart of Heart, "Heart Beat" by thenudo, https://freesound.org/s/146765/
@@ -23,6 +27,8 @@ music.mp3
           the arc of Electricity, "highvoltagearc.wav" by Sclolex, https://freesound.org/s/210878/
           the wood of Growth, "Creaking Wood 3.wav" by Greg_Surr, https://freesound.org/s/590152/
           the rope in Sinew's snap, "Hang Man's Rope" by jergonda, https://freesound.org/s/254735/
+  BigSoundBank, https://bigsoundbank.com, recorded by Joseph Sardin. Public domain (CC0 1.0).
+      what runs in the runnels of Ichor and bubbles in the mud of Growth, a sink that empties (0478)
   The bullroarer and the breath of the men are the game's own, made in code.
 
 sounds.mp3
@@ -38,17 +44,18 @@ sounds.mp3
       acid: canakinsound (s/726474), bottles (s/382313)
       fire: 16FThumaF (s/499027), iankath (s/173991), Ned Bouhalassa (s/8320), Joblez (s/646928)
       metal: draftcraft (s/434339), hinchinbrook (s/496836)
-      flesh: magnuswaker (s/528263), ricexzeeb (s/151184), ChildProof_Food (s/238258)
+      flesh: JustInvoke (s/147017), magnuswaker (s/528263), ricexzeeb (s/151184), ChildProof_Food (s/238258)
       the heart: modusmogulus (s/831630)
       water: Lunardrive (s/22438), Selulance (s/395259)
   Freesound, under other terms
       the bellows, "Bellows.wav" by Benboncan, https://freesound.org/s/64380/
           CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: single strokes cut out, rumble and hiss taken down, slowed, leveled.
-      under the license named on each one's page, cut, cleaned and leveled:
+      Creative Commons Attribution, in the version named on each one's page. Changed: short pieces cut out, cleaned, tuned, leveled.
           the air under every cast, "Tire Bead Seater Air Blast" by j_soundeffects, https://freesound.org/s/863981/
           the thump of the heavy engines, "mortar grenade shell 006.wav" by klankbeeld, https://freesound.org/s/554289/
-          the smack of the engines of flesh, "Splat.wav" by JustInvoke, https://freesound.org/s/147017/
           the breath of a Hollow stone, a jug blown by Nicholas Judy (The Designer's Choice), https://freesound.org/s/847852/
+      under the license named on its page, cut, slowed and leveled:
+          the voices behind the walls, "Prayer 2" by ERH, https://freesound.org/s/29867/
 
 music-by-sa.mp3
   Ancient Instruments Of The World, by Corey Ferrante. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
